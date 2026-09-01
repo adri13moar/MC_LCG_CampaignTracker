@@ -28,6 +28,9 @@ Thumbs.db
 # Testing
 coverage/
 
+# Preparing Elements
+.sources/
+
 # Agents
 .agents/
 opencode.json
