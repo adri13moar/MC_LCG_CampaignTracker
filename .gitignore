@@ -28,10 +28,12 @@ Thumbs.db
 # Testing
 coverage/
 
-# Preparing Elements
-.sources/
+# Campaign source assets (PDF/PNG campaign sheets). Specs live under specs/, not here.
+.sources/campaigns/*/*.pdf
+.sources/campaigns/*/*.png
+.sources/campaigns/*/*.jpg
+.sources/campaigns/*/*.jpeg
 
-# Agents
-.agents/
+# Local opencode config (may contain secrets/API keys)
 opencode.json
 skills-lock.json

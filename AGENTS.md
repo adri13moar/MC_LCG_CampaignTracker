@@ -93,11 +93,11 @@ New runs start as `In Progress`.
 
 ### Sources and specifications
 
-- `.sources/` contains authoritative campaign source material.
-- `.sources/campaigns/` has Spanish-language campaign sheet PDFs and images — treat these as the source of truth for campaign rules.
+- `.sources/campaigns/` holds Spanish-language campaign sheet PDFs and images (the physical sheets) — treat these as the source of truth for campaign rules.
+- `specs/campaigns/` contains the extracted campaign specifications (`{NNN}-{name}/spec.md`) derived from those sheets.
 - `specs/` is created per-feature as part of the "spec before code" workflow.
 - Campaign-specific specifications define structure, interactions, scenario data, and campaign-specific rules.
-- Maintain the relationship: `.sources → specs → implementation`.
+- Maintain the relationship: `.sources (sheets) → specs (extracted rules) → implementation`.
 - Never invent or silently reinterpret campaign rules.
 - If `.sources` and specifications conflict or contain an ambiguity, ask the developer.
 - The developer has final authority unless explicit autonomy has been granted.
@@ -114,6 +114,7 @@ New runs start as `In Progress`.
 
 ### Agent rules
 
+- Read and follow `docs/constitution.md` — non-negotiable project principles.
 - Use full autonomy for local, reversible implementation decisions.
 - Ask before changing business rules, persisted data semantics, architecture, campaign behavior, or adding significant dependencies.
 - Read only the specifications relevant to the current task.
