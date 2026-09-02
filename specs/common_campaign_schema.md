@@ -15,7 +15,7 @@ type CampaignStatus = "IN_PROGRESS" | "COMPLETED" | "ABANDONED";
 type CampaignDifficulty = "NORMAL" | "EXPERT";
 type ScenarioDifficulty = "NORMAL" | "EXPERT";
 
-type HeroAspect = "LEADERSHIP" | "JUSTICE" | "AGGRESSION" | "PROTECTION";
+type HeroAspect = "LEADERSHIP" | "JUSTICE" | "AGGRESSION" | "PROTECTION" | "POOL";
 
 interface CommonPlayerData {
   playerNumber: number;        // Range: 1-4
@@ -57,7 +57,7 @@ interface CommonCampaignState {
 |---|---|---|---|---|
 | `playerNumber` | Integer | Unique player identifier index within the run (1 to 4). | Jugador N | Section Header |
 | `heroName` | String | Selected identity/hero for the campaign run. | Superhéroe | Text Input / Autocomplete |
-| `aspect` | Enum | Primary aspect chosen for the player's deck. Values: `LEADERSHIP`, `JUSTICE`, `AGGRESSION`, `PROTECTION`. | Aspecto | Dropdown |
+| `aspect` | Enum | Primary aspect chosen for the player's deck. Values: `LEADERSHIP`, `JUSTICE`, `AGGRESSION`, `PROTECTION`, `POOL`. | Aspecto | Dropdown |
 | `currentHp` | Integer | Remaining hit points carried over between scenarios. Mandatory when `campaignDifficulty` is set to `EXPERT` (non-negative integer). | Vida actual | Numeric Input |
 
 ---
