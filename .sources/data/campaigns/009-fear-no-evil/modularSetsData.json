@@ -1,0 +1,32 @@
+[
+  {
+    "modularSetId": 1,
+    "modularSetEnglishName": "Disasters",
+    "modularSetSpanishName": "Catástrofes"
+  },
+  {
+    "modularSetId": 2,
+    "modularSetEnglishName": "Cops",
+    "modularSetSpanishName": "Policías"
+  },
+  {
+    "modularSetId": 3,
+    "modularSetEnglishName": "Drive",
+    "modularSetSpanishName": "Conducción"
+  },
+  {
+    "modularSetId": 4,
+    "modularSetEnglishName": "The Owl",
+    "modularSetSpanishName": "El Búho"
+  },
+  {
+    "modularSetId": 5,
+    "modularSetEnglishName": "Tombstone",
+    "modularSetSpanishName": "Lápida"
+  },
+  {
+    "modularSetId": 6,
+    "modularSetEnglishName": "Tracksuit Mafia",
+    "modularSetSpanishName": "Mafia chandalera"
+  }
+]

@@ -1,0 +1,37 @@
+[
+  {
+    "setNumber": 1,
+    "englishName": "Arclight",
+    "spanishName": "Arco Voltaico"
+  },
+  {
+    "setNumber": 2,
+    "englishName": "Blockbuster",
+    "spanishName": "Demoledor"
+  },
+  {
+    "setNumber": 3,
+    "englishName": "Chimera",
+    "spanishName": "Quimera"
+  },
+  {
+    "setNumber": 4,
+    "englishName": "Greycrow",
+    "spanishName": "Cuervo Gris"
+  },
+  {
+    "setNumber": 5,
+    "englishName": "Harpoon",
+    "spanishName": "Arpón"
+  },
+  {
+    "setNumber": 6,
+    "englishName": "Riptide",
+    "spanishName": "Marea"
+  },
+  {
+    "setNumber": 7,
+    "englishName": "Vertigo",
+    "spanishName": "Vértigo"
+  }
+]

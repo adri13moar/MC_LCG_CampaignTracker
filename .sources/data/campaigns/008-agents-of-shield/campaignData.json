@@ -1,0 +1,63 @@
+{
+  "campaignEnglishName": "Agents of S.H.I.E.L.D.",
+  "campaignSpanishName": "Agentes de S.H.I.E.L.D.",
+  "scenarioId": "008",
+  "scenarioData": [
+    {
+      "scenarioNumber": 1,
+      "scenarioEnglishName": "Black Widow",
+      "scenarioSpanishName": "Viuda Negra",
+      "requiredModularSets": [
+        "A.I.M. Abduction",
+        "A.I.M. Science"
+      ],
+      "recommendedModularSets": []
+    },
+    {
+      "scenarioNumber": 2,
+      "scenarioEnglishName": "Batroc",
+      "scenarioSpanishName": "Batroc",
+      "requiredModularSets": [
+        "A.I.M. Science",
+        "Batroc's Brigade"
+      ],
+      "recommendedModularSets": []
+    },
+    {
+      "scenarioNumber": 3,
+      "scenarioEnglishName": "M.O.D.O.K.",
+      "scenarioSpanishName": "M.O.D.O.K.",
+      "requiredModularSets": [
+        "Scientist Supreme"
+      ],
+      "recommendedModularSets": []
+    },
+    {
+      "scenarioNumber": 4,
+      "scenarioEnglishName": "Thunderbolts",
+      "scenarioSpanishName": "Thunderbolts",
+      "requiredModularSets": [],
+      "recommendedModularSets": [
+        "Gravitational Pull",
+        "Hard Sound",
+        "Pale Little Spider",
+        "Power of the Atom",
+        "Supersonic",
+        "The Leaper",
+        "Joystick",
+        "Growing Strong",
+        "Fixer",
+        "Blizzard"
+      ]
+    },
+    {
+      "scenarioNumber": 5,
+      "scenarioEnglishName": "Baron Zemo",
+      "scenarioSpanishName": "Barón Zemo",
+      "requiredModularSets": [],
+      "recommendedModularSets": [
+        "S.H.I.E.L.D. Executive Board"
+      ]
+    }
+  ]
+}

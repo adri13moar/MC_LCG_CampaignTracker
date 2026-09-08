@@ -1,0 +1,37 @@
+[
+  {
+    "modularSetId": 1,
+    "modularSetEnglishName": "Armies of Titan",
+    "modularSetSpanishName": "Ejércitos de Titán"
+  },
+  {
+    "modularSetId": 2,
+    "modularSetEnglishName": "Black Order",
+    "modularSetSpanishName": "Orden Negra"
+  },
+  {
+    "modularSetId": 3,
+    "modularSetEnglishName": "Infinity Gauntlet",
+    "modularSetSpanishName": "Guantelete del Infinito"
+  },
+  {
+    "modularSetId": 4,
+    "modularSetEnglishName": "Children of Thanos",
+    "modularSetSpanishName": "Hijos de Thanos"
+  },
+  {
+    "modularSetId": 5,
+    "modularSetEnglishName": "Legions of Hel",
+    "modularSetSpanishName": "Legiones de Hel"
+  },
+  {
+    "modularSetId": 6,
+    "modularSetEnglishName": "Frost Giants",
+    "modularSetSpanishName": "Gigantes de hielo"
+  },
+  {
+    "modularSetId": 7,
+    "modularSetEnglishName": "Enchantress",
+    "modularSetSpanishName": "Encantadora"
+  }
+]

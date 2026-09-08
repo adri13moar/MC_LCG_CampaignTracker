@@ -1,0 +1,24 @@
+{
+  "rescuedAllies": [
+    {
+      "englishName": "Lady Sif",
+      "spanishName": "Lady Sif",
+      "setNumber": "1"
+    },
+    {
+      "englishName": "Fandral",
+      "spanishName": "Fandral",
+      "setNumber": "2"
+    },
+    {
+      "englishName": "Hogun",
+      "spanishName": "Hogun",
+      "setNumber": "3"
+    },
+    {
+      "englishName": "Volstagg",
+      "spanishName": "Volstagg",
+      "setNumber": "4"
+    }
+  ]
+}

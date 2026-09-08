@@ -1,0 +1,44 @@
+{
+  "shieldTech": [
+    {
+      "englishName": "Compact Darts",
+      "spanishName": "Dardos compactos",
+      "setNumber": "1"
+    },
+    {
+      "englishName": "Impact-Dampening Suit",
+      "spanishName": "Tejido antichoque",
+      "setNumber": "2"
+    },
+    {
+      "englishName": "Laser Goggles",
+      "spanishName": "Lentes láser",
+      "setNumber": "3"
+    },
+    {
+      "englishName": "Propulsion Gauntlet",
+      "spanishName": "Guantelete propulsor",
+      "setNumber": "4"
+    },
+    {
+      "englishName": "Retinal Display",
+      "spanishName": "Proyector de retina",
+      "setNumber": "5"
+    },
+    {
+      "englishName": "Shock Knuckles",
+      "spanishName": "Nudilleras eléctricas",
+      "setNumber": "6"
+    },
+    {
+      "englishName": "Wave Bracers",
+      "spanishName": "Brazales de ondas",
+      "setNumber": "7"
+    },
+    {
+      "englishName": "Wrist Navigator",
+      "spanishName": "Rastreador de muñeca",
+      "setNumber": "8"
+    }
+  ]
+}

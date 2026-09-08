@@ -1,0 +1,32 @@
+[
+  {
+    "modularSetId": 1,
+    "modularSetEnglishName": "Crime",
+    "modularSetSpanishName": "Policíaco"
+  },
+  {
+    "modularSetId": 2,
+    "modularSetEnglishName": "Fantasy",
+    "modularSetSpanishName": "Fantasía"
+  },
+  {
+    "modularSetId": 3,
+    "modularSetEnglishName": "Horror",
+    "modularSetSpanishName": "Terror"
+  },
+  {
+    "modularSetId": 4,
+    "modularSetEnglishName": "Sci-Fi",
+    "modularSetSpanishName": "Ciencia Ficción"
+  },
+  {
+    "modularSetId": 5,
+    "modularSetEnglishName": "Sitcom",
+    "modularSetSpanishName": "Telecomedia"
+  },
+  {
+    "modularSetId": 6,
+    "modularSetEnglishName": "Western",
+    "modularSetSpanishName": "Salvaje Oeste"
+  }
+]

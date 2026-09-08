@@ -1,0 +1,40 @@
+{
+  "encounterCards": [
+    {
+      "englishName": "Lady Mastermind",
+      "spanishName": "Lady Mente Maestra",
+      "type": "mininon",
+      "setNumber": "1"
+    },
+    {
+      "englishName": "Malice",
+      "spanishName": "Malicia",
+      "type": "mininon",
+      "setNumber": "2"
+    },
+    {
+      "englishName": "Scrambler",
+      "spanishName": "Disruptor",
+      "type": "mininon",
+      "setNumber": "3"
+    },
+    {
+      "englishName": "Vanisher",
+      "spanishName": "Desvanecedor",
+      "type": "mininon",
+      "setNumber": "4"
+    },
+    {
+      "englishName": "Under Pressure",
+      "spanishName": "Baho Presión",
+      "type": "sideScheme",
+      "setNumber": "5"
+    },
+    {
+      "englishName": "Oveburdened",
+      "spanishName": "Sobrecargado",
+      "type": "treachery",
+      "setNumber": "6"
+    }
+  ]
+}

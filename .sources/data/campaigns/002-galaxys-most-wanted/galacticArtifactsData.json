@@ -1,0 +1,65 @@
+[
+  {
+    "englishName": "Cloak of Hercules",
+    "spanishName": "Manto de Hércules",
+    "type": "attachment",
+    "victory": false,
+    "setNumber": "1"
+  },
+  {
+    "englishName": "Obedience Potion",
+    "spanishName": "Poción de obediencia",
+    "type": "attachment",
+    "victory": false,
+    "setNumber": "2"
+  },
+  {
+    "englishName": "The Beyonder's Blazer",
+    "spanishName": "Chaqueta del Todopoderoso",
+    "type": "attachment",
+    "victory": false,
+    "setNumber": "3"
+  },
+  {
+    "englishName": "The Poison",
+    "spanishName": "El Veneno",
+    "type": "attachment",
+    "victory": false,
+    "setNumber": "4"
+  },
+  {
+    "englishName": "Vandarian Power Stone",
+    "spanishName": "Piedra de poder vandariana",
+    "type": "attachment",
+    "victory": false,
+    "setNumber": "5"
+  },
+  {
+    "englishName": "Hujahdarian Monarch Egg",
+    "spanishName": "Huevo de monarca hujahdariano",
+    "type": "side_scheme",
+    "victory": true,
+    "setNumber": "6"
+  },
+  {
+    "englishName": "Magical Teapot",
+    "spanishName": "Tetera mágica",
+    "type": "side_scheme",
+    "victory": true,
+    "setNumber": "7"
+  },
+  {
+    "englishName": "Philosopher's Stone",
+    "spanishName": "Piedra filosofal",
+    "type": "side_scheme",
+    "victory": true,
+    "setNumber": "8"
+  },
+  {
+    "englishName": "Crystal Ball",
+    "spanishName": "Bola de cristal",
+    "type": "side_scheme",
+    "victory": true,
+    "setNumber": "9"
+  }
+]

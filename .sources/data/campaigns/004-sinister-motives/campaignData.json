@@ -1,0 +1,60 @@
+{
+  "campaignEnglishName": "Sinister Motives",
+  "campaignSpanishName": "Motivos Siniestros",
+  "scenarioId": "004",
+  "scenarioData": [
+    {
+      "scenarioNumber": 1,
+      "scenarioEnglishName": "Sandman",
+      "scenarioSpanishName": "Hombre de Arena",
+      "requiredModularSets": [
+        "City in Chaos"
+      ],
+      "recommendedModularSets": [
+        "Down to Earth"
+      ]
+    },
+    {
+      "scenarioNumber": 2,
+      "scenarioEnglishName": "Venom",
+      "scenarioSpanishName": "Veneno",
+      "requiredModularSets": [
+        "Symbiotic Strength"
+      ],
+      "recommendedModularSets": [
+        "Down to Earth"
+      ]
+    },
+    {
+      "scenarioNumber": 3,
+      "scenarioEnglishName": "Mysterio",
+      "scenarioSpanishName": "Mysterio",
+      "requiredModularSets": [
+        "Personal Nightmare"
+      ],
+      "recommendedModularSets": [
+        "Whispers of Paranoia"
+      ]
+    },
+    {
+      "scenarioNumber": 4,
+      "scenarioEnglishName": "The Sinister Six",
+      "scenarioSpanishName": "Los Seis Siniestros",
+      "requiredModularSets": [],
+      "recommendedModularSets": [
+        "Guerrilla Tactics"
+      ]
+    },
+    {
+      "scenarioNumber": 5,
+      "scenarioEnglishName": "Venom Goblin",
+      "scenarioSpanishName": "Duende Veneno",
+      "requiredModularSets": [
+        "Symbiotic Strength"
+      ],
+      "recommendedModularSets": [
+        "Goblin Gear"
+      ]
+    }
+  ]
+}

@@ -1,0 +1,34 @@
+{
+  "playerSideSchemes": [
+    {
+      "englishName": "Assemble the Team",
+      "spanishName": "Reunir al equipo",
+      "setNumber": "1"
+    },
+    {
+      "englishName": "Establish Safehouse",
+      "spanishName": "Establecer un refugio seguro",
+      "setNumber": "2"
+    },
+    {
+      "englishName": "Gear Up",
+      "spanishName": "Pertrecharse",
+      "setNumber": "3"
+    },
+    {
+      "englishName": "Mission Prep",
+      "spanishName": "Preparativos para la misión",
+      "setNumber": "4"
+    },
+    {
+      "englishName": "Practice Maneuvers",
+      "spanishName": "Practicar maniobras",
+      "setNumber": "5"
+    },
+    {
+      "englishName": "Prepare Defenses",
+      "spanishName": "Preparar las defensas",
+      "setNumber": "6"
+    }
+  ]
+}

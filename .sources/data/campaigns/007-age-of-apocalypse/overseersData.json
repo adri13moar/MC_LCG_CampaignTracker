@@ -1,0 +1,29 @@
+{
+  "overseers": [
+    {
+      "englishName": "Mister Sinister",
+      "spanishName": "Mister Siniestro",
+      "setNumber": "1"
+    },
+    {
+      "englishName": "The Shadow King",
+      "spanishName": "El Rey Sombra",
+      "setNumber": "2"
+    },
+    {
+      "englishName": "Abyss",
+      "spanishName": "Abismo",
+      "setNumber": "3"
+    },
+    {
+      "englishName": "Sugar Man",
+      "spanishName": "Hombre de Azúcar",
+      "setNumber": "4"
+    },
+    {
+      "englishName": "Mikhail Rasputin",
+      "spanishName": "Mikhail Rasputin",
+      "setNumber": "5"
+    }
+  ]
+}

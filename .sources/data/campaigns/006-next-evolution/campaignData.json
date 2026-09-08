@@ -1,0 +1,64 @@
+{
+  "campaignEnglishName": "NeXt Evolution",
+  "campaignSpanishName": "Próxima Evolución",
+  "scenarioId": "006",
+  "scenarioData": [
+    {
+      "scenarioNumber": 1,
+      "scenarioEnglishName": "Morlock Siege",
+      "scenarioSpanishName": "Asedio Morlock",
+      "requiredModularSets": [
+        "Military Grade",
+        "Mutant Slayers"
+      ],
+      "recommendedModularSets": []
+    },
+    {
+      "scenarioNumber": 2,
+      "scenarioEnglishName": "On the Run",
+      "scenarioSpanishName": "A la Fuga",
+      "requiredModularSets": [
+        "Mutant Slayers",
+        "Nasty Boys"
+      ],
+      "recommendedModularSets": [
+        "Military Grade"
+      ]
+    },
+    {
+      "scenarioNumber": 3,
+      "scenarioEnglishName": "Juggernaut",
+      "scenarioSpanishName": "Juggernaut",
+      "requiredModularSets": [
+        "Black Tom Cassidy",
+        "Hope Summers"
+      ],
+      "recommendedModularSets": []
+    },
+    {
+      "scenarioNumber": 4,
+      "scenarioEnglishName": "Mister Sinister",
+      "scenarioSpanishName": "Mister Sinister",
+      "requiredModularSets": [
+        "Flight",
+        "Super Strength",
+        "Telepathy",
+        "Hope Summers"
+      ],
+      "recommendedModularSets": [
+        "Nasty Boys"
+      ]
+    },
+    {
+      "scenarioNumber": 5,
+      "scenarioEnglishName": "Stryfe",
+      "scenarioSpanishName": "Stryfe",
+      "requiredModularSets": [
+        "Hope Summers",
+        "Extreme Measures",
+        "Mutant Insurrection"
+      ],
+      "recommendedModularSets": []
+    }
+  ]
+}

@@ -1,0 +1,34 @@
+{
+  "sinisterAssault": [
+    {
+      "englishName": "Doctor Octopus",
+      "spanishName": "Doctor Octopus",
+      "setNumber": "1"
+    },
+    {
+      "englishName": "Electro",
+      "spanishName": "Electro",
+      "setNumber": "2"
+    },
+    {
+      "englishName": "Hobgoblin",
+      "spanishName": "Duende",
+      "setNumber": "3"
+    },
+    {
+      "englishName": "Kraven the Hunter",
+      "spanishName": "Kraven el Cazador",
+      "setNumber": "4"
+    },
+    {
+      "englishName": "Scorpion ",
+      "spanishName": "Escorpión",
+      "setNumber": "5"
+    },
+    {
+      "englishName": "Vulture",
+      "spanishName": "Buitre",
+      "setNumber": "6"
+    }
+  ]
+}

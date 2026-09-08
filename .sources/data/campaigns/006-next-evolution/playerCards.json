@@ -1,0 +1,14 @@
+{
+  "playerCards": [
+    {
+      "englishName": "Pouches",
+      "spanishName": "Cartucheras",
+      "setNumber": "1"
+    },
+    {
+      "englishName": "Safehouse",
+      "spanishName": "Refugio seguro",
+      "setNumber": "2"
+    }
+  ]
+}

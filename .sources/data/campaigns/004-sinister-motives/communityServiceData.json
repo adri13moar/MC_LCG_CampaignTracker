@@ -1,0 +1,29 @@
+{
+  "communityService": [
+    {
+      "englishName": "Back Alley Burglary",
+      "spanishName": "Atraco en un callejón",
+      "setNumber": "1"
+    },
+    {
+      "englishName": "Cat in a Tree",
+      "spanishName": "Gato subido a un árbol",
+      "setNumber": "2"
+    },
+    {
+      "englishName": "Henchmen Heist",
+      "spanishName": "Secuaces atracadores",
+      "setNumber": "3"
+    },
+    {
+      "englishName": "Off the Rails",
+      "spanishName": "Descarrilamiento",
+      "setNumber": "4"
+    },
+    {
+      "englishName": "Rubble Rescue",
+      "spanishName": "Rescate entre los escombros",
+      "setNumber": "5"
+    }
+  ]
+}

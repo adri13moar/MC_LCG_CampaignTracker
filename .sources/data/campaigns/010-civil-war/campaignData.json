@@ -1,0 +1,73 @@
+{
+  "campaignEnglishName": "Civil War",
+  "campaignSpanishName": "Guerra Civil",
+  "scenarioId": "010",
+  "registration": {
+    "sideEnglishName": "Registration",
+    "sideSpanishName": "Registro",
+    "leaders": [
+      {
+        "leaderEnglishName": "Iron Man",
+        "leaderSpanishName": "Iron Man"
+      },
+      {
+        "leaderEnglishName": "Captain Marvel",
+        "leaderSpanishName": "Capitana Marvel"
+      }
+    ],
+    "mainSchemes": [
+      {
+        "schemeEnglishName": "Superhuman Registration Act",
+        "schemeSpanishName": "Ley de Registro de Superhumanos"
+      },
+      {
+        "schemeEnglishName": "Registration Measures",
+        "schemeSpanishName": "Medidas para el registro"
+      }
+    ],
+    "modularSets": [
+      "Mighty Avengers",
+      "The Initiative",
+      "Maria Hill",
+      "Dangerous Recruits",
+      "Cape-Killers",
+      "Martial Law",
+      "Heroes for Hire",
+      "Paladin"
+    ]
+  },
+  "resistance": {
+    "sideEnglishName": "Resistance",
+    "sideSpanishName": "Resistencia",
+    "leaders": [
+      {
+        "leaderEnglishName": "Captain America",
+        "leaderSpanishName": "Capitán América"
+      },
+      {
+        "leaderEnglishName": "Spider-Woman",
+        "leaderSpanishName": "Spiderwoman"
+      }
+    ],
+    "mainSchemes": [
+      {
+        "schemeEnglishName": "Superhero Resistance",
+        "schemeSpanishName": "Resistencia superheroica"
+      },
+      {
+        "schemeEnglishName": "Acts of Resistance",
+        "schemeSpanishName": "Actos de resistencia"
+      }
+    ],
+    "modularSets": [
+      "New Avengers",
+      "Secret Avengers",
+      "Namor",
+      "Atlanteans",
+      "Spider-Man",
+      "Defenders",
+      "Hell's Kitchen",
+      "Cloak & Dagger"
+    ]
+  }
+}

@@ -1,0 +1,42 @@
+[
+  {
+    "modularSetId": 1,
+    "modularSetEnglishName": "City in Chaos",
+    "modularSetSpanishName": "Caos en la ciudad"
+  },
+  {
+    "modularSetId": 2,
+    "modularSetEnglishName": "Down to Earth",
+    "modularSetSpanishName": "Con los pies en la tierra"
+  },
+  {
+    "modularSetId": 3,
+    "modularSetEnglishName": "Symbiotic Strength",
+    "modularSetSpanishName": "Fuerza simbiótica"
+  },
+  {
+    "modularSetId": 4,
+    "modularSetEnglishName": "Personal Nightmare",
+    "modularSetSpanishName": "Pesadilla personal"
+  },
+  {
+    "modularSetId": 5,
+    "modularSetEnglishName": "Whispers of Paranoia",
+    "modularSetSpanishName": "Susurros paranoides"
+  },
+  {
+    "modularSetId": 6,
+    "modularSetEnglishName": "Guerrilla Tactics",
+    "modularSetSpanishName": "Tácticas de guerrilla"
+  },
+  {
+    "modularSetId": 7,
+    "modularSetEnglishName": "Goblin Gear",
+    "modularSetSpanishName": "Artilugios de duende"
+  },
+  {
+    "modularSetId": 8,
+    "modularSetEnglishName": "Sinister Assault",
+    "modularSetSpanishName": "Ataque siniestro"
+  }
+]

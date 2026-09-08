@@ -1,0 +1,37 @@
+[
+  {
+    "modularSetId": 1,
+    "modularSetEnglishName": "Ship Command",
+    "modularSetSpanishName": "Nave Espacial"
+  },
+  {
+    "modularSetId": 2,
+    "modularSetEnglishName": "Badoon Headhunter",
+    "modularSetSpanishName": "Cazador de Cabezas Badoon"
+  },
+  {
+    "modularSetId": 3,
+    "modularSetEnglishName": "Galactic Artifacts",
+    "modularSetSpanishName": "Artefactos galácticos"
+  },
+  {
+    "modularSetId": 4,
+    "modularSetEnglishName": "Menagerie Medley",
+    "modularSetSpanishName": "Bestiario galáctico"
+  },
+  {
+    "modularSetId": 5,
+    "modularSetEnglishName": "Power Stone",
+    "modularSetSpanishName": "Gema del Poder"
+  },
+  {
+    "modularSetId": 6,
+    "modularSetEnglishName": "Space Pirates",
+    "modularSetSpanishName": "Piratas espaciales"
+  },
+  {
+    "modularSetId": 7,
+    "modularSetEnglishName": "Kree Militants",
+    "modularSetSpanishName": "Militantes Kree"
+  }
+]

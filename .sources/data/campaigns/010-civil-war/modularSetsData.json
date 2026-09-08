@@ -1,0 +1,98 @@
+[
+  {
+    "modularSetId": 1,
+    "modularSetEnglishName": "Mighty Avengers",
+    "modularSetSpanishName": "Poderosos Vengadores",
+    "side": "registration"
+  },
+  {
+    "modularSetId": 2,
+    "modularSetEnglishName": "The Initiative",
+    "modularSetSpanishName": "La iniciativa",
+    "side": "registration"
+  },
+  {
+    "modularSetId": 3,
+    "modularSetEnglishName": "Maria Hill",
+    "modularSetSpanishName": "Maria Hill",
+    "side": "registration"
+  },
+  {
+    "modularSetId": 4,
+    "modularSetEnglishName": "Dangerous Recruits",
+    "modularSetSpanishName": "Reclutas peligrosos",
+    "side": "registration"
+  },
+  {
+    "modularSetId": 5,
+    "modularSetEnglishName": "Cape-Killers",
+    "modularSetSpanishName": "Matacapas",
+    "side": "registration"
+  },
+  {
+    "modularSetId": 6,
+    "modularSetEnglishName": "Martial Law",
+    "modularSetSpanishName": "Ley marcial",
+    "side": "registration"
+  },
+  {
+    "modularSetId": 7,
+    "modularSetEnglishName": "Heroes for Hire",
+    "modularSetSpanishName": "Héroes de alquiler",
+    "side": "registration"
+  },
+  {
+    "modularSetId": 8,
+    "modularSetEnglishName": "Paladin",
+    "modularSetSpanishName": "Paladín",
+    "side": "registration"
+  },
+  {
+    "modularSetId": 9,
+    "modularSetEnglishName": "New Avengers",
+    "modularSetSpanishName": "Nuevos Vengadores",
+    "side": "resistance"
+  },
+  {
+    "modularSetId": 10,
+    "modularSetEnglishName": "Secret Avengers",
+    "modularSetSpanishName": "Vengadores secretos",
+    "side": "resistance"
+  },
+  {
+    "modularSetId": 11,
+    "modularSetEnglishName": "Namor",
+    "modularSetSpanishName": "Namor",
+    "side": "resistance"
+  },
+  {
+    "modularSetId": 12,
+    "modularSetEnglishName": "Atlanteans",
+    "modularSetSpanishName": "Atlantes",
+    "side": "resistance"
+  },
+  {
+    "modularSetId": 13,
+    "modularSetEnglishName": "Spider-Man",
+    "modularSetSpanishName": "Spiderman",
+    "side": "resistance"
+  },
+  {
+    "modularSetId": 14,
+    "modularSetEnglishName": "Defenders",
+    "modularSetSpanishName": "Defensores",
+    "side": "resistance"
+  },
+  {
+    "modularSetId": 15,
+    "modularSetEnglishName": "Hell's Kitchen",
+    "modularSetSpanishName": "Hell's Kitchen",
+    "side": "resistance"
+  },
+  {
+    "modularSetId": 16,
+    "modularSetEnglishName": "Cloak & Dagger",
+    "modularSetSpanishName": "Capa y Daga",
+    "side": "resistance"
+  }
+]

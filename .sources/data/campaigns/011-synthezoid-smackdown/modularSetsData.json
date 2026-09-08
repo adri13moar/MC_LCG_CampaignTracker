@@ -1,0 +1,50 @@
+[
+  {
+    "modularSetId": 1,
+    "modularSetEnglishName": "S.H.I.E.L.D. Ops",
+    "modularSetSpanishName": "Operaciones de S.H.I.E.L.D.",
+    "side": "registration"
+  },
+  {
+    "modularSetId": 2,
+    "modularSetEnglishName": "Thunderbolts",
+    "modularSetSpanishName": "Thunderbolts",
+    "side": "registration"
+  },
+  {
+    "modularSetId": 3,
+    "modularSetEnglishName": "Taskmaster",
+    "modularSetSpanishName": "Supervisor",
+    "side": "registration"
+  },
+  {
+    "modularSetId": 4,
+    "modularSetEnglishName": "Deadly Duo",
+    "modularSetSpanishName": "Dúo mortal",
+    "side": "registration"
+  },
+  {
+    "modularSetId": 5,
+    "modularSetEnglishName": "Young Avengers",
+    "modularSetSpanishName": "Jóvenes Vengadores",
+    "side": "resistance"
+  },
+  {
+    "modularSetId": 6,
+    "modularSetEnglishName": "Scarlet Twins",
+    "modularSetSpanishName": "Gemelas Escarlata",
+    "side": "resistance"
+  },
+  {
+    "modularSetId": 7,
+    "modularSetEnglishName": "Moon Knight",
+    "modularSetSpanishName": "Caballero Luna",
+    "side": "resistance"
+  },
+  {
+    "modularSetId": 8,
+    "modularSetEnglishName": "Royal Guard",
+    "modularSetSpanishName": "La Guardia Real",
+    "side": "resistance"
+  }
+]

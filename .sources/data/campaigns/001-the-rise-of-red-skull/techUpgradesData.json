@@ -1,0 +1,24 @@
+{
+  "techUpgrades": [
+    {
+      "englishName": "Laser Rifle",
+      "spanishName": "Rifle láser",
+      "setNumber": "1"
+    },
+    {
+      "englishName": "Exosuit",
+      "spanishName": "Exoesqueleto",
+      "setNumber": "2"
+    },
+    {
+      "englishName": "Tactical Scanner",
+      "spanishName": "Escáner táctico",
+      "setNumber": "3"
+    },
+    {
+      "englishName": "Adrenaline Injector",
+      "spanishName": "Inyector de adrenalina",
+      "setNumber": "4"
+    }
+  ]
+}

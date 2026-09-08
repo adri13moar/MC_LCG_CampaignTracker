@@ -1,0 +1,32 @@
+[
+  {
+    "modularSetId": 1,
+    "modularSetEnglishName": "Experimental Weapons",
+    "modularSetSpanishName": "Armas experimentales"
+  },
+  {
+    "modularSetId": 2,
+    "modularSetEnglishName": "Hydra Assault",
+    "modularSetSpanishName": "Asalto de Hydra"
+  },
+  {
+    "modularSetId": 3,
+    "modularSetEnglishName": "Hydra Patrol",
+    "modularSetSpanishName": "Patrulla de Hydra"
+  },
+  {
+    "modularSetId": 4,
+    "modularSetEnglishName": "Weapon Master",
+    "modularSetSpanishName": "Maestro de armas"
+  },
+  {
+    "modularSetId": 5,
+    "modularSetEnglishName": "Under Attack",
+    "modularSetSpanishName": "Civiles en peligro"
+  },
+  {
+    "modularSetId": 6,
+    "modularSetEnglishName": "Legions of Hydra",
+    "modularSetSpanishName": "Legiones de Hydra"
+  }
+]

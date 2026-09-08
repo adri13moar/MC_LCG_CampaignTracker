@@ -1,0 +1,24 @@
+{
+  "experimentalWeapons": [
+    {
+      "englishName": "Laser Rifle",
+      "spanishName": "Fusil láser",
+      "setNumber": "1"
+    },
+    {
+      "englishName": "Energy Shield",
+      "spanishName": "Escudo de energía",
+      "setNumber": "2"
+    },
+    {
+      "englishName": "Power Gauntlets",
+      "spanishName": "Servopuños",
+      "setNumber": "3"
+    },
+    {
+      "englishName": "Exo-Suit",
+      "spanishName": "Exoearmadura",
+      "setNumber": "4"
+    }
+  ]
+}

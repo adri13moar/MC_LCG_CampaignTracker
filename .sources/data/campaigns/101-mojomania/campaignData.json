@@ -1,0 +1,37 @@
+{
+  "campaignEnglishName": "MojoMania",
+  "campaignSpanishName": "MojoManía",
+  "scenarioId": "101",
+  "scenarioData": [
+    {
+      "scenarioNumber": 1,
+      "scenarioEnglishName": "MaGog",
+      "scenarioSpanishName": "MaGog",
+      "mainSchemeEnglishName": "Melee in the Mojo-seum",
+      "mainSchemeSpanishName": "El coliseo de Mojo",
+      "requiredModularSets": [],
+      "recommendedModularSets": [],
+      "modularSetCount": "1"
+    },
+    {
+      "scenarioNumber": 2,
+      "scenarioEnglishName": "Spiral",
+      "scenarioSpanishName": "Espiral",
+      "mainSchemeEnglishName": "Across the Mojoverse",
+      "mainSchemeSpanishName": "Viaje por el Mojoverso",
+      "requiredModularSets": [],
+      "recommendedModularSets": [],
+      "modularSetCount": "3"
+    },
+    {
+      "scenarioNumber": 3,
+      "scenarioEnglishName": "Mojo",
+      "scenarioSpanishName": "Mojo",
+      "mainSchemeEnglishName": "MojoMania",
+      "mainSchemeSpanishName": "MojoManía",
+      "requiredModularSets": [],
+      "recommendedModularSets": [],
+      "modularSetCount": "1 + 1(P)"
+    }
+  ]
+}

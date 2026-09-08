@@ -1,0 +1,198 @@
+[
+  {
+    "setNumber": "1",
+    "englishName": "Brainstorm",
+    "spanishName": "Lluvia de ideas",
+    "creditsCost": 0,
+    "type": "event"
+  },
+  {
+    "setNumber": "2",
+    "englishName": "By Any Means",
+    "spanishName": "Cueste lo que cueste",
+    "creditsCost": 0,
+    "type": "event"
+  },
+  {
+    "setNumber": "3",
+    "englishName": "Contingency Plan",
+    "spanishName": "Plan de contingencia",
+    "creditsCost": 0,
+    "type": "event"
+  },
+  {
+    "setNumber": "4",
+    "englishName": "In Defiance",
+    "spanishName": "Desafío",
+    "creditsCost": 0,
+    "type": "event"
+  },
+  {
+    "setNumber": "5",
+    "englishName": "Calculate the Odds",
+    "spanishName": "Calcular las probabilidades",
+    "creditsCost": 0,
+    "type": "event"
+  },
+  {
+    "setNumber": "6",
+    "englishName": "Creative Solution",
+    "spanishName": "Solución creativa",
+    "creditsCost": 0,
+    "type": "event"
+  },
+  {
+    "setNumber": "7",
+    "englishName": "Grapple",
+    "spanishName": "Luchar a brazo partido",
+    "creditsCost": 0,
+    "type": "event"
+  },
+  {
+    "setNumber": "8",
+    "englishName": "Wing It",
+    "spanishName": "Improvisar",
+    "creditsCost": 0,
+    "type": "event"
+  },
+  {
+    "setNumber": "9",
+    "englishName": "Close Call",
+    "spanishName": "Por los pelos",
+    "creditsCost": 0,
+    "type": "event"
+  },
+  {
+    "setNumber": "10",
+    "englishName": "Defy Danger",
+    "spanishName": "Desafiar al peligro",
+    "creditsCost": 1,
+    "type": "event"
+  },
+  {
+    "setNumber": "11",
+    "englishName": "In Harm's Way",
+    "spanishName": "En el punto de mira",
+    "creditsCost": 1,
+    "type": "event"
+  },
+  {
+    "setNumber": "12",
+    "englishName": "Take the Fight to Them",
+    "spanishName": "Llevarles la lucha",
+    "creditsCost": 0,
+    "type": "event"
+  },
+  {
+    "setNumber": "13",
+    "englishName": "Armor Plating",
+    "spanishName": "Blindaje reforzado",
+    "creditsCost": 0,
+    "type": "upgrade"
+  },
+  {
+    "setNumber": "14",
+    "englishName": "Heavy Cannon",
+    "spanishName": "Cañón pesado",
+    "creditsCost": 0,
+    "type": "upgrade"
+  },
+  {
+    "setNumber": "15",
+    "englishName": "Hyper Thrusters",
+    "spanishName": "Hiperpropulsores",
+    "creditsCost": 1,
+    "type": "upgrade"
+  },
+  {
+    "setNumber": "16",
+    "englishName": "Reactor Core",
+    "spanishName": "Núcleo del reactor",
+    "creditsCost": 1,
+    "type": "upgrade"
+  },
+  {
+    "setNumber": "17",
+    "englishName": "Ardent Resolve",
+    "spanishName": "Resolución ferviente",
+    "creditsCost": 0,
+    "type": "event"
+  },
+  {
+    "setNumber": "18",
+    "englishName": "Onrush",
+    "spanishName": "Embestida",
+    "creditsCost": 0,
+    "type": "event"
+  },
+  {
+    "setNumber": "19",
+    "englishName": "Safeguard",
+    "spanishName": "Salvaguarda",
+    "creditsCost": 0,
+    "type": "event"
+  },
+  {
+    "setNumber": "20",
+    "englishName": "Sure Gamble",
+    "spanishName": "Apuesta segura",
+    "creditsCost": 0,
+    "type": "event"
+  },
+  {
+    "setNumber": "21",
+    "englishName": "Cargo Hold",
+    "spanishName": "Bodega de carga",
+    "creditsCost": 0,
+    "type": "upgrade"
+  },
+  {
+    "setNumber": "22",
+    "englishName": "Mounted Laser",
+    "spanishName": "Láser montado",
+    "creditsCost": 1,
+    "type": "upgrade"
+  },
+  {
+    "setNumber": "23",
+    "englishName": "Navigation Column",
+    "spanishName": "Columna de navegación",
+    "creditsCost": 2,
+    "type": "upgrade"
+  },
+  {
+    "setNumber": "24",
+    "englishName": "Targeting Screen",
+    "spanishName": "Pantalla de fijación de blanco",
+    "creditsCost": 2,
+    "type": "upgrade"
+  },
+  {
+    "setNumber": "25",
+    "englishName": "Grand Strategy",
+    "spanishName": "Gran estrategia",
+    "creditsCost": 0,
+    "type": "event"
+  },
+  {
+    "setNumber": "26",
+    "englishName": "Power Unleashed",
+    "spanishName": "Poder desatado",
+    "creditsCost": 0,
+    "type": "event"
+  },
+  {
+    "setNumber": "27",
+    "englishName": "Tried and True",
+    "spanishName": "Agotado y probado",
+    "creditsCost": 0,
+    "type": "event"
+  },
+  {
+    "setNumber": "28",
+    "englishName": "Triple Threat",
+    "spanishName": "Triple amenaza",
+    "creditsCost": 0,
+    "type": "event"
+  }
+]

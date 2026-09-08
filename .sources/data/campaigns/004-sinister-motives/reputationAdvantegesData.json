@@ -1,0 +1,44 @@
+{
+  "reputationAdvantages": [
+    {
+      "level": 1,
+      "englishText": "Deal 3 “Campaign - S.H.I.E.L.D. Tech” upgrades at random to a player. That player may choose 1 to add to their deck for the rest of the campaign, record that card’s title in their “S.H.I.E.L.D. Tech” section of the campaign log, then return the others to the collection. Cards chosen this way do not count toward minimum or maximum deck size. Repeat this process for each player.",
+      "spanishText": "Reparte a un jugador 3 Mejoras aleatorias del conjunto “Campaña – Tecnología de S.H.I.E.L.D.”. Ese jugador puede añadir 1 de ellas a su mazo para el resto de la campaña (el nombre de la carta se anota en su sección “Tecnologías de S.H.I.E.L.D.” de la hoja de campaña), y luego devuelve el resto a la colección. Las cartas elegidas de este modo no se cuentan de cara al tamaño mínimo o máximo del mazo. Este procedimiento se repite con cada jugador."
+    },
+    {
+      "level": 5,
+      "englishText": "During step 13 of game setup, each player may take 1 additional mulligan.",
+      "spanishText": "Durante el paso 13 de la preparación de la partida, cada jugador puede renovar su mano una vez adicional."
+    },
+    {
+      "level": 9,
+      "englishText": "Each player chooses an aspect card in their collection from any aspect and adds the maximum number of copies of that card, by title, to their deck for the rest of the campaign. Record the title of that card in their “Aspect Advantage” section of the campaign log. Cards chosen this way do not count toward minimum or maximum deck size.",
+      "spanishText": "Cada jugador elige una carta de su colección perteneciente a un aspecto cualquiera y añade el máximo número de copias de esa carta (por nombre) a su mazo hasta el final de la campaña. El nombre de esa carta se anota en su sección “Aspecto de ventaja” de la hoja de campaña. Las cartas elegidas de este modo no se cuentan de cara al tamaño mínimo o máximo del mazo."
+    },
+    {
+      "level": 13,
+      "englishText": "Setup: Each player flips their “Campaign - S.H.I.E.L.D. Tech” upgrade to its Enhanced side.",
+      "spanishText": "Inicio: Cada jugador le da la vuelta a su Mejora de “Campaña – Tecnología de S.H.I.E.L.D.” para dejar boca arriba su cara de MEJORADO."
+    },
+    {
+      "level": 17,
+      "englishText": "Each player chooses one card from their deck, then records the title of that card in their “Planning Ahead” section of the campaign log.",
+      "spanishText": "Cada jugador elige una carta de su mazo y anota su nombre en su sección “Planificación preventiva” de la hoja de campaña."
+    },
+    {
+      "level": 17,
+      "englishText": "Setup: Each player searches their deck and discard pile for 1 copy of the card recorded in their “Planning Ahead” section of the campaign log, then adds that card to their hand. (Shuffle.)",
+      "spanishText": "Inicio: Cada jugador busca en su mazo y su pila de descartes 1 copia de la carta que anotó en su sección “Planificación preventiva” de la hoja de campaña, luego añade esa carta a su mano y baraja su mazo."
+    },
+    {
+      "level": 21,
+      "englishText": "Setup: Each player may search their collection for a Helicarrier support (Core Set 92) and put it into play under their control.",
+      "spanishText": "Inicio: Cada jugador puede buscar en su colección una carta de Apoyo Helitransporte (caja básica 92) y ponerla en juego bajo su control."
+    },
+    {
+      "level": 25,
+      "englishText": "Setup: Each player may search their collection for a Symbiote Suit upgrade (Sinister Motives 191) and put it into play under their control.",
+      "spanishText": "Inicio: Cada jugador puede buscar en su colección una carta de Mejora Traje simbionte (Motivos siniestros 191) y ponerla en juego bajo su control."
+    }
+  ]
+}

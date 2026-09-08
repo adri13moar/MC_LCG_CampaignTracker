@@ -1,0 +1,29 @@
+{
+  "missions": [
+    {
+      "englishName": "Liberate the Seattle Core",
+      "spanishName": "Liberar el Núcleo de Seattle",
+      "setNumber": "1"
+    },
+    {
+      "englishName": "Evacuate Survivors",
+      "spanishName": "Evacuar a los supervivientes",
+      "setNumber": "2"
+    },
+    {
+      "englishName": "Sabotage the Seawall",
+      "spanishName": "Sabotear la Muralla Marina",
+      "setNumber": "3"
+    },
+    {
+      "englishName": "Find Lost Mutants",
+      "spanishName": "Encontrar a los mutantes desaparecidos",
+      "setNumber": "4"
+    },
+    {
+      "englishName": "Protect the Professor",
+      "spanishName": "Proteger al Profesor",
+      "setNumber": "5"
+    }
+  ]
+}

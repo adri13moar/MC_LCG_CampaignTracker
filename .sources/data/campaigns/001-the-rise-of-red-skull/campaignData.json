@@ -1,0 +1,59 @@
+{
+  "campaignEnglishName": "The Rise of Red Skull",
+  "campaignSpanishName": "La Tiranía de Cráneo Rojo",
+  "scenarioId": "001",
+  "scenarioData": [
+    {
+      "scenarioNumber": 1,
+      "scenarioEnglishName": "Crossbones",
+      "scenarioSpanishName": "Calavera",
+      "requiredModularSets": [
+        "Experimental Weapons"
+      ],
+      "recommendedModularSets": [
+        "Hydra Assault",
+        "Weapon Master",
+        "Hydra Patrol"
+      ]
+    },
+    {
+      "scenarioNumber": 2,
+      "scenarioEnglishName": "Absorbing Man",
+      "scenarioSpanishName": "Hombre Absorbente",
+      "requiredModularSets": [],
+      "recommendedModularSets": [
+        "Hydra Patrol"
+      ]
+    },
+    {
+      "scenarioNumber": 3,
+      "scenarioEnglishName": "Taskmaster",
+      "scenarioSpanishName": "Supervisor",
+      "requiredModularSets": [
+        "Hydra Patrol"
+      ],
+      "recommendedModularSets": [
+        "Weapon Master"
+      ]
+    },
+    {
+      "scenarioNumber": 4,
+      "scenarioEnglishName": "Zola",
+      "scenarioSpanishName": "Zola",
+      "requiredModularSets": [],
+      "recommendedModularSets": [
+        "Under Attack"
+      ]
+    },
+    {
+      "scenarioNumber": 5,
+      "scenarioEnglishName": "Red Skull",
+      "scenarioSpanishName": "Cráneo Rojo",
+      "requiredModularSets": [],
+      "recommendedModularSets": [
+        "Hydra Assault",
+        "Hydra Patrol"
+      ]
+    }
+  ]
+}

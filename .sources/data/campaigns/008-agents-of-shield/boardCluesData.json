@@ -1,0 +1,56 @@
+[
+  {
+    "setNumber": 1,
+    "englishName": "Medical Records",
+    "spanishName": "Expedientes médicos",
+    "clue": "medio"
+  },
+  {
+    "setNumber": 2,
+    "englishName": "Wiretap",
+    "spanishName": "Teléfono pinchado",
+    "clue": "medio"
+  },
+  {
+    "setNumber": 3,
+    "englishName": "Security Scanner",
+    "spanishName": "Escaner de seguridad",
+    "clue": "medio"
+  },
+  {
+    "setNumber": 4,
+    "englishName": "Money",
+    "spanishName": "Dinero",
+    "clue": "motivo"
+  },
+  {
+    "setNumber": 5,
+    "englishName": "Blackmail",
+    "spanishName": "Chantaje",
+    "clue": "motivo"
+  },
+  {
+    "setNumber": 6,
+    "englishName": "Ideology",
+    "spanishName": "Ideología",
+    "clue": "motivo"
+  },
+  {
+    "setNumber": 7,
+    "englishName": "Security Clearance",
+    "spanishName": "Acreditación de seguridad",
+    "clue": "oportunidad"
+  },
+  {
+    "setNumber": 8,
+    "englishName": "Travel",
+    "spanishName": "Viaje",
+    "clue": "oportunidad"
+  },
+  {
+    "setNumber": 9,
+    "englishName": "Authority",
+    "spanishName": "Autoridad",
+    "clue": "oportunidad"
+  }
+]

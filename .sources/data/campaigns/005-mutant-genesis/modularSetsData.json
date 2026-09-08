@@ -1,0 +1,32 @@
+[
+  {
+    "modularSetId": 1,
+    "modularSetEnglishName": "Brotherhood",
+    "modularSetSpanishName": "Hermandad de mutantes"
+  },
+  {
+    "modularSetId": 2,
+    "modularSetEnglishName": "Mystique",
+    "modularSetSpanishName": "Mística"
+  },
+  {
+    "modularSetId": 3,
+    "modularSetEnglishName": "Sentinels",
+    "modularSetSpanishName": "Centinelas"
+  },
+  {
+    "modularSetId": 4,
+    "modularSetEnglishName": "Zero Tolerance",
+    "modularSetSpanishName": "Tolerancia Cero"
+  },
+  {
+    "modularSetId": 5,
+    "modularSetEnglishName": "Acolytes",
+    "modularSetSpanishName": "Acólitos"
+  },
+  {
+    "modularSetId": 6,
+    "modularSetEnglishName": "Future Past",
+    "modularSetSpanishName": "Futuro pasado"
+  }
+]

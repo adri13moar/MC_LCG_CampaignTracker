@@ -1,0 +1,55 @@
+{
+  "campaignEnglishName": "Mutant Genesis",
+  "campaignSpanishName": "Génesis Mutante",
+  "scenarioId": "005",
+  "scenarioData": [
+    {
+      "scenarioNumber": 1,
+      "scenarioEnglishName": "Sabretooth",
+      "scenarioSpanishName": "Dientes de Sable",
+      "requiredModularSets": [],
+      "recommendedModularSets": [
+        "Brotherhood",
+        "Mystique"
+      ]
+    },
+    {
+      "scenarioNumber": 2,
+      "scenarioEnglishName": "Project Wideawake",
+      "scenarioSpanishName": "Proyecto Despertar",
+      "requiredModularSets": [],
+      "recommendedModularSets": [
+        "Sentinels"
+      ]
+    },
+    {
+      "scenarioNumber": 3,
+      "scenarioEnglishName": "Master Mold",
+      "scenarioSpanishName": "Molde Maestro",
+      "requiredModularSets": [
+        "Sentinels"
+      ],
+      "recommendedModularSets": [
+        "Zero Tolerance"
+      ]
+    },
+    {
+      "scenarioNumber": 4,
+      "scenarioEnglishName": "Mansion Attack",
+      "scenarioSpanishName": "Ataque a la Mansión",
+      "requiredModularSets": [],
+      "recommendedModularSets": [
+        "Brotherhood"
+      ]
+    },
+    {
+      "scenarioNumber": 5,
+      "scenarioEnglishName": "Magneto",
+      "scenarioSpanishName": "Magneto",
+      "requiredModularSets": [],
+      "recommendedModularSets": [
+        "Acolytes"
+      ]
+    }
+  ]
+}

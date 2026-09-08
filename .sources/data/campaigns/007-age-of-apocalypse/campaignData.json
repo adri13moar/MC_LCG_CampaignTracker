@@ -1,0 +1,57 @@
+{
+  "campaignEnglishName": "Age of Apocalypse",
+  "campaignSpanishName": "La Era de Apocalipsis",
+  "scenarioId": "007",
+  "scenarioData": [
+    {
+      "scenarioNumber": 1,
+      "scenarioEnglishName": "Unus",
+      "scenarioSpanishName": "Unus",
+      "requiredModularSets": [
+        "Infinites",
+        "Dystopian Nightmare"
+      ],
+      "recommendedModularSets": []
+    },
+    {
+      "scenarioNumber": 2,
+      "scenarioEnglishName": "Four Horsemen",
+      "scenarioSpanishName": "Cuatro Jinetes",
+      "requiredModularSets": [
+        "Hounds",
+        "Dystopian Nightmare"
+      ],
+      "recommendedModularSets": []
+    },
+    {
+      "scenarioNumber": 3,
+      "scenarioEnglishName": "Dark Beast",
+      "scenarioSpanishName": "Bestia Oscura",
+      "requiredModularSets": [
+        "Clan Akkaba",
+        "Dystopian Nightmare"
+      ],
+      "recommendedModularSets": []
+    },
+    {
+      "scenarioNumber": 4,
+      "scenarioEnglishName": "Apocalypse",
+      "scenarioSpanishName": "Apocalipsis",
+      "requiredModularSets": [
+        "Clan Akkaba",
+        "Dystopian Nightmare"
+      ],
+      "recommendedModularSets": []
+    },
+    {
+      "scenarioNumber": 5,
+      "scenarioEnglishName": "En Sabah Nur",
+      "scenarioSpanishName": "En Sabah Nur",
+      "requiredModularSets": [
+        "Clan Akkaba",
+        "Dystopian Nightmare"
+      ],
+      "recommendedModularSets": []
+    }
+  ]
+}

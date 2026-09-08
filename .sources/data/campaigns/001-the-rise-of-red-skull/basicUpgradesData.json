@@ -1,0 +1,48 @@
+{
+  "basicUpgrades": [
+    {
+      "basic": {
+        "englishName": "Basic Defense Upgrade",
+        "spanishName": "Mejora básica de Defensa"
+      },
+      "upgraded": {
+        "englishName": "Improved Defense Upgrade",
+        "spanishName": "Mejora superior de Defensa"
+      },
+      "setNumber": "3"
+    },
+    {
+      "basic": {
+        "englishName": "Basic Recovery Upgrade",
+        "spanishName": "Mejora básica de Recuperación"
+      },
+      "upgraded": {
+        "englishName": "Improved Recovery Upgrade",
+        "spanishName": "Mejora superior de Recuperación"
+      },
+      "setNumber": "4"
+    },
+    {
+      "basic": {
+        "englishName": "Basic Thwart Upgrade",
+        "spanishName": "Mejora básica de Intervención"
+      },
+      "upgraded": {
+        "englishName": "Improved Thwart Upgrade",
+        "spanishName": "Mejora superior de Intervención"
+      },
+      "setNumber": "1"
+    },
+    {
+      "basic": {
+        "englishName": "Basic Attack Upgrade",
+        "spanishName": "Mejora básica de Ataque"
+      },
+      "upgraded": {
+        "englishName": "Improved Attack Upgrade",
+        "spanishName": "Mejora superior de Ataque"
+      },
+      "setNumber": "2"
+    }
+  ]
+}

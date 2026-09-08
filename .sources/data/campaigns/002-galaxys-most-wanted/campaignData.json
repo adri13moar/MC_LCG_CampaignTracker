@@ -1,0 +1,64 @@
+{
+  "campaignEnglishName": "The Galaxy's Most Wanted",
+  "campaignSpanishName": "Los Más Buscados de la Galaxia",
+  "scenarioId": "002",
+  "scenarioData": [
+    {
+      "scenarioNumber": 1,
+      "scenarioEnglishName": "Brotherhood of Badoon",
+      "scenarioSpanishName": "Hermandad de los Badoon",
+      "requiredModularSets": [
+        "Ship Command"
+      ],
+      "recommendedModularSets": [
+        "Badoon Headhunter"
+      ]
+    },
+    {
+      "scenarioNumber": 2,
+      "scenarioEnglishName": "Infiltrate the Museum",
+      "scenarioSpanishName": "Infiltrados en el museo",
+      "requiredModularSets": [
+        "Galactic Artifacts"
+      ],
+      "recommendedModularSets": [
+        "Menagerie Medley"
+      ]
+    },
+    {
+      "scenarioNumber": 3,
+      "scenarioEnglishName": "Escape the Museum",
+      "scenarioSpanishName": "Huida del museo",
+      "requiredModularSets": [
+        "Ship Command"
+      ],
+      "recommendedModularSets": [
+        "Galactic Artifacts"
+      ]
+    },
+    {
+      "scenarioNumber": 4,
+      "scenarioEnglishName": "Nebula",
+      "scenarioSpanishName": "Nébula",
+      "requiredModularSets": [
+        "Power Stone",
+        "Ship Command"
+      ],
+      "recommendedModularSets": [
+        "Space Pirates"
+      ]
+    },
+    {
+      "scenarioNumber": 5,
+      "scenarioEnglishName": "Ronan the Accuser",
+      "scenarioSpanishName": "Ronan el Acusador",
+      "requiredModularSets": [
+        "Power Stone",
+        "Ship Command"
+      ],
+      "recommendedModularSets": [
+        "Kree Militants"
+      ]
+    }
+  ]
+}

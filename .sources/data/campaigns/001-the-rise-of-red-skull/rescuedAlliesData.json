@@ -1,0 +1,24 @@
+{
+  "rescuedAllies": [
+    {
+      "englishName": "White Tiger",
+      "spanishName": "Tigre Blanco",
+      "setNumber": "1"
+    },
+    {
+      "englishName": "Elektra",
+      "spanishName": "Elektra",
+      "setNumber": "2"
+    },
+    {
+      "englishName": "Moon Knight",
+      "spanishName": "Caballero Luna",
+      "setNumber": "3"
+    },
+    {
+      "englishName": "Shang-Chi",
+      "spanishName": "Shang-Chi",
+      "setNumber": "4"
+    }
+  ]
+}

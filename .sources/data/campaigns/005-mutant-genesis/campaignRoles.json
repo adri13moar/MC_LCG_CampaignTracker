@@ -1,0 +1,54 @@
+[
+  {
+    "roleId": 1,
+    "roleEnglishName": "Brawler",
+    "roleSpanishName": "Luchador",
+    "aspects": ["Aggression", "Protection"],
+    "roleCards": [
+      { "cardNumber": 176, "cardEnglishName": "Coup de Grâce", "cardSpanishName": "Golpe de gracia" },
+      { "cardNumber": 177, "cardEnglishName": "Swagger", "cardSpanishName": "Chulería" },
+      { "cardNumber": 178, "cardEnglishName": "Brazen Defense", "cardSpanishName": "Defensa impetuosa" },
+      { "cardNumber": 179, "cardEnglishName": "Ferocious Attack", "cardSpanishName": "Agresión feroz" },
+      { "cardNumber": 180, "cardEnglishName": "War Cry", "cardSpanishName": "Grito de guerra" }
+    ]
+  },
+  {
+    "roleId": 2,
+    "roleEnglishName": "Commander",
+    "roleSpanishName": "Comandante",
+    "aspects": ["Aggression", "Leadership"],
+    "roleCards": [
+      { "cardNumber": 181, "cardEnglishName": "Coup de Grâce", "cardSpanishName": "Golpe de gracia" },
+      { "cardNumber": 182, "cardEnglishName": "Compassion", "cardSpanishName": "Compasión" },
+      { "cardNumber": 183, "cardEnglishName": "Group Assault", "cardSpanishName": "Atacar en grupo" },
+      { "cardNumber": 184, "cardEnglishName": "Shock and Awe", "cardSpanishName": "Despliegue abrumador" },
+      { "cardNumber": 185, "cardEnglishName": "Improvisation", "cardSpanishName": "Improvisación" }
+    ]
+  },
+  {
+    "roleId": 3,
+    "roleEnglishName": "Defender",
+    "roleSpanishName": "Defensor",
+    "aspects": ["Justice", "Protection"],
+    "roleCards": [
+      { "cardNumber": 186, "cardEnglishName": "Swagger", "cardSpanishName": "Chulería" },
+      { "cardNumber": 187, "cardEnglishName": "Surprise!", "cardSpanishName": "¡Sorpresa!" },
+      { "cardNumber": 188, "cardEnglishName": "Heroic Intervention", "cardSpanishName": "Intervención heroica" },
+      { "cardNumber": 189, "cardEnglishName": "Determined Defense", "cardSpanishName": "Defensa firme" },
+      { "cardNumber": 190, "cardEnglishName": "Bodyguard", "cardSpanishName": "Guardaespaldas" }
+    ]
+  },
+  {
+    "roleId": 4,
+    "roleEnglishName": "Peacekeeper",
+    "roleSpanishName": "Pacificador",
+    "aspects": ["Justice", "Leadership"],
+    "roleCards": [
+      { "cardNumber": 191, "cardEnglishName": "Surprise!", "cardSpanishName": "¡Sorpresa!" },
+      { "cardNumber": 192, "cardEnglishName": "Compassion", "cardSpanishName": "Compasión" },
+      { "cardNumber": 193, "cardEnglishName": "Rescue Operation", "cardSpanishName": "Operación de rescate" },
+      { "cardNumber": 194, "cardEnglishName": "Mentorship", "cardSpanishName": "Tutela" },
+      { "cardNumber": 195, "cardEnglishName": "Fortitude", "cardSpanishName": "Fortaleza" }
+    ]
+  }
+]

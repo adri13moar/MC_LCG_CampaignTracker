@@ -1,0 +1,58 @@
+{
+  "campaignEnglishName": "Fear No Evil",
+  "campaignSpanishName": "No temeré ningún mal",
+  "scenarioId": "009",
+  "mainSchemes": [
+    {
+      "schemeNumber": 205,
+      "schemeEnglishName": "Art Museum Heist",
+      "schemeSpanishName": "Robo al Museo de Arte"
+    },
+    {
+      "schemeNumber": 206,
+      "schemeEnglishName": "The Getaway",
+      "schemeSpanishName": "La huida"
+    },
+    {
+      "schemeNumber": 207,
+      "schemeEnglishName": "Protection Racket",
+      "schemeSpanishName": "Red de extorsión"
+    },
+    {
+      "schemeNumber": 208,
+      "schemeEnglishName": "The Raft Breakout",
+      "schemeSpanishName": "Fuga de La Balse"
+    },
+    {
+      "schemeNumber": 209,
+      "schemeEnglishName": "Stop the Presses!",
+      "schemeSpanishName": "¡Paren las rotativas!"
+    }
+  ],
+  "villains": [
+    {
+      "villainEnglishName": "Bullseye",
+      "villainSpanishName": "Bullseye"
+    },
+    {
+      "villainEnglishName": "Electro",
+      "villainSpanishName": "Electro"
+    },
+    {
+      "villainEnglishName": "Hammerhead",
+      "villainSpanishName": "Cabeza de Martillo"
+    },
+    {
+      "villainEnglishName": "Purple Man",
+      "villainSpanishName": "Hombre Púrpura"
+    },
+    {
+      "villainEnglishName": "Typhoid Mary / Bloody Mary",
+      "villainSpanishName": "María Tifoidea / Bloody Mary"
+    }
+  ],
+  "kingpin": {
+    "scenarioEnglishName": "Kingpin",
+    "scenarioSpanishName": "Kingpin"
+  }
+}

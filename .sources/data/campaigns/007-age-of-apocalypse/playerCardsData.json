@@ -1,0 +1,40 @@
+{
+  "playerCards": [
+    {
+      "englishName": "Mission Team",
+      "spanishName": "Equipo para la misión",
+      "type": "support",
+      "setNumber": "1"
+    },
+    {
+      "englishName": "Destiny",
+      "spanishName": "Destino",
+      "type": "ally",
+      "setNumber": "2"
+    },
+    {
+      "englishName": "Blink",
+      "spanishName": "Destello",
+      "type": "ally",
+      "setNumber": "3"
+    },
+    {
+      "englishName": "Morph",
+      "spanishName": "Morfo",
+      "type": "ally",
+      "setNumber": "4"
+    },
+    {
+      "englishName": "X-Man",
+      "spanishName": "Hombre-X",
+      "type": "ally",
+      "setNumber": "5"
+    },
+    {
+      "englishName": "Desperate Measures",
+      "spanishName": "Medidas desesperadas",
+      "type": "upgrade",
+      "setNumber": "6"
+    }
+  ]
+}

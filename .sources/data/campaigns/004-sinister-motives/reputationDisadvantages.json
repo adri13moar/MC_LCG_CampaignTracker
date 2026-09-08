@@ -1,0 +1,44 @@
+{
+  "reputationDisadvantages": [
+    {
+      "level": 1,
+      "englishText": "Choose one “Osborn Tech” attachment at random. Record its name in the “Osborn Tech” section of the campaign log.",
+      "spanishText": "Elige al azar una carta de Accesorio del conjunto “Tecnología de Osborn”. Anota su nombre en la sección “Tecnologías de Osborn” de la hoja de campaña."
+    },
+    {
+      "level": 1,
+      "englishText": "Setup: Shuffle each card recorded in the “Osborn Tech” section of the campaign log into the encounter deck.",
+      "spanishText": "Inicio: Coge todas las cartas anotadas en la sección “Tecnologías de Osborn” de la hoja de campaña, añádelas al mazo de Encuentros y barájalo."
+    },
+    {
+      "level": 5,
+      "englishText": "Setup: Place 1 threat on the main scheme.",
+      "spanishText": "Inicio: Coloca 1 de Amenaza sobre el Plan principal."
+    },
+    {
+      "level": 9,
+      "englishText": "Setup: In player order, each player must search the encounter deck and discard pile for a minion, then put that minion into play engaged with themself. (Shuffle.) For each player who did not put a minion into play this way, deal that player 1 facedown encounter card.",
+      "spanishText": "Inicio: Siguiendo el orden de jugadores, cada jugador debe buscar un Esbirro en el mazo y la pila de descartes de Encuentros, ponerlo en juego enfrentado a él y luego barajar el mazo. Cada jugador que no haya puesto en juego un Esbirro de este modo recibe 1 carta de Encuentro boca abajo."
+    },
+    {
+      "level": 13,
+      "englishText": "Choose one “Osborn Tech” attachment at random. Record its name in the “Osborn Tech” section of the campaign log.",
+      "spanishText": "Elige al azar una carta de Accesorio del conjunto “Tecnología de Osborn”. Anota su nombre en la sección “Tecnologías de Osborn” de la hoja de campaña."
+    },
+    {
+      "level": 17,
+      "englishText": "Setup: The first player must search the encounter deck and discard pile for a scenario-specific side scheme, then reveal it. Place 1 threat on that side scheme. (Shuffle.)",
+      "spanishText": "Inicio: El jugador inicial debe buscar un Plan secundario específico del escenario en el mazo y la pila de descartes de Encuentros, mostrarlo, colocar 1 de Amenaza sobre ese Plan secundario y luego barajar el mazo."
+    },
+    {
+      "level": 21,
+      "englishText": "Choose one “Osborn Tech” attachment at random. Record its name in the “Osborn Tech” section of the campaign log.",
+      "spanishText": "Elige al azar una carta de Accesorio del conjunto “Tecnología de Osborn”. Anota su nombre en la sección “Tecnologías de Osborn” de la hoja de campaña."
+    },
+    {
+      "level": 25,
+      "englishText": "Setup: Deal 1 facedown encounter card to each player.",
+      "spanishText": "Inicio: Reparte 1 carta de Encuentro boca abajo a cada jugador."
+    }
+  ]
+}
