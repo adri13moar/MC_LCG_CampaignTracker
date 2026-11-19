@@ -1,44 +1,47 @@
-# Spec NNN — <Nombre de la funcionalidad>
+# Spec NNN — <Feature Name>
 
-> Estructura en **5 fases** compartidas con `data-spec-generator`. Cada fase conserva
-> el contenido propio del dominio funcional (QUÉ / POR QUÉ). Los esquemas de datos,
-> mapeo UI y reglas de negocio de campañas van en `data-spec-generator`.
+> **Common** base template for the `functional-spec-generator` skill.
+> Specifies the **WHAT / WHY** of a feature (not data, which goes in
+> `data-spec-generator`, nor aesthetics, which goes in
+> `visual-spec-generator`). Derived templates (`campaign.md`, `menu.md`,
+> `options.md`, ...) extend this **5-phase** structure with content
+> specific to their feature type.
 
-## 1. Contexto
+## 1. Context
 
-<Qué problema resuelve y por qué merece la pena. Un párrafo.>
+<What problem does this solve and why is it worth building. One paragraph.>
 
-## 2. Necesidades
+## 2. Needs
 
-### Usuarios / actores
-<Quién lo usa.>
+### Users / Actors
+<Who uses this.>
 
-### Historias de usuario
-- H1: Como <rol> quiero <acción> para <beneficio>.
+### User Stories
+- H1: As a <role> I want to <action> so that <benefit>.
 
-## 3. Requisitos
+## 3. Requirements
 
-### Requisitos funcionales (criterios de aceptación en EARS)
-- RF-1: CUANDO <evento>, EL SISTEMA <respuesta> (salida/resultado esperado).
-- RF-2: SI <condición no deseada>, ENTONCES EL SISTEMA <respuesta>.
-- RF-3: MIENTRAS <estado>, EL SISTEMA <respuesta>.
-- RF-4: EL SISTEMA <comportamiento permanente>.
+### Functional Requirements (acceptance criteria in EARS)
+- FR-1: WHEN <trigger>, THE SYSTEM SHALL <response> (expected outcome).
+- FR-2: IF <undesired condition>, THEN THE SYSTEM SHALL <response>.
+- FR-3: WHILE <state>, THE SYSTEM SHALL <response>.
+- FR-4: THE SYSTEM SHALL <permanent behavior>.
 
-## 4. Reglas y límites
+## 4. Rules and Constraints
 
-### Requisitos no funcionales
-<Solo los que apliquen: rendimiento, seguridad, plataformas, idioma...>
+### Non-Functional Requirements
+<Only those that apply: performance, security, platforms, language...>
 
-### Casos límite
-<Vacíos, duplicados, datos corruptos, límites, concurrencia...>
+### Edge Cases
+<Empty, duplicate, corrupted data, limits, concurrency...>
 
-### Fuera de alcance
-<Lo que explícitamente NO se hace en esta iteración.>
+### Out of Scope
+<What is explicitly NOT done in this iteration.>
 
-## 5. Cierre
+## 5. Closure
 
-### Criterios de finalización
-<Ej.: todos los RF con test en verde + demo manual del flujo principal.>
+### Completion Criteria
+<E.g.: all FRs with green tests + manual demo of the main flow.>
 
-### Dudas abiertas
-- [NECESITA ACLARACIÓN] <duda>
+### Open Questions
+- [NEEDS CLARIFICATION] <question>

@@ -1,152 +1,92 @@
-# NEXT Evolution Campaign Specification
+# NEXT Evolution — Campaign Functional Specification
 
-> Estructura en **5 fases** compartidas con `spec-generator`. Esta spec es de
-> **datos** de una campaña (esquema + mapeo UI + reglas de negocio); extiende
-> `common_campaign_schema.md`. Las specs de funcionalidad van en `spec-generator`.
+> **Derived** template from `templates/common.md` (`functional-spec-generator`
+> skill) for **campaign-centered** features. Functional acceptance criteria
+> (EARS) for marauder selection, side scheme trackers, and morlock mechanics
+> of the NEXT Evolution campaign. The data model, UI mapping, and business
+> rules go in `data_spec.md` (this directory); aesthetics go in `visual_spec.md`.
 
-## 1. Contexto
+## 1. Context
 
-This document defines the specific data model, UI field mappings, and business rules for "NEXT Evolution" campaign in Marvel Champions. It extends the core campaign structure defined in `common_campaign_schema.md`.
+This document defines the **functional requirements** of "NEXT Evolution" campaign tracking experience: how the system manages the defeat of 3 marauders in Scenario 1 with a unique-selection constraint, the marauder randomizer for Scenario 2, saved Morlocks tracking, Hope Summers remaining HP, and the fixed tuple of 6 player side scheme trackers. The campaign has 5 scenarios played in order. The data persisted to support this behaviour is defined in `data_spec.md`.
 
-All technical keys, code variables, and schema types are defined in **English**, while end-user UI labels, instructions, and localizations are provided in **Spanish (Spain)**.
+## 2. Needs
 
-## 2. Necesidades
+### Users / Actors
 
-### Actores
+Players (1 to 4), the group playing the Campaign Run, and the system that enforces campaign rules. Player configuration (including HP tracking, required only in Expert campaign difficulty) is inherited from `specs/campaigns/data_spec.md`.
 
-Players (1 to 4), inheriting player configuration (including HP tracking, required only in Expert campaign difficulty) from `common_campaign_schema.md`.
+### User Stories
 
-## 3. Requisitos
+- H1: As a player I want to record scenario results to advance the campaign.
+- H2: As a player I want to select 3 defeated marauders so that the campaign log tracks Scenario 1 outcomes.
+- H3: As a player I want to use a randomizer to select the Scenario 2 marauder so that the campaign follows the randomization rules.
+- H4: As a player I want to track side scheme progress so that campaign milestones are recorded.
 
-### Entity Schema Definition
+## 3. Requirements
 
-```typescript
-// Imports common definitions from base campaign schema
-import { CommonCampaignState, CommonPlayerData } from './common_campaign_schema';
+### Functional Requirements (acceptance criteria in EARS)
 
-export type Marauder =
-  | "ARCLIGHT"    // Arco Voltaico
-  | "BLOCKBUSTER" // Demoledor
-  | "CHIMERA"     // Quimera
-  | "GREY_CROW"   // Cuervo Gris
-  | "HARPOON"     // Arpón
-  | "RIPTIDE"     // Marea
-  | "VERTIGO";    // Vértigo
+#### Campaign Run Creation
 
-export type CampaignPlayerSideSchemeKey =
-  | "GATHER_THE_TEAM"         // Reunir al equipo
-  | "ESTABLISH_SAFE_HAVEN"    // Establecer un refugio seguro
-  | "GEAR_UP"                 // Pertrecharse
-  | "MISSION_PREP"            // Preparativos para la misión
-  | "PRACTICE_MANEUVERS"      // Practicar maniobras
-  | "PREPARE_DEFENSES";       // Preparar las defensas
+- FR-1: WHEN a new NEXT Evolution campaign run is created, THEN THE SYSTEM SHALL initialize `scenario1` as `CURRENT` and all other scenarios as `PENDING`.
+- FR-2: WHEN a `CURRENT` scenario is marked `SUCCESSFUL`, THEN THE SYSTEM SHALL advance the next scenario to `CURRENT`.
+- FR-3: WHEN the last scenario becomes `SUCCESSFUL`, THEN THE SYSTEM SHALL transition campaign `status` to `COMPLETED` and set `endDate` to the current date.
 
-export interface PlayerSideSchemeProgress {
-  schemeKey: CampaignPlayerSideSchemeKey;
-  schemeNameEs: string;
-  encounterCardEs: string;
-  environmentCardEs: string;
-  chosenScenario?: number;  // Selected scenario number (1 to 5)
-  isAchieved: boolean;      // ¿Conseguida?
-}
+#### Campaign-Specific Requirements
 
-export interface NextEvolutionCampaignState extends CommonCampaignState {
-  campaignName: "NEXT Evolution";
-  players: CommonPlayerData[];
+- FR-4: WHEN a new NEXT Evolution campaign run is created, THEN THE SYSTEM SHALL initialize `defeatedMarauders` as empty and block marking Scenario 1 as `SUCCESSFUL` until exactly 3 unique Marauder selections are present.
+- FR-5: WHEN a Marauder is selected in one dropdown, THEN THE SYSTEM SHALL remove it from available choices in the remaining dropdowns (unique selection enforcement).
+- FR-6: WHEN all 3 Marauder slots are filled with unique values, THEN THE SYSTEM SHALL enable the "mark as SUCCESSFUL" button for Scenario 1.
+- FR-7: WHEN the randomizer button is pressed for Scenario 2, THEN THE SYSTEM SHALL select one Marauder at random from the pool of Marauders NOT in `defeatedMarauders` and store it in `marauderScenario2`. The button can only be used once per playthrough attempt (it auto-re-enables only if Scenario 1 or 2 reverts, resetting `marauderScenario2` to `null`; on retry the draw is performed anew, the previous draw is not preserved).
+- FR-8: WHEN a player side scheme is assigned to a scenario and the scenario is marked SUCCESSFUL, THEN THE SYSTEM SHALL persist `chosenScenario` and allow `isAchieved` to be toggled.
+- FR-9: WHEN a player side scheme is assigned to a scenario and the scenario is fully reverted to `PENDING` (from `SUCCESSFUL` or `CURRENT`), THEN THE SYSTEM SHALL set `isLocked=true` for all unachieved schemes (`isAchieved: false`) assigned to that scenario. Locked schemes preserve `chosenScenario` and cannot be reassigned. On a `SUCCESSFUL` → `CURRENT` reversion (editing unlock), NO locks are applied (BR-5).
+- FR-10: WHEN a locked side scheme is displayed, THEN THE SYSTEM SHALL show `chosenScenario` and `isAchieved` as read-only (frozen state).
+- FR-11: WHEN Hope Summers damage is recorded after Scenario 3 or 4, THEN THE SYSTEM SHALL persist the damage value (0-3) and default to 0 on creation or reversion.
+- FR-12: WHEN the number of saved Morlocks for Scenario 1 is entered, THEN THE SYSTEM SHALL validate it is in the range 1–4 and block marking Scenario 1 `SUCCESSFUL` while the field is empty (`null`). 0 is not a selectable value: WHEN the players lose (0 Morlocks saved), the scenario is recorded as `FAILED` via the scenario status control (retryable per the common spec) and `savedMorlocks` is not set (`null`). The field is not editable once the scenario is `SUCCESSFUL` (or the campaign is terminal).
+- FR-13: WHEN playing on Expert difficulty and Scenario 5 (Stryfe) is defeated by the villains, THEN THE SYSTEM SHALL transition campaign status to `LOST`.
+- FR-14: WHEN a backup is imported, THEN THE SYSTEM SHALL validate that `defeatedMarauders` contains exactly 3 unique values, that `marauderScenario2` is not in `defeatedMarauders`, that `savedMorlocks` is `null` or in 1–4, that each side scheme's `chosenScenario` is `null` or in 1–5, that `isAchieved` implies an assigned `chosenScenario`, and that Hope Summers damage values are in 0–3.
 
-  // Global Counters & Trackers
-  defeatedMarauders: (Marauder | null)[]; // Array of 3 Marauders (unique dynamic dropdowns)
-  savedMorlocks: number;                  // Dropdown (1 to 4)
-  hopeSummersDamageScenario3: number;     // Dropdown (0 to 2)
-  hopeSummersDamageScenario4: number;     // Dropdown (0 to 2)
+## 4. Rules and Constraints
 
-  // Campaign Player Side Schemes Table
-  playerSideSchemes: PlayerSideSchemeProgress[];
-}
-```
+### Non-Functional Requirements
 
-### Field Specifications & User Interface (UI) Mapping
+- The system must work offline (no backend calls for core features).
+- All user-facing messages must be in Spanish (Spain).
 
-#### Global Counters (Contadores Globales)
+### Edge Cases
 
-**Merodeadores derrotados (3 slots):**
+- **Side scheme lock on full revert:** When a scenario is fully reverted to `PENDING` (from `SUCCESSFUL` or `CURRENT`) and a side scheme assigned to it has `isAchieved: false`, the scheme is locked (`isLocked: true`). The user cannot change `chosenScenario` or `isAchieved` for locked schemes. On retry, the same locked scheme must be reused. Other (unlocked) schemes may still be assigned to that same reverted scenario — each side scheme row gates independently. A `SUCCESSFUL` → `CURRENT` reversion does NOT lock schemes (BR-5).
+- **Side scheme on full revert:** When a scenario is fully reverted to `PENDING` (from `SUCCESSFUL` or `CURRENT`) and a side scheme has `isAchieved: true`, the scheme is NOT locked — it resets to `chosenScenario: null` and `isAchieved: false` (can be reassigned).
+- **Marauder revert:** When Scenario 1 reverts, `defeatedMarauders` is NOT cleared automatically. A manual reset button is available. `marauderScenario2` reverts to `null`.
+- **Randomizer idempotency:** The randomizer button can only be used once per playthrough attempt. If Scenario 1 or 2 reverts, `marauderScenario2` resets to `null` and the button auto-re-enables; the retry draws anew (the previous draw is not preserved).
+- **Hope Summers damage representation:** Damage = 3 − remaining HP. 0 damage = full HP (3 remaining). 3 damage = 0 remaining HP. Default at creation = 0.
+- **Morlocks saved range:** The dropdown offers values 1–4 only; 0 is not a selectable value. A lost Scenario 1 (0 Morlocks saved) is recorded as `FAILED` via the scenario status control (retryable per the common spec — not a campaign `LOST`); `savedMorlocks` stays `null`.
+- **Expert Scenario 5 defeat:** Failing Scenario 5 on Expert difficulty (players lose the objective) overrides normal completion and transitions to `LOST`.
+- **Import validation:** In addition to FR-14's Marauder checks, importing rejects `savedMorlocks` outside `null`/1–4, `chosenScenario` outside `null`/1–5, `isAchieved: true` without an assigned `chosenScenario`, and Hope Summers damage outside 0–3.
 
-| Technical Key | Type | Description | UI Label (ES) | UI Component |
-|---|---|---|---|---|
-| `defeatedMarauders` | Array\<Enum\> (Length: 3) | Marauders defeated in the campaign (3 slots). | Merodeadores derrotados (1, 2, 3) | 3 Dynamic Dropdowns |
+### Out of Scope
 
-**Option Display Labels (ES):**
+- Player side schemes are trackers only; achieving them does not grant modeled benefits.
+- No rules link `savedMorlocks` with other campaign markers.
+- Visual styling and aesthetics (defined in `visual_spec.md`).
 
-- `ARCLIGHT` → Arco Voltaico
-- `BLOCKBUSTER` → Demoledor
-- `CHIMERA` → Quimera
-- `GREY_CROW` → Cuervo Gris
-- `HARPOON` → Arpón
-- `RIPTIDE` → Marea
-- `VERTIGO` → Vértigo
+## 5. Closure
 
-**Dynamic Rule:** Selecting a Marauder in one dropdown removes it from available choices in the other two.
+### Completion Criteria
 
-**Morlocks a salvo:**
+- All FRs have passing unit tests.
+- Each BR in `data_spec.md` has at least one testable condition verified.
+- Marauder unique selection rejects duplicates (FR-5).
+- Save is blocked until 3 unique Marauders are selected (FR-6).
+- Randomizer can only be used once; re-randomize is blocked (FR-7).
+- Side scheme lock behavior: unachieved schemes lock on revert, achieved schemes reset (FR-9).
+- Locked schemes display as read-only (FR-10).
+- Hope Summers damage defaults to 0 on creation and reversion (FR-11).
+- Morlocks saved validation rejects values outside 1-4 (FR-12). 0 is not selectable; a lost Scenario 1 (0 Morlocks) is recorded as `FAILED` via the scenario status control.
+- Expert Scenario 5 defeat transitions to `LOST` (FR-13).
+- Import validation rejects invalid Marauder combinations (FR-14).
 
-| Technical Key | Type | Description | UI Label (ES) | UI Component |
-|---|---|---|---|---|
-| `savedMorlocks` | Integer (1-4) | Number of Morlocks saved. | Morlocks a salvo | Dropdown (Values: 1, 2, 3, 4) |
+### Open Questions
 
-**Daño de Hope Summers:**
-
-| Technical Key | Type | Description | UI Label (ES) | UI Component |
-|---|---|---|---|---|
-| `hopeSummersDamageScenario3` | Integer (0-2) | Damage taken by Hope Summers in Scenario 3. | Daño de Hope Summers (Escenario 3) | Dropdown (Values: 0, 1, 2) |
-| `hopeSummersDamageScenario4` | Integer (0-2) | Damage taken by Hope Summers in Scenario 4. | Daño de Hope Summers (Escenario 4) | Dropdown (Values: 0, 1, 2) |
-
-#### Campaign Player Side Schemes Table (Planes secundarios de jugador de la campaña)
-
-Structured table mapping the 6 predefined player side schemes.
-
-| Technical Key | Type | Description | UI Label (ES) | UI Component |
-|---|---|---|---|---|
-| `playerSideSchemes[i].chosenScenario` | Integer (1-5) | Scenario number in which the scheme was attempted. | Escenario elegido | Dropdown (Values: 1, 2, 3, 4, 5) |
-| `playerSideSchemes[i].isAchieved` | Boolean | Whether the player side scheme was achieved. | ¿Conseguida? | Checkbox |
-
-**Static row data (Plan secundario · Carta de Encuentro · Entorno):**
-
-| Fila | Plan secundario de jugador | Carta de Encuentro | Entorno |
-|---|---|---|---|
-| 1 | Reunir al equipo | Malicia | Equipo reunido |
-| 2 | Establecer un refugio seguro | Desvanecedor | Refugio seguro establecido |
-| 3 | Pertrecharse | Sobrecargado | Pertrechados |
-| 4 | Preparativos para la misión | Disruptor | Preparados para la misión |
-| 5 | Practicar maniobras | Lady Mente Maestra | Maniobras practicadas |
-| 6 | Preparar las defensas | Bajo presión | Defensas preparadas |
-
-## 4. Reglas y límites
-
-### Business Logic & Campaign Rules
-
-#### Marauder Selection Uniqueness
-
-Across the 3 "Merodeadores derrotados" dropdown slots, each selected Marauder must be unique. When a Marauder is assigned to one slot, hide/disable it in the remaining slots.
-
-#### Side Scheme Trackers
-
-Each of the 6 side scheme rows independently tracks the scenario number in which it was attempted (1 to 5) and its boolean completion state (`isAchieved`).
-
-#### Scenario 2 Marauder Randomizer
-
-A randomizer tool for Scenario 2 selects remaining Marauders to include. Its pool contains all Marauders **except** those already recorded in `defeatedMarauders` (i.e. those used/recorded in Scenario 1). Selecting a Marauder removes it from the randomizer pool.
-
-### Fuera de alcance
-
-- Los planes secundarios de jugador son **solo trackers**; cumplirlos no otorga beneficios/efectos modelados.
-- No existen reglas que vinculen `savedMorlocks` con otros marcadores de la campaña.
-
-## 5. Cierre
-
-### Criterios de finalización
-
-Cada campo del esquema tiene su mapeo UI (Technical Key → componente). El contenido de negocio es fiel a lo ya validado de la hoja. El esquema extiende `common_campaign_schema` sin duplicar campos comunes (p. ej. `currentHp`).
-
-### Dudas abiertas
-
-- Ninguna duda conocida.
+- None.

@@ -1,178 +1,155 @@
-# Sinister Motives Campaign Specification
+# Sinister Motives — Campaign Functional Specification
 
-> Estructura en **5 fases** compartidas con `spec-generator`. Esta spec es de
-> **datos** de una campaña (esquema + mapeo UI + reglas de negocio); extiende
-> `common_campaign_schema.md`. Las specs de funcionalidad van en `spec-generator`.
+> **Derived** template from `templates/common.md` (`functional-spec-generator`
+> skill) for **campaign-centered** features. Functional acceptance criteria
+> (EARS) for the reputation track, community service cards, "Last Ones
+> Standing" villain inheritance, Waking Nightmare threat inheritance,
+> and Osborn Tech mechanics of the Sinister Motives campaign. The data model,
+> UI mapping, and business rules go in `data_spec.md` (this directory);
+> aesthetics go in `visual_spec.md`.
 
-## 1. Contexto
+## 1. Context
 
-This document defines the specific data model, UI field mappings, dynamic reputation track logic, and business rules for "Sinister Motives" campaign in Marvel Champions. It extends the core campaign structure defined in `common_campaign_schema.md`.
+This document defines the **functional requirements** of "Sinister Motives" campaign tracking experience: how the system manages the reactive reputation track (1-25 scale), community service card selection for scenarios 1-4, villain inheritance ("Last Ones Standing") from scenario 4 to 5, Osborn Tech random handicap unlocks, and Waking Nightmare threat inheritance from scenario 3 to 4. The campaign has 5 scenarios played in order, including Mysterio (Scenario 3), Sinister Six (Scenario 4), and Venom Goblin (Scenario 5). The data persisted to support this behaviour is defined in `data_spec.md`.
 
-All technical keys, code variables, and schema types are defined in **English**, while end-user UI labels, instructions, and localizations are provided in **Spanish (Spain)**.
+## 2. Needs
 
-## 2. Necesidades
+### Users / Actors
 
-### Actores
+Players (1 to 4), the group playing the Campaign Run, and the system that enforces campaign rules. Player configuration (including HP tracking, required only in Expert campaign difficulty) is inherited from `specs/campaigns/data_spec.md`.
 
-Players (1 to 4), inheriting player configuration (including HP tracking, required only in Expert campaign difficulty) from `common_campaign_schema.md`.
+### User Stories
 
-## 3. Requisitos
+- H1: As a player I want to record scenario results to advance the campaign.
+- H2: As a player I want to see my reputation track update automatically so that I can track campaign progress.
+- H3: As a player I want to select community service cards for each scenario so that the campaign log is accurate.
+- H4: As a player I want to record Osborn Tech random handicaps based on reputation milestones.
+- H5: As a player I want to be notified when I cross a reputation threshold so that I know new options are available.
+- H6: As a player I want the reputation calculator to lock after completing a scenario so that my results are preserved.
+- H7: As a player I want to record the villains in play at Scenario 4 victory so that the Scenario 5 setup adds the matching Sinister Assault minions.
+- H8: As a player I want the threat on "Light at the End" (Scenario 4) to reflect the total Illusion cards recorded in "Waking Nightmare" (Scenario 3 victory).
 
-### Entity Schema Definition
+## 3. Requirements
 
-```typescript
-// Imports common definitions from base campaign schema
-import { CommonCampaignState, CommonPlayerData } from './common_campaign_schema';
+### Functional Requirements (acceptance criteria in EARS)
 
-export type ShieldTechCard = string; // Selectable card ID from S.H.I.E.L.D. Tech expansion dataset
+#### Campaign Run Creation
 
-export interface ShieldTechItem {
-  cardId: ShieldTechCard;
-  isUpgraded: boolean; // Toggled to true when reaching Reputation milestone 15
-}
+- FR-1: WHEN a new Sinister Motives campaign run is created, THEN THE SYSTEM SHALL initialize `scenario1` as `CURRENT` and all other scenarios as `PENDING`.
+- FR-2: WHEN a `CURRENT` scenario is marked `SUCCESSFUL`, THEN THE SYSTEM SHALL advance the next scenario to `CURRENT`.
+- FR-3: WHEN the last scenario becomes `SUCCESSFUL`, THEN THE SYSTEM SHALL transition campaign `status` to `COMPLETED` and set `endDate` to the current date.
+- FR-3b: WHEN `campaignDifficulty` is `EXPERT` and scenario 5 (Venom Goblin) is defeated by the villains (players fail the objective — the scenario reaches `FAILED`), THEN THE SYSTEM SHALL transition campaign `status` to `LOST` and set `endDate` to the current date. In `NORMAL` difficulty a scenario 5 `FAILED` is retryable per the common spec.
 
-export type OsbornTechCard =
-  | "ARM_CANNON"        // Cañón de antebrazo
-  | "IONIC_BOOTS"       // Botas iónicas
-  | "KINETIC_ARMOR"     // Blindaje cinético
-  | "NEOCARBON_SCALES"  // Malla de necarbono
-  | "SPIKED_GAUNTLET"   // Guantelete con pinchos
-  | "TRACKING_DISPLAY"; // Visor de localización
+#### Reputation Track
 
-export interface SinisterMotivesPlayerData extends CommonPlayerData {
-  shieldTech?: ShieldTechItem;
-  advantageAspectCard?: string;       // Free text string (Aspecto de ventaja)
-  preventativePlanningCard?: string;  // Free text string (Planificación preventiva)
-}
+- FR-4: THE SYSTEM SHALL compute `reputationTrackValue` as the sum of all `SUCCESSFUL` scenarios' calculator totals (victory points + condition checkboxes). Only `SUCCESSFUL` scenarios contribute to the track; `FAILED`, `CURRENT`, and `PENDING` scenarios do not contribute. Milestone unlocks are capped at 25 (excess is lost for unlock purposes), but the track value display shows the actual sum (may exceed 25).
+- FR-5: WHEN the `reputationTrackValue` crosses a milestone threshold (Advantage levels 1, 5, 9, 13, 17, 21, 25; Handicap levels 1, 5, 9, 13, 17, 21, 25), THEN THE SYSTEM SHALL display a notification and open a pop-up detailing the unlock or penalty applied. Levels 5 and 25 on both sides are informational setup effects (no persisted field).
+- FR-6: THE SYSTEM SHALL allow the reputation track value to exceed 25 in the calculator, but all milestone unlocks end at reputation level 25 (excess is lost for unlock purposes).
+- FR-7: WHEN the `reputationTrackValue` drops below a previously crossed threshold, THEN THE SYSTEM SHALL reverse the corresponding milestone unlock and display a warning about game-state side effects (e.g., cards already added to decks).
 
-export interface ScenarioEndReputationCalculator {
-  scenarioNumber: number;          // Scenarios 1 to 4
-  victoryPoints: number;           // Integer >= 0 (+X)
-  noMinionsInPlay: boolean;        // (+1) No hay Esbirros en juego
-  noSideSchemesInPlay: boolean;    // (+1) No hay Planes secundarios en juego
-  noMainSchemeThreat: boolean;     // (+1) No hay Amenaza sobre el Plan principal
-  under18AccelerationTokens: boolean; // (+1) Hay menos de 18 fichas de Aceleración en juego
-  noHeroDefeated: boolean;         // (+1) Ningún Superhéroe ha sido derrotado
-}
+#### Reputation Calculator
 
-export interface SinisterMotivesCampaignState extends CommonCampaignState {
-  campaignName: "Sinister Motives";
-  players: SinisterMotivesPlayerData[];
+- FR-8: THE SYSTEM SHALL allow reputation calculator fields (victory points, condition checkboxes) to be edited only while the scenario status is `CURRENT`.
+- FR-9: WHEN a scenario transitions from `CURRENT` to `SUCCESSFUL`, THEN THE SYSTEM SHALL lock all calculator fields and compute the scenario's contribution to the reputation track.
+- FR-10: WHEN a scenario transitions from `SUCCESSFUL` back to `CURRENT`, THEN THE SYSTEM SHALL unlock calculator fields for editing. The reputation track is NOT recalculated at this point — it is recalculated only when the scenario becomes `SUCCESSFUL` again (FR-9). Per common spec reversion rules, campaign-specific data fields are NOT reset on SUCCESSFUL→CURRENT; they are simply unlocked for editing.
+- FR-11: IF a scenario is `FAILED`, THEN THE SYSTEM SHALL exclude its calculator data from the reputation track computation.
 
-  // Reputation Mechanics
-  reputationTrackValue: number; // Integer between 0 and 25
-  osbornTechAdded: OsbornTechCard[]; // Selected Osborn Tech cards (unlocked at milestones 5, 15, 20, etc.)
-  scenarioReputationCalculators: ScenarioEndReputationCalculator[]; // Array for scenarios 1-4
+#### Community Service Cards
 
-  // Scenario Victories & Milestones
-  communityServiceVictories: boolean[]; // Array of 4 booleans for Scenarios 1 to 4 (Servicios comunitarios)
-  isLivingNightmareWon: boolean;        // Scenario 3 (Mysterio) victory
-  isLastStandsWon: boolean;             // Scenario 4 (Sinister Six) victory
-  isFinalReputationWon: boolean;        // Scenario 5 (Venom Goblin) victory
-}
-```
+- FR-12: THE SYSTEM SHALL allow community service card selection for scenarios 1-4 while the scenario status is `CURRENT`.
+- FR-13: WHEN a community service card is selected for a scenario, THEN THE SYSTEM SHALL exclude that card from the available pool for all other scenarios (1-4).
+- FR-14: THE SYSTEM SHALL provide a "Aleatorio" button that randomly selects one card from the computed available list. The button is always visible, even when only one card is available.
+- FR-15: WHEN a community service card is changed to `undefined` after being set, THEN THE SYSTEM SHALL return the card to the available pool.
+- FR-16: THE SYSTEM SHALL lock community service card fields when the scenario status is `SUCCESSFUL`, `PENDING`, or `FAILED`.
 
-### Field Specifications & User Interface (UI) Mapping
+#### Last Ones Standing (Villain Inheritance)
 
-#### Player Data Extensions (Tabla de Jugadores)
+- FR-17: THE SYSTEM SHALL allow selection of the villains in play for scenario 4 only while the scenario status is `CURRENT`. The available options are the 6 villains from `sinisterAssaultData.json`.
+- FR-18: WHEN scenario 4 transitions from `CURRENT` to `SUCCESSFUL`, THEN THE SYSTEM SHALL lock the `lastOnesStanding` field. The recorded villain names are inherited to scenario 5 via direct reference.
+- FR-19: THE SYSTEM SHALL enforce a maximum of 6 unique villains with no duplicates. Scenario 5 setup searches the Sinister Assault modular set for minions matching the recorded names (informational display only).
 
-The player-specific assets are presented as a grid/table where rows represent the asset types and columns represent each active Hero (labeled by active Hero names):
+#### Osborn Tech Management
 
-| Technical Key | Type | Description | UI Label (ES) | UI Component |
-|---|---|---|---|---|
-| `shieldTech.cardId` + `shieldTech.isUpgraded` | Object | Selected S.H.I.E.L.D. Tech card and its upgraded state. | Tecnologías de S.H.I.E.L.D. | Dropdown (S.H.I.E.L.D. Tech Cards) + Checkbox/Toggle ("MEJORADO" / "Upgraded") |
-| `advantageAspectCard` | String | Free text entry for the Advantage aspect card. | Aspecto de ventaja | Free Text Input |
-| `preventativePlanningCard` | String | Free text entry for the Preventative Planning card. | Planificación preventiva | Free Text Input |
+- FR-20: THE SYSTEM SHALL allow players to record an Osborn Tech attachment when the `reputationTrackValue` reaches a handicap threshold (levels 1, 13, or 21). The attachment is chosen AT RANDOM from `osbornTechData.json` via an "Aleatorio" button.
+- FR-21: THE SYSTEM SHALL enforce a maximum of 3 unique Osborn Tech attachments with no duplicates.
+- FR-22: WHEN the `reputationTrackValue` drops below an Osborn Tech threshold, THEN THE SYSTEM SHALL remove the highest-level Osborn Tech attachment first (level 21 before 13 before 1). If multiple attachments must be removed simultaneously, they are removed in descending level order. Reversions below level 1 remove all.
 
-#### Interactive Reputation Track Widget (Medidor de Reputación)
+#### S.H.I.E.L.D. Tech Lifecycle
 
-A visual linear scale representing scores from 0 to 25 faithful to the physical campaign log:
+- FR-23: THE SYSTEM SHALL allow players to select a S.H.I.E.L.D. Tech card when the `reputationTrackValue` reaches level 1. The card is optional until added.
+- FR-24: WHEN the `reputationTrackValue` drops below level 1, THEN THE SYSTEM SHALL remove the entire `shieldTech` field (set to `undefined`) for all players.
+- FR-25: WHEN the `reputationTrackValue` reaches level 13, THEN THE SYSTEM SHALL automatically set `shieldTech.isUpgraded` to `true` for all players that have a S.H.I.E.L.D. Tech card.
+- FR-26: WHEN the `reputationTrackValue` drops below level 13, THEN THE SYSTEM SHALL revert `shieldTech.isUpgraded` to `false` for all players.
 
-| Technical Key | Type | Description | UI Label (ES) | UI Component |
-|---|---|---|---|---|
-| `reputationTrackValue` | Integer (0-25) | Clicking on any slot (0-25) updates `reputationTrackValue` and visually highlights/activates all unlocked Advantage thresholds (left side) and Penalty thresholds (right side) up to that current level. | Reputación | Interactive 26-slot track widget |
+#### Milestone Reversion Warnings
 
-#### Osborn Tech Management (Tecnologías de Osborn)
+- FR-27: WHEN a milestone is reversed due to reputation drop, THEN THE SYSTEM SHALL display a warning listing the game-state side effects that require manual cleanup (e.g., removing card copies from decks).
+- FR-28: THE SYSTEM SHALL clear `advantageAspectCard` and `planningAheadCard` fields when their corresponding milestones are reversed.
 
-| Technical Key | Type | Description | UI Label (ES) | UI Component |
-|---|---|---|---|---|
-| `osbornTechAdded` | Array\<Enum\> | Osborn Tech cards selected/unlocked in the campaign. | Tecnologías de Osborn | Multi-select dropdown / Dynamic list |
+#### Campaign Reversion
 
-**Option Display Labels (ES):**
+- FR-29: WHEN the campaign status reverts from `COMPLETED` to `IN_PROGRESS`, THEN THE SYSTEM SHALL set the last scenario to `CURRENT`, clear `endDate` to `null`, and recalculate the reputation track. Scenario 5 has an optional Final Reputation Score record; on reversion the field is unlocked and its value preserved (per common reversion: `SUCCESSFUL` → `CURRENT` does not reset data). The track is recalculated from the remaining `SUCCESSFUL` scenarios.
+- FR-30: WHEN the campaign status reverts from `ABANDONED` to `IN_PROGRESS`, THEN THE SYSTEM SHALL set the first non-`SUCCESSFUL` scenario to `CURRENT`, clear `endDate` to `null`, and recalculate the reputation track.
 
-- `ARM_CANNON` → Cañón de antebrazo
-- `IONIC_BOOTS` → Botas iónicas
-- `KINETIC_ARMOR` → Blindaje cinético
-- `NEOCARBON_SCALES` → Malla de necarbono
-- `SPIKED_GAUNTLET` → Guantelete con pinchos
-- `TRACKING_DISPLAY` → Visor de localización
+#### Scenario Retry (FAILED → SUCCESSFUL)
 
-#### Scenario End Reputation Calculator (Calculadora de Reputación)
+- FR-31: WHEN a `FAILED` scenario is retried and won (transitions from `FAILED` to `SUCCESSFUL`), THEN THE SYSTEM SHALL discard all scenario-specific data from the failed attempt (calculator fields, community service card, last ones standing villains, waking nightmare count) and replace with the new attempt's data. The new calculator data contributes to the reputation track.
 
-Four separate sections/modal cards (one for each of Scenarios 1 through 4) containing:
+#### Waking Nightmare (Threat Inheritance)
 
-| Technical Key | Type | Description | UI Label (ES) | UI Component |
-|---|---|---|---|---|
-| `scenarioReputationCalculators[i].victoryPoints` | Integer >= 0 | Victory points in the victory display. | Puntos de Victoria en la zona de victoria (+X) | Number Input |
+- FR-32: WHILE scenario 3 is `CURRENT`, THEN THE SYSTEM SHALL allow recording the total number of Illusion cards in all player decks in the `wakingNightmareCount` field (≥ 0, integer). The field is locked when scenario 3 transitions to `SUCCESSFUL`.
+- FR-33: WHEN scenario 4 is in `CURRENT` status and scenario 3 is `SUCCESSFUL`, THEN THE SYSTEM SHALL display a read-only derived value: threat placed on the "Light at the End" side scheme = `wakingNightmareCount`. If scenario 3 is not `SUCCESSFUL`, the field shows `—` (no value).
 
-**Condition Checkboxes (+1 point each):**
+#### Final Reputation Score (Optional Record)
 
-- No hay Esbirros en juego
-- No hay Planes secundarios en juego
-- No hay Amenaza sobre el Plan principal
-- Hay menos de 18 fichas de Aceleración en juego
-- Ningún Superhéroe ha sido derrotado
+- FR-34: THE SYSTEM SHALL provide an optional single numeric input for scenario 5 that records the FINAL reputation track position — the cumulative total reached on the track (scenarios 1–4 contributions), capped at 25. WHEN scenario 5 transitions from `CURRENT` to `SUCCESSFUL` and a value is present, THEN THE SYSTEM SHALL lock the field. The value is a campaign-log record of the campaign outcome; it does NOT contribute to the reputation track (no double counting).
+- FR-35: The `finalReputationScore` field SHALL be optional and editable only while scenario 5 is `CURRENT`. If left empty, nothing is persisted. Values are clamped to 0–25.
 
-#### Scenario Milestones & Victories (Hitos de los Escenarios)
+## 4. Rules and Constraints
 
-| Technical Key | Type | Description | UI Label (ES) | UI Component |
-|---|---|---|---|---|
-| `communityServiceVictories` | Array\<Boolean\> (Length: 4) | Community service victories in scenarios 1-4. | Servicios comunitarios (Victorias en los escenarios 1-4) | 4 Checkboxes (Escenario 1, 2, 3, 4) |
-| `isLivingNightmareWon` | Boolean | Victory in scenario 3 (Mysterio). | Pesadilla viviente (Victoria en el escenario 3 - Mysterio) | Checkbox |
-| `isLastStandsWon` | Boolean | Victory in scenario 4 (Sinister Six). | Los únicos en pie (Victoria en el escenario 4 - Los Seis Siniestros) | Checkbox |
-| `isFinalReputationWon` | Boolean | Victory in scenario 5 (Venom Goblin). | Reputación final (Victoria en el escenario 5 - El Duende Veneno) | Checkbox |
+### Non-Functional Requirements
 
-## 4. Reglas y límites
+- The system must work offline (no backend calls for core features).
+- All user-facing messages must be in Spanish (Spain).
 
-### Business Logic & Campaign Rules
+### Edge Cases
 
-#### Automatic Reputation Calculation
+- When the reputation track reaches exactly 25, the calculator continues to function but no further milestone unlocks are possible. The track value display shows the actual sum (may exceed 25) but milestone markers stop at 25.
+- If a `FAILED` scenario is retried and won, its calculator data from the failed attempt is discarded. Only the data from the `SUCCESSFUL` attempt contributes to the track.
+- If the community service card dataset fails to load, the dropdown is empty and the "Aleatorio" button is disabled. The player can proceed without selecting a card (the field is optional).
+- If `shieldTech` has not been added yet and the track crosses level 13, `isUpgraded` has no effect. It only applies to players that already have a S.H.I.E.L.D. Tech card.
+- When a campaign is abandoned or manually completed, `osbornTechAdded` entries persist at the campaign level (they are not cleared by abandonment).
+- Osborn Tech selection is random: the "Aleatorio" button picks one attachment uniformly from `osbornTechData.json`. The player may re-roll before recording, but once recorded the attachment is set for that threshold.
+- Osborn Tech recording is mandatory per the game rules (levels 1, 13, 21) but the app permits **deferring** the random selection: while a threshold is crossed and unrecorded, the dropdown/"Aleatorio" button remain available and a persistent indicator invites the player to record it. If `osbornTechData.json` fails to load, the dropdown is empty and the "Aleatorio" button is disabled; recording can be deferred to a later session.
+- Waking Nightmare: the count is a free integer input (0+). A non-numeric value is rejected by the UI. There is no +1 attack/scheme modifier (removed: rulebook has no such mechanic).
+- "Last Ones Standing": all 6 villains may be in play at victory; duplicates are rejected. Scenario 5 only displays the list; no minion-resolve action is required by the system.
+- Manual campaign completion while a scenario is `CURRENT`: the CURRENT scenario automatically becomes `SUCCESSFUL` — its calculator contribution is computed and locked, and its community service card is locked. `PENDING` scenarios remain `PENDING`.
+- Expert Scenario 5 defeat: players losing the final scenario (Venom Goblin) on Expert difficulty transitions the campaign to `LOST` and sets `endDate` (FR-3b). On Normal difficulty the scenario is retryable.
 
-For each completed scenario (1-4), total points earned = `victoryPoints` + (sum of `true` condition checkboxes).
+### Out of Scope
 
-Upon submitting a scenario's calculator form, the resulting points are automatically added to `reputationTrackValue` (capped at maximum 25).
+- Visual styling and aesthetics (defined in `visual_spec.md`).
+- SHIELD Tech selection helper function (pending feature definition).
+- Minion resolution during Scenario 5 setup (the "Last Ones Standing" names are informational; the player physically adds the minions to the encounter deck).
 
-#### S.H.I.E.L.D. Tech Upgraded State
+## 5. Closure
 
-When `reputationTrackValue` reaches 15 or higher, the UI automatically highlights or allows toggling the `isUpgraded` state on players' S.H.I.E.L.D. Tech cards.
+### Completion Criteria
 
-#### Reputation Milestones
+- All FRs have passing unit tests.
+- Calculator editability rules verified: editable in CURRENT, locked in SUCCESSFUL.
+- Reputation track computation verified: only SUCCESSFUL scenarios contribute, capped at 25 for unlocks.
+- Milestone notification and pop-up verified on threshold crossing.
+- Community service card uniqueness verified across scenarios 1-4.
+- Osborn Tech random selection verified (Aleatorio button + re-roll before recording).
+- Waking Nightmare → Light at the End threat inheritance verified.
+- Last Ones Standing villain list inherited from scenario 4 to 5 verified.
+- Final Reputation Score optional record (final cumulative track position, capped at 25) verified.
 
-As the `reputationTrackValue` crosses the following levels, the campaign unlocks assets. Each milestone is only relevant once its threshold is reached:
+### Open Questions
 
-| Reputation Level | Unlock | Modeled Field |
-|---|---|---|
-| 1 | Players choose a S.H.I.E.L.D. Tech card. | `shieldTech.cardId` |
-| 9 | Players choose an aspect card from their collection and add the maximum copies to their deck. This card is recorded in a text field. | `advantageAspectCard` |
-| 13 | Players add an Osborn Tech card. | `osbornTechAdded` |
-| 15 | S.H.I.E.L.D. Tech cards become upgraded. | `shieldTech.isUpgraded` |
-| 17 | Players record a card from their deck in the Preventative Planning field. | `preventativePlanningCard` |
-| 21 | Players add an Osborn Tech card. | `osbornTechAdded` |
-
-#### Unique Osborn Tech Selection
-
-Cards selected in `osbornTechAdded` must be unique (each Osborn Tech card can only be added once to the campaign log).
-
-### Fuera de alcance
-
-- Dataset de cartas S.H.I.E.L.D. Tech (`ShieldTechCard` como `string`) no reside en esta spec; se referencia a un CSV de S.H.I.E.L.D. Tech pendiente de crear.
-
-## 5. Cierre
-
-### Criterios de finalización
-
-Cada campo del esquema tiene su mapeo UI (Technical Key → componente). El contenido de negocio es fiel a lo ya validado de la hoja. El esquema extiende `common_campaign_schema` sin duplicar campos comunes (p. ej. `currentHp`).
-
-### Dudas abiertas
-
-- La fuente del dataset de S.H.I.E.L.D. Tech será un CSV pendiente de crear.
+- [RESOLVED] Reputation milestone level-by-level breakdown: now sourced from `reputationAdvantegesData.json` (Advantage levels 1, 5, 9, 13, 17, 21, 25) and `reputationDisadvantages.json` (Handicap levels 1, 5, 9, 13, 17, 21, 25). Osborn Tech is a right-side Handicap (levels 1, 13, 21), random selection.
+- [RESOLVED] Osborn Tech dataset: `osbornTechData.json` created with the 6 attachments.
+- [RESOLVED] Sinister Six villain list: backed by `sinisterAssaultData.json`.
+- [RESOLVED] SHIELD Tech and Community Service datasets exist (`shieldTechData.json`, `communityServiceData.json`).
+- [RESOLVED] Complete reputation milestones JSON for exact level-by-level left/right split: the two JSON sources above are authoritative; the visual track layout in the UI must mirror them.

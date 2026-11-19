@@ -1,0 +1,72 @@
+ [ 
+  {
+    "modularSetId": 6,
+    "modularSetEnglishName": "Gravitational Pull",
+    "modularSetSpanishName": "Fuerza gravitatoria",
+    "mainThunderboltEnglishName": "Moonstone",
+    "mainThunderboltSpanishName": "Piedra lunar"
+  },
+  {
+    "modularSetId": 7,
+    "modularSetEnglishName": "Hard Sound",
+    "modularSetSpanishName": "Sonido sólido",
+    "mainThunderboltEnglishName": "Songbird",
+    "mainThunderboltSpanishName": "Pájaro cantor"
+  },
+  {
+    "modularSetId": 8,
+    "modularSetEnglishName": "Pale Little Spider",
+    "modularSetSpanishName": "Pálida arañita",
+    "mainThunderboltEnglishName": "Black Widow",
+    "mainThunderboltSpanishName": "Viuda Negra"
+  },
+  {
+    "modularSetId": 9,
+    "modularSetEnglishName": "Power of the Atom",
+    "modularSetSpanishName": "El poder del átomo",
+    "mainThunderboltEnglishName": "Radioactive Man",
+    "mainThunderboltSpanishName": "Hombre radiactivo"
+  },
+  {
+    "modularSetId": 10,
+    "modularSetEnglishName": "Supersonic",
+    "modularSetSpanishName": "Supersónico",
+    "mainThunderboltEnglishName": "MACH-IV",
+    "mainThunderboltSpanishName": "MACH-IV"
+  },
+  {
+    "modularSetId": 11,
+    "modularSetEnglishName": "The Leaper",
+    "modularSetSpanishName": "El Saltador",
+    "mainThunderboltEnglishName": "Batroc",
+    "mainThunderboltSpanishName": "Batroc"
+  },
+  {
+    "modularSetId": 12,
+    "modularSetEnglishName": "Extreme Risk",
+    "modularSetSpanishName": "Riesgo Extremo",
+    "mainThunderboltEnglishName": "Joystick",
+    "mainThunderboltSpanishName": "Joystick"
+  },
+  {
+    "modularSetId": 13,
+    "modularSetEnglishName": "Growing Strong",
+    "modularSetSpanishName": "Crecimiento fuerte",
+    "mainThunderboltEnglishName": "Atlas",
+    "mainThunderboltSpanishName": "Atlas"
+  },
+  {
+    "modularSetId": 14,
+    "modularSetEnglishName": "Techno",
+    "modularSetSpanishName": "Tecno",
+    "mainThunderboltEnglishName": "Fixer",
+    "mainThunderboltSpanishName": "Arreglador"
+  },
+  {
+    "modularSetId": 15,
+    "modularSetEnglishName": "Whiteout",
+    "modularSetSpanishName": "Viento blanco",
+    "mainThunderboltEnglishName": "Blizzard",
+    "mainThunderboltSpanishName": "Ventisca"
+  }
+]

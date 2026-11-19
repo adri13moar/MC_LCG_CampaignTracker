@@ -56,7 +56,7 @@
   },
   {
     "modularSetId": 12,
-    "modularSetEnglishName": "Joystick",
+    "modularSetEnglishName": "Extreme Risk",
     "modularSetSpanishName": "Riesgo Extremo"
   },
   {
@@ -66,12 +66,12 @@
   },
   {
     "modularSetId": 14,
-    "modularSetEnglishName": "Fixer",
+    "modularSetEnglishName": "Techno",
     "modularSetSpanishName": "Tecno"
   },
   {
     "modularSetId": 15,
-    "modularSetEnglishName": "Blizzard",
+    "modularSetEnglishName": "Whiteout",
     "modularSetSpanishName": "Viento blanco"
   }
 ]

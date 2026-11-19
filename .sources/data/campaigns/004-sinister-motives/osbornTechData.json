@@ -1,0 +1,34 @@
+{
+  "osbornTech": [
+    {
+      "setNumber": "1",
+      "englishName": "Arm Cannon",
+      "spanishName": "Cañón de antebrazo"
+    },
+    {
+      "setNumber": "2",
+      "englishName": "Ionic Boots",
+      "spanishName": "Botas iónicas"
+    },
+    {
+      "setNumber": "3",
+      "englishName": "Kinetic Armor",
+      "spanishName": "Blindaje cinético"
+    },
+    {
+      "setNumber": "4",
+      "englishName": "Necrocarbon Scales",
+      "spanishName": "Malla de necarbono"
+    },
+    {
+      "setNumber": "5",
+      "englishName": "Spiked Gauntlet",
+      "spanishName": "Guantelete con pinchos"
+    },
+    {
+      "setNumber": "6",
+      "englishName": "Tracking Display",
+      "spanishName": "Visor de localización"
+    }
+  ]
+}

@@ -1,7 +1,7 @@
 {
   "campaignEnglishName": "The Rise of Red Skull",
   "campaignSpanishName": "La Tiranía de Cráneo Rojo",
-  "scenarioId": "001",
+  "campaignId": "001",
   "scenarioData": [
     {
       "scenarioNumber": 1,
@@ -11,7 +11,7 @@
         "Experimental Weapons"
       ],
       "recommendedModularSets": [
-        "Hydra Assault",
+        "Legions of Hydra",
         "Weapon Master",
         "Hydra Patrol"
       ]
@@ -38,8 +38,8 @@
     },
     {
       "scenarioNumber": 4,
-      "scenarioEnglishName": "Zola",
-      "scenarioSpanishName": "Zola",
+      "scenarioEnglishName": "Arnim Zola",
+      "scenarioSpanishName": "Arnim Zola",
       "requiredModularSets": [],
       "recommendedModularSets": [
         "Under Attack"

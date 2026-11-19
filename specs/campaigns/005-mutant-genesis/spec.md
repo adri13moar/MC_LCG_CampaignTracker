@@ -1,237 +1,91 @@
-# Mutant Genesis Campaign Specification
+# Mutant Genesis — Campaign Functional Specification
 
-> Estructura en **5 fases** compartidas con `spec-generator`. Esta spec es de
-> **datos** de una campaña (esquema + mapeo UI + reglas de negocio); extiende
-> `common_campaign_schema.md`. Las specs de funcionalidad van en `spec-generator`.
+> **Derived** template from `templates/common.md` (`functional-spec-generator`
+> skill) for **campaign-centered** features. Functional acceptance criteria
+> (EARS) for player roles, future/past cards, captured allies, and card-pool
+> selection of the Mutant Genesis campaign. The data model, UI mapping, and
+> business rules go in `data_spec.md` (this directory); aesthetics go in
+> `visual_spec.md`.
 
-## 1. Contexto
+## 1. Context
 
-This document defines the specific data model, UI field mappings, dynamic card-pool selection rules, and business logic for "Mutant Genesis" campaign in Marvel Champions. It extends the core campaign structure defined in `common_campaign_schema.md`.
+This document defines the **functional requirements** of "Mutant Genesis" campaign tracking experience: how the system manages player role selection with associated aspects and upgrades, future/past card assignment across 5 scenarios, captured allies tracking, and the Jubilee removal cascade mechanic. The campaign has 5 scenarios played in order, with scenario-defeat trackers and a card-pool selection system. The data persisted to support this behaviour is defined in `data_spec.md`.
 
-All technical keys, code variables, and schema types are defined in **English**, while end-user UI labels, instructions, and localizations are provided in **Spanish (Spain)**.
+## 2. Needs
 
-## 2. Necesidades
+### Users / Actors
 
-### Actores
+Players (1 to 4), the group playing the Campaign Run, and the system that enforces campaign rules. Player configuration (including HP tracking, required only in Expert campaign difficulty) is inherited from `specs/campaigns/data_spec.md`.
 
-Players (1 to 4), inheriting player configuration (including HP tracking, required only in Expert campaign difficulty) from `common_campaign_schema.md`.
+### User Stories
 
-## 3. Requisitos
+- H1: As a player I want to record scenario results to advance the campaign.
+- H2: As a player I want to select a unique role so that my deck-building options are defined.
+- H3: As a player I want to assign future/past cards to scenarios so that the encounter deck is set up correctly.
+- H4: As a player I want to track captured allies so that the campaign log reflects rescue progress.
 
-### Entity Schema Definition
+## 3. Requirements
 
-```typescript
-// Imports common definitions from base campaign schema
-import { CommonCampaignState, CommonPlayerData } from './common_campaign_schema';
+### Functional Requirements (acceptance criteria in EARS)
 
-export type PlayerRole = "COMMANDER" | "DEFENDER" | "FIGHTER" | "PEACEKEEPER";
+#### Campaign Run Creation
 
-export type FuturePastCard =
-  | "NIMROD"                   // Nimrod
-  | "BASTION"                  // Bastión
-  | "NIMROD_GATE"              // Portal de Nimrod
-  | "BASTIONS_MACHINATIONS"    // Las maquinaciones de Bastión
-  | "NANOSENTINEL_TECH";       // Tecnología de Nanocentinela
+- FR-1: WHEN a new Mutant Genesis campaign run is created, THEN THE SYSTEM SHALL initialize `scenario1` as `CURRENT` and all other scenarios as `PENDING`.
+- FR-2: WHEN a `CURRENT` scenario is marked `SUCCESSFUL`, THEN THE SYSTEM SHALL advance the next scenario to `CURRENT`.
+- FR-3: WHEN the last scenario becomes `SUCCESSFUL`, THEN THE SYSTEM SHALL transition campaign `status` to `COMPLETED` and set `endDate` to the current date.
 
-export type CapturedAlly = "CANNONBALL" | "BOOM_BOOM" | "RICTOR" | "WOLFSBANE";
+#### Campaign-Specific Requirements
 
-export interface RoleConfig {
-  role: PlayerRole;
-  aspects: string[]; // Read-only associated aspects (e.g., ["Agresividad", "Liderazgo"])
-}
+- FR-4: WHEN a new Mutant Genesis campaign run is created, THEN THE SYSTEM SHALL initialize `role` as editable and all role upgrade arrays as empty for each player.
+- FR-5: WHEN a player selects a role during Scenario 1, THEN THE SYSTEM SHALL copy the associated aspects from `campaignRoles.json` and enforce role uniqueness across players.
+- FR-6: WHEN Scenario 1 is marked `SUCCESSFUL`, THEN THE SYSTEM SHALL lock all player roles (immutability).
+- FR-7: WHEN a scenario side scheme is defeated (scenario defeat checkbox checked), THEN THE SYSTEM SHALL unlock role upgrade cards for the next scenario (Scenario 1 upgrades are unconditional).
+- FR-8: WHEN a Future Past card is assigned to a scenario, THEN THE SYSTEM SHALL record it in the encounter deck and allow victory display tracking. All 5 Future Past cards must be assigned (one per scenario), and each card can only be assigned once across Scenarios 1–5.
+- FR-9: WHEN Jubilee is marked as removed in Scenario 3 or 4, THEN THE SYSTEM SHALL force `InPlay=false` for that same scenario (if in Scenario 3/4) and all later scenarios, and lock the corresponding checkboxes.
+- FR-10: WHEN Jubilee removal is reverted (Removed unchecked), THEN THE SYSTEM SHALL restore the previous `InPlay` values for affected scenarios.
+- FR-11: WHEN captured allies are recorded in Scenario 2, THEN THE SYSTEM SHALL allow recording which allies are removed from the campaign in Scenario 3 (free-text note).
+- FR-12: WHEN `campaignDifficulty` is `EXPERT` and Scenario 5 (Magneto) is defeated by the villains (objective failed), THEN THE SYSTEM SHALL transition campaign status to `LOST`.
+- FR-13: WHEN a role upgrade is used in a scenario, THEN THE SYSTEM SHALL persist it per scenario (not cumulative) and retire it at the end of that scenario.
+- FR-14: WHEN a backup is imported, THEN THE SYSTEM SHALL validate that each player's `role` exists in `campaignRoles.json` and reject invalid roles.
 
-export interface MutantGenesisPlayerData extends CommonPlayerData {
-  role?: PlayerRole;
-  roleUpgrades: string[];          // List of role upgrade card IDs (consumed from future CSV)
-  customUpgradeCard?: string;      // Free text string for added custom upgrade card
-  customEventCard?: string;        // Free text string for added custom event card
-}
+## 4. Rules and Constraints
 
-export interface ScenarioDefeatTrack {
-  scaredPoliceDefeated: boolean;     // Policías asustados Derrotado
-  locatePrisonersDefeated: boolean;  // Localizar a los prisioneros Derrotado
-  enemyOfMyEnemyDefeated: boolean;   // El enemigo de mi enemigo Derrotado
-  surpriseAttackDefeated: boolean;   // Ataque sorpresa Derrotado
-}
+### Non-Functional Requirements
 
-export interface FuturePastVictoryDisplayTrack {
-  nimrodInVictoryDisplay: boolean;
-  bastionInVictoryDisplay: boolean;
-  nimrodGateInVictoryDisplay: boolean;
-  bastionsMachinationsInVictoryDisplay: boolean;
-  nanosentinelTechInVictoryDisplay: boolean;
-}
+- The system must work offline (no backend calls for core features).
+- All user-facing messages must be in Spanish (Spain).
 
-export interface JubileeTrack {
-  scenario2InPlay: boolean;
-  scenario3InPlay: boolean;
-  scenario3Removed: boolean;
-  scenario4InPlay: boolean;
-  scenario4Removed: boolean;
-}
+### Edge Cases
 
-export interface CapturedAlliesTrack {
-  scenario2CapturedAllies: CapturedAlly[]; // Checkbox selection for Scenarios 2 (Rescatar a los cautivos / Localizar a los prisioneros)
-  scenario3RemovedAllies?: string;          // Free text for Scenario 3 removed allies
-}
+- **Jubilee same-scenario revert:** `scenario2InPlay` is an independent checkbox and preserves its previous value when toggled. It is not affected by cascade rules (removal only applies in Scenarios 3 and 4).
+- **Future Past cards:** All 5 Future Past cards must be assigned (one per scenario). Each card is uniquely assigned across scenarios 1–5. Cards with the victory keyword are removed from the encounter deck when defeated.
+- **Expert HP tracking:** In Expert difficulty, player HP must be tracked and persisted. HP changes are recorded per scenario.
+- **Import role validation:** If a backup contains a player role not found in `campaignRoles.json`, the import must reject the file.
+- **magnetoFortressDefeated informational:** This checkbox is informational only and editable exclusively when Scenario 5 is `CURRENT`. It does not gate other fields.
+- **Role upgrade gating cascade:** If a player misses defeating a side scheme in Scenario N, upgrades for Scenario N+1 remain locked until the defeat is recorded (retroactive unlock).
+- **Expert Scenario 5 defeat:** Failing Scenario 5 on Expert difficulty (players lose the objective) overrides normal campaign completion and transitions to `LOST`.
 
-export interface MutantGenesisCampaignState extends CommonCampaignState {
-  campaignName: "Mutant Genesis";
-  players: MutantGenesisPlayerData[];
+### Out of Scope
 
-  // Scenario Defeat Trackers
-  scenarioDefeats: ScenarioDefeatTrack;
+- Rules for scenario titles/rewards beyond the `scenarioDefeats` boolean flags.
+- Campaign-specific modular set selection mechanics.
+- Visual styling and aesthetics (defined in `visual_spec.md`).
 
-  // Future Past Cards Tracking
-  futurePastEncounterDeck: Record<number, FuturePastCard | null>; // Map scenario number (1-4) to selected Future Past card
-  futurePastVictoryDisplay: FuturePastVictoryDisplayTrack;
+## 5. Closure
 
-  // Role Upgrades in Play (Scenarios 1-4)
-  roleUpgradesInPlay: Record<string, string | null>; // Map key "playerIndex_scenarioIndex" to selected Role Upgrade ID
+### Completion Criteria
 
-  // Jubilee Tracking
-  jubileeState: JubileeTrack;
+- All FRs have passing unit tests.
+- Each BR in `data_spec.md` has at least one testable condition verified.
+- Role uniqueness validation rejects duplicate roles (BR-1).
+- Role immutability prevents changes after Scenario 1 completion (BR-2).
+- Role change resets upgrades and aspects correctly (BR-3).
+- Future Past unique assignment is enforced (BR-4).
+- Role upgrade per-scenario persistence and gating work correctly (BR-5).
+- Jubilee cascade rules apply only to Scenarios 3 and 4 (BR-8).
+- Expert Scenario 5 defeat transitions to `LOST` (BR-9).
+- Import validation rejects invalid roles and out-of-range card numbers.
 
-  // Captured Allies Tracking
-  capturedAllies: CapturedAlliesTrack;
-}
-```
+### Open Questions
 
-### Field Specifications & User Interface (UI) Mapping
-
-#### Player Roles & Cards Setup (Datos de los Jugadores)
-
-Presented for each active player (1 to 4):
-
-**Role Selector** (Dropdown):
-
-| Technical Key | Type | Description | UI Label (ES) | UI Component |
-|---|---|---|---|---|
-| `role` | Enum | Selected player role. | Rol | Dropdown |
-
-**Option Display Labels (ES) & Associated Aspects (read-only):**
-
-- `COMMANDER` → Comandante (Agresividad + Liderazgo)
-- `DEFENDER` → Defensor (Justicia + Protección)
-- `FIGHTER` → Luchador (Agresividad + Protección)
-- `PEACEKEEPER` → Pacificador (Justicia + Liderazgo)
-
-**UI Behavior:** Displays both associated aspects below dropdown. Triggers duplicate validation error/highlight if two players select the same role.
-
-**Role Upgrades & Custom Deck Additions:**
-
-| Technical Key | Type | Description | UI Label (ES) | UI Component |
-|---|---|---|---|---|
-| `roleUpgrades` | Array\<String\> | Role Upgrade cards assigned to the player (consumed from global pool). | Mejoras de función | Dynamic Dropdown (from CSV dataset) |
-| `customUpgradeCard` | String | Extra Upgrade Card added by the player. | Carta de mejora extra | Free text input |
-| `customEventCard` | String | Extra Event Card added by the player. | Carta de evento extra | Free text input |
-
-Selecting a Role Upgrade removes it from other players' available selection pools.
-
-#### Scenario Milestones (Escenarios 1 al 4)
-
-| Technical Key | Type | Description | UI Label (ES) | UI Component |
-|---|---|---|---|---|
-| `scenarioDefeats.scaredPoliceDefeated` | Boolean | Indicates the "Policías asustados" scenario was defeated. | Policías asustados Derrotado | Checkbox |
-| `scenarioDefeats.locatePrisonersDefeated` | Boolean | Indicates the "Localizar a los prisioneros" scenario was defeated. | Localizar a los prisioneros Derrotado | Checkbox |
-| `scenarioDefeats.enemyOfMyEnemyDefeated` | Boolean | Indicates the "El enemigo de mi enemigo" scenario was defeated. | El enemigo de mi enemigo Derrotado | Checkbox |
-| `scenarioDefeats.surpriseAttackDefeated` | Boolean | Indicates the "Ataque sorpresa" scenario was defeated. | Ataque sorpresa Derrotado | Checkbox |
-
-#### Future Past Card Tracking (Futuro Pasado)
-
-**In Encounter Deck (Escenarios 1-4):** 4 Dropdowns (one per scenario 1-4):
-
-| Technical Key | Type | Description | UI Label (ES) | UI Component |
-|---|---|---|---|---|
-| `futurePastEncounterDeck` | Map\<number, Enum\> | Selected Future Past card per scenario (1-4). | Carta de Futuro Pasado (Escenario N) | 4 Dropdowns |
-
-**Option Display Labels (ES):**
-
-- `NIMROD` → Nimrod
-- `BASTION` → Bastión
-- `NIMROD_GATE` → Portal de Nimrod
-- `BASTIONS_MACHINATIONS` → Las maquinaciones de Bastión
-- `NANOSENTINEL_TECH` → Tecnología de Nanocentinela
-
-**Selection Rule:** Once a card is selected in one scenario dropdown, it is removed as an available option from the dropdowns of the remaining scenarios.
-
-**In Victory Display (Escenarios 1-4):** 5 Checkboxes:
-
-| Technical Key | Type | Description | UI Label (ES) | UI Component |
-|---|---|---|---|---|
-| `futurePastVictoryDisplay.nimrodInVictoryDisplay` | Boolean | Nimrod added to Victory Display. | Nimrod en la zona de victoria | Checkbox |
-| `futurePastVictoryDisplay.bastionInVictoryDisplay` | Boolean | Bastión added to Victory Display. | Bastión en la zona de victoria | Checkbox |
-| `futurePastVictoryDisplay.nimrodGateInVictoryDisplay` | Boolean | Portal de Nimrod added to Victory Display. | Portal de Nimrod en la zona de victoria | Checkbox |
-| `futurePastVictoryDisplay.bastionsMachinationsInVictoryDisplay` | Boolean | Las maquinaciones de Bastión added to Victory Display. | Las maquinaciones de Bastión en la zona de victoria | Checkbox |
-| `futurePastVictoryDisplay.nanosentinelTechInVictoryDisplay` | Boolean | Tecnología de Nanocentinela added to Victory Display. | Tecnología de Nanocentinela en la zona de victoria | Checkbox |
-
-#### Role Upgrades in Play Grid (Mejoras de función en juego)
-
-| Technical Key | Type | Description | UI Label (ES) | UI Component |
-|---|---|---|---|---|
-| `roleUpgradesInPlay` | Map\<String, Enum\> | Role Upgrade in play per `playerIndex_scenarioIndex` (Scenarios 1-4, Players 1-4). | Mejora de función en juego | Grid of unique-selection Dropdowns |
-
-Selected cards consume from the available global role upgrade pool.
-
-#### Jubilee Status Tracking (Júbilo)
-
-| Technical Key | Type | Description | UI Label (ES) | UI Component |
-|---|---|---|---|---|
-| `jubileeState.scenario2InPlay` | Boolean | Jubilee is in play during Scenario 2. | Júbilo está en juego (Escenario 2) | Checkbox |
-| `jubileeState.scenario3InPlay` | Boolean | Jubilee is in play during Scenario 3. | Júbilo está en juego (Escenario 3) | Checkbox |
-| `jubileeState.scenario3Removed` | Boolean | Jubilee was removed from the campaign in Scenario 3. | Júbilo retirada de la campaña (Escenario 3) | Checkbox |
-| `jubileeState.scenario4InPlay` | Boolean | Jubilee is in play during Scenario 4. | Júbilo está en juego (Escenario 4) | Checkbox |
-| `jubileeState.scenario4Removed` | Boolean | Jubilee was removed from the campaign in Scenario 4. | Júbilo retirada de la campaña (Escenario 4) | Checkbox |
-
-#### Captured Allies (Aliados de Protocolos de captura)
-
-**Scenario 2 (under "Rescatar a los cautivos" or "Localizar a los prisioneros"):**
-
-| Technical Key | Type | Description | UI Label (ES) | UI Component |
-|---|---|---|---|---|
-| `capturedAllies.scenario2CapturedAllies` | Array\<Enum\> | Captured allies under the Scenario 2 table. | Aliados capturados (Escenario 2) | 4 Checkboxes |
-
-**Option Display Labels (ES):**
-
-- `CANNONBALL` → Bala de cañón
-- `BOOM_BOOM` → Bum bum
-- `RICTOR` → Rictor
-- `WOLFSBANE` → Loba venenosa
-
-**Scenario 3 (allies removed from the campaign):**
-
-| Technical Key | Type | Description | UI Label (ES) | UI Component |
-|---|---|---|---|---|
-| `capturedAllies.scenario3RemovedAllies` | String | Allies removed in Scenario 3. | Aliados retirados de la campaña (Escenario 3) | Free text input / Textarea |
-
-## 4. Reglas y límites
-
-### Business Logic & Campaign Rules
-
-#### Player Role Uniqueness Validation
-
-Duplicate roles across active players are invalid. If two or more players share the same selected role, trigger an inline visual warning/highlight on the affected player role fields.
-
-#### Global Unique Selection Pools
-
-- **Future Past Encounter Deck:** Each Future Past card can only be assigned once across Scenarios 1 to 4.
-- **Role Upgrades:** Any assigned Role Upgrade (whether to a player's initial upgrades or marked in play during scenarios) must be globally unique across all players.
-
-#### Independent Boolean Persistence
-
-Checkboxes for scenario defeats, victory display tracking, Jubilee status, and scenario 2 captured allies function as independent campaign persistence flags without requiring complex cascading mathematical calculations.
-
-### Fuera de alcance
-
-- Dataset CSV de Role Upgrades (`roleUpgrades`, `roleUpgradesInPlay`) no reside en esta spec; se referencia a un CSV de Role Upgrades pendiente de crear.
-- Reglas de títulos/recompensas de escenario (más allá de los booleanos `scenarioDefeats`) no están modeladas.
-
-## 5. Cierre
-
-### Criterios de finalización
-
-Cada campo del esquema tiene su mapeo UI (Technical Key → componente). El contenido de negocio es fiel a lo ya validado de la hoja. El esquema extiende `common_campaign_schema` sin duplicar campos comunes (p. ej. `currentHp`).
-
-### Dudas abiertas
-
-- La fuente del dataset CSV de Role Upgrades y la asociación Roles → Aspectos (`RoleConfig.aspects`) será un CSV pendiente de crear.
+- None.

@@ -1,159 +1,94 @@
-# Fear No Evil Campaign Specification
+# Fear No Evil — Campaign Functional Specification
 
-> Estructura en **5 fases** compartidas con `spec-generator`. Esta spec es de
-> **datos** de una campaña (esquema + mapeo UI + reglas de negocio); extiende
-> `common_campaign_schema.md`. Las specs de funcionalidad van en `spec-generator`.
+> **Derived** template from `templates/common.md` (`functional-spec-generator`
+> skill) for **campaign-centered** features. Functional acceptance criteria
+> (EARS) for the scenario randomizer, villain assignment pool, attempt tracking,
+> removed cards, and Mary outcome of the Fear No Evil campaign. The data model,
+> UI mapping, and business rules go in `data_spec.md` (this directory);
+> aesthetics go in `visual_spec.md`.
 
-## 1. Contexto
+## 1. Context
 
-This document defines the specific data model, UI field mappings, scenario randomizer mechanics, and exclusive rules for the "Fear No Evil" ("No temeré ningún mal") campaign in Marvel Champions. It extends the core campaign structure defined in `common_campaign_schema.md`.
+This document defines the **functional requirements** of "Fear No Evil" campaign tracking experience: how the system manages the non-linear scenario randomizer, villain assignment pool with unique selection, attempt state tracking (NONE, ATTEMPT_1, ATTEMPT_2, FAILED), Kingpin lock/unlock conditions, campaign card removals, and the exclusive Mary outcome selection. The campaign has 5 fixed scenarios (all 5 must be resolved before Kingpin) plus a final Kingpin scenario; a randomizer selects which scenarios advance during setup rather than a sequential order. The data persisted to support this behaviour is defined in `data_spec.md`.
 
-All technical keys, code variables, and schema types are defined in **English**, while end-user UI labels, instructions, and localizations are provided in **Spanish (Spain)**.
+## 2. Needs
 
-## 2. Necesidades
+### Users / Actors
 
-### Actores
+Players (1 to 4), the group playing the Campaign Run, and the system that enforces campaign rules. Player configuration (including HP tracking, required only in Expert campaign difficulty) is inherited from `specs/campaigns/data_spec.md`.
 
-Players (1 to 4), inheriting player configuration (including HP tracking, required only in Expert campaign difficulty) from `common_campaign_schema.md`.
+### User Stories
 
-## 3. Requisitos
+- H1: As a player I want to record scenario results to advance the campaign.
+- H2: As a player I want to use the scenario randomizer so that scenarios are selected according to campaign rules.
+- H3: As a player I want to assign villains to scenarios so that the encounter setup is tracked.
+- H4: As a player I want to track attempt states so that the campaign log records how many attempts each scenario required.
+- H5: As a player I want to record the Mary outcome so that the campaign keeps a record of this exclusive choice.
 
-### Entity Schema Definition
+## 3. Requirements
 
-```typescript
-// Imports common definitions from base campaign schema
-import { CommonCampaignState, CommonPlayerData } from './common_campaign_schema';
+### Functional Requirements (acceptance criteria in EARS)
 
-export type FearNoEvilVillain =
-  | "BULLSEYE"        // Bullseye
-  | "ELECTRO"         // Electro
-  | "HAMMERHEAD"      // Cabeza de Martillo
-  | "PURPLE_MAN"      // Hombre Púrpura
-  | "TYPHOID_MARY";   // María Tifoidea
+#### Campaign Run Creation
 
-export type ScenarioAttemptState = "NONE" | "ATTEMPT_1" | "ATTEMPT_2" | "FAILED";
+- FR-1: WHEN a new Fear No Evil campaign run is created, THEN THE SYSTEM SHALL prompt for a villain selection mode (`ORDER` or `RANDOM`, see FR-12/FR-13) AND initialize all 5 scenarios with `attemptState` = `"NONE"`, `assignedVillain` = `null`, and `isCompleted` = `false`.
 
-export interface FearNoEvilScenarioProgress {
-  scenarioId: string;
-  scenarioNameEs: string;       // Static names: Robo al Museo de Arte, La huida, Red de extorsión, Fuga de La Balsa, ¡Parón rotativas!
-  isCompleted: boolean;         // Completado checkbox
-  assignedVillain: FearNoEvilVillain | null; // Selected Villain from available pool
-  attemptState: ScenarioAttemptState; // Tracks 1, 2, or Fracasado
-}
+#### Campaign-Specific Requirements
 
-export type MaryOutcome = "NONE" | "CONFIDENCE_GAINED" | "MARY_DEFEATED";
+- FR-2: WHEN the scenario randomizer is triggered AND more than 1 scenario is available, THEN THE SYSTEM SHALL randomly select 2 available scenarios and increment each by 1 attempt step (`NONE`→`ATTEMPT_1`, `ATTEMPT_1`→`ATTEMPT_2`, `ATTEMPT_2`→`FAILED`).
+- FR-3: WHEN the scenario randomizer is triggered AND only 1 scenario is available, THEN THE SYSTEM SHALL advance that scenario by 2 steps (clamped at `FAILED`): `NONE`→`ATTEMPT_2`, `ATTEMPT_1`→`FAILED`, and `ATTEMPT_2`→`FAILED` (already at the cap, so it stays `FAILED`).
+- FR-4: WHEN a scenario's `attemptState` transitions from `"NONE"` to any other value, THEN THE SYSTEM SHALL freeze its `assignedVillain` (villain cannot be changed on retries).
+- FR-5: WHEN the villain selection mode is `ORDER` AND a villain is selected for a scenario with `assignedVillain == null`, THEN THE SYSTEM SHALL suggest the next unregistered villain in rulebook list order (Hammerhead → Bullseye → Electro → Purple Man → Typhoid Mary); WHEN only 2 villains remain unregistered, THEN THE SYSTEM SHALL let the player choose between those 2; the last remaining villain is then forced.
+- FR-6: WHEN all 5 scenarios have `isCompleted == true` OR `attemptState == "FAILED"`, THEN THE SYSTEM SHALL unlock the Kingpin scenario (`kingpin.isDefeated` becomes editable).
+- FR-7: WHEN `kingpin.isDefeated` is set to `true`, THEN THE SYSTEM SHALL transition campaign `status` to `"COMPLETED"` and set `endDate` to the current date.
+- FR-8: WHEN a scenario's `isCompleted` is reverted to `false` OR a `FAILED` scenario is retried via `attemptState` (e.g., back to `ATTEMPT_2`), AND the Kingpin lock condition is no longer met, THEN THE SYSTEM SHALL automatically reset `kingpin.isDefeated` to `false`.
+- FR-9: WHEN the player records `trustEstablished == true` AND `maryDefeated == false`, THEN THE SYSTEM SHALL indicate that Typhoid Mary is gained as an ally (Campaign Rule 13).
+- FR-10: WHEN playing on Expert difficulty and a scenario is marked `FAILED`, THEN THE SYSTEM SHALL display an informational message: "Registra el progreso de {scenario} en el registro de campaña" (where `{scenario}` is the scenario's Spanish display name) AND advance the scenario's `attemptState` by 1 step (e.g., `ATTEMPT_1` → `ATTEMPT_2`). This automatic advance is separate from the randomizer's automatic increment.
+- FR-11: WHEN the user manually edits `attemptState` to retry a `FAILED` scenario, THEN THE SYSTEM SHALL allow the change (error correction override).
+- FR-12: WHEN the villain selection mode is `RANDOM`, THEN THE SYSTEM SHALL assign villains to `assignedVillain == null` scenarios randomly among the remaining free villains ("Sortear Villano"). Manual selection from the free pool remains available as an override.
+- FR-13: AFTER the villain selection mode is chosen at run creation, THEN THE SYSTEM SHALL keep it immutable for the duration of the run.
 
-export interface FearNoEvilCampaignState extends CommonCampaignState {
-  campaignName: "Fear No Evil";
-  players: CommonPlayerData[];
+## 4. Rules and Constraints
 
-  // Scenarios & Villain Assignments
-  scenarios: FearNoEvilScenarioProgress[];
+### Non-Functional Requirements
 
-  // Campaign Losses & Removals
-  removedCards: string[]; // Dynamic list of allies and supports removed from campaign (Aliados y Apoyos)
+- The system must work offline (no backend calls for core features).
+- All user-facing messages must be in Spanish (Spain).
 
-  // Mary Outcome Radio Choice
-  maryOutcome: MaryOutcome; // Exclusive selection: ¿Confianza ganada? vs ¿María derrotada?
-}
-```
+### Edge Cases
 
-### Field Specifications & User Interface (UI) Mapping
+- **Non-linear progression:** Scenarios are selected by randomizer, not in sequential order. Any scenario can be played in any order.
+- **All scenarios FAILED:** The run stays `IN_PROGRESS`. The player may retry scenarios and still faces Kingpin, or may explicitly abandon.
+- **Villain frozen on first attempt:** `assignedVillain` freezes when `attemptState` transitions from `"NONE"`. Retries keep the same villain.
+- **Kingpin re-lock:** If any scenario's `isCompleted` is reverted, or a `FAILED` scenario is retried via `attemptState`, and the lock condition is no longer met, `kingpin.isDefeated` resets to `false`.
+- **Mary checkboxes independent:** Both `trustEstablished` and `maryDefeated` can be checked simultaneously. Campaign Rule 13 uses their combination.
+- **Expert defeat progression:** In Expert difficulty, when a scenario is marked `FAILED`, the system displays an informational message to register the progress in the physical campaign log and advances `attemptState` by 1 step (separate from the randomizer's increment). The user may also manually edit `attemptState` to retry.
+- **Villain selection mode:** Chosen at run creation (`ORDER` or `RANDOM`), immutable afterwards. In `ORDER` mode the system suggests rulebook list order with a free choice when only 2 villains remain; in `RANDOM` mode villains are drawn randomly among the remaining free ones. In both modes, manually picking a villain from the free pool is allowed until the first attempt freezes it.
+- **Randomizer empty pool:** Button disabled when all scenarios are `isCompleted` or `FAILED`.
+- **Completed cannot be FAILED** (either direction): A scenario with `isCompleted == true` cannot be set to `FAILED`, and a `FAILED` scenario cannot be marked `isCompleted` (FR-6/FR-8).
+- **Campaign reversion:** If the campaign `status` is reverted from `COMPLETED` to `IN_PROGRESS`, `kingpin.isDefeated` resets to `false` and the resolved scenarios remain untouched (their `isCompleted`/`attemptState` are preserved; the player edits them manually to wrap up a retry).
 
-#### Scenarios & Villains Main Grid (Tabla de Escenarios y Villanos)
+### Out of Scope
 
-**Fixed Scenario Rows:**
+- Detailed victory/defeat conditions beyond Kingpin defeat.
+- Campaign-specific reward/penalty card mechanics.
+- Visual styling and aesthetics (defined in `visual_spec.md`).
 
-- Robo al Museo de Arte
-- La huida
-- Red de extorsión
-- Fuga de La Balsa
-- ¡Parón rotativas!
+## 5. Closure
 
-**Columns & Controls:**
+### Completion Criteria
 
-| Technical Key | Type | Description | UI Label (ES) | UI Component |
-|---|---|---|---|---|
-| `scenarios[i].isCompleted` | Boolean | Marks the scenario as completed. | Completado | Checkbox |
-| `scenarios[i].assignedVillain` | Enum | Villain assigned to the scenario from the available pool. | Villano | Dropdown (Lista de Villanos) |
-| `scenarios[i].attemptState` | Enum | Number of attempts / result state of the scenario. | Intentos / Resultado | Checkbox group (1, 2, Fracasado) |
+- All FRs have passing unit tests.
+- Each BR in `data_spec.md` has at least one testable condition verified.
+- Scenario randomizer correctly selects 2 scenarios (or 1 with double step) (FR-2, FR-3).
+- `assignedVillain` freezes on first attempt, not completion (FR-4).
+- Villain selection mode is chosen at creation and immutable (FR-13); `ORDER` mode follows list order with a free choice between the last 2 (FR-5), `RANDOM` mode randomizes among free villains (FR-12).
+- Kingpin unlock/lock conditions work correctly (FR-6, FR-7, FR-8), including re-lock on `FAILED` retry and on `isCompleted` revert.
+- Mary checkboxes are independent; Rule 13 combination is documented (FR-9).
+- Expert defeat progression displays informational message and auto-advances `attemptState` (FR-10).
+- `FAILED`/`isCompleted` are mutually exclusive per scenario; campaign reversion preserves scenario data.
+- All user-facing messages are in Spanish (Spain).
 
-**Option Display Labels (ES) for Villains (`assignedVillain`):**
+### Open Questions
 
-- `BULLSEYE` → Bullseye
-- `ELECTRO` → Electro
-- `HAMMERHEAD` → Cabeza de Martillo
-- `PURPLE_MAN` → Hombre Púrpura
-- `TYPHOID_MARY` → María Tifoidea
-
-**Villain Dropdown Behavior:** Selecting a villain visually updates the "Lista de Villanos" section and removes that villain from subsequent dropdowns.
-
-#### Scenario Randomizer Tool (Herramienta Aleatorizadora)
-
-| Technical Key | Type | Description | UI Label (ES) | UI Component |
-|---|---|---|---|---|
-| `(action)` | Button | Triggers the scenario randomizer. | Generar Escenarios | Button |
-
-**Pool Filter:** Only considers scenarios where `isCompleted == false` and `attemptState != "FAILED"`.
-
-**Randomizer Execution Logic:**
-
-- **Standard Roll (>1 scenario available):** Randomly selects 2 available scenarios. Automatically increments their attempt checkboxes:
-  - If current state is `NONE` → moves to 1.
-  - If current state is 1 → moves to 2.
-  - If current state is 2 → moves to `FAILED`.
-- **Final Scenario Roll (1 scenario available):** If only 1 scenario remains available in the pool, drawing it automatically increments its attempt state by 2 steps directly (e.g., from `NONE` directly to 2).
-
-#### Campaign Card Removals (Aliados y Apoyos eliminados de la campaña)
-
-| Technical Key | Type | Description | UI Label (ES) | UI Component |
-|---|---|---|---|---|
-| `removedCards` | Array\<String\> | Dynamic list of allies and supports removed from the campaign. | Aliados y Apoyos eliminados de la campaña | Dynamic list (freely add/delete text lines) |
-
-#### Exclusive Mary Outcome (Resultado de María)
-
-Single exclusive Radio Button Group (Mutually Exclusive Choice):
-
-| Technical Key | Type | Description | UI Label (ES) | UI Component |
-|---|---|---|---|---|
-| `maryOutcome` | Enum | Exclusive Mary outcome selection. | Resultado de María | Radio Button Group |
-
-**Option Display Labels (ES):**
-
-- `NONE` → Neither / None
-- `CONFIDENCE_GAINED` → ¿Confianza ganada?
-- `MARY_DEFEATED` → ¿María derrotada?
-
-## 4. Reglas y límites
-
-### Business Logic & Campaign Rules
-
-#### Villain Unique Selection Pool
-
-Each villain from the "Lista de Villanos" can only be assigned to a single scenario row. Once selected, mark as taken in the visual list and exclude from other villain selection fields.
-
-#### Randomizer Eligibility & Removal
-
-Once a scenario's `isCompleted` checkbox is marked `true` OR its `attemptState` reaches `FAILED`, it is permanently removed from the randomizer selection pool.
-
-#### Exclusive Mary State Constraint
-
-The user cannot select both "¿Confianza ganada?" and "¿María derrotada?" simultaneously. Enforce strict single-choice radio button interaction.
-
-#### Villain Randomizer
-
-A randomizer tool for villains randomly assigns a villain to a scenario. Its pool contains all villains from the "Lista de Villanos" **except** those already assigned to a scenario. All villains are eligible for all scenarios; the only restrictions are (a) a scenario cannot be chosen if it is already `isCompleted` or `FAILED`, and (b) a villain cannot be assigned to more than one scenario.
-
-### Fuera de alcance
-
-- Otras reglas exclusivas de victoria/derrota de la campaña (p. ej. condición de victoria final) no declaradas.
-
-## 5. Cierre
-
-### Criterios de finalización
-
-Cada campo del esquema tiene su mapeo UI (Technical Key → componente). El contenido de negocio es fiel a lo ya validado de la hoja. El esquema extiende `common_campaign_schema` sin duplicar campos comunes (p. ej. `currentHp`).
-
-### Dudas abiertas
-
-- Ninguna duda conocida.
+- None.

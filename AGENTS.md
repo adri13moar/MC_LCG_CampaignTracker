@@ -4,11 +4,22 @@
 
 Marvel Champions LCG Campaign Tracker — a web application for recording and managing campaign runs and scenario progress.
 
+## Language
+
+Two languages, two purposes, no overlap.
+
+- **All technical development documents are written in English.** This includes every markdown artefact: `spec.md`, `data_spec.md`, `visual_spec.md`, `clarification.md`, trackers (`pending.md`, `clarification-campaigns.md`), plan files, `AGENTS.md`, `docs/constitution.md`, and the skill definitions and templates under `.agents/skills/` (except vendored third-party skills, which stay in their upstream language).
+- **All code is written in English**: identifiers, types, comments, commit messages, test names, and file names.
+- **Everything the player reads is written in European Spanish**: UI labels, buttons, validation messages, error text, and the campaign/scenario/card names sourced from `.sources/data/*.json` (those JSON files are transcribed source data, not prose — never translate their values).
+- Inside an English document, a Spanish value is only legitimate when it is a preserved data value: a quoted UI label, a card name, a status label, or a campaign/scenario title. Wrap it in quotes or backticks so the language checker can tell it apart from untranslated prose.
+- **English is the working language of development.** Reason, plan, and discuss in English; write files, identifiers, and documentation in English.
+- **Spanish is reserved for the final conversation with the developer.** Do not write Spanish into any file, and do not answer in Spanish except in that final report.
+- `npm run lint:lang` enforces the document rule. Run it before considering a documentation task complete.
+
 ### Stack
 
-- TypeScript + React + Vite.
-- Tailwind CSS for UI. [PLANNED — not yet installed]
-- React Hook Form for forms. [PLANNED — not yet installed]
+- TypeScript + Vite (no framework).
+- Native CSS with custom properties for theming (no Tailwind, no CSS-in-JS).
 - Dexie for local IndexedDB persistence. [PLANNED — not yet installed]
 - JSON for complete data export/import.
 - Use modern, stable versions of the selected technologies.
@@ -19,6 +30,7 @@ Marvel Champions LCG Campaign Tracker — a web application for recording and ma
 - `npm run dev` — start dev server.
 - `npm run build` — type-check + production build (`tsc -b && vite build`).
 - `npm run lint` — ESLint.
+- `npm run lint:lang` — check that technical documents contain no untranslated Spanish prose.
 - `npm run preview` — preview production build locally.
 
 ### Architecture
@@ -53,16 +65,18 @@ Common Campaign Run data is limited to:
 Player count is 1–4 and cannot be changed after creation.
 Player names are entered for each new Campaign Run.
 Players keep the same hero throughout the Campaign Run.
-As currently defined, aspects may change between scenarios in Normal difficulty but not in Expert difficulty.
+Aspects may change between scenarios in all difficulties (rulebook; confirmed by developer decision 2026-09-18).
 
 Campaign Run statuses:
 - `In Progress`
 - `Completed`
 - `Abandoned`
+- `LOST`
 
-New runs start as `In Progress`.
+Newly created runs start as `In Progress`. Duplicated runs preserve the source run's status and all other data; only the ID and start date change (developer decision 2026-09-20).
 `Completed` is determined automatically according to campaign-specific rules.
 `Abandoned` is an explicit user action.
+`LOST` is determined automatically according to campaign-specific rules (only campaigns whose rules define a losing campaign state).
 
 ### Creation and management
 
@@ -93,8 +107,8 @@ New runs start as `In Progress`.
 
 ### Sources and specifications
 
-- `.sources/campaigns/` holds Spanish-language campaign sheet PDFs and images (the physical sheets) — treat these as the source of truth for campaign rules.
-- `specs/campaigns/` contains the extracted campaign specifications (`{NNN}-{name}/spec.md`) derived from those sheets.
+- `.sources/campaigns/` holds the English-language rulebook/campaign-log PDFs (primary citable source) and the Spanish-language campaign sheets/images (physical sheets used for cross-checking) — treat the English PDFs as the citable source of truth for campaign rules, and the Spanish sheets as the authoritative physical reference for rule conflicts.
+- `specs/campaigns/` contains the extracted campaign specifications (`{NNN}-{name}/spec.md`) derived from those sources.
 - `specs/` is created per-feature as part of the "spec before code" workflow.
 - Campaign-specific specifications define structure, interactions, scenario data, and campaign-specific rules.
 - Maintain the relationship: `.sources (sheets) → specs (extracted rules) → implementation`.
@@ -104,7 +118,7 @@ New runs start as `In Progress`.
 
 ### Testing
 
-- Framework: Vitest + React Testing Library.
+- Framework: Vitest + jsdom.
 - `npm run test` — watch mode during development.
 - `npm run test:ci` — single run for CI/verification.
 - Test business logic and data-access (Dexie) layer with unit tests.
@@ -115,6 +129,7 @@ New runs start as `In Progress`.
 ### Agent rules
 
 - Read and follow `docs/constitution.md` — non-negotiable project principles.
+- Read and follow the `## Language` section above — English documents and code, Spanish only for the user-visible layer and the final report.
 - Use full autonomy for local, reversible implementation decisions.
 - Ask before changing business rules, persisted data semantics, architecture, campaign behavior, or adding significant dependencies.
 - Read only the specifications relevant to the current task.

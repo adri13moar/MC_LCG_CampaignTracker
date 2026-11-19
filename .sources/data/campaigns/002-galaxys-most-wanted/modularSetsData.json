@@ -6,8 +6,8 @@
   },
   {
     "modularSetId": 2,
-    "modularSetEnglishName": "Badoon Headhunter",
-    "modularSetSpanishName": "Cazador de Cabezas Badoon"
+    "modularSetEnglishName": "Band of Badoon",
+    "modularSetSpanishName": "Banda Badoon"
   },
   {
     "modularSetId": 3,
@@ -33,5 +33,10 @@
     "modularSetId": 7,
     "modularSetEnglishName": "Kree Militants",
     "modularSetSpanishName": "Militantes Kree"
+  },
+  {
+    "modularSetId": 8,
+    "modularSetEnglishName": "Badoon Headhunter",
+    "modularSetSpanishName": "Cazador de Cabezas Badoon"
   }
 ]

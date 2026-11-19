@@ -1,62 +1,68 @@
 {
   "campaignEnglishName": "Agents of S.H.I.E.L.D.",
   "campaignSpanishName": "Agentes de S.H.I.E.L.D.",
-  "scenarioId": "008",
+  "campaignId": "008",
   "scenarioData": [
     {
       "scenarioNumber": 1,
       "scenarioEnglishName": "Black Widow",
       "scenarioSpanishName": "Viuda Negra",
-      "requiredModularSets": [
+      "requiredModularSets": [],
+      "recommendedModularSets": [
         "A.I.M. Abduction",
         "A.I.M. Science"
-      ],
-      "recommendedModularSets": []
+      ]
     },
     {
       "scenarioNumber": 2,
       "scenarioEnglishName": "Batroc",
       "scenarioSpanishName": "Batroc",
-      "requiredModularSets": [
+      "requiredModularSets": [],
+      "recommendedModularSets": [
         "A.I.M. Science",
         "Batroc's Brigade"
-      ],
-      "recommendedModularSets": []
+      ]
     },
     {
       "scenarioNumber": 3,
       "scenarioEnglishName": "M.O.D.O.K.",
       "scenarioSpanishName": "M.O.D.O.K.",
       "requiredModularSets": [
-        "Scientist Supreme"
+        
       ],
-      "recommendedModularSets": []
+      "recommendedModularSets": [
+        "Scientist Supreme"
+      ]
     },
     {
       "scenarioNumber": 4,
       "scenarioEnglishName": "Thunderbolts",
       "scenarioSpanishName": "Thunderbolts",
-      "requiredModularSets": [],
-      "recommendedModularSets": [
+      "requiredModularSets": [
         "Gravitational Pull",
-        "Hard Sound",
+        "Hard Sound"
+      ],
+      "recommendedModularSets": [
         "Pale Little Spider",
         "Power of the Atom",
         "Supersonic",
         "The Leaper",
-        "Joystick",
+        "Extreme Risk",
         "Growing Strong",
-        "Fixer",
-        "Blizzard"
+        "Techno",
+        "Whiteout"
       ]
     },
     {
       "scenarioNumber": 5,
       "scenarioEnglishName": "Baron Zemo",
       "scenarioSpanishName": "Barón Zemo",
-      "requiredModularSets": [],
-      "recommendedModularSets": [
+      "requiredModularSets": [
         "S.H.I.E.L.D. Executive Board"
+      ],
+      "recommendedModularSets": [
+        "Scientist Supreme",
+        "S.H.I.E.L.D."
       ]
     }
   ]

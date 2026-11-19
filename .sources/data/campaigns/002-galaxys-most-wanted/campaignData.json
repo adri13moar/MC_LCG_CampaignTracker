@@ -1,7 +1,7 @@
 {
   "campaignEnglishName": "The Galaxy's Most Wanted",
   "campaignSpanishName": "Los Más Buscados de la Galaxia",
-  "scenarioId": "002",
+  "campaignId": "002",
   "scenarioData": [
     {
       "scenarioNumber": 1,
@@ -11,7 +11,7 @@
         "Ship Command"
       ],
       "recommendedModularSets": [
-        "Badoon Headhunter"
+        "Band of Badoon"
       ]
     },
     {
@@ -30,10 +30,11 @@
       "scenarioEnglishName": "Escape the Museum",
       "scenarioSpanishName": "Huida del museo",
       "requiredModularSets": [
-        "Ship Command"
+        "Ship Command",
+        "Galactic Artifacts"
       ],
       "recommendedModularSets": [
-        "Galactic Artifacts"
+        "Menagerie Medley"
       ]
     },
     {

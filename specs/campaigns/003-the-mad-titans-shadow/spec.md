@@ -1,120 +1,73 @@
-# The Mad Titan's Shadow Campaign Specification
+# The Mad Titan's Shadow — Campaign Functional Specification
 
-> Estructura en **5 fases** compartidas con `spec-generator`. Esta spec es de
-> **datos** de una campaña (esquema + mapeo UI + reglas de negocio); extiende
-> `common_campaign_schema.md`. Las specs de funcionalidad van en `spec-generator`.
+> **Derived** template from `templates/common.md` (`functional-spec-generator`
+> skill) for **campaign-centered** features. Functional acceptance criteria
+> (EARS) for the boolean narrative checkbox mechanics of The Mad Titan's Shadow
+> campaign. The data model, UI mapping, and business rules go in `data_spec.md`
+> (this directory); aesthetics go in `visual_spec.md`.
 
-## 1. Contexto
+## 1. Context
 
-This document defines the specific data model, UI field mappings, and business rules for "The Mad Titan's Shadow" campaign in Marvel Champions. It extends the core campaign structure defined in `common_campaign_schema.md`.
+This document defines the **functional requirements** of "The Mad Titan's Shadow" campaign tracking experience: how the system manages independent boolean checkboxes that track specific campaign log narrative states across 5 scenarios played in order: Ebony Maw, Tower Defense, Thanos, Hela, and Loki. Each scenario has checkboxes that record whether certain cards have been added to the campaign reserve or whether specific conditions were met. Scenario 5 (Loki) has no campaign log checkboxes. The data persisted to support this behaviour is defined in `data_spec.md`.
 
-All technical keys, code variables, and schema types are defined in **English**, while end-user UI labels, instructions, and localizations are provided in **Spanish (Spain)**.
+## 2. Needs
 
-## 2. Necesidades
+### Users / Actors
 
-### Actores
+Players (1 to 4), the group playing the Campaign Run, and the system that enforces campaign rules. Player configuration (including HP tracking, required only in Expert campaign difficulty) is inherited from `specs/campaigns/data_spec.md`.
 
-Players (1 to 4), inheriting player configuration (including HP tracking, required only in Expert campaign difficulty) from `common_campaign_schema.md`.
+### User Stories
 
-## 3. Requisitos
+- H1: As a player I want to record scenario results to advance the campaign.
+- H2: As a player I want to track narrative checkboxes so that campaign log states are preserved across scenarios.
 
-### Entity Schema Definition
+## 3. Requirements
 
-```typescript
-// Imports common definitions from base campaign schema
-import { CommonCampaignState, CommonPlayerData } from './common_campaign_schema';
+### Functional Requirements (acceptance criteria in EARS)
 
-export interface Scenario1EbonyMawData {
-  hasCosmoBeenAdded: boolean;        // Cosmo añadido a la reserva
-  hasSecurityBreachBeenAdded: boolean; // Violación de seguridad añadida a la reserva
-}
+#### Campaign Run Creation
 
-export interface Scenario2TowerDefenseData {
-  hasShawarmaBeenAdded: boolean;     // Shawarma añadido a la reserva
-  hasBlackSwanBeenAdded: boolean;    // Cisne Negro añadido a la reserva
-  isAvengersTowerDamaged: boolean;   // Torre de los Vengadores con el rasgo Dañado
-}
+- FR-1: WHEN a new The Mad Titan's Shadow campaign run is created, THEN THE SYSTEM SHALL initialize `scenario1` as `CURRENT` and all other scenarios as `PENDING`.
+- FR-2: WHEN a `CURRENT` scenario is marked `SUCCESSFUL`, THEN THE SYSTEM SHALL advance the next scenario to `CURRENT`.
+- FR-3: WHEN the last scenario becomes `SUCCESSFUL`, THEN THE SYSTEM SHALL transition campaign `status` to `COMPLETED` and set `endDate` to the current date.
 
-export interface Scenario3ThanosData {
-  hasZapBeenAdded: boolean;                 // Calambrazo añadido a la reserva
-  isInfinityGauntlet1BCompleted: boolean;   // Las Gemas del Infinito 1B completado
-}
+#### Campaign-Specific Requirements
 
-export interface Scenario4HelaData {
-  hasNornStoneBeenAdded: boolean;    // Piedra de las nornas añadida a la reserva
-  hasOdinBeenAdded: boolean;         // Odín añadido a la reserva
-}
+- FR-4: WHEN a scenario's status is `CURRENT` or `SUCCESSFUL`, THEN THE SYSTEM SHALL allow the user to toggle each boolean narrative field belonging to that scenario (see `data_spec.md`, § "Field Specifications & User Interface (UI) Mapping").
+- FR-5: WHEN a scenario's status is `PENDING` or `FAILED`, THEN THE SYSTEM SHALL lock (disable) all boolean narrative fields of that scenario. On `FAILED` the current values are preserved; on retry (`FAILED` → `CURRENT`) the fields unlock and keep their values.
+- FR-6: WHEN a scenario's status changes back to `PENDING` (from `SUCCESSFUL` or `CURRENT`), THEN THE SYSTEM SHALL revert all boolean narrative fields of that scenario to `false`.
+- FR-7: WHEN a scenario's status changes from `SUCCESSFUL` back to `CURRENT`, THEN THE SYSTEM SHALL unlock that scenario's boolean narrative fields for editing while preserving their current values.
+- FR-8: THE SYSTEM SHALL treat all campaign log boolean narrative fields as independent — no toggle of one field SHALL affect another field.
 
-export interface MadTitansShadowCampaignState extends CommonCampaignState {
-  campaignName: "The Mad Titan's Shadow";
-  players: CommonPlayerData[];
-  scenario1: Scenario1EbonyMawData;
-  scenario2: Scenario2TowerDefenseData;
-  scenario3: Scenario3ThanosData;
-  scenario4: Scenario4HelaData;
-  notes?: string;
-}
-```
+## 4. Rules and Constraints
 
-### Field Specifications & User Interface (UI) Mapping
+### Non-Functional Requirements
 
-#### Scenario 1: Ebony Maw (Escenario 1: Fauces Negras)
+- The system must work offline (no backend calls for core features).
+- All user-facing messages must be in Spanish (Spain).
 
-| Technical Key | Type | Description | UI Label (ES) | UI Component |
-|---|---|---|---|---|
-| `scenario1.hasCosmoBeenAdded` | Boolean | Marks whether Cosmo has been added to the campaign reserve. | Marca esta casilla si se ha añadido Cosmo a la reserva de la campaña | Checkbox |
-| `scenario1.hasSecurityBreachBeenAdded` | Boolean | Marks whether Security Breach has been added to the campaign reserve. | Marca esta casilla si se ha añadido Violación de seguridad a la reserva de la campaña | Checkbox |
+### Edge Cases
 
-#### Scenario 2: Tower Defense (Escenario 2: Defender la Torre)
+- An empty campaign log: all boolean narrative fields remain `false`; the system SHALL show them unchecked and editable when their scenario is `CURRENT` or `SUCCESSFUL` (per FR-4/FR-5).
+- Campaign reversion after `COMPLETED`: per the common `data_spec.md` reversion rules, the last scenario becomes `CURRENT` again. Scenario 5 (Loki) has no narrative fields, so only the shared status selector is affected there. Narrative fields of scenarios that are `SUCCESSFUL` remain editable and keep their current values (per FR-4 and the 003 editability override of the common read-only `SUCCESSFUL` rule). Unlocking a scenario does not unlock prior/later scenarios.
+- Scenario status changed from `SUCCESSFUL` to `CURRENT`: narrative fields of that scenario remain editable and keep their values (per FR-7).
+- Scenario status `FAILED` (retryable): narrative checkboxes are locked and their current values are preserved; on retry (`FAILED` → `CURRENT`) they unlock and keep those values (per FR-5).
+- Last-scenario reversal after `COMPLETED`: changing the last scenario's status directly does not auto-revert the campaign `status`; the user must manually set it back to `IN_PROGRESS` (which sets the last scenario to `CURRENT` per the common rule). Since scenario 5 has no narrative fields, this reversal has no checkbox fallout.
 
-| Technical Key | Type | Description | UI Label (ES) | UI Component |
-|---|---|---|---|---|
-| `scenario2.hasShawarmaBeenAdded` | Boolean | Marks whether Shawarma has been added to the campaign reserve. | Marca esta casilla si se ha añadido Shawarma a la reserva de la campaña | Checkbox |
-| `scenario2.hasBlackSwanBeenAdded` | Boolean | Marks whether Black Swan has been added to the campaign reserve. | Marca esta casilla si se ha añadido Cisne Negro a la reserva de la campaña | Checkbox |
-| `scenario2.isAvengersTowerDamaged` | Boolean | Marks whether Avengers Tower has the Damaged trait. | Marca esta casilla si la Torre de los Vengadores tiene el rasgo Dañado | Checkbox |
+### Out of Scope
 
-#### Scenario 3: Thanos (Escenario 3: Thanos)
+- Visual styling and aesthetics (defined in `visual_spec.md`).
+- Scenario 5 (Loki) has no campaign log narrative checkboxes; no narrative fields are modelled for it.
 
-| Technical Key | Type | Description | UI Label (ES) | UI Component |
-|---|---|---|---|---|
-| `scenario3.hasZapBeenAdded` | Boolean | Marks whether Zap has been added to the campaign reserve. | Marca esta casilla si se ha añadido Calambrazo a la reserva de la campaña | Checkbox |
-| `scenario3.isInfinityGauntlet1BCompleted` | Boolean | Marks whether The Infinity Gauntlet 1B has been completed. | Marca esta casilla si se ha completado Las Gemas del Infinito 1B | Checkbox |
+## 5. Closure
 
-#### Scenario 4: Hela (Escenario 4: Hela)
+### Completion Criteria
 
-| Technical Key | Type | Description | UI Label (ES) | UI Component |
-|---|---|---|---|---|
-| `scenario4.hasNornStoneBeenAdded` | Boolean | Marks whether Norn Stone has been added to the campaign reserve. | Marca esta casilla si se ha añadido Piedra de las nornas a la reserva de la campaña | Checkbox |
-| `scenario4.hasOdinBeenAdded` | Boolean | Marks whether Odin has been added to the campaign reserve. | Marca esta casilla si se ha añadido Odín a la reserva de la campaña | Checkbox |
+- All FRs (FR-1 to FR-8) have passing unit tests.
+- The 4 scenarios with narrative checkboxes (`scenario1`–`scenario4`) render their checkboxes gated by scenario status per FR-4/FR-5.
+- Scenario 5 (Loki) renders with no narrative checkboxes.
+- Empty-log edge case and reversion edge cases verified (see Edge Cases).
 
-#### Campaign Notes (Notas)
+### Open Questions
 
-| Technical Key | Type | Description | UI Label (ES) | UI Component |
-|---|---|---|---|---|
-| `notes` | String | General-purpose freeform storage for campaign-level tracking. | NOTAS | Multiline Textarea |
-
-## 4. Reglas y límites
-
-### Business Logic & Campaign Rules
-
-#### Independent State Tracking
-
-All scenario checkboxes act as boolean persistence markers for campaign log narrative states. They do not have complex mathematical interdependencies and can be toggled independently by the user as encounters progress.
-
-#### Notes Synchronization
-
-The notes text area provides general-purpose freeform storage for campaign-level tracking across all scenarios.
-
-### Fuera de alcance
-
-- Ninguna regla adicional detectada más allá del conjunto de checkboxes booleans independientes que la spec ya modela. La spec no declara cálculos derivados ni pools de selección.
-
-## 5. Cierre
-
-### Criterios de finalización
-
-Cada campo del esquema tiene su mapeo UI (Technical Key → componente). El contenido de negocio es fiel a lo ya validado de la hoja. El esquema extiende `common_campaign_schema` sin duplicar campos comunes (p. ej. `currentHp`).
-
-### Dudas abiertas
-
-- Ninguna duda conocida.
+- None.

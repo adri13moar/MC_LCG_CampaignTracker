@@ -16,7 +16,37 @@
   },
   {
     "modularSetId": 4,
+    "modularSetEnglishName": "Dark Riders",
+    "modularSetSpanishName": "Jinetes Oscuros"
+  },
+  {
+    "modularSetId": 5,
     "modularSetEnglishName": "Clan Akkaba",
     "modularSetSpanishName": "Clan Akkaba"
+  },
+  {
+    "modularSetId": 6,
+    "modularSetEnglishName": "Prelates",
+    "modularSetSpanishName": "Prelados"
+  },
+  {
+    "modularSetId": 7,
+    "modularSetEnglishName": "Savage Land",
+    "modularSetSpanishName": "Tierra Salvaje"
+  },
+  {
+    "modularSetId": 8,
+    "modularSetEnglishName": "Genosha",
+    "modularSetSpanishName": "Genosha"
+  },
+  {
+    "modularSetId": 9,
+    "modularSetEnglishName": "Blue Moon",
+    "modularSetSpanishName": "Luna Azul"
+  },
+  {
+    "modularSetId": 10,
+    "modularSetEnglishName": "Celestial Tech",
+    "modularSetSpanishName": "Tecnología Celestial"
   }
 ]

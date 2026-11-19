@@ -1,0 +1,46 @@
+{
+  "grids": {
+    "MEDICAL": {
+      "nameEs": "Director médico",
+      "rows": [
+        { "id": "MED-001", "means": "EVD-001", "motive": "EVD-004", "opportunity": "EVD-007" },
+        { "id": "MED-002", "means": "EVD-001", "motive": "EVD-004", "opportunity": "EVD-008" },
+        { "id": "MED-003", "means": "EVD-001", "motive": "EVD-005", "opportunity": "EVD-007" },
+        { "id": "MED-004", "means": "EVD-001", "motive": "EVD-005", "opportunity": "EVD-009" },
+        { "id": "MED-005", "means": "EVD-001", "motive": "EVD-006", "opportunity": "EVD-008" },
+        { "id": "MED-006", "means": "EVD-002", "motive": "EVD-004", "opportunity": "EVD-007" },
+        { "id": "MED-007", "means": "EVD-002", "motive": "EVD-004", "opportunity": "EVD-008" },
+        { "id": "MED-008", "means": "EVD-002", "motive": "EVD-005", "opportunity": "EVD-007" },
+        { "id": "MED-009", "means": "EVD-003", "motive": "EVD-004", "opportunity": "EVD-007" }
+      ]
+    },
+    "SURVEILLANCE": {
+      "nameEs": "Director de vigilancia",
+      "rows": [
+        { "id": "SUR-001", "means": "EVD-001", "motive": "EVD-005", "opportunity": "EVD-008" },
+        { "id": "SUR-002", "means": "EVD-002", "motive": "EVD-004", "opportunity": "EVD-009" },
+        { "id": "SUR-003", "means": "EVD-002", "motive": "EVD-005", "opportunity": "EVD-008" },
+        { "id": "SUR-004", "means": "EVD-002", "motive": "EVD-005", "opportunity": "EVD-009" },
+        { "id": "SUR-005", "means": "EVD-002", "motive": "EVD-006", "opportunity": "EVD-007" },
+        { "id": "SUR-006", "means": "EVD-002", "motive": "EVD-006", "opportunity": "EVD-008" },
+        { "id": "SUR-007", "means": "EVD-003", "motive": "EVD-005", "opportunity": "EVD-008" },
+        { "id": "SUR-008", "means": "EVD-003", "motive": "EVD-005", "opportunity": "EVD-009" },
+        { "id": "SUR-009", "means": "EVD-003", "motive": "EVD-006", "opportunity": "EVD-008" }
+      ]
+    },
+    "OPERATIONS": {
+      "nameEs": "Directora de operaciones",
+      "rows": [
+        { "id": "OPS-001", "means": "EVD-001", "motive": "EVD-004", "opportunity": "EVD-009" },
+        { "id": "OPS-002", "means": "EVD-001", "motive": "EVD-006", "opportunity": "EVD-007" },
+        { "id": "OPS-003", "means": "EVD-001", "motive": "EVD-006", "opportunity": "EVD-009" },
+        { "id": "OPS-004", "means": "EVD-002", "motive": "EVD-006", "opportunity": "EVD-009" },
+        { "id": "OPS-005", "means": "EVD-003", "motive": "EVD-004", "opportunity": "EVD-008" },
+        { "id": "OPS-006", "means": "EVD-003", "motive": "EVD-004", "opportunity": "EVD-009" },
+        { "id": "OPS-007", "means": "EVD-003", "motive": "EVD-005", "opportunity": "EVD-007" },
+        { "id": "OPS-008", "means": "EVD-003", "motive": "EVD-006", "opportunity": "EVD-007" },
+        { "id": "OPS-009", "means": "EVD-003", "motive": "EVD-006", "opportunity": "EVD-009" }
+      ]
+    }
+  }
+}

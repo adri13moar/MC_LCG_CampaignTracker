@@ -1,34 +1,35 @@
-# {Campaign Name} Campaign Specification
+# {Campaign Name} Campaign Data Specification
 
-> Estructura en **5 fases** compartidas con `spec-generator`. Esta plantilla es para
-> la spec de **datos** de una campaña (esquema + mapeo UI + reglas de negocio),
-> extiende `common_campaign_schema.md`. Las specs de funcionalidad van en
-> `spec-generator`.
+> **Derived** template from `templates/common.md` (`data-spec-generator` skill)
+> for the **data model** of a campaign: schema, UI mapping, and business rules.
+> Extends `specs/004-campaigns/data_spec.md`. Functional specs go in
+> `functional-spec-generator/templates/campaign.md` and aesthetics go in
+> `visual-spec-generator/templates/campaign.md`.
 
-## 1. Contexto
+## 1. Context
 
-This document defines the specific data model, UI field mappings, [dynamic calculations / selection rules / persistence mechanics], and business rules for "{Campaign Name}" campaign in Marvel Champions. It extends the core campaign structure defined in `common_campaign_schema.md`.
+This document defines the specific data model, UI field mappings, [dynamic calculations / selection rules / persistence mechanics], and business rules for "{Campaign Name}" campaign in Marvel Champions. It extends the core campaign structure defined in `specs/004-campaigns/data_spec.md`.
 
 All technical keys, code variables, and schema types are defined in **English**, while end-user UI labels, instructions, and localizations are provided in **Spanish (Spain)**.
 
-## 2. Necesidades
+## 2. Needs
 
-### Actores
-Players (1 to 4), inheriting player configuration (including HP tracking, required only in Expert campaign difficulty) from `common_campaign_schema.md`.
+### Actors
+Players (1 to 4), inheriting player configuration (including HP tracking, required only in Expert campaign difficulty) from `specs/004-campaigns/data_spec.md`.
 
-## 3. Requisitos
+## 3. Requirements
 
 ### Entity Schema Definition
 
 ```typescript
 // Imports common definitions from base campaign schema
-import { CommonCampaignState, CommonPlayerData } from './common_campaign_schema';
+import { CommonCampaignState, CommonPlayerData } from '../data_spec';
 
 // {Group of enumerations used across the campaign}
 export type {CampaignPrefix}Tag =
-  | "VALUE_A"          // Etiqueta A (ES)
-  | "VALUE_B"          // Etiqueta B (ES)
-  | "VALUE_C";         // Etiqueta C (ES)
+  | "VALUE_A"          // Label A (ES)
+  | "VALUE_B"          // Label B (ES)
+  | "VALUE_C";         // Label C (ES)
 
 // {Per-player specific extensions}
 interface {CampaignPrefix}PlayerSpecificData {
@@ -53,66 +54,66 @@ export interface {CampaignPrefix}CampaignState extends CommonCampaignState {
 }
 ```
 
-> **Patrón de convenciones para el bloque TypeScript:**
-> - Prefijo de tipos/identificadores: campaña en CamelCase (p. ej. `RedSkull`, `Gmw`).
-> - Enums agrupados con comentarios ES inline por opción (`// Cañón Láser`).
-> - Unidades obligatorias opcionales marcadas con `?`.
-> - Agrupar campos relacionados con comentarios `// Sección` dentro de la interfaz.
-> - Comentarios en español cuando describen contenido de la hoja; identificadores en inglés.
+> **TypeScript block conventions:**
+> - Type/identifier prefix: campaign in CamelCase (e.g. `RedSkull`, `Gmw`).
+> - Grouped enums with inline ES comments per option (e.g. `// Laser Cannon`).
+> - Optional units marked with `?`.
+> - Group related fields with `// Section` comments inside the interface.
+> - Comments in Spanish when describing sheet content; identifiers in English.
 
 ### Field Specifications & User Interface (UI) Mapping
 
-#### {Grupo de UI} (Texto descriptivo)
+#### {UI Group} (Descriptive text)
 
-For each active player (1 to 4), [breve introducción de qué expone esta sección]:
+For each active player (1 to 4), [brief introduction of what this section exposes]:
 
 | Technical Key | Type | Description | UI Label (ES) | UI Component |
 |---|---|---|---|---|
-| `field` | {Type} | {Description} | {Etiqueta UI (ES)} | {Componente UI} |
-| `field.option` | {Type} | {Description} | {Etiqueta UI (ES)} | {Componente UI} |
+| `field` | {Type} | {Description} | {UI Label (ES)} | {UI Component} |
+| `field.option` | {Type} | {Description} | {UI Label (ES)} | {UI Component} |
 
 **Option Display Labels (ES):**
 
-- `VALUE_A` → Etiqueta A
-- `VALUE_B` → Etiqueta B
+- `VALUE_A` → Label A
+- `VALUE_B` → Label B
 - ...
 
-#### {Otro grupo de UI} (Texto descriptivo en paréntesis cuando aporta)
+#### {Other UI Group} (Descriptive text in parentheses when relevant)
 
-[Breve intro opcional]
+[Brief optional intro]
 
 | Technical Key | Type | Description | UI Label (ES) | UI Component |
 |---|---|---|---|---|
-| `fieldA` | {Type} | {Description} | {Etiqueta UI (ES)} | {Componente UI} |
+| `fieldA` | {Type} | {Description} | {UI Label (ES)} | {UI Component} |
 
-## 4. Reglas y límites
+## 4. Rules and Constraints
 
 ### Business Logic & Campaign Rules
 
-#### {Nombre de regla/validación}
+#### {Rule/validation name}
 
-[Descripción de la regla: cuándo aplica, qué validación dispara, resultado esperado.]
+[Description of the rule: when it applies, what validation it triggers, expected outcome.]
 
-#### {Otra regla}
+#### {Another rule}
 
-[Descripción.]
+[Description.]
 
-### Fuera de alcance
+### Out of Scope
 
-[Qué reglas/estados NO se cubren todavía: p. ej. cálculos avanzados, integraciones externas, etc.]
+[What rules/states are NOT yet covered: e.g. advanced calculations, external integrations, etc.]
 
-## 5. Cierre
+## 5. Closure
 
-### Criterios de finalización
+### Completion Criteria
 
-<Cambios consistentes con el esquema + reviewers del patrón común + sin campos sin mapeo UI.>
+<Consistent schema + pattern reviewers + no unmapped UI fields.>
 
-### Dudas abiertas
+### Open Questions
 
-- [NECESITA ACLARACIÓN] <duda>
+- [NEEDS CLARIFICATION] <question>
 
 ---
 
-## Appendix (opcional)
+## Appendix (optional)
 
-[Cualquier referencia auxiliar: tablas de cartas, listados, datasets externos.]
+[Any auxiliary reference: card tables, listings, external datasets.]

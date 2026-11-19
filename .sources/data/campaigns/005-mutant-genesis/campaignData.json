@@ -1,7 +1,7 @@
 {
   "campaignEnglishName": "Mutant Genesis",
   "campaignSpanishName": "Génesis Mutante",
-  "scenarioId": "005",
+  "campaignId": "005",
   "scenarioData": [
     {
       "scenarioNumber": 1,
@@ -17,7 +17,9 @@
       "scenarioNumber": 2,
       "scenarioEnglishName": "Project Wideawake",
       "scenarioSpanishName": "Proyecto Despertar",
-      "requiredModularSets": [],
+      "requiredModularSets": [
+        "Zero Tolerance"
+      ],
       "recommendedModularSets": [
         "Sentinels"
       ]
@@ -37,9 +39,11 @@
       "scenarioNumber": 4,
       "scenarioEnglishName": "Mansion Attack",
       "scenarioSpanishName": "Ataque a la Mansión",
-      "requiredModularSets": [],
-      "recommendedModularSets": [
+      "requiredModularSets": [
         "Brotherhood"
+      ],
+      "recommendedModularSets": [
+        "Mystique"
       ]
     },
     {

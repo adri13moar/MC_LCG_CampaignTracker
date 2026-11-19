@@ -37,3 +37,4 @@ coverage/
 # Local opencode config (may contain secrets/API keys)
 opencode.json
 skills-lock.json
+.aider*

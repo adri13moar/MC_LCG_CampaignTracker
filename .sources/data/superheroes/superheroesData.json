@@ -1,0 +1,428 @@
+[
+  {
+    "heroeName": "Adam Warlock",
+    "heroeAlterEgo": "Adam Warlock",
+    "heroePrintedHp": 11,
+    "heroeId": "ADWA"
+  },
+  {
+    "heroeName": "Ángel",
+    "heroeAlterEgo": "Warren Worthington III",
+    "heroePrintedHp": 12,
+    "heroeId": "ANGE"
+  },
+  {
+    "heroeName": "Avispa",
+    "heroeAlterEgo": "Janet van Dyne",
+    "heroePrintedHp": 11,
+    "heroeId": "WASP"
+  },
+  {
+    "heroeName": "Bishop",
+    "heroeAlterEgo": "Lucas Bishop",
+    "heroePrintedHp": 12,
+    "heroeId": "BISH"
+  },
+  {
+    "heroeName": "Bruja Escarlata",
+    "heroeAlterEgo": "Wanda Maximoff",
+    "heroePrintedHp": 10,
+    "heroeId": "SCWI"
+  },
+  {
+    "heroeName": "Cable",
+    "heroeAlterEgo": "Nathan Summers",
+    "heroePrintedHp": 12,
+    "heroeId": "CABL"
+  },
+  {
+    "heroeName": "Capitán América",
+    "heroeAlterEgo": "Steve Rogers",
+    "heroePrintedHp": 11,
+    "heroeId": "CAAM"
+  },
+  {
+    "heroeName": "Capitana Marvel",
+    "heroeAlterEgo": "Carol Danvers",
+    "heroePrintedHp": 12,
+    "heroeId": "CAMA"
+  },
+  {
+    "heroeName": "Cíclope",
+    "heroeAlterEgo": "Scott Summers",
+    "heroePrintedHp": 10,
+    "heroeId": "CYCL"
+  },
+  {
+    "heroeName": "Coloso",
+    "heroeAlterEgo": "Pietr Rasputin",
+    "heroePrintedHp": 14,
+    "heroeId": "COLO"
+  },
+  {
+    "heroeName": "Daredevil",
+    "heroeAlterEgo": "Matt Murdock",
+    "heroePrintedHp": 10,
+    "heroeId": "DARE"
+  },
+  {
+    "heroeName": "Doctor Extraño",
+    "heroeAlterEgo": "Stephen Strange",
+    "heroePrintedHp": 10,
+    "heroeId": "DREX"
+  },
+  {
+    "heroeName": "Dominó",
+    "heroeAlterEgo": "Neena Thurman",
+    "heroePrintedHp": 10,
+    "heroeId": "DOMI"
+  },
+  {
+    "heroeName": "Drax",
+    "heroeAlterEgo": "Drax",
+    "heroePrintedHp": 14,
+    "heroeId": "DRAX"
+  },
+  {
+    "heroeName": "Echo",
+    "heroeAlterEgo": "Maya López",
+    "heroePrintedHp": 9,
+    "heroeId": "ECHO"
+  },
+  {
+    "heroeName": "Fénix",
+    "heroeAlterEgo": "Jean Grey",
+    "heroePrintedHp": 9,
+    "heroeId": "PHOE"
+  },
+  {
+    "heroeName": "Gambito",
+    "heroeAlterEgo": "Remy LeBeau",
+    "heroePrintedHp": 10,
+    "heroeId": "GAMB"
+  },
+  {
+    "heroeName": "Gamora",
+    "heroeAlterEgo": "Gamora",
+    "heroePrintedHp": 10,
+    "heroeId": "GAMO"
+  },
+  {
+    "heroeName": "Gatasombra",
+    "heroeAlterEgo": "Kitty Pride",
+    "heroePrintedHp": 10,
+    "heroeId": "SHAD"
+  },
+  {
+    "heroeName": "Ghost-Spider",
+    "heroeAlterEgo": "Gwen Stacy",
+    "heroePrintedHp": 9,
+    "heroeId": "GHSP"
+  },
+  {
+    "heroeName": "Groot",
+    "heroeAlterEgo": "Groot",
+    "heroePrintedHp": 10,
+    "heroeId": "GROO"
+  },
+  {
+    "heroeName": "Halcón",
+    "heroeAlterEgo": "Sam Wilson",
+    "heroePrintedHp": 11,
+    "heroeId": "FALC"
+  },
+  {
+    "heroeName": "Hércules",
+    "heroeAlterEgo": "Hércules",
+    "heroePrintedHp": 14,
+    "heroeId": "HERC"
+  },
+  {
+    "heroeName": "Hombre de Hielo",
+    "heroeAlterEgo": "Bobby Drake",
+    "heroePrintedHp": 11,
+    "heroeId": "ICMA"
+  },
+  {
+    "heroeName": "Hombre Hormiga",
+    "heroeAlterEgo": "Scott Lang",
+    "heroePrintedHp": 12,
+    "heroeId": "ANMA"
+  },
+  {
+    "heroeName": "Hombre Maravilla",
+    "heroeAlterEgo": "Simon Williams",
+    "heroePrintedHp": 12,
+    "heroeId": "WOMA"
+  },
+  {
+    "heroeName": "Hulk",
+    "heroeAlterEgo": "Bruce Banner",
+    "heroePrintedHp": 18,
+    "heroeId": "HULK"
+  },
+  {
+    "heroeName": "Hulka",
+    "heroeAlterEgo": "Jennifer Walters",
+    "heroePrintedHp": 15,
+    "heroeId": "SHHU"
+  },
+  {
+    "heroeName": "Hulkling",
+    "heroeAlterEgo": "Teddy Altman",
+    "heroePrintedHp": 13,
+    "heroeId": "HUKL"
+  },
+  {
+    "heroeName": "Iron Man",
+    "heroeAlterEgo": "Tony Stark",
+    "heroePrintedHp": 9,
+    "heroeId": "IRMN"
+  },
+  {
+    "heroeName": "Ironheart",
+    "heroeAlterEgo": "Riri Williams",
+    "heroePrintedHp": 10,
+    "heroeId": "IRHE"
+  },
+  {
+    "heroeName": "Jessica Jones",
+    "heroeAlterEgo": "Jessica Jones",
+    "heroePrintedHp": 10,
+    "heroeId": "JEJO"
+  },
+  {
+    "heroeName": "Júbilo",
+    "heroeAlterEgo": "Jubilation Lee",
+    "heroePrintedHp": 10,
+    "heroeId": "JUBE"
+  },
+  {
+    "heroeName": "Lobezno",
+    "heroeAlterEgo": "Logan",
+    "heroePrintedHp": 10,
+    "heroeId": "WOLV"
+  },
+  {
+    "heroeName": "Magik",
+    "heroeAlterEgo": "Illyana Rasputin",
+    "heroePrintedHp": 10,
+    "heroeId": "MAGI"
+  },
+  {
+    "heroeName": "Luke Cage",
+    "heroeAlterEgo": "Luke Cage",
+    "heroePrintedHp": 10,
+    "heroeId": "LUCA"
+  },
+  {
+    "heroeName": "Magneto",
+    "heroeAlterEgo": "Erik Lehnsherr",
+    "heroePrintedHp": 10,
+    "heroeId": "MAGN"
+  },
+  {
+    "heroeName": "Mapache Cohete",
+    "heroeAlterEgo": "Mapache Cohete",
+    "heroePrintedHp": 9,
+    "heroeId": "RORA"
+  },
+  {
+    "heroeName": "Máquina de Guerra",
+    "heroeAlterEgo": "James Rhodes",
+    "heroePrintedHp": 10,
+    "heroeId": "WARM"
+  },
+  {
+    "heroeName": "Maria Hill",
+    "heroeAlterEgo": "Maria Hill",
+    "heroePrintedHp": 9,
+    "heroeId": "MAHI"
+  },
+  {
+    "heroeName": "Mariposa Mental",
+    "heroeAlterEgo": "Betsy Braddock",
+    "heroePrintedHp": 10,
+    "heroeId": "PSYL"
+  },
+  {
+    "heroeName": "Masacre",
+    "heroeAlterEgo": "Wade Wilson",
+    "heroePrintedHp": 9,
+    "heroeId": "DEPO"
+  },
+  {
+    "heroeName": "Mercurio",
+    "heroeAlterEgo": "Pietro Maximoff",
+    "heroePrintedHp": 9,
+    "heroeId": "QUIQ"
+  },
+  {
+    "heroeName": "Miss Marvel",
+    "heroeAlterEgo": "Kamala Khan",
+    "heroePrintedHp": 10,
+    "heroeId": "MIMA"
+  },
+  {
+    "heroeName": "Nébula",
+    "heroeAlterEgo": "Nébula",
+    "heroePrintedHp": 9,
+    "heroeId": "NEBU"
+  },
+  {
+    "heroeName": "Nick Furia",
+    "heroeAlterEgo": "Nick Furia",
+    "heroePrintedHp": 10,
+    "heroeId": "NIFU"
+  },
+  {
+    "heroeName": "Nova",
+    "heroeAlterEgo": "Sam Alexander",
+    "heroePrintedHp": 10,
+    "heroeId": "NOVA"
+  },
+  {
+    "heroeName": "Ojo de Halcón",
+    "heroeAlterEgo": "Clint Barton",
+    "heroePrintedHp": 9,
+    "heroeId": "HAWK"
+  },
+  {
+    "heroeName": "Pantera Negra (Shuri)",
+    "heroeAlterEgo": "Shuri",
+    "heroePrintedHp": 11,
+    "heroeId": "BPSH"
+  },
+  {
+    "heroeName": "Pantera Negra (T'chala)",
+    "heroeAlterEgo": "T'Challa",
+    "heroePrintedHp": 11,
+    "heroeId": "BPTC"
+  },
+  {
+    "heroeName": "Pícara",
+    "heroeAlterEgo": "Anna Marie",
+    "heroePrintedHp": 11,
+    "heroeId": "ROGU"
+  },
+  {
+    "heroeName": "Rondador Nocturno",
+    "heroeAlterEgo": "Kurt Wagner",
+    "heroePrintedHp": 9,
+    "heroeId": "NICR"
+  },
+  {
+    "heroeName": "Seda",
+    "heroeAlterEgo": "Cindy Moon",
+    "heroePrintedHp": 10,
+    "heroeId": "SILK"
+  },
+  {
+    "heroeName": "Soldado de Invierno",
+    "heroeAlterEgo": "Bucky Barnes",
+    "heroePrintedHp": 11,
+    "heroeId": "WISO"
+  },
+  {
+    "heroeName": "SP//dr",
+    "heroeAlterEgo": "Peni Parker",
+    "heroePrintedHp": 14,
+    "heroeId": "SPDR"
+  },
+  {
+    "heroeName": "Spectrum",
+    "heroeAlterEgo": "Monica Rambeau",
+    "heroePrintedHp": 11,
+    "heroeId": "SPEC"
+  },
+  {
+    "heroeName": "Spider-Ham",
+    "heroeAlterEgo": "Peter Porker",
+    "heroePrintedHp": 12,
+    "heroeId": "SPHM"
+  },
+  {
+    "heroeName": "Spiderwoman",
+    "heroeAlterEgo": "Jessica Drew",
+    "heroePrintedHp": 11,
+    "heroeId": "SPWO"
+  },
+  {
+    "heroeName": "Spiderman (Miles Morales)",
+    "heroeAlterEgo": "Miles Morales",
+    "heroePrintedHp": 9,
+    "heroeId": "SMMM"
+  },
+  {
+    "heroeName": "Spiderman (Peter Parker)",
+    "heroeAlterEgo": "Peter Parker",
+    "heroePrintedHp": 10,
+    "heroeId": "SMPP"
+  },
+  {
+    "heroeName": "Star-Lord",
+    "heroeAlterEgo": "Peter Quill",
+    "heroePrintedHp": 10,
+    "heroeId": "STLO"
+  },
+  {
+    "heroeName": "Thor",
+    "heroeAlterEgo": "Odinson",
+    "heroePrintedHp": 14,
+    "heroeId": "THOR"
+  },
+  {
+    "heroeName": "Tigra",
+    "heroeAlterEgo": "Greer Grant Nelson",
+    "heroePrintedHp": 10,
+    "heroeId": "TIGR"
+  },
+  {
+    "heroeName": "Tormenta",
+    "heroeAlterEgo": "Ororo Munroe",
+    "heroePrintedHp": 10,
+    "heroeId": "STOR"
+  },
+  {
+    "heroeName": "Valquiria",
+    "heroeAlterEgo": "Brunilda",
+    "heroePrintedHp": 12,
+    "heroeId": "VALK"
+  },
+  {
+    "heroeName": "Veneno",
+    "heroeAlterEgo": "Flash Thompson",
+    "heroePrintedHp": 12,
+    "heroeId": "AGVE"
+  },
+  {
+    "heroeName": "Visión",
+    "heroeAlterEgo": "Visión",
+    "heroePrintedHp": 11,
+    "heroeId": "VISI"
+  },
+  {
+    "heroeName": "Viuda Negra",
+    "heroeAlterEgo": "Natasha Romanoff",
+    "heroePrintedHp": 9,
+    "heroeId": "BLWI"
+  },
+  {
+    "heroeName": "X-23",
+    "heroeAlterEgo": "Laura Kinney",
+    "heroePrintedHp": 10,
+    "heroeId": "XX23"
+  },
+  {
+    "heroeName": "Iron Fist",
+    "heroeAlterEgo": "Danny Rand",
+    "heroePrintedHp": 10,
+    "heroeId": "IRIF"
+  },
+  {
+    "heroeName": "Elektra",
+    "heroeAlterEgo": "Elektra Natchios",
+    "heroePrintedHp": 9,
+    "heroeId": "ELEK"
+  }
+]

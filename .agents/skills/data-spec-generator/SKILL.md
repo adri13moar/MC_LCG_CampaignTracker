@@ -1,81 +1,95 @@
 ---
 name: data-spec-generator
-description: Usa esta skill cuando el usuario pida crear, redactar o revisar una especificación (spec) de datos, normalmente de una campaña de Marvel Champions (una extensión del common_campaign_schema). Produce un spec.md de datos siguiendo la plantilla del equipo y separando esquema, mapeo UI y reglas de negocio.
+description: Use this skill when the user asks to create, draft, or review a data specification (data spec: schema + UI mapping + business rules). It runs a requirements interview and produces a data_spec.md, choosing the template that matches the feature type.
 ---
 
-# Generador de specs de datos
+# Data spec generator
 
-Convierte una descripción de una campaña (hoja física, anotaciones, etc.) en una
-especificación de **datos** acordada: el contrato de qué se persiste y cómo se
-muestra. Esta skill NO es para specs de funcionalidad/UI (esa es `spec-generator`).
+Turns a description of what gets persisted (physical sheet, notes, configuration,
+etc.) into an agreed **data** specification: the contract of what is persisted and
+how it is displayed. This skill is NOT for functional/UI specs (that is
+`functional-spec-generator`) nor for aesthetics (that is `visual-spec-generator`).
 
-> Comparte la misma estructura de plantilla en 5 fases que `spec-generator`:
-> Contexto → Necesidades → Requisitos → Reglas y límites → Cierre. Lo que cambia
-> es el contenido de cada fase (esquema + mapeo UI + reglas vs. EARS).
+> They all share a template approach: `templates/common.md` base + templates derived
+> per feature type (`campaign.md`, `menu.md`, `options.md`, ...).
+> The content of each template varies (schema + UI mapping + rules in this skill,
+> EARS in `functional-spec-generator`, tokens in `visual-spec-generator`).
 
-## Diferencia clave con `spec-generator`
+## Templates
 
-| | `spec-generator` | `data-spec-generator` |
-|---|---|---|
-| Qué especifica | Funcionalidad (QUÉ/POR QUÉ) | Modelo de datos + mapeo UI + reglas |
-| Formato de requisitos | EARS (CUANDO/SI/MIENTRAS) | Bloques TypeScript + tablas de mapeo |
-| Ubicación | `specs/NNN-<feature>/spec.md` | `specs/campaigns/{NNN}-{name}/spec.md` |
-| Prohibido | Esquemas de datos, firmas, arquitectura (van al plan) | Todo lo anterior SÍ es el contenido |
+- `templates/common.md` — generic base (TS schema + UI mapping + business rules).
+- `templates/campaign.md` — for campaign models (extends
+  `specs/004-campaigns/data_spec.md`, uses campaign prefixes).
+- `templates/menu.md` — for menu/navigation data.
+- `templates/options.md` — for options/configuration data.
 
-La plantilla vive en `spec-template.md` (misma carpeta). Se obvia en
-`spec-generator` porque ahí es la contraria: no incluye esquemas de datos.
+If the feature type has no template of its own, use `common.md`. If the type is new
+and recurring, consider adding a new derived template.
 
-## Proceso
+## Process
 
-1. **Lee el contexto.** `specs/common_campaign_schema.md` (base obligatoria que se
-   extiende), y los `specs/campaigns/*/spec.md` existentes para respetar
-   convenciones y el patrón. Si hay un `spec.md` previo vacío, es el destino.
-2. **Entrevista al usuario.** Preguntas de **UNA en UNA**, máximo 6, esperando
-   respuesta antes de la siguiente. Céntrate en: qué se persiste, qué campos son
-   por jugador vs. por campaña, valores límite, reglas de unicidad/validación y
-   componentes UI asociados. No inventes reglas de la hoja: si hay duda, pregunta.
-3. **Elige la ubicación.** `specs/campaigns/{NNN}-{name}/spec.md` donde `{NNN}`
-   es el número (tres dígitos) y `{name}` el nombre en kebab-case (con `the-`
-   cuando el nombre oficial lo lleva). Extiende con `campaign_schema` si aplica.
-4. **Redacta** usando `spec-template.md` de esta skill, **sin saltarte fases**
-   (1. Contexto → 2. Necesidades → 3. Requisitos → 4. Reglas y límites →
-   5. Cierre). Dentro de "Requisitos" van el esquema, el mapeo UI y sus tablas;
-   cada campo mapeado con su componente UI.
-5. **Marca lo que no sepas** como `[NECESITA ACLARACIÓN: pregunta concreta]`.
-   Nunca rellenes un hueco inventando si la regla no está en la fuente.
-6. **Pide aprobación explícita** al terminar. No pases al plan ni escribas código
-   hasta tenerla.
+1. **Read the context.** `docs/constitution.md` if it exists, and the previous specs
+   in `specs/` to respect conventions and the pattern. If there is an empty previous
+   spec that is the destination, use it.
+2. **Look for a clarification.** Check whether a `clarification.md` exists in the
+   destination directory of the spec (next to `data_spec.md`, or in the parent
+   directory if the spec does not exist yet). If it exists, extract the questions
+   needed from the 4 review categories:
+   - Ambiguities → questions to resolve the concrete ambiguity.
+   - Contradictions → questions to choose between incompatible alternatives.
+   - Edge cases → questions to define uncovered behaviour.
+   - Conflicts with the constitution → questions to resolve the tension.
+3. **Interview the user.** If a clarification exists:
+   - First ask **all** questions derived from the clarification
+     (no limit), **ONE at a TIME**, waiting for an answer before the next.
+   - Then, if relevant standard questions remain that the clarification does not
+     cover, add them (6 extra at most).
+   If there is NO clarification:
+   - Ask the current standard questions, **ONE at a TIME**, 6 at most.
+   Focus on: what is persisted, which fields are per-user vs. global, limit values,
+   uniqueness/validation rules, and associated UI components.
+   Do not invent source rules: if in doubt, ask. Do not propose
+   technical solutions; redirect to WHAT if the user asks "how would you do it?".
+4. **Choose the template** according to the feature type (see the "Templates" section).
+5. **Choose the location.** Follow the project's `specs/` convention
+   (e.g. `specs/campaigns/{NNN}-{name}/data_spec.md` for campaigns; use the
+   equivalent pattern for other types). Use the next free three-digit number.
+6. **Draft** it using the chosen template, **skipping no phase**
+   (1. Context → 2. Needs → 3. Requirements → 4. Rules and limits →
+   5. Closure). "Requirements" holds the schema, the UI mapping and its tables;
+   every field mapped to its UI component.
+7. **Flag what you do not know** as `[NEEDS CLARIFICATION: concrete question]`.
+   Never fill a gap by inventing it if the rule is not in the source.
+8. **Request explicit approval** when finished. Do not move on to the plan or write
+   code until you have it.
 
-## Reglas
+## Rules
 
-- Las claves técnicas, tipos y nombres de esquema van **en inglés**. Las labels,
-  instrucciones y localizaciones del usuario van **en español (España)**.
-- Separar **siempre** en las 5 fases de la plantilla; dentro de "Requisitos"
-  el esquema (datos) y el mapeo UI (componente por campo); las reglas de negocio
-  y límites en la fase 4; criterios y dudas en la fase 5.
-- Tablas de mapeo UI normalizadas: `Technical Key | Type | Description | UI Label (ES) | UI Component`.
-- Campos calculados/derivados o read-only se marcan como tales en su descripción.
-- Reglas de unicidad, validación y persistencia independiente van en
-  "Business Logic & Campaign Rules", numeradas y verificables.
-- Un dato que dependa de la dificultad (p. ej. conteo de vida en Experto) se
-  delega a `common_campaign_schema.md`, no se repite en cada campaña.
-- Idioma de redacción: inglés para identifiers y estructura; notas explicativas
-  en español para el contenido de la hoja física.
+- Technical keys, types and schema names go **in English**. Labels,
+  instructions and user-facing localisations go **in European Spanish**.
+- Always **separate** the 5 phases of the template; within "Requirements",
+  the schema (data) and the UI mapping (component per field); business
+  and limit rules in phase 4; criteria and open questions in phase 5.
+- Normalised UI mapping tables: `Technical Key | Type | Description | UI Label (ES) | UI Component`.
+- Calculated/derived or read-only fields are marked as such in their description.
+- Uniqueness, validation and independent-persistence rules go in
+  "Business Logic & Business Rules", numbered and verifiable.
+- Data depending on a shared domain (e.g. a common base schema) is
+  delegated to that schema, not repeated in every feature.
+- Writing language: English for identifiers and structure; the document itself in
+  English, with source values quoted in their original language when they are
+  user-facing data.
 
-## Patrón común de los specs existentes (fuente de convenciones)
+## Reviewing an existing spec
 
-- Prefijo de tipos: campaña en CamelCase (RedSkull, Gmw, SinisterMotives...).
-- `interface {Prefix}CampaignState extends CommonCampaignState` con
-  `campaignName: "{Campaign Name}"` en literal.
-- Enums con comentario ES inline por opción.
-- Intervalos/constraints documentados en el comentario del campo.
-- Secciones de negocio: unicidad de selección, pools globales únicos,
-  checkboxes de estado independiente, cálculos derivados.
+If the user asks for a review instead of a new spec:
 
-## Al revisar una spec de datos existente
-
-Si el usuario pide revisar en vez de crear, no reescribas: **detecta y lista**,
-numerado, en cuatro bloques — (1) campos sin mapeo UI, (2) discrepancias entre el
-esquema y la hoja/fuente, (3) reglas de negocio ambiguas o no verificables,
-(4) desvíos del patrón común (mismas secciones, mismas columnas de tabla).
-No propongas soluciones hasta que te lo pidan.
+1. **Check existence.** If a spec already exists at the destination,
+   warn the user and ask whether to rewrite or edit it.
+2. **Delegate the deep review** to the `clarification` skill. That skill
+   detects ambiguities, contradictions, edge cases and conflicts with the
+   constitution, and produces a `clarification.md` next to the spec.
+3. **Contribute domain context.** If the review is of a data spec,
+   you can add specific observations: fields with no UI mapping,
+   discrepancies between schema and source, ambiguous or non-verifiable
+   business rules, deviations from the common pattern.

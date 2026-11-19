@@ -1,0 +1,66 @@
+# Mojo Mania — Campaign Functional Specification
+
+> **⚠️ BLOCKED** — The only citable source is `mojomania-insert.pdf`, an image-only
+> PDF (no text layer), and there is no Spanish campaign sheet for this product.
+> Campaign-specific content remains **PENDING** until OCR or manual transcription
+> makes the source legible. The FR/BR content in this file is placeholder and must
+> **not** be treated as binding EARS.
+
+> **Derived** template from `templates/common.md` (`functional-spec-generator`
+> skill) for **campaign-centered** features. Functional acceptance criteria
+> (EARS) for the Mojo Mania campaign. The data model, UI mapping, and business
+> rules go in `data_spec.md` (this directory); aesthetics go in `visual_spec.md`.
+
+## 1. Context
+
+This document defines the **functional requirements** of "Mojo Mania" campaign tracking experience. Campaign-specific details are pending extraction from the campaign sheet. The data persisted to support this behaviour is defined in `data_spec.md`.
+
+## 2. Needs
+
+### Users / Actors
+
+Players (1 to 4), the group playing the Campaign Run, and the system that enforces campaign rules. Player configuration (including HP tracking, required only in Expert campaign difficulty) is inherited from `specs/campaigns/data_spec.md`.
+
+### User Stories
+
+- H1: As a player I want to record scenario results to advance the campaign.
+
+## 3. Requirements
+
+### Functional Requirements (acceptance criteria in EARS)
+
+#### Campaign Run Creation
+
+- FR-1: WHEN a new Mojo Mania campaign run is created, THEN THE SYSTEM SHALL initialize `scenario1` as `CURRENT` and all other scenarios as `PENDING`.
+- FR-2: WHEN a `CURRENT` scenario is marked `SUCCESSFUL`, THEN THE SYSTEM SHALL advance the next scenario to `CURRENT`.
+- FR-3: WHEN the last scenario becomes `SUCCESSFUL`, THEN THE SYSTEM SHALL transition campaign `status` to `COMPLETED` and set `endDate` to the current date.
+
+#### Campaign-Specific Requirements
+
+- [PENDING: EARS requirements to be extracted from campaign sheet — .sources/campaigns/101-mojo-mania/ — blocked until the image-only PDF is OCR'd/transcribed]
+
+## 4. Rules and Constraints
+
+### Non-Functional Requirements
+
+- The system must work offline (no backend calls for core features).
+- All user-facing messages must be in Spanish (Spain).
+
+### Edge Cases
+
+- [To be derived from data spec rules and common campaign behavior.]
+
+### Out of Scope
+
+- Visual styling and aesthetics (defined in `visual_spec.md`).
+
+## 5. Closure
+
+### Completion Criteria
+
+- All FRs have passing unit tests.
+- [Campaign-specific test criteria to be defined.]
+
+### Open Questions
+
+- [PENDING] Campaign-specific details to be extracted from the campaign sheet.

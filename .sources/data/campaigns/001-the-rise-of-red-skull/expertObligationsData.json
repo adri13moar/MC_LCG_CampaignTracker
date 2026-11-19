@@ -2,12 +2,12 @@
   "expertObligations": [
     {
       "englishName": "Zola's Algorithm",
-      "spanishName": "El algoritmo de Zola",
+      "spanishName": "Algoritmo de Zola",
       "setNumber": "1"
     },
     {
       "englishName": "Medical Emergency",
-      "spanishName": "Urgencia médica",
+      "spanishName": "Emergencia médica",
       "setNumber": "2"
     },
     {
@@ -17,7 +17,7 @@
     },
     {
       "englishName": "Anti-Hero Propaganda",
-      "spanishName": "Propaganda antihéroes",
+      "spanishName": "Propaganda antiheroica",
       "setNumber": "4"
     }
   ]

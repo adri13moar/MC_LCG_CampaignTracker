@@ -1,0 +1,13 @@
+{
+  "cards": [
+    { "id": "EVD-001", "setNumber": 1, "nameEs": "Expedientes médicos", "englishName": "Medical Records", "type": "MEANS" },
+    { "id": "EVD-002", "setNumber": 2, "nameEs": "Teléfono pinchado", "englishName": "Wiretap", "type": "MEANS" },
+    { "id": "EVD-003", "setNumber": 3, "nameEs": "Escaner de seguridad", "englishName": "Security Scanner", "type": "MEANS" },
+    { "id": "EVD-004", "setNumber": 4, "nameEs": "Dinero", "englishName": "Money", "type": "MOTIVE" },
+    { "id": "EVD-005", "setNumber": 5, "nameEs": "Chantaje", "englishName": "Blackmail", "type": "MOTIVE" },
+    { "id": "EVD-006", "setNumber": 6, "nameEs": "Ideología", "englishName": "Ideology", "type": "MOTIVE" },
+    { "id": "EVD-007", "setNumber": 7, "nameEs": "Acreditación de seguridad", "englishName": "Security Clearance", "type": "OPPORTUNITY" },
+    { "id": "EVD-008", "setNumber": 8, "nameEs": "Viaje", "englishName": "Travel", "type": "OPPORTUNITY" },
+    { "id": "EVD-009", "setNumber": 9, "nameEs": "Autoridad", "englishName": "Authority", "type": "OPPORTUNITY" }
+  ]
+}

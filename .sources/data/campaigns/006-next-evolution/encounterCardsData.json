@@ -3,35 +3,35 @@
     {
       "englishName": "Lady Mastermind",
       "spanishName": "Lady Mente Maestra",
-      "type": "mininon",
+      "type": "minion",
       "setNumber": "1"
     },
     {
       "englishName": "Malice",
       "spanishName": "Malicia",
-      "type": "mininon",
+      "type": "minion",
       "setNumber": "2"
     },
     {
       "englishName": "Scrambler",
       "spanishName": "Disruptor",
-      "type": "mininon",
+      "type": "minion",
       "setNumber": "3"
     },
     {
       "englishName": "Vanisher",
       "spanishName": "Desvanecedor",
-      "type": "mininon",
+      "type": "minion",
       "setNumber": "4"
     },
     {
       "englishName": "Under Pressure",
-      "spanishName": "Baho Presión",
+      "spanishName": "Bajo Presión",
       "type": "sideScheme",
       "setNumber": "5"
     },
     {
-      "englishName": "Oveburdened",
+      "englishName": "Overburdened",
       "spanishName": "Sobrecargado",
       "type": "treachery",
       "setNumber": "6"

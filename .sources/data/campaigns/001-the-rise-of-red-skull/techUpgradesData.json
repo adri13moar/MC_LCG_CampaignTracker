@@ -1,13 +1,13 @@
 {
   "techUpgrades": [
     {
-      "englishName": "Laser Rifle",
-      "spanishName": "Rifle láser",
+      "englishName": "Laser Cannon",
+      "spanishName": "Cañón láser",
       "setNumber": "1"
     },
     {
-      "englishName": "Exosuit",
-      "spanishName": "Exoesqueleto",
+      "englishName": "Emergency Teleporter",
+      "spanishName": "Teletransportador de emergencia",
       "setNumber": "2"
     },
     {
@@ -16,8 +16,8 @@
       "setNumber": "3"
     },
     {
-      "englishName": "Adrenaline Injector",
-      "spanishName": "Inyector de adrenalina",
+      "englishName": "Adrenaline Stims",
+      "spanishName": "Estimulantes adrenales",
       "setNumber": "4"
     }
   ]

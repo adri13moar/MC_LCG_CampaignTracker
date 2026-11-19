@@ -1,7 +1,7 @@
 {
   "campaignEnglishName": "Sinister Motives",
   "campaignSpanishName": "Motivos Siniestros",
-  "scenarioId": "004",
+  "campaignId": "004",
   "scenarioData": [
     {
       "scenarioNumber": 1,
@@ -40,10 +40,10 @@
       "scenarioNumber": 4,
       "scenarioEnglishName": "The Sinister Six",
       "scenarioSpanishName": "Los Seis Siniestros",
-      "requiredModularSets": [],
-      "recommendedModularSets": [
+      "requiredModularSets": [
         "Guerrilla Tactics"
-      ]
+      ],
+      "recommendedModularSets": []
     },
     {
       "scenarioNumber": 5,

@@ -1,0 +1,60 @@
+{
+  "campaignEnglishName": "The Mad Titan's Shadow",
+  "campaignSpanishName": "La Sombra del Titán Loco",
+  "campaignId": "003",
+  "scenarioData": [
+    {
+      "scenarioNumber": 1,
+      "scenarioEnglishName": "Ebony Maw",
+      "scenarioSpanishName": "Fauces Negras",
+      "requiredModularSets": [],
+      "recommendedModularSets": [
+        "Armies of Titan",
+        "Black Order"
+      ]
+    },
+    {
+      "scenarioNumber": 2,
+      "scenarioEnglishName": "Tower Defense",
+      "scenarioSpanishName": "Defender la Torre",
+      "requiredModularSets": [
+        "Armies of Titan"
+      ],
+      "recommendedModularSets": []
+    },
+    {
+      "scenarioNumber": 3,
+      "scenarioEnglishName": "Thanos",
+      "scenarioSpanishName": "Thanos",
+      "requiredModularSets": [
+        "Infinity Gauntlet"
+      ],
+      "recommendedModularSets": [
+        "Black Order",
+        "Children of Thanos"
+      ]
+    },
+    {
+      "scenarioNumber": 4,
+      "scenarioEnglishName": "Hela",
+      "scenarioSpanishName": "Hela",
+      "requiredModularSets": [],
+      "recommendedModularSets": [
+        "Legions of Hel",
+        "Frost Giants"
+      ]
+    },
+    {
+      "scenarioNumber": 5,
+      "scenarioEnglishName": "Loki",
+      "scenarioSpanishName": "Loki",
+      "requiredModularSets": [
+        "Infinity Gauntlet"
+        ],
+      "recommendedModularSets": [
+        "Enchantress",
+        "Frost Giants"
+      ]
+    }
+  ]
+}

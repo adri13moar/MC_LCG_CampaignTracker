@@ -1,57 +1,65 @@
 {
   "campaignEnglishName": "Age of Apocalypse",
   "campaignSpanishName": "La Era de Apocalipsis",
-  "scenarioId": "007",
+  "campaignId": "007",
   "scenarioData": [
     {
       "scenarioNumber": 1,
       "scenarioEnglishName": "Unus",
       "scenarioSpanishName": "Unus",
       "requiredModularSets": [
-        "Infinites",
-        "Dystopian Nightmare"
+        "Infinites"       
       ],
-      "recommendedModularSets": []
+      "recommendedModularSets": [
+        "Dystopian Nightmare"
+      ]
     },
     {
       "scenarioNumber": 2,
       "scenarioEnglishName": "Four Horsemen",
       "scenarioSpanishName": "Cuatro Jinetes",
-      "requiredModularSets": [
+      "requiredModularSets": [],
+      "recommendedModularSets": [
         "Hounds",
         "Dystopian Nightmare"
-      ],
-      "recommendedModularSets": []
+      ]
     },
-    {
+        {
       "scenarioNumber": 3,
-      "scenarioEnglishName": "Dark Beast",
-      "scenarioSpanishName": "Bestia Oscura",
-      "requiredModularSets": [
-        "Clan Akkaba",
-        "Dystopian Nightmare"
-      ],
-      "recommendedModularSets": []
-    },
-    {
-      "scenarioNumber": 4,
       "scenarioEnglishName": "Apocalypse",
       "scenarioSpanishName": "Apocalipsis",
       "requiredModularSets": [
-        "Clan Akkaba",
-        "Dystopian Nightmare"
+        "Prelates"
       ],
-      "recommendedModularSets": []
+      "recommendedModularSets": [
+        "Infinites",
+        "Dark Riders"
+      ]
+    },
+    {
+      "scenarioNumber": 4,
+      "scenarioEnglishName": "Dark Beast",
+      "scenarioSpanishName": "Bestia Oscura",
+      "requiredModularSets": [
+        "Blue Moon",
+        "Genosha",
+        "Savage Land"
+      ],
+      "recommendedModularSets": [
+        "Dystopian Nightmare"
+      ]
     },
     {
       "scenarioNumber": 5,
       "scenarioEnglishName": "En Sabah Nur",
       "scenarioSpanishName": "En Sabah Nur",
       "requiredModularSets": [
-        "Clan Akkaba",
-        "Dystopian Nightmare"
+        
       ],
-      "recommendedModularSets": []
+      "recommendedModularSets": [
+        "Clan Akkaba",
+        "Celestial Tech"
+      ]
     }
   ]
 }

@@ -1,0 +1,399 @@
+# Common Campaign Data Specification
+
+## Overview
+
+This document defines the common data model, schema constraints, and user interface field specifications for Marvel Champions campaign tracking. It serves as a foundational specification for software development agents implementing campaign management tools.
+
+---
+
+## Technical Specifications & Data Model
+
+### Data Types & Entity Schema
+
+```typescript
+type CampaignStatus = "IN_PROGRESS" | "COMPLETED" | "ABANDONED" | "LOST";
+type ScenarioStatus = "SUCCESSFUL" | "CURRENT" | "PENDING" | "FAILED";
+type CampaignDifficulty = "NORMAL" | "EXPERT";
+type ScenarioDifficulty = "NORMAL" | "EXPERT";
+
+type HeroAspect = "LEADERSHIP" | "JUSTICE" | "AGGRESSION" | "PROTECTION" | "POOL";
+
+interface ScenarioEntry {
+  status: ScenarioStatus;
+  endingHp?: Record<number, number>; // playerNumber → HP. Only in EXPERT. Captured when scenario becomes SUCCESSFUL.
+  // Campaign-specific fields are added by extending this interface per campaign.
+}
+
+interface HeroData {
+  heroeId: string;        // Unique identifier (e.g., "SMPP", "CAAM")
+  heroeName: string;      // Display name (e.g., "Spider-Man", "Captain America")
+  heroePrintedHp: number; // Base hit points as printed on the hero card
+  heroeAlterEgo: string;  // Alter ego name
+}
+
+interface CommonPlayerData {
+  playerNumber: number;  // Auto-assigned: array position + 1
+  playerName: string;    // Player name entered at run creation (AGENTS.md: "Player names are entered for each new Campaign Run")
+  heroeName: string;     // Selected from predefined hero catalog (dropdown)
+  heroeId: string;       // Copied from catalog at run creation
+  aspect: HeroAspect;    // Deck aspect
+  currentHp: number | null; // null in NORMAL; non-negative integer in EXPERT (validated at runtime with Number.isInteger())
+}
+
+interface CommonCampaignState {
+  campaignId: string;
+  startDate: string;           // ISO 8601 Date string (YYYY-MM-DD)
+  endDate: string | null;      // null until COMPLETED/ABANDONED; ISO 8601 Date string
+  playerCount: number;         // Integer range: 1 to 4
+  campaignDifficulty: CampaignDifficulty;
+  scenarioDifficulty: ScenarioDifficulty;
+  status: CampaignStatus;
+  players: CommonPlayerData[]; // Array length must match playerCount
+  scenarios: Record<string, ScenarioEntry>; // Map: scenario key → ScenarioEntry. Keys defined per campaign. Campaign-specific specs extend ScenarioEntry.
+}
+
+type RunId = string; // Format: {campaignId}-{heroeId}-{aspectId}-{autoincrement}
+```
+
+### ID Generation
+
+The unique identifier for a Campaign Run (`RunId`) is generated using the following formula:
+
+```
+{campaignId}-{heroeId}-{aspectId}-{autoincrement}
+```
+
+- `campaignId`: Identifier of the campaign being played.
+- `heroeId`: Identifier copied from the `heroeId` of the selected hero catalog entry at run creation (e.g., `SMPP`, `CAAM`).
+- `aspectId`: Identifier derived from the aspect enum value (e.g., `LEADERSHIP`, `AGGRESSION`).
+- `autoincrement`: Sequential number per unique combination of campaign + hero + aspect. Always 3 digits with zero-padding (e.g., `001`, `002`, `003`). Maximum value is `999`. Never resets; continues even if runs are deleted.
+
+Components are separated by hyphens (`-`).
+
+### Campaign ID Origin
+
+The `campaignId` is the first 3 characters of the campaign folder name (e.g., `001-the-rise-of-red-skull` → `001`). This value is static and assigned when the campaign is defined.
+
+### Hero Catalog
+
+Heroes are loaded from a predefined JSON catalog located at `.sources/data/superheroes/superheroesData.json`. Each entry contains:
+
+- `heroeId`: Unique identifier for the hero.
+- `heroeName`: Display name shown in the UI.
+- `heroePrintedHp`: Base hit points for the hero as printed on the hero card.
+- `heroeAlterEgo`: Alter ego name.
+
+The hero selection in the player form uses a dropdown populated from this catalog. When a hero is selected, `heroeName` is set to the catalog entry's `heroeName`, `heroeId` is copied from the catalog entry's `heroeId`, and `heroeAlterEgo`/`heroePrintedHp` are referenced live from the catalog (never persisted in the run). The catalog is read-only at runtime; only `heroeId` and `heroeName` are preserved locally in each run (developer decision 2026-09-20: live reference for `heroeAlterEgo`/`heroePrintedHp`).
+
+If the JSON catalog fails to load (missing, corrupted, or network error), the hero dropdown will be empty and the user cannot select heroes. Run creation is blocked until the catalog is available.
+
+---
+
+## Enum Display Labels (ES)
+
+The following enum values are used internally in code. The UI must display them in Spanish:
+
+**CampaignStatus:**
+
+- `IN_PROGRESS` → En progreso
+- `COMPLETED` → Completada
+- `ABANDONED` → Abandonada
+- `LOST` → Derrotada
+
+**ScenarioStatus:**
+
+- `SUCCESSFUL` → Superado
+- `CURRENT` → Actual
+- `PENDING` → Pendiente
+- `FAILED` → Fallido
+
+**CampaignDifficulty / ScenarioDifficulty:**
+
+- `NORMAL` → Normal
+- `EXPERT` → Experto
+
+**HeroAspect:**
+
+- `LEADERSHIP` → Liderazgo
+- `JUSTICE` → Justicia
+- `AGGRESSION` → Agresión
+- `PROTECTION` → Protección
+- `POOL` → Pool
+
+---
+
+## Field Descriptions & Validation Rules
+
+### 1. General Campaign Metadata
+
+| Technical Key | Type | Description / Constraints | UI Label (ES) | UI Component |
+|---|---|---|---|---|
+| `playerCount` | Integer | Total number of participating players. Range: 1 - 4. Immutable after creation. | Número de jugadores | Dropdown / Numeric Input |
+| `campaignDifficulty` | Enum | Global campaign difficulty. Values: `NORMAL`, `EXPERT`. Immutable after creation. | Dificultad de campaña | Radio / Toggle |
+| `scenarioDifficulty` | Enum | Base difficulty of the scenarios. Values: `NORMAL`, `EXPERT`. Editable after creation. | Dificultad de escenarios | Radio / Toggle |
+| `startDate` | Date | Start date of the playthrough (format: YYYY-MM-DD). Cannot be a future date. | Fecha de inicio | Date Picker |
+| `endDate` | Date | End date of the playthrough (format: YYYY-MM-DD). Automatically assigned to the current day when the status changes to `COMPLETED`, `ABANDONED` or `LOST`. Optional until then. Editable after assignment (only >= startDate). | Fecha de finalización | Date Picker |
+| `status` | Enum | Current status of the playthrough. Values: `IN_PROGRESS`, `COMPLETED`, `ABANDONED`, `LOST`. See the valid transition rules. | Estado actual de la partida | Badge / Status Selector |
+| `scenarios` | Map | Map of the campaign's scenarios. Keys defined per campaign. Each entry contains `status` (SUCCESSFUL, CURRENT, PENDING, FAILED) and `endingHp` (Expert only). See the progression rules. | (internal) | (internal — UI derived from the scenario statuses and data) |
+
+### 2. Player Data (Per Player)
+
+| Technical Key | Type | Description / Constraints | UI Label (ES) | UI Component |
+|---|---|---|---|---|
+| `playerNumber` | Integer | Unique identifying index of the player within the playthrough (1 to 4). Automatically assigned by position in the array. | Jugador N | Section Header |
+| `playerName` | String | Player name (person/seat), entered when creating the run (AGENTS.md). Stored in IndexedDB. | Jugador | Text Input |
+| `heroeName` | String | Name of the superhero selected from the predefined catalog. Two players cannot pick the same hero in the same playthrough. | Superhéroe | Dropdown (catalog) |
+| `heroeId` | String | Hero identifier copied from the catalog when creating the run. Stored in IndexedDB for RunId stability. | (internal) | (n/a) |
+| `aspect` | Enum | Main aspect of the player's deck. Values: `LEADERSHIP`, `JUSTICE`, `AGGRESSION`, `PROTECTION`, `POOL`. Two players may share the same aspect. Editable between scenarios at all difficulties (`NORMAL` and `EXPERT`), per the rulebook (developer decision 2026-09-18). | Aspecto | Dropdown |
+| `currentHp` | Integer \| null | Hit points remaining between scenarios. Required when `campaignDifficulty` is `EXPERT` (non-negative integer, validated with `Number.isInteger()`). `null` when `campaignDifficulty` is `NORMAL`. | Vida actual | Numeric Input |
+
+---
+
+## Business Logic Rules
+
+### Player Count Constraint
+
+The size of the `players` array must strictly equal `playerCount`. This constraint is enforced at persistence time. If `players.length ≠ playerCount`, the system must reject the data and log an error.
+
+### Expert HP Rule
+
+If `campaignDifficulty === "EXPERT"`, the field `currentHp` must be a non-negative integer for each player. Validation uses `Number.isInteger(currentHp)` at runtime. If `currentHp` is negative, it is forced to 0. `currentHp` must not exceed the hero's base HP from the catalog (`heroData.heroePrintedHp`). If `currentHp` exceeds the base HP, it is capped at the base HP value.
+
+If `campaignDifficulty` is `"NORMAL"`, `currentHp` is `null` and the field is not displayed. If `currentHp` is `null` when `campaignDifficulty` is `"EXPERT"`, the system must reject the save and display an error.
+
+### Current HP Cap
+
+`currentHp` can never exceed the hero's base HP defined in the hero catalog (`heroData.heroePrintedHp`). The system must cap `currentHp` at the base HP value whenever it is set or updated. This applies both during gameplay and at persistence time.
+
+### Ending HP Capture
+
+When a scenario transitions to `"SUCCESSFUL"` and `campaignDifficulty === "EXPERT"`, the system automatically captures `endingHp` for each player by copying the current value of `currentHp`. This value is stored in `scenarios[key].endingHp[playerNumber]`.
+
+When a scenario transitions to `"SUCCESSFUL"` and `campaignDifficulty === "NORMAL"`, `endingHp` is not captured (remains `undefined`).
+
+### Current HP Initialization
+
+When a scenario becomes `"CURRENT"`, if `campaignDifficulty === "EXPERT"`, `currentHp` for each player is initialized with the `endingHp` value from the last completed scenario (the most recent `"SUCCESSFUL"` scenario with a stored `endingHp`). If no previous `endingHp` exists (e.g., first scenario), `currentHp` is initialized with the hero's base HP from the catalog.
+
+### Catalog Data Preservation
+
+When a run is created, the hero's `heroeId` and `heroeName` are copied from the catalog and stored in the run. `heroeAlterEgo` and `heroePrintedHp` are NOT persisted: they are read live from the catalog via `heroeId` at display/validation time (developer decision 2026-09-20). The catalog is the single source of truth for these two values, so a catalog update is reflected in existing runs. `heroeId` remains the stable anchor (it is never modified), so `heroeName`/alter-ego/HP lookups stay reliable even after catalog edits.
+
+### Completion Date
+
+`endDate` is automatically set to the current date when `status` transitions to `"COMPLETED"`, `"ABANDONED"`, or `"LOST"`. This includes automatic transitions triggered by the last scenario becoming `"SUCCESSFUL"` or by a campaign defeat rule (see Scenario Status Progression). The user may edit it afterwards (must be >= `startDate`). `endDate` must be greater than or equal to `startDate`.
+
+When the campaign `status` reverts from `"COMPLETED"`, `"ABANDONED"`, or `"LOST"` back to `"IN_PROGRESS"`, `endDate` is cleared to `null`.
+
+### Difficulty Immutability
+
+`campaignDifficulty` is immutable after run creation. The system must not allow changes to this field once the campaign run has been persisted.
+
+`scenarioDifficulty` is editable after run creation. The system must allow changes to this field at any time.
+
+### Player Count Immutability
+
+During the creation flow, the user may modify `playerCount` and the `players` array freely before confirming. Once the run is persisted, `playerCount` is immutable and the system must not allow changes to this field.
+
+### Unique Hero Constraint
+
+No two players in the same campaign run may have the same `heroeName`. The system must reject any attempt to assign a duplicate hero within a run.
+
+### Valid Status Transitions
+
+All transitions between the four statuses are valid:
+
+| From | To |
+|---|---|
+| `IN_PROGRESS` | `COMPLETED` |
+| `IN_PROGRESS` | `ABANDONED` |
+| `IN_PROGRESS` | `LOST` |
+| `COMPLETED` | `IN_PROGRESS` |
+| `COMPLETED` | `ABANDONED` |
+| `COMPLETED` | `LOST` |
+| `ABANDONED` | `IN_PROGRESS` |
+| `ABANDONED` | `COMPLETED` |
+| `ABANDONED` | `LOST` |
+| `LOST` | `IN_PROGRESS` |
+| `LOST` | `COMPLETED` |
+| `LOST` | `ABANDONED` |
+
+> Reaching `LOST` is normally driven by the campaign-specific defeat rule (e.g., losing the final scenario in Expert difficulty); the remaining transitions are user-controlled, mirroring the behaviour of `COMPLETED` and `ABANDONED`.
+
+### Date Validation
+
+- `startDate` must not be set to a future date. The system must reject dates after the current date.
+- `endDate` must be greater than or equal to `startDate`. The system must reject dates before `startDate`.
+
+### Relationship Between Difficulties
+
+`campaignDifficulty` and `scenarioDifficulty` are independent fields that control different aspects of the game:
+
+- `campaignDifficulty`: Controls campaign-level rules, specifically whether HP is carried over between scenarios. This is the only field that triggers the HP tracking requirement.
+- `scenarioDifficulty`: Controls the base difficulty of each individual scenario. Does not affect HP tracking.
+
+### Auto-increment Lifecycle
+
+The auto-increment component of `RunId` is always formatted as 3 digits with zero-padding (e.g., `001`, `002`, ... `999`). The maximum value per campaign + hero + aspect combination is 999. The counter never resets. If a run is deleted, the next run for the same combination continues from the highest previously used number. This guarantees uniqueness even after deletions.
+
+### Player Number Assignment
+
+`playerNumber` is automatically assigned based on the player's position in the `players` array (index + 1). The system must not allow manual assignment or reordering of player numbers. During the creation flow (before persistence), removing a player causes subsequent players' numbers to be renumbered sequentially. After persistence, players cannot be removed.
+
+### Player Immutability After Creation
+
+Once a campaign run is persisted, players cannot be added or removed. The `players` array and `playerCount` remain fixed for the entire duration of the campaign run. The system must not allow any modifications to the player roster after creation.
+
+### Player Non-Abandonment
+
+Individual players cannot abandon a campaign run. The only way to end a campaign run is through the campaign-level status transitions (`IN_PROGRESS` → `COMPLETED`, `ABANDONED`, or `LOST`). All players participate until the campaign run is completed or the entire run is abandoned.
+
+### Scenario Status Progression
+
+The `scenarios` map tracks the progression of scenarios within a campaign run. Each campaign defines its own scenario keys (e.g., `scenario1`, `scenario2`, etc.), but the status values and progression rules are common. A campaign must have at least 1 scenario.
+
+- **At creation**: The first scenario is initialized with `status: "CURRENT"`. All remaining scenarios are initialized with `status: "PENDING"`.
+- **Advancing**: When a scenario with `status: "CURRENT"` is marked `"SUCCESSFUL"`, the next scenario (if any) automatically becomes `"CURRENT"`. Scenarios must be completed in sequential order — the UI must not allow marking a `PENDING` scenario as `"SUCCESSFUL"` directly.
+- **Campaign completion trigger**: When the last scenario becomes `"SUCCESSFUL"`, the campaign `status` automatically transitions to `"COMPLETED"` and `endDate` is set to the current date. The user may subsequently change the campaign `status` manually (e.g., from `"COMPLETED"` back to `"IN_PROGRESS"`).
+- **Campaign defeat trigger**: Campaign-specific rules may define a defeat condition (e.g., losing the final scenario in Expert difficulty). When such a condition occurs, the campaign `status` automatically transitions to `"LOST"` and `endDate` is set to the current date. Campaign-specific specs define the exact trigger and whether reversion is allowed.
+- **Manual campaign reversion**:
+  - `COMPLETED` → `IN_PROGRESS`: The last scenario (the final one in the campaign) is set to `"CURRENT"`. `endDate` is cleared to `null`. The user may subsequently change the last scenario's status.
+  - `ABANDONED` → `IN_PROGRESS`: The first scenario that is not `"SUCCESSFUL"` is set to `"CURRENT"`. `endDate` is cleared to `null`. If all scenarios are `"SUCCESSFUL"`, no scenario changes status.
+  - `LOST` → `IN_PROGRESS`: Mirrors `COMPLETED` → `IN_PROGRESS` (the last scenario is set to `"CURRENT"`). `endDate` is cleared to `null`. The user may subsequently change the last scenario's status.
+- **Manual campaign abandonment**: When the user manually sets `status` to `"ABANDONED"`, all scenarios that are not `"SUCCESSFUL"` are set to `"PENDING"`. Scenarios that are already `"SUCCESSFUL"` remain unchanged.
+- **Scenario failure**: A scenario may reach status `"FAILED"` (for example after exhausting its attempts in a campaign, incl. Expert mode in campaign scenarios). A `"FAILED"` scenario is not sequential: it can be re-attempted (retry) and, when won, becomes `"SUCCESSFUL"`. Retrying reopens the scenario via `FAILED` → `CURRENT` (see "Scenario Status Reversion — Scenario retry"). Campaign-specific specs define exactly when `"FAILED"` is reachable and how attempts are tracked. In some campaigns, losing the final scenario in Expert difficulty triggers a campaign defeat (`"LOST"`) instead of a simple retry (see campaign-specific specs).
+
+### Scenario Status Reversion
+
+If a scenario status changes from `"SUCCESSFUL"` back to `"PENDING"`, all campaign-specific data fields dependent on that scenario revert to their default values. `endingHp` is cleared.
+
+If a scenario status changes from `"SUCCESSFUL"` back to `"CURRENT"`, campaign-specific data fields are **not** reset. The fields are simply unlocked for editing. `endingHp` is preserved.
+
+If a scenario status changes from `"CURRENT"` back to `"PENDING"` (e.g., manual abandonment), all campaign-specific data fields dependent on that scenario revert to their default values and the fields are locked. `endingHp` is cleared.
+
+**Scenario retry (`FAILED` → `CURRENT`):** If a scenario status changes from `"FAILED"` back to `"CURRENT"`, its campaign-specific data fields are **not** reset — they are unlocked and the failed attempt's entered data is preserved while the scenario is replayed (the field editability row for `FAILED` above is lifted once the retry reopens the scenario). When the retry is replayed and a new result is recorded — the scenario transitions from `"CURRENT"` to `"SUCCESSFUL"` (or to `"FAILED"` again) — the new attempt supersedes the failed one: campaign-specific retry rules discard the previous attempt's data at that point (e.g., `004-sinister-motives` "Scenario Retry (FAILED → SUCCESSFUL)"). While the retry is `CURRENT`, the `SUCCESSFUL` → `CURRENT` unlock semantics above also apply to any reversion within it.
+
+### Aspect Mutability
+
+The `aspect` field is editable between scenarios in **all** campaign difficulties
+(`NORMAL` and `EXPERT`). The rulebook allows aspect changes in Expert; the
+system must not restrict `aspect` edits between scenarios based on
+`campaignDifficulty` (developer decision 2026-09-18; see
+`010-fear-no-evil/data_spec.md` for the declared override).
+
+### Scenario Data Editability
+
+Campaign-specific scenario data fields have different editability states depending on the scenario status:
+
+| Status | Fields | Data Display |
+|---|---|---|
+| `CURRENT` | Editable (unlocked) | Entered data |
+| `SUCCESSFUL` | Read-only (locked) | Entered data |
+| `PENDING` | Read-only (locked) | Visual indicator (not yet reached) |
+| `FAILED` | Read-only (locked; reopens on retry via `FAILED` → `CURRENT`) | Entered data from failed attempt |
+
+`endingHp` follows the same editability rules: editable while `CURRENT`, read-only when `SUCCESSFUL` or `FAILED`, cleared when `PENDING`.
+
+- When a scenario transitions from `"SUCCESSFUL"` to `"CURRENT"`, fields are unlocked and existing data is preserved for editing.
+- When a scenario transitions from `"CURRENT"` to `"PENDING"`, fields are locked and data is reset to defaults.
+
+### Campaign Minimum Scenarios
+
+A campaign must define at least 1 scenario. The system must reject campaign definitions with zero scenarios.
+
+### Scenario Key Validation
+
+The system must validate that all keys in the `scenarios` map match the scenario keys defined in the campaign specification. Keys not recognized by the campaign definition must be rejected.
+
+### Tab Synchronization
+
+When multiple browser tabs or windows are open with the same campaign run, changes made in one tab must be reflected in others. The system uses `BroadcastChannel` or the Storage API to notify other tabs of data changes. Each tab listens for changes and reloads the relevant data when notified.
+
+### Hero Sheet (Derived View)
+
+The hero sheet is a derived view computed from existing data. It is always available during the campaign run. The hero sheet displays:
+
+- **Hero identity**: `heroeName`, `heroeAlterEgo` (from hero catalog via `heroeId`)
+- **Base HP**: `heroePrintedHp` (from hero catalog, read-only reference)
+- **Aspect**: `aspect` (from player data)
+- **Current HP**: `currentHp` (from player data, editable in Expert mode)
+- **HP progression**: Array of `{ scenarioName, endingHp }` for each completed scenario (from `scenarios[key].endingHp` in Expert mode). Empty in Normal mode.
+- **Campaign context**: `campaignName`, `campaignDifficulty`, `scenarioDifficulty`, `status`
+
+The hero sheet is computed in real-time from the campaign run data. No separate persistence is required.
+
+---
+
+## Backup/Export Wire Format
+
+> Behavioral contract: `specs/004-run-lifecycle-and-backup/spec.md` (RF-21…RF-31). This section defines the versioned JSON wire format and schema versioning rules. The format is independent from Dexie's internal schema.
+
+### File Identity
+
+- **Filename convention:** `marvel-champions-backup-YYYY-MM-DD.json` (developer-chosen default; confirmable before implementation).
+- **MIME/content:** JSON text.
+
+### Top-Level Structure
+
+```json
+{
+  "format": "marvel-champions-campaign-backup",
+  "schemaVersion": 1,
+  "exportedAt": "2026-09-20T12:00:00.000Z",
+  "runs": [  ...  ]
+}
+```
+
+- `format`: Fixed literal `"marvel-champions-campaign-backup"`. Import validates it before doing anything.
+- `schemaVersion`: Positive integer. `1` is the current version. Import rejects files whose `schemaVersion` is unsupported (higher than the application supports) without modifying local data (RF-26).
+- `exportedAt`: ISO 8601 UTC timestamp of the export.
+- `runs`: Array of Campaign Run serializations (below). May be empty.
+
+### Campaign Run Serialization
+
+Each entry in `runs` is the complete persisted state of one Campaign Run:
+
+```json
+{
+  "runId": "001-SMPP-LEADERSHIP-001",
+  "campaignId": "001",
+  "campaignDifficulty": "NORMAL",
+  "scenarioDifficulty": "NORMAL",
+  "status": "IN_PROGRESS",
+  "startDate": "2026-09-19",
+  "endDate": null,
+  "players": [
+    {
+      "playerNumber": 1,
+      "playerName": "Ana",
+      "heroeId": "SMPP",
+      "heroeName": "Spider-Man",
+      "aspect": "LEADERSHIP",
+      "currentHp": 9
+    }
+  ],
+  "scenarios": {
+    "scenario1": { "status": "CURRENT" },
+    "scenario2": { "status": "PENDING" }
+  }
+}
+```
+
+Field mapping:
+
+- `runId`: Same format and generation rules as the internal `RunId` (see "ID Generation" above). Used as the merge key on import (RF-27).
+- `campaignId`: Identifies the campaign definition. Runs whose `campaignId` has no matching campaign in the application are discarded on import and counted (RF-29).
+- `campaignDifficulty` / `scenarioDifficulty`: `NORMAL` or `EXPERT`.
+- `status`: `IN_PROGRESS`, `COMPLETED`, `ABANDONED`, or `LOST`.
+- `startDate` / `endDate`: ISO 8601 `YYYY-MM-DD`; `endDate` is `null` while the run is `IN_PROGRESS`.
+- `players`: Array matching `CommonPlayerData`, with `currentHp` `null` in NORMAL and a non-negative integer in EXPERT.
+- `scenarios`: Map of scenario keys defined per campaign (as in `CommonCampaignState.scenarios`), each entry containing its campaign-specific fields (common `status`/`endingHp` plus the campaign extensions).
+
+> Note: `heroeAlterEgo`/`heroePrintedHp` are NOT included (they are read live from the catalog; see "Catalog Data Preservation").
+
+### Schema Versioning Rules
+
+- Backward compatibility is preserved through `schemaVersion` bumps, never by ad-hoc field changes within a version.
+- A file with an unsupported (newer) `schemaVersion` is rejected in full, without modifying local data, and the user is informed (RF-26).
+- Files with the current `schemaVersion` but invalid structure: per-run discard with a reported count (RF-30); valid runs are still imported.
+- This format is the versioned surface for export/import; Dexie's internal schema may evolve independently through Dexie migrations.
