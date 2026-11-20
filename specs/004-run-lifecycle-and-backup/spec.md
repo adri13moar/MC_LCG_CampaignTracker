@@ -44,7 +44,7 @@ Creation:
 - FR-002: WHEN the user cancels the creation of a run, THE SYSTEM SHALL abort the
   flow WITHOUT persisting any run data.
 - FR-003: WHEN a new run is created, THE SYSTEM SHALL set its status to
-  `IN_PROGRESS` ("En progreso").
+  `IN_PROGRESS` ("En curso").
 - FR-004: WHEN a new run is created, THE SYSTEM SHALL default its start date to the
   current date and allow the user to edit it (a future date is rejected).
 
@@ -57,8 +57,11 @@ Entry:
 - FR-007: WHILE the entered run's status is `IN_PROGRESS`, THE SYSTEM SHALL allow
   the players to interact with the campaign gameplay from the run view.
 - FR-008: WHILE the entered run's status is not `IN_PROGRESS`, THE SYSTEM SHALL
-  present its data in read mode and only allow the status selector and the
-  management actions defined in this spec.
+  present its data in read mode. In this mode THE SYSTEM SHALL allow reverting
+  to `IN_PROGRESS` (FR-009, FR-010), duplicating (FR-014–FR-016), deleting
+  (FR-018–FR-020) and exporting (FR-021–FR-023). `Abandonar` SHALL NOT be
+  offered because it is only valid from `IN_PROGRESS`, and gameplay
+  interaction SHALL remain disabled (FR-007).
 
 Status management:
 
@@ -158,7 +161,9 @@ Persistence:
 - SC-007: The manual demo in Section 5 completes all eight user stories with no
   deviation from the stated completion criteria.
 - SC-008: The lifecycle and backup flows pass the responsive mobile checklist
-  defined in the shared visual contract.
+  recorded in `src/features/run-lifecycle/ui/run-lifecycle.manual-check.md`
+  (see SC-007), following the mobile-first constraints of the shared visual
+  contract.
 - SC-009: Run creation followed by immediate persistence is verified by an
   integration test against the IndexedDB adapter, including the failure path that
   reports no success (FR-001, FR-032, FR-033).

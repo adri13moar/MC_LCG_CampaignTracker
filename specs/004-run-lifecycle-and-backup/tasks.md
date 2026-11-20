@@ -68,8 +68,8 @@ schema upgrades and cross-tab sync are green before story work begins.
 
 ## Phase 7: US5 - Abandon (Priority: P1)
 
-- [x] T020 [US5] Write failing unit tests for confirmation text, cancel path, and abandonment effects in `src/features/run-lifecycle/domain/lifecycle.test.ts` (FR-011, FR-012, FR-013)
-- [x] T021 [US5] Implement `abandonRun` in `src/features/run-lifecycle/domain/lifecycle.ts` (FR-011, FR-012)
+- [x] T020 [US5] Write failing unit tests for abandonment effects in `src/features/run-lifecycle/domain/lifecycle.test.ts` and confirmation/cancel tests in `src/features/run-lifecycle/ui/run-actions.test.ts` (FR-011, FR-012, FR-013)
+- [x] T021 [US5] Implement `abandonRun` in `src/features/run-lifecycle/domain/lifecycle.ts` and the confirmation guard in `src/features/run-lifecycle/ui/run-actions.ts` (FR-011, FR-012, FR-013)
 
 ## Phase 8: US6 - Status reversion (Priority: P2)
 
