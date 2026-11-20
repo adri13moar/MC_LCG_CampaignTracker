@@ -23,7 +23,7 @@
 | A8 | ✅ Resolved | Data_spec field table updated to "Frozen when attemptState != NONE" |
 | C1 | ✅ Resolved | Spec is consistent: automatic reversal + manual cleanup warning |
 | C2 | ✅ Resolved | Disclaimers already present in OUT-OF-SCOPE specs |
-| C3 | ✅ Resolved | Mojo Mania already documented as blocked in pending.md |
+| C3 | ✅ Resolved | Mojo Mania already documented as blocked in the removed tracker |
 | E4 | ✅ Resolved | Spec is clear: freeze is per-scenario, not per-campaign |
 
 ### Batch 2 — Exhaustive Re-review (2026-09-18)
@@ -127,7 +127,7 @@
 ## Batch 5 — Resoluciones aplicadas (sesión 15, 2026-09-18)
 
 > Correcciones aplicadas a los specs de campañas activas (001–010) y a la spec común.
-> Detalle en `pending.md`. Out-of-scope (009/102) y bloqueado (101) cerrados sin corrección.
+> The historical tracker was removed; its findings are preserved in this review. Out-of-scope (009/102) and blocked (101) cases were closed without correction.
 
 - **001 (B5-14/15):** FR-41 notes maxlength alineado (2000); completion criterion alineado con FR-32.
 - **002 (B5-16):** mensaje de mercado corregido.
@@ -149,17 +149,17 @@
 > Many "✅ Resuelto" entries in Batches 1–5 were validated in the files; the items below
 > are what is STILL wrong or unclear as of today. Verified against verbatim file content.
 
-### A. Tracking documents (pending.md, clarification-campaigns.md)
+### A. Tracking documents (historical; tracker removed)
 
 | # | Severity | Finding |
 |---|----------|---------|
-| T1 | [MAJOR] | `pending.md` contradicts itself on the 003 data-folder rename: lines 38–39 say **RESUELTO** (renamed to `003-the-mad-titans-shadow`, 2026-09-19) while lines 68–69 and 245–246 still list it as **PENDIENTE**. Actual state: rename is DONE (folders, `.sources/data`, git staging). Fix the two stale spots. |
+| T1 | [MAJOR] | The removed tracker contradicted itself on the 003 data-folder rename: lines 38–39 say **RESUELTO** (renamed to `003-the-mad-titans-shadow`, 2026-09-19) while lines 68–69 and 245–246 still list it as **PENDIENTE**. Actual state: rename is DONE (folders, `.sources/data`, git staging). Fix the two stale spots. |
 | T2 | [MAJOR] | `clarification-campaigns.md:3` header says "Last updated: 2026-09-18 (Batch 5)" and the aggregate never records the 2026-09-19 003 rename. Header must be bumped (done by this section). |
 | T3 | [MAJOR] | `clarification-campaigns.md:63` marks the 002 "23 market card costs" item "✅ Resuelto (… manual/PDF pendiente)" — it is genuinely OPEN (002/spec.md:144, 002/data_spec.md:256 carry a live `[NEEDS CLARIFICATION]`). |
-| T4 | [MAJOR] | `pending.md:228–232` says `[NEEDS CLARIFICATION]` exists "solo en out-of-scope (009/102)" — false: **002/spec.md:144** (active) legitimately carries one for the 23 costs. |
-| T5 | [MINOR] | `pending.md` session table ends at sesión 14, but `003/clarification.md:43` references "sesión 16"; line 24 lists "commits" as ✅ while line 239 leaves the commit "pendiente decisión del desarrollador". Self-contradictory. |
+| T4 | [MAJOR] | `clarification-campaigns.md:228–232` says `[NEEDS CLARIFICATION]` exists "solo en out-of-scope (009/102)" — false: **002/spec.md:144** (active) legitimately carries one for the 23 costs. |
+| T5 | [MINOR] | The removed tracker's session table ended at sesión 14, but `003/clarification.md:43` references "sesión 16"; line 24 lists "commits" as ✅ while line 239 leaves the commit "pendiente decisión del desarrollador". Self-contradictory. |
 | T6 | [MINOR] | Non-word "**Pendencia**" (should be "Pendiente") in `002/clarification.md:46` and `003/clarification.md:43`. |
-| T7 | [MINOR] | Language convention mixed: `pending.md` is Spanish while `clarification-campaigns.md` is English — no declared convention for tracking docs. |
+| T7 | [MINOR] | Language convention mixed: the removed tracker was Spanish while this file is English — no declared convention for tracking docs. |
 
 ### B. Common contract (specs/campaigns/data_spec.md, visual_spec.md) vs AGENTS.md
 
@@ -286,23 +286,23 @@
 ## Batch 6 — Resolution status (2026-09-19)
 
 ### Trackers (A)
-- **T1** ✅ — `pending.md` 003-rename duplication fixed (marked RESUELTO in both spots).
+- **T1** ✅ — The removed tracker's 003-rename duplication was fixed (marked RESUELTO in both spots).
 - **T2** ✅ — header bumped to 2026-09-19 (this Batch-6 section).
 - **T3** ✅ — `clarification-campaigns.md:63` 002 status corrected to "⚠️ 23 costs ABIERTO (manual/PDF) — resto ✅ (ver T3)". **→ Batch 8 (2026-09-20)** — costs cerrados: `marketCardsData.json` definitivo por el desarrollador.
-- **T4** ✅ — `pending.md` transversal-check claim corrected: `[NEEDS CLARIFICATION]` legitimately present at `002/spec.md:144` (23 costs) + OOS 009/102 + palette note 010. **→ Batch 8 (2026-09-20)** — `002/spec.md:144` ahora `[RESOLVED]`; solo quedan 009/102 y la nota de paleta 010.
+- **T4** ✅ — The removed tracker's transversal-check claim was corrected: `[NEEDS CLARIFICATION]` legitimately present at `002/spec.md:144` (23 costs) + OOS 009/102 + palette note 010. **→ Batch 8 (2026-09-20)** — `002/spec.md:144` ahora `[RESOLVED]`; solo quedan 009/102 y la nota de paleta 010.
 - **T5** ⚠️ — session row 16 added (✅); checklist line about commits still says "pendiente decisión del desarrollador" (kept by design; T5's commit contradiction left as the explicit open entregable).
 - **T6** ✅ — "Pendencia" → "Pendiente" (`002/`, `003/` clarification.md).
-- **T7** ⚠️ — language convention mixed (pending.md ES / clarification-campaigns.md EN) left as-is; no decision requested.
+- **T7** ⚠️ — language convention mixed (removed tracker ES / this file EN) left as-is; no decision requested.
 
 ### Common contract (B)
 - **C1** ✅ — `LOST` added to `AGENTS.md` status list (developer decision).
 - **C2** ✅ — `playerName: string` added to `CommonPlayerData` + UI mapping (developer decision).
 - **C3** ✅ — retry transition documented in common data_spec: `FAILED` → `CURRENT` reopens without reset; new result supersedes/discards the failed attempt at recording time (FR-31 pattern). `FAILED` editability row updated.
-- **C4** ⚠️ — open (run lifecycle + import merge-by-ID absent from common contract). Recorded in pending.md #6.
+- **C4** ⚠️ — open (run lifecycle + import merge-by-ID absent from common contract). Recorded in the removed tracker (#6); now specified in `specs/004-run-lifecycle-and-backup/spec.md`.
 - **C5** ✅ — `.select` chevron SVG placeholder filled (URL-encoded inline SVG).
 - **C6** ✅ — `--text-primary` / `--text-secondary` / `--text-muted` defined in §2.3b of the base token set.
 - **C7** ✅ — `.status-lost` badge added (danger token) + user-facing labels noted ("Derrotada").
-- **C8** ⚠️ — open (hero catalog live-read semantics). Recorded in pending.md #7.
+- **C8** ⚠️ — open (hero catalog live-read semantics). Recorded in the removed tracker (#7).
 - **C9** ✅ — "(normally scenario 5)" → "the last scenario".
 - **C10/C11** ⚠️ — left documented (bilingual tables, sync-conflict, edge sub-cases). C12 ✅ (usage example classes → token-based styles; `--text-*` now defined).
 

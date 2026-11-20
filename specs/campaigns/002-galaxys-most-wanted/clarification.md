@@ -42,10 +42,10 @@ None detected. (All user-facing strings are European Spanish; the only English o
 ## Resolution (sessions 14–15, 2026-09-18)
 
 - **[B5-16, session 15]** "aliados"/"Mercado" message corrected: the quote of a non-existent mechanic in 002 was removed.
-- **[Batch 3, already applied]** `evasionCounters` (number|null) and `eliminatedPlayers` field for elimination in Expert (see `pending.md`).
+- **[Batch 3, already applied]** `evasionCounters` (number|null) and `eliminatedPlayers` field for elimination in Expert (see `clarification-campaigns.md`).
 - **RESOLVED (2026-09-20):** `unitCost` of the 28 market cards confirmed by the developer as the source of truth in `marketCardsData.json` (+ new `resourceCost` field, cost to play the card). The "Pendiente manual" item was removed from the Open Questions of spec.md.
 
-Full detail in `specs/campaigns/pending.md`.
+Full detail in `specs/campaigns/clarification-campaigns.md`.
 
 ---
 
@@ -56,6 +56,6 @@ Review of `specs/campaigns/visual_spec.md` (full findings in `specs/campaigns/cl
 2. Status-badge labels non-canonical vs theme §3.3 ("En curso / Completada / Abandonada / Derrotada"): file uses "En Progreso" / "Completado" / "Abandonado" (masc.); the badge component omits "Derrotada" (LOST), which appears only in the Global States table.
 3. Parallel token taxonomy not mapped to the contract: `--font-body`, `--text-display/-h1/...` scale, `--shadow-card`; `--font-display` fallback ('Arial Black') is a graphics-only face, not the §2.7 `var(--font-sans)` pattern.
 
-Product decisions (override set, taxonomy, labels) pending in `pending.md` — Common visual contract.
+Product decisions (override set, taxonomy, labels) pending in `clarification-campaigns.md` — Common visual contract.
 
-**Applied correction (2026-09-20):** #2 resolved — Global States badges and rows normalized to the canonical ES labels ("En curso" / "Completada" / "Abandonada" / "Derrotada"), "Derrotada" badge (LOST) and "En curso" row added. #1 and #3 resolved at theme level (fallback documented and synonym map; see `pending.md` #10/#11).
+**Applied correction (2026-09-20):** #2 resolved — Global States badges and rows normalized to the canonical ES labels ("En curso" / "Completada" / "Abandonada" / "Derrotada"), "Derrotada" badge (LOST) and "En curso" row added. #1 and #3 resolved at theme level (fallback documented and synonym map; see `clarification-campaigns.md` #10/#11).

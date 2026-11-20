@@ -51,7 +51,7 @@ None detected. (UI labels in data_spec.md are Spanish; no other constitution rul
 - **[B5-33, session 15]** Scenario 1 receives a mission at creation (FR-3).
 - **[B5-34, session 15]** Result with an editability lock after COMPLETED and re-derivation on reversion.
 
-Full detail in `specs/campaigns/pending.md`.
+Full detail in `specs/campaigns/clarification-campaigns.md`.
 
 ---
 
@@ -63,6 +63,6 @@ Review of `specs/campaigns/visual_spec.md` (full findings in `specs/campaigns/cl
 3. Global States table omits the LOST/"Derrotada" row despite §3.3; §2 palette tables use unprefixed `campaign-*` names vs the `:root` block.
 4. Parallel `--campaign-*`/`--font-body`/`--shadow-card` taxonomy not mapped to the contract; wireframe status text in English ("Status: SUCCESSFUL / CURRENT").
 
-Product decisions (override set, "Abandonada" color, taxonomy) pending in `pending.md` — Common visual contract.
+Product decisions (override set, "Abandonada" color, taxonomy) pending in `clarification-campaigns.md` — Common visual contract.
 
-**Correction applied (2026-09-20):** #3 resolved — "En curso" and "Derrotada" rows added to Global States. #4 partial: wireframes translated to ES ("Estado: Completado / En curso"). #2 and #1 resolved at theme level (fallback documented; 'Abandonada' keeps its override — see `pending.md` #10/#12).
+**Correction applied (2026-09-20):** #3 resolved — "En curso" and "Derrotada" rows added to Global States. #4 partial: wireframes translated to ES ("Estado: Completado / En curso"). #2 and #1 resolved at theme level (fallback documented; 'Abandonada' keeps its override — see `clarification-campaigns.md` #10/#12).

@@ -172,7 +172,7 @@ All scenario checkboxes are disabled in the UI when the scenario status is `PEND
 ### Out of Scope
 
 - Scenario progression and auto-completion: defined in `specs/campaigns/data_spec.md`.
-- Persistence in Dexie (implementation concern).
+- Persistence in IndexedDB (implementation concern).
 - Separation of business logic from UI (implementation concern).
 - Unit and integration tests (implementation concern).
 

@@ -56,7 +56,7 @@
 - **[B5-12/13 / B5-47/48, sessions 14–15]** closed without correction (OUT OF SCOPE banners already present).
 - The `[NEEDS CLARIFICATION]` items and the normative FRs are kept as a historical record of the analysis.
 
-Full detail in `specs/campaigns/pending.md` section 102.
+Full detail in `specs/campaigns/clarification-campaigns.md` section 102.
 
 ---
 
@@ -71,4 +71,4 @@ Review of `specs/campaigns/visual_spec.md` (full findings in `specs/campaigns/cl
 
 No correction applied (out of scope).
 
-**Correction applied (2026-09-20):** #1 resolved — OUT OF SCOPE banner added to the header of `visual_spec.md` (see `pending.md` #14). The rest remains documented; no correction unless the scope changes.
+**Correction applied (2026-09-20):** #1 resolved — OUT OF SCOPE banner added to the header of `visual_spec.md` (see `clarification-campaigns.md` #14). The rest remains documented; no correction unless the scope changes.

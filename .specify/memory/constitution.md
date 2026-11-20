@@ -1,5 +1,14 @@
 # Marvel Champions LCG Campaign Tracker Constitution
 
+## Sync Impact Report
+
+- **Version change**: `1.0.0` → `1.0.1` (PATCH — removed a stale descriptive statement about a planned dependency)
+- **Modified principles**: IV. Justified Dependencies Only — native IndexedDB is confirmed as the persistence mechanism and the sentence naming Dexie as planned is removed. The normative justification rule is unchanged.
+- **Added sections**: none
+- **Removed sections**: none
+- **Templates requiring updates**: none. Dependent templates and commands read this constitution at runtime and are not modified by an amendment.
+- **Follow-up TODOs**: none
+
 ## Core Principles
 
 ### I. Architecture and Pattern Fidelity
@@ -30,7 +39,7 @@ Rationale: Campaign rules and persisted user data are high-cost to get wrong. A 
 
 Adding an external dependency is prohibited without explicit written justification and developer approval. The runtime dependency set MUST remain empty unless a spec identifies a capability that browser platform APIs cannot deliver. The current toolchain (TypeScript, Vite, Vitest, jsdom, ESLint and its plugins) is the approved development baseline; replacing or extending it MUST follow the same justification rule.
 
-Dexie is the planned persistence library but is not installed. It MUST NOT be added until a persistence spec requires local IndexedDB support and the approval is recorded. A dependency added "just in case", duplicated by another package, or unused after implementation MUST be removed.
+Native IndexedDB is the persistence mechanism and is accessed through the data-access layer; no external persistence library is planned. Any future persistence dependency MUST follow the justification and approval rule above. A dependency added "just in case", duplicated by another package, or unused after implementation MUST be removed.
 
 Rationale: Dependency count is a long-term maintenance and offline-reliability cost. The project already targets modern browsers, so platform APIs are the default choice.
 
@@ -69,4 +78,4 @@ Versioning follows Semantic Versioning: MAJOR for removal or incompatible redefi
 
 Compliance review is required for every spec, plan, task list, and code review. Reviewers MUST verify architectural fidelity, strict typing, proven test-first evidence, and dependency justification. Deviations require an explicit, recorded exception. Runtime development guidance lives in `AGENTS.md`; dependent templates and commands read this constitution at runtime and are not modified by a constitution amendment.
 
-**Version**: 1.0.0 | **Ratified**: 2026-09-01 | **Last Amended**: 2026-11-20
+**Version**: 1.0.1 | **Ratified**: 2026-09-01 | **Last Amended**: 2026-11-20

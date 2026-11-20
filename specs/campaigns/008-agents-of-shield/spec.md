@@ -126,7 +126,7 @@ only in Expert campaign difficulty) is inherited from
 - **Scenario 5 button + scenario 1-4 revert:** If the Scenario 5 button was used (cards added) and a scenario 1-4 subsequently reverts while scenario 5 is `SUCCESSFUL`, the base spec cascade forces scenario 5 to `CURRENT` (per FR-17), which clears `assignedEvidence` (cards return to the pool) and resets the button to 0 presses. The reverted scenario 1-4 also returns its card to the pool. All affected scenarios must re-complete required fields.
 - **Campaign abandonment:** The grids remain viewable with the last calculated state; every non-`SUCCESSFUL` scenario becomes `PENDING` (per common spec reversion rules). The accumulated evidence section locks all revealed cards (no new reveal slots: only already-`SUCCESSFUL` scenarios keep their locked slots; `PENDING` ones are hidden). Scenario 5 reverts to `PENDING` if it was `CURRENT`, clearing `guessedMole` and `assignedEvidence`.
 - **Reveal permanence:** Once the mole is revealed (`moleRevealed` `true`), it stays visible even if the deduction changes later.
-- **Concurrent tabs:** Evidence reveals and the mole outcome in one tab must be reflected in other tabs (via `BroadcastChannel` or the Storage API, per the common spec; Dexie live queries keep concurrent views updated).
+- **Concurrent tabs:** Evidence reveals and the mole outcome in one tab must be reflected in other tabs (via `BroadcastChannel`, per the common contract).
 
 ### Out of Scope
 

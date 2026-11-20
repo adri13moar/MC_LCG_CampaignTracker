@@ -57,9 +57,9 @@ The 11ª pass (11 issues) and 12ª/13ª passes (7 issues) were written against e
 - **[B5-1, session 14]** FR-4 rewritten: COMPLETED → CURRENT→SUCCESSFUL; ABANDONED → non-SUCCESSFUL→PENDING (per common spec). Applied in spec.md.
 - **[B5-14, session 15]** FR-41 notes maxlength aligned with data_spec (2000 chars).
 - **[B5-15, session 15]** Completion criterion line 157 aligned with FR-32 (editability).
-- The 001 dataset findings (ES names, the "Exoearmadura" typo, "Arnim Zola", etc.) had already been fixed in the previous audit (see global `pending.md` #4).
+- The 001 dataset findings (ES names, the "Exoearmadura" typo, "Arnim Zola", etc.) had already been fixed in the previous audit (see global `clarification-campaigns.md` #4).
 
-Detalle completo en `specs/campaigns/pending.md`.
+Detalle completo en `specs/campaigns/clarification-campaigns.md`.
 
 ---
 
@@ -70,9 +70,9 @@ Review of `specs/campaigns/visual_spec.md` (full findings in `specs/campaigns/cl
 2. Status-badge labels non-canonical vs theme §3.3 ("En curso / Completada / Abandonada / Derrotada"): file uses "En Progreso" / "Completado" / "Abandonado" (masc.); the badge component omits "Derrotada" (LOST), which appears only in the Global States table.
 3. Parallel token taxonomy not mapped to the contract: `--font-body`, `--text-display/-h1/...` scale (vs `--text-xs..4xl`), `--shadow-card` (vs `--shadow-sm..2xl`).
 
-Product decisions (override set, taxonomy, labels) pending in `pending.md` — common visual contract.
+Product decisions (override set, taxonomy, labels) pending in `clarification-campaigns.md` — common visual contract.
 
-**Correction applied (2026-09-20):** #2 resolved — badges and Global States rows normalised to the canonical ES labels ("En curso" / "Completada" / "Abandonada" / "Derrotada"), added the "Derrotada" (LOST) badge and the "En curso" row. #1 and #3 resolved at theme level (documented fallback and synonym map; see `pending.md` #10/#11).
+**Correction applied (2026-09-20):** #2 resolved — badges and Global States rows normalised to the canonical ES labels ("En curso" / "Completada" / "Abandonada" / "Derrotada"), added the "Derrotada" (LOST) badge and the "En curso" row. #1 and #3 resolved at theme level (documented fallback and synonym map; see `clarification-campaigns.md` #10/#11).
 
 ---
 
@@ -136,7 +136,7 @@ ID, while `[B5-14]` and `[B5-15]` are IDs from the global batch in
 `clarification-campaigns.md` (they are not findings 14 and 15 of this document, which has
 only 15 items numbered 1–4/1–6/1–4/1). Batches 5–6 use the local section index
 (§2.1, §3.3); this section keeps that local criterion. IDs already
-recorded in `pending.md` are not renumbered, to avoid breaking existing cross-references.
+recorded in `clarification-campaigns.md` are not renumbered, to avoid breaking existing cross-references.
 
 ### Files
 

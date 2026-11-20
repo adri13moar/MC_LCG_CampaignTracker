@@ -78,6 +78,6 @@ Review of `specs/campaigns/visual_spec.md` (full findings in `specs/campaigns/cl
 5. Parallel token taxonomy not mapped to the contract: `--font-subhead`, `--font-body`, `--surface-high`, `--muted`, `--rule`, `--shadow-bugle-*`, `--campaign-*`.
 6. `--font-display` "Bangers 700" (line 131) not loadable — Bangers ships a single 400 face, contradicting the §2 typography table.
 
-Product decisions (override set, "Abandonada" color, taxonomy) pending in `pending.md` — Common visual contract.
+Product decisions (override set, "Abandonada" color, taxonomy) pending in `clarification-campaigns.md` — Common visual contract.
 
-**Correction applied (2026-09-20):** #1 resolved — semantic tokens `--color-success/-danger/-warning/-info` added to the `:root` block. #3 resolved — Locked uses `var(--campaign-surface)` instead of the bare hex `#1F2937`. #4 resolved — "En curso" and "Abandonada" rows added to Global States. #6 resolved — "Bangers 700" → "Bangers 400". #2 and #5 resolved at theme level (fallback documented; 'Abandonada' keeps its override — see `pending.md` #10/#12).
+**Correction applied (2026-09-20):** #1 resolved — semantic tokens `--color-success/-danger/-warning/-info` added to the `:root` block. #3 resolved — Locked uses `var(--campaign-surface)` instead of the bare hex `#1F2937`. #4 resolved — "En curso" and "Abandonada" rows added to Global States. #6 resolved — "Bangers 700" → "Bangers 400". #2 and #5 resolved at theme level (fallback documented; 'Abandonada' keeps its override — see `clarification-campaigns.md` #10/#12).

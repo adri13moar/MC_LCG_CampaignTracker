@@ -53,7 +53,7 @@
   The `spec.md:34` (EARS) marker was also aligned with the "(blocked)" note.
 - The remaining findings (placeholder FRs, partial `campaignData.json` dataset) stay
   **blocked** until the PDF is legible by OCR/human reading; documented in
-  `pending.md` (B5-46).
+  `clarification-campaigns.md` (B5-46).
 
 ---
 
@@ -68,4 +68,4 @@ Review of `specs/campaigns/visual_spec.md` (full findings in `specs/campaigns/cl
 
 Deferred (blocked source).
 
-**Correction applied (2026-09-20):** #1 resolved — BLOCKED banner added to the header of `visual_spec.md` (see `pending.md` #14). The rest remains documented; no correction until the source is legible.
+**Correction applied (2026-09-20):** #1 resolved — BLOCKED banner added to the header of `visual_spec.md` (see `clarification-campaigns.md` #14). The rest remains documented; no correction until the source is legible.

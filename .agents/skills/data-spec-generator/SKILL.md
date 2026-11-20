@@ -28,7 +28,7 @@ and recurring, consider adding a new derived template.
 
 ## Process
 
-1. **Read the context.** `docs/constitution.md` if it exists, and the previous specs
+1. **Read the context.** `.specify/memory/constitution.md` if it exists, and the previous specs
    in `specs/` to respect conventions and the pattern. If there is an empty previous
    spec that is the destination, use it.
 2. **Look for a clarification.** Check whether a `clarification.md` exists in the

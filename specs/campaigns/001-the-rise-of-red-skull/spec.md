@@ -140,7 +140,7 @@ Players (1 to 4), the group playing the Campaign Run, and the system that enforc
 
 - Automatic calculation of victory/defeat per scenario (recorded manually).
 - Visual styling and aesthetics (defined in `visual_spec.md`).
-- Persistence in Dexie (implementation concern).
+- Persistence in IndexedDB (implementation concern).
 - Separation of business logic from UI (implementation concern).
 - Unit and integration tests (implementation concern).
 - Adding or removing players after campaign run creation (players are immutable).

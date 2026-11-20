@@ -20,7 +20,7 @@
 3. **[MAJOR]** `data_spec.md:135` vs COMMON `data_spec.md:266–268,289`. Campaign file: "if a scenario status changes from `SUCCESSFUL` back to `PENDING` or `CURRENT`, all campaign-specific data for that scenario reverts to defaults." Common spec: "If a scenario status changes from `"SUCCESSFUL"` back to `"CURRENT"`, campaign-specific data fields are **not** reset. The fields are simply unlocked for editing. `endingHp` is preserved."
 4. **[MAJOR]** `data_spec.md:26` vs COMMON `data_spec.md:15,262`. Campaign file lists scenario statuses as "(`SUCCESSFUL | CURRENT | PENDING`)" omitting `FAILED`; the COMMON spec defines `ScenarioStatus` with 4 variants including `FAILED` and has a whole common rule for "Scenario failure".
 5. **[MAJOR]** `data_spec.md:103–104,110–111` vs citable source (per clarification v2 MAJOR #3). The spec's main scheme lists ("Superhuman Registration Act" / "Registration Measures" for Registration; "Superhero Resistance" / "Acts of Resistance" for Resistance) are names the PDF cross-check found wrong. Actual names: "Cut Off Support", "Negative Zone Prison", "S.H.I.E.L.D. Recruits", "Hunting Rebel Heroes" / "Gathering Support", "Secret Avengers", "Open Rebellion", "Neighborhood Protectors".
-6. **[MAJOR]** `spec.md:69–72` / `data_spec.md:159–162` vs clarification.md/pending.md. The open-question markers were declared resolved in v2 INFO #8, yet the files still say e.g. `spec.md:69` "[NEEDS CLARIFICATION] Number of scenarios: pending validation against the physical product."
+6. **[MAJOR]** `spec.md:69–72` / `data_spec.md:159–162` vs clarification.md/clarification-campaigns.md. The open-question markers were declared resolved in v2 INFO #8, yet the files still say e.g. `spec.md:69` "[NEEDS CLARIFICATION] Number of scenarios: pending validation against the physical product."
 7. **[MINOR]** `data_spec.md:145` vs `spec.md:35–37`. data_spec.md Out-of-Scope states "Scenario progression and auto-completion: defined in `specs/campaigns/data_spec.md`", while spec.md FR-1/2/3 define progression locally.
 8. **[MINOR]** `data_spec.md:139` vs COMMON `data_spec.md:14,182`. "The `notes` field remains editable at any time, including after the campaign ends (`COMPLETED` or `ABANDONED`)." Omits `LOST`.
 
@@ -58,7 +58,7 @@
 - **[B5-10/11 / B5-42/43/44/45, sessions 14–15]** closed without correction (OUT OF SCOPE banners already present).
 - The `[NEEDS CLARIFICATION]` markers and the normative FRs are kept as a historical record of the analysis.
 
-Full detail in `specs/campaigns/pending.md` section 009.
+Full detail in `specs/campaigns/clarification-campaigns.md` section 009.
 
 ---
 
@@ -69,8 +69,8 @@ Review of `specs/campaigns/visual_spec.md` (full findings in `specs/campaigns/cl
 2. Does NOT override the shared "(campaigns override)" set; shared `.btn`, `.input`, `.table` would resolve to base light/blue values over the dark theme.
 3. `--color-success/-danger/-warning/-info` listed in the §2 palette table (lines 41–44) but absent from the `:root` block (lines 84–124) yet referenced at lines 151–152 and 186–188 — silent fallback to theme base values (`--color-warning` advertised `#FFD700` vs base `#DAA520`; `--color-info` advertised `#4A90D9` vs base `#1E3A8A`).
 4. "Abandonada" mapped to `--color-danger` — identical to "Derrotada"/LOST and contradicts theme §3.3 `.status-abandoned`; Locked uses bare light hex `#F3F4F6` (Tailwind gray-100) vs the dark palette.
-5. `--civil-steel` value conflict (`#708090` table vs `#C0C0C0` `:root`) tracked as pending.md #8.
+5. `--civil-steel` value conflict (`#708090` table vs `#C0C0C0` `:root`) tracked as clarification-campaigns.md #8.
 
 No correction applied (out of scope).
 
-**Correction applied (2026-09-20):** #1 resolved — OUT OF SCOPE banner added to the header of `visual_spec.md` (see `pending.md` #14). The rest remains documented; no correction unless the scope changes.
+**Correction applied (2026-09-20):** #1 resolved — OUT OF SCOPE banner added to the header of `visual_spec.md` (see `clarification-campaigns.md` #14). The rest remains documented; no correction unless the scope changes.

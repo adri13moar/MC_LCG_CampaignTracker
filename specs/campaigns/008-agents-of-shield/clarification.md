@@ -77,6 +77,6 @@ Review of `specs/campaigns/visual_spec.md` (full findings in `specs/campaigns/cl
 4. Live Spanish working note at line 220 ("Los iconos exactos están pendientes de definición...") — rule 6 violation and an unfinished asset dependency for the Deduction Grids widget.
 5. Parallel `--campaign-*`/`--font-body`/`--shadow-card` taxonomy not mapped to the contract.
 
-Product decisions (override set, "Abandonada" color, taxonomy) pending in `pending.md` — Common visual contract.
+Product decisions (override set, "Abandonada" color, taxonomy) pending in `clarification-campaigns.md` — Common visual contract.
 
-**Correction applied (2026-09-20):** #3 resolved — "En curso" and "Derrotada" rows added to Global States. #4 resolved — Spanish note translated to English. #5 partial: wireframes translated to ES ("Estado: Completado / En curso"). #2 and #1 resolved at theme level (fallback documented; 'Abandonada' keeps its override — see `pending.md` #10/#12).
+**Correction applied (2026-09-20):** #3 resolved — "En curso" and "Derrotada" rows added to Global States. #4 resolved — Spanish note translated to English. #5 partial: wireframes translated to ES ("Estado: Completado / En curso"). #2 and #1 resolved at theme level (fallback documented; 'Abandonada' keeps its override — see `clarification-campaigns.md` #10/#12).

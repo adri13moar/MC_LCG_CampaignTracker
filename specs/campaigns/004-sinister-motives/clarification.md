@@ -51,7 +51,7 @@ None detected. Rule 6 (Spanish UI) is honored in UI labels/messages; rules 2–5
 - **[B5-20/21, session 15]** Osborn Tech harmonised ("MUST" vs "optional"); `osbornTechAdded` associated to a milestone threshold; removal order feasible.
 - **[B5-22, session 15]** Campaign-specific LOST rule added (the common spec requires it).
 
-Full detail in `specs/campaigns/pending.md`.
+Full detail in `specs/campaigns/clarification-campaigns.md`.
 
 ---
 
@@ -63,6 +63,6 @@ Review of `specs/campaigns/visual_spec.md` (full findings in `specs/campaigns/cl
 3. Global States table uses English labels ("Completed"/"Abandoned"/"Locked") vs theme §3.3 ES labels; no LOST/"Derrotada" row.
 4. Parallel `--text-display/-h1/...` scale shadows the theme's `--text-xs..4xl`.
 
-Product decisions (override set, taxonomy, labels) pending in `pending.md` — Common visual contract.
+Product decisions (override set, taxonomy, labels) pending in `clarification-campaigns.md` — Common visual contract.
 
-**Correction applied (2026-09-20):** #3 resolved — Global States in ES labels ("En curso" / "Completada" / "Abandonada" / "Derrotada") with canonical rows added; wireframe `gradient(...)` → `linear-gradient(...)`. #1, #2 and #4 resolved at theme level (fallback documented and synonym map; see `pending.md` #10/#11).
+**Correction applied (2026-09-20):** #3 resolved — Global States in ES labels ("En curso" / "Completada" / "Abandonada" / "Derrotada") with canonical rows added; wireframe `gradient(...)` → `linear-gradient(...)`. #1, #2 and #4 resolved at theme level (fallback documented and synonym map; see `clarification-campaigns.md` #10/#11).

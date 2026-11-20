@@ -3,7 +3,7 @@
 **Date:** 2026-09-20
 **Scope:** `specs/campaigns/visual_spec.md` — shared visual foundation extended/overridden by every campaign `visual_spec.md`.
 **Reviewed by:** Opencode QA Agent
-**Baseline:** `docs/constitution.md` (rule 1: native CSS; rule 6: specs in English). The 12 campaign `visual_spec.md` files were re-audited against this spec to detect cross-file contradictions.
+**Baseline:** `.specify/memory/constitution.md` (v1.0.0; Principle I: native CSS, Principle V: specs in English). The 12 campaign `visual_spec.md` files were re-audited against this spec to detect cross-file contradictions.
 **Note:** The previous visual-spec sweep (clarification-campaigns.md Batch 6, 2026-09-19) removed Tailwind and normalized status labels. This review re-verifies the shared contract itself and its integration with the campaigns.
 
 ### 1. Ambiguities
@@ -33,5 +33,5 @@ None detected. (The shared theme is written in English and uses native CSS custo
 ## Next steps
 
 - Per-campaign impact recorded in each `clarification.md` under "Shared theme visual spec — impact".
-- Product decisions (mandatory override set, token-taxonomy reconciliation, canonical "Abandonada" color, multi-theme mechanism, missing 009/101/102 banners) registered in `pending.md` (Contrato visual común) pending the developer.
+- Product decisions (mandatory override set, token-taxonomy reconciliation, canonical "Abandonada" color, multi-theme mechanism, missing 009/101/102 banners) registered in `clarification-campaigns.md` (Contrato visual común) pending the developer.
 - Correction, when approved, via the `visual-spec-generator` skill on `specs/campaigns/visual_spec.md` and then per-campaign.

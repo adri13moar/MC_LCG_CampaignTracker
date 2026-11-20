@@ -326,7 +326,7 @@ The hero sheet is computed in real-time from the campaign run data. No separate 
 
 ## Backup/Export Wire Format
 
-> Behavioral contract: `specs/004-run-lifecycle-and-backup/spec.md` (RF-21…RF-31). This section defines the versioned JSON wire format and schema versioning rules. The format is independent from Dexie's internal schema.
+> Behavioral contract: `specs/004-run-lifecycle-and-backup/spec.md` (FR-021…FR-031). This section defines the versioned JSON wire format and schema versioning rules. The format is independent from the internal storage schema.
 
 ### File Identity
 
@@ -396,4 +396,4 @@ Field mapping:
 - Backward compatibility is preserved through `schemaVersion` bumps, never by ad-hoc field changes within a version.
 - A file with an unsupported (newer) `schemaVersion` is rejected in full, without modifying local data, and the user is informed (RF-26).
 - Files with the current `schemaVersion` but invalid structure: per-run discard with a reported count (RF-30); valid runs are still imported.
-- This format is the versioned surface for export/import; Dexie's internal schema may evolve independently through Dexie migrations.
+- This format is the versioned surface for export/import; the internal storage schema may evolve independently through versioned IndexedDB upgrade transactions.

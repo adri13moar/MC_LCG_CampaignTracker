@@ -53,9 +53,9 @@ None detected.
 - **[B5-30, session 14]** Edge case "Defeating" → "Failing" for Scenario 5.
 - **[B5-28, session 15]** `isAchieved` toggle in SUCCESSFUL harmonised with the common read-only rule.
 - **[B5-29, session 15]** SUCCESSFUL→CURRENT reversion without a full reset (per common "not reset").
-- The rulebook findings (v7, session 5) had already been applied (see `pending.md` section 006).
+- The rulebook findings (v7, session 5) had already been applied (see `clarification-campaigns.md` section 006).
 
-Full detail in `specs/campaigns/pending.md`.
+Full detail in `specs/campaigns/clarification-campaigns.md`.
 
 ---
 
@@ -68,6 +68,6 @@ Review of `specs/campaigns/visual_spec.md` (full findings in `specs/campaigns/cl
 4. Wireframe status text in English ("Status: SUCCESSFUL / CURRENT") vs rule 6 / theme §3.3 ES labels.
 5. No component CSS blocks defined (Section 4 is wireframes only) — theme §3 components are the only CSS source.
 
-Product decisions (override set, taxonomy, labels) pending in `pending.md` — Common visual contract.
+Product decisions (override set, taxonomy, labels) pending in `clarification-campaigns.md` — Common visual contract.
 
-**Correction applied (2026-09-20):** #4 resolved — wireframes translated to ES ("Estado: Completado / En curso"); "En curso" and "Derrotada" rows added to Global States. #1 and #3 resolved at theme level (fallback documented and synonym map; see `pending.md` #10/#11).
+**Correction applied (2026-09-20):** #4 resolved — wireframes translated to ES ("Estado: Completado / En curso"); "En curso" and "Derrotada" rows added to Global States. #1 and #3 resolved at theme level (fallback documented and synonym map; see `clarification-campaigns.md` #10/#11).

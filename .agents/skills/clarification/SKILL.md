@@ -10,11 +10,11 @@ Reviews a spec as a professional QA auditor. Detects problems and proposes next 
 ## Inputs
 
 - The spec to review (file path or name).
-- `docs/constitution.md` as the project's non-negotiable reference.
+- `.specify/memory/constitution.md` as the project's non-negotiable reference.
 
 ## Process
 
-1. **Read the constitution.** Load `docs/constitution.md` to use as the conflict-detection baseline.
+1. **Read the constitution.** Load `.specify/memory/constitution.md` to use as the conflict-detection baseline.
 2. **Read the target spec.** Load the full spec file.
 3. **Read related specs.** Check `specs/` for adjacent or dependent specs that may introduce cross-reference contradictions.
 4. **Produce the review.** Output a single numbered list organized in four categories:
@@ -22,7 +22,7 @@ Reviews a spec as a professional QA auditor. Detects problems and proposes next 
    1. **Ambiguities** — Vague, imprecise, or interpretable wording that could lead to different implementations. Reference the exact section/requirement.
    2. **Requirement contradictions** — Two or more requirements that impose incompatible or conflicting behavior. Cite both sides.
    3. **Uncovered edge cases** — Scenarios, error states, or boundary conditions the spec does not address but should.
-   4. **Conflicts with `docs/constitution.md`** — Requirements that violate or tension the project's non-negotiable principles. Quote the relevant constitution rule.
+   4. **Conflicts with `.specify/memory/constitution.md`** — Requirements that violate or tension the project's non-negotiable principles. Quote the relevant constitution rule.
 
 5. **Close the review.** If any category has no issues, state
    "None detected." explicitly — do not omit the category.

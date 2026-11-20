@@ -37,7 +37,7 @@ For each feature this skill reads (whichever apply to that type):
    feature type. To learn which UI components exist and need visual specification.
 3. **Shared theme** — `specs/campaigns/visual_spec.md`. Base tokens for the whole
    project that this spec extends/overrides.
-4. **Constitution** — `docs/constitution.md`. Stack, constraints, conventions.
+4. **Constitution** — `.specify/memory/constitution.md`. Stack, constraints, conventions.
 5. **Frontend design** — `.agents/skills/frontend-design/SKILL.md`. General
    design guidelines for the project.
 6. **Previous visual specs** — if one already exists (for review/update).

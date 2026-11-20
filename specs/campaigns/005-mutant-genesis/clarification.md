@@ -50,9 +50,9 @@
 - **[B5-24, session 15]** English→Spanish map of `roleAspects` documented (ES convention in the UI).
 - **[B5-25, session 15]** Editability override in BR-6 declared ("Exception to base spec").
 - **[B5-26, session 15]** Future Past "all required" harmonised with FR-8 in BR-4.
-- The rulebook findings (v7, session 4) had already been applied (see `pending.md` section 005).
+- The rulebook findings (v7, session 4) had already been applied (see `clarification-campaigns.md` section 005).
 
-Full detail in `specs/campaigns/pending.md`.
+Full detail in `specs/campaigns/clarification-campaigns.md`.
 
 ---
 
@@ -64,6 +64,6 @@ Review of `specs/campaigns/visual_spec.md` (full findings in `specs/campaigns/cl
 3. No component CSS blocks defined (Section 4 is wireframes only) — the theme's §3 components are the only CSS source, so the completion criterion "All data spec components have visual specification" is not met by delegation alone.
 4. Parallel `--text-display/-h1/...` scale shadows the theme's `--text-xs..4xl`; `--text-caption` defined in `:root` but missing from the type-scale table.
 
-Product decisions (override set, taxonomy, labels) pending in `pending.md` — Common visual contract.
+Product decisions (override set, taxonomy, labels) pending in `clarification-campaigns.md` — Common visual contract.
 
-**Correction applied (2026-09-20):** #4 resolved — `--text-caption` row added to the type scale table; wireframe `gradient(...)` → `linear-gradient(...)`; "En curso" row added and "LOST" → "Derrotada" in Global States. #1 and #2 resolved at theme level (fallback documented and synonym map; see `pending.md` #10/#11).
+**Correction applied (2026-09-20):** #4 resolved — `--text-caption` row added to the type scale table; wireframe `gradient(...)` → `linear-gradient(...)`; "En curso" row added and "LOST" → "Derrotada" in Global States. #1 and #2 resolved at theme level (fallback documented and synonym map; see `clarification-campaigns.md` #10/#11).

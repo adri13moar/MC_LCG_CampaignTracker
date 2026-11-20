@@ -329,7 +329,7 @@ Scenario data fields (`experimentalWeaponsAdded`, `delayCountersOnMainScheme`, `
 ### Out of Scope
 
 - Automatic calculation of victory/defeat for each scenario (recorded manually).
-- Persistence in Dexie (implementation concern).
+- Persistence in IndexedDB (implementation concern).
 - Separation of business logic from UI (implementation concern).
 - Unit and integration tests (implementation concern).
 

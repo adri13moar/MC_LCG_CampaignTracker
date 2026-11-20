@@ -42,7 +42,7 @@ None detected. (All UI strings are European Spanish; no English-only user-facing
 - **[B5-17, session 15]** Loki edge case aligned with FR-4: Loki has no editable fields.
 - **Global pending #3 (session 16, 2026-09-19):** resolved — data folder renamed from `003-the-mad-titan-shadow` (singular) to `003-the-mad-titans-shadow` (plural), aligned with spec/sources.
 
-Full detail in `specs/campaigns/pending.md`.
+Full detail in `specs/campaigns/clarification-campaigns.md`.
 
 ---
 
@@ -54,6 +54,6 @@ Review of `specs/campaigns/visual_spec.md` (full findings in `specs/campaigns/cl
 3. No component CSS blocks defined (Section 4 is wireframes only) — the theme's §3 components are the only CSS source, so 003's completion criterion "All data spec components have visual specification" is not met by delegation alone. Wireframe line 228 uses `gradient(...)`, which is not a valid CSS function (should be `linear-gradient(...)`).
 4. Parallel token taxonomy not mapped to the contract: `--font-body`, `--text-display/-h1/...` scale, `--shadow-card`; `--reality-red`/`--reality-orange` duplicate the same gem with conflicting hex.
 
-Product decisions (override set, taxonomy, labels) pending in `pending.md` — Common visual contract.
+Product decisions (override set, taxonomy, labels) pending in `clarification-campaigns.md` — Common visual contract.
 
-**Correction applied (2026-09-20):** #2 resolved — "En curso" row added and labels normalized to "Completada"/"Abandonada". #3 partial: wireframe `gradient(...)` → `linear-gradient(...)` corrected. #1 and #4 resolved at theme level (fallback documented and synonym map; see `pending.md` #10/#11).
+**Correction applied (2026-09-20):** #2 resolved — "En curso" row added and labels normalized to "Completada"/"Abandonada". #3 partial: wireframe `gradient(...)` → `linear-gradient(...)` corrected. #1 and #4 resolved at theme level (fallback documented and synonym map; see `clarification-campaigns.md` #10/#11).

@@ -8,7 +8,7 @@ Marvel Champions LCG Campaign Tracker — a web application for recording and ma
 
 Two languages, two purposes, no overlap.
 
-- **All technical development documents are written in English.** This includes every markdown artefact: `spec.md`, `data_spec.md`, `visual_spec.md`, `clarification.md`, trackers (`pending.md`, `clarification-campaigns.md`), plan files, `AGENTS.md`, `docs/constitution.md`, and the skill definitions and templates under `.agents/skills/` (except vendored third-party skills, which stay in their upstream language).
+- **All technical development documents are written in English.** This includes every markdown artefact: `spec.md`, `data_spec.md`, `visual_spec.md`, `clarification.md`, trackers (`clarification-campaigns.md`), plan files, `AGENTS.md`, and the skill definitions and templates under `.agents/skills/` (except vendored third-party skills, which stay in their upstream language).
 - **All code is written in English**: identifiers, types, comments, commit messages, test names, and file names.
 - **Everything the player reads is written in European Spanish**: UI labels, buttons, validation messages, error text, and the campaign/scenario/card names sourced from `.sources/data/*.json` (those JSON files are transcribed source data, not prose — never translate their values).
 - Inside an English document, a Spanish value is only legitimate when it is a preserved data value: a quoted UI label, a card name, a status label, or a campaign/scenario title. Wrap it in quotes or backticks so the language checker can tell it apart from untranslated prose.
@@ -20,7 +20,7 @@ Two languages, two purposes, no overlap.
 
 - TypeScript + Vite (no framework).
 - Native CSS with custom properties for theming (no Tailwind, no CSS-in-JS).
-- Dexie for local IndexedDB persistence. [PLANNED — not yet installed]
+- Native IndexedDB for local persistence behind a dedicated data-access layer (no external persistence library).
 - JSON for complete data export/import.
 - Use modern, stable versions of the selected technologies.
 - Install npm dependencies only when strictly necessary.
@@ -37,7 +37,7 @@ Two languages, two purposes, no overlap.
 
 - Use a feature-based architecture.
 - Separate business/domain logic from UI.
-- Isolate persistence behind a dedicated Dexie/data-access layer.
+- Isolate persistence behind a dedicated data-access layer built on platform APIs.
 - Keep the architecture simple and proportional to the project.
 - Avoid unnecessary abstractions, dependencies, or over-engineering.
 - The application must be responsive and optimized for mobile use.
@@ -93,12 +93,12 @@ Newly created runs start as `In Progress`. Duplicated runs preserve the source r
 - Handle persistence failures explicitly and retry transient failures automatically.
 - Never report data as saved when persistence has failed.
 - Support synchronization between multiple browser tabs/windows using appropriate modern browser mechanisms.
-- Preserve user data during schema evolution through Dexie migrations.
+- Preserve user data during schema evolution through versioned IndexedDB upgrade transactions.
 
 ### Backup and import
 
 - Export contains all persisted user data.
-- Backup files use a versioned JSON format independent from Dexie's internal schema.
+- Backup files use a versioned JSON format independent from the internal storage schema.
 - Import is non-destructive and merges data by Campaign Run ID.
 - Existing local Campaign Run IDs are ignored during import.
 - New Campaign Run IDs are imported.
@@ -121,14 +121,14 @@ Newly created runs start as `In Progress`. Duplicated runs preserve the source r
 - Framework: Vitest + jsdom.
 - `npm run test` — watch mode during development.
 - `npm run test:ci` — single run for CI/verification.
-- Test business logic and data-access (Dexie) layer with unit tests.
-- Integration tests for critical flows (campaign run creation, persistence, import/export).
+- Test business logic and the data-access layer with unit tests.
+- Integration tests for critical flows (campaign run creation, persistence, schema evolution, import/export, multi-tab synchronization).
 - Visual components are verified manually, not with snapshot tests.
 - Co-locate test files next to their source: `foo.ts` → `foo.test.ts`.
 
 ### Agent rules
 
-- Read and follow `docs/constitution.md` — non-negotiable project principles.
+- Read and follow `.specify/memory/constitution.md` — non-negotiable project principles.
 - Read and follow the `## Language` section above — English documents and code, Spanish only for the user-visible layer and the final report.
 - Use full autonomy for local, reversible implementation decisions.
 - Ask before changing business rules, persisted data semantics, architecture, campaign behavior, or adding significant dependencies.

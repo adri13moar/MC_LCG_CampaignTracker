@@ -16,7 +16,7 @@ contract: if something is not in here, it is not implemented.
 
 ## Process
 
-1. **Read the context.** `docs/constitution.md` if it exists, and the previous specs
+1. **Read the context.** `.specify/memory/constitution.md` if it exists, and the previous specs
    in `specs/` to respect conventions and not contradict what is already agreed.
 2. **Look for a clarification.** Check whether a `clarification.md` exists in the
    spec's destination directory (next to `spec.md`, or in the parent directory
@@ -65,7 +65,7 @@ contract: if something is not in here, it is not implemented.
   they are two requirements.
 - No unmeasurable adjectives: "fast", "intuitive", "robust" are not
   requirements. Write the threshold or do not write it.
-- Language: English (see `AGENTS.md` → `## Language` and `docs/constitution.md`).
+- Language: English (see `AGENTS.md` → `## Language` and `.specify/memory/constitution.md`).
 
 ## EARS notation
 

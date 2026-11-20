@@ -366,7 +366,7 @@ When a `FAILED` scenario is retried and won (transitions from `FAILED` to `SUCCE
 
 ### Persistence
 
-- All campaign state is persisted in IndexedDB via Dexie (see architecture).
+- All campaign state is persisted in IndexedDB through the data-access layer (see architecture).
 - `reputationTrackValue` is NOT persisted. It is computed at runtime from SUCCESSFUL scenarios' calculator data on every app load and on every calculator field change.
 - Calculator fields are persisted per scenario.
 - Export/import uses JSON format containing the full `SinisterMotivesCampaignState`. The export structure is:
