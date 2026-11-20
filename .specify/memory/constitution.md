@@ -1,50 +1,72 @@
-# [PROJECT_NAME] Constitution
-<!-- Example: Spec Constitution, TaskFlow Constitution, etc. -->
+# Marvel Champions LCG Campaign Tracker Constitution
 
 ## Core Principles
 
-### [PRINCIPLE_1_NAME]
-<!-- Example: I. Library-First -->
-[PRINCIPLE_1_DESCRIPTION]
-<!-- Example: Every feature starts as a standalone library; Libraries must be self-contained, independently testable, documented; Clear purpose required - no organizational-only libraries -->
+### I. Architecture and Pattern Fidelity
 
-### [PRINCIPLE_2_NAME]
-<!-- Example: II. CLI Interface -->
-[PRINCIPLE_2_DESCRIPTION]
-<!-- Example: Every library exposes functionality via CLI; Text in/out protocol: stdin/args → stdout, errors → stderr; Support JSON + human-readable formats -->
+All production code MUST respect the existing feature-based architecture and the patterns already established in the repository. Business and domain rules MUST live outside UI modules. Persistence MUST stay behind a dedicated data-access layer. Campaign and scenario definitions are static; campaign-specific behavior MUST NOT be generalized without an explicit requirement.
 
-### [PRINCIPLE_3_NAME]
-<!-- Example: III. Test-First (NON-NEGOTIABLE) -->
-[PRINCIPLE_3_DESCRIPTION]
-<!-- Example: TDD mandatory: Tests written → User approved → Tests fail → Then implement; Red-Green-Refactor cycle strictly enforced -->
+New structural patterns, cross-layer shortcuts, or direct storage access from UI code are prohibited unless the relevant spec records the failure of the existing pattern and the developer approves the deviation in writing. The UI MUST remain responsive and optimized for mobile use, and offline/PWA behavior MUST be preserved when technically practical.
 
-### [PRINCIPLE_4_NAME]
-<!-- Example: IV. Integration Testing -->
-[PRINCIPLE_4_DESCRIPTION]
-<!-- Example: Focus areas requiring integration tests: New library contract tests, Contract changes, Inter-service communication, Shared schemas -->
+Rationale: The project is intentionally small and the domain is rule-heavy. A stable, documented shape keeps campaign rules correct, testable, and independent of rendering.
 
-### [PRINCIPLE_5_NAME]
-<!-- Example: V. Observability, VI. Versioning & Breaking Changes, VII. Simplicity -->
-[PRINCIPLE_5_DESCRIPTION]
-<!-- Example: Text I/O ensures debuggability; Structured logging required; Or: MAJOR.MINOR.BUILD format; Or: Start simple, YAGNI principles -->
+### II. Strict Typing and Proportional Simplicity
 
-## [SECTION_2_NAME]
-<!-- Example: Additional Constraints, Security Requirements, Performance Standards, etc. -->
+TypeScript strictness is mandatory. The project MUST keep `strict`, `noUnusedLocals`, `noUnusedParameters`, `noFallthroughCasesInSwitch`, `verbatimModuleSyntax`, and `noUncheckedSideEffectImports` enabled for application code. Production code MUST NOT introduce `any`, unsafe non-null assertions, or unchecked type assertions unless a spec documents the runtime constraint and the developer approves a narrowly scoped exception.
 
-[SECTION_2_CONTENT]
-<!-- Example: Technology stack requirements, compliance standards, deployment policies, etc. -->
+Implementations MUST be the smallest design that satisfies the accepted spec. Speculative abstractions, unused extension points, generic frameworks, and code written for hypothetical future features are prohibited. Prefer explicit, readable code and platform APIs over clever indirection.
 
-## [SECTION_3_NAME]
-<!-- Example: Development Workflow, Review Process, Quality Gates, etc. -->
+Rationale: Strict types move campaign-rule errors to compile time; YAGNI keeps the codebase reviewable and avoids maintaining machinery the project does not need.
 
-[SECTION_3_CONTENT]
-<!-- Example: Code review requirements, testing gates, deployment approval process, etc. -->
+### III. Test-First Development (NON-NEGOTIABLE)
+
+Test-driven development is mandatory for every production logic change. The order MUST be: failing test derived from a spec acceptance criterion, verification that it fails for the intended reason, minimal implementation, green test, then refactor. Production logic written before its test MUST be discarded and rewritten test-first.
+
+Business logic and the data-access layer MUST have unit tests. Campaign run creation, persistence, schema evolution, and JSON import/export MUST have integration tests. Visual components are verified manually and are exempt from snapshot tests. Locate each test next to its source as `foo.test.ts`.
+
+Rationale: Campaign rules and persisted user data are high-cost to get wrong. A red-green-refactor cycle makes behavior explicit before it becomes code and protects data across changes.
+
+### IV. Justified Dependencies Only
+
+Adding an external dependency is prohibited without explicit written justification and developer approval. The runtime dependency set MUST remain empty unless a spec identifies a capability that browser platform APIs cannot deliver. The current toolchain (TypeScript, Vite, Vitest, jsdom, ESLint and its plugins) is the approved development baseline; replacing or extending it MUST follow the same justification rule.
+
+Dexie is the planned persistence library but is not installed. It MUST NOT be added until a persistence spec requires local IndexedDB support and the approval is recorded. A dependency added "just in case", duplicated by another package, or unused after implementation MUST be removed.
+
+Rationale: Dependency count is a long-term maintenance and offline-reliability cost. The project already targets modern browsers, so platform APIs are the default choice.
+
+### V. Specification Before Code and Language Discipline
+
+No feature or behavior may be implemented without an accepted specification in `specs/` that defines its acceptance criteria. Campaign rules come from `.sources/` and `specs/campaigns/`; when sources conflict or are ambiguous, ask the developer rather than inventing rules. The developer has final authority over business rules.
+
+All technical documents, code identifiers, comments, test names, and commit messages MUST be written in English. Everything the player reads MUST be written in European Spanish. Transcribed values in `.sources/data/*.json` MUST NOT be translated. `npm run lint:lang` MUST pass before any documentation task is considered complete.
+
+Rationale: Specs make intent reviewable before code exists, and the language split keeps player-facing text correct without contaminating the development artefacts.
+
+## Technology and Quality Constraints
+
+- Stack: TypeScript with Vite, no UI framework. Styling uses native CSS with custom properties; Tailwind, CSS-in-JS, and equivalent styling frameworks are prohibited.
+- Persistence: Local IndexedDB behind a dedicated data-access layer, with versioned JSON export/import. No backend calls for core features. User changes persist immediately; failures are explicit and transient failures retry automatically.
+- Data ownership: Static campaign and scenario definitions stay immutable in source data. User data lives only in Campaign Runs. Backup import merges by Campaign Run ID and MUST validate before modifying local data.
+- Validation commands (all MUST pass before work is considered complete): `npm run build`, `npm run lint`, `npm run test:ci`, and `npm run lint:lang`.
+- Configuration: Strict compiler and lint settings are part of the contract. Disabling a rule to make code compile requires the same documented exception as a type escape hatch.
+
+## Development Workflow and Quality Gates
+
+1. Read the relevant spec and repository conventions before changing code.
+2. Write the failing test for one acceptance criterion; confirm it fails for the expected reason.
+3. Implement the minimum production code that turns the test green.
+4. Refactor while keeping tests green, then repeat for the next criterion.
+5. Run every validation command listed above; report failures explicitly and never claim success when a check failed.
+6. Record any approved architecture, type-safety, or dependency exception in the spec or plan before relying on it.
+
+Changes that skip the test-first step, lack a spec, or introduce an unapproved dependency MUST be rejected in review. Manual verification of visual components MUST be reported separately from automated test results.
 
 ## Governance
-<!-- Example: Constitution supersedes all other practices; Amendments require documentation, approval, migration plan -->
 
-[GOVERNANCE_RULES]
-<!-- Example: All PRs/reviews must verify compliance; Complexity must be justified; Use [GUIDANCE_FILE] for runtime development guidance -->
+This constitution supersedes conflicting practice in other documents. Amendments MUST be proposed with a documented rationale, derive from existing repository conventions, and be approved by the developer before they take effect. Every amendment MUST update the Sync Impact Report, state the version change, and preserve still-applicable prior rules.
 
-**Version**: [CONSTITUTION_VERSION] | **Ratified**: [RATIFICATION_DATE] | **Last Amended**: [LAST_AMENDED_DATE]
-<!-- Example: Version: 2.1.1 | Ratified: 2025-06-13 | Last Amended: 2025-07-16 -->
+Versioning follows Semantic Versioning: MAJOR for removal or incompatible redefinition of a principle, MINOR for a new principle or materially expanded guidance, and PATCH for clarifications, wording, and non-semantic refinements. The version, ratification date, and last-amended date MUST be kept in sync with the report at the top of this file.
+
+Compliance review is required for every spec, plan, task list, and code review. Reviewers MUST verify architectural fidelity, strict typing, proven test-first evidence, and dependency justification. Deviations require an explicit, recorded exception. Runtime development guidance lives in `AGENTS.md`; dependent templates and commands read this constitution at runtime and are not modified by a constitution amendment.
+
+**Version**: 1.0.0 | **Ratified**: 2026-09-01 | **Last Amended**: 2026-11-20
