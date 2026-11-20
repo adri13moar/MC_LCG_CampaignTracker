@@ -155,7 +155,7 @@ header and as a subtle watermark.
 - Background: `var(--campaign-background)` (`#0A0F1A`).
 - Title in Rajdhani display, color `var(--campaign-text)`.
 - Status badge: `En curso` = `--color-info`; `Completada` = `--color-success`;
-  `Abandonada` = `--color-danger`; `LOST` = `--color-danger` (Derrotada).
+  `Abandonada` = `--color-gray-600`; `LOST` = `--color-gray-600` (Derrotada).
 
 ### Scenario Cards / Timeline
 
@@ -232,7 +232,7 @@ in a row with uniform spacing.
 | Hover | `var(--campaign-primary)` (10%) | — | `var(--campaign-primary)` | Subtle overlay |
 | En curso | `var(--color-info)` (light) | `var(--color-info)` | `var(--color-info)` | — |
 | Completada | `var(--color-success)` (light) | `var(--color-success)` | `var(--color-success)` | — |
-| Abandonada | `var(--color-danger)` (light) | `var(--color-danger)` | `var(--color-danger)` | — |
+| Abandonada | `var(--color-gray-600)` (light) | `var(--color-gray-600)` | `var(--color-gray-600)` | — |
 | Derrotada | `var(--color-danger)` (light) | `var(--color-danger)` | `var(--color-danger)` | — |
 | Locked | `var(--surface-card)` | `var(--text-muted)` | `var(--surface-border)` | 60% opacity |
 

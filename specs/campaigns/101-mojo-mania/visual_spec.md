@@ -177,7 +177,7 @@ that appear as decoration, evoking Mojo's game show aesthetic.
 - Title in Bungee display, color `var(--campaign-text)`.
 - Neon glow effect on title: `box-shadow: var(--shadow-neon)`.
 - Status badge: `En curso` = `--color-info`; `Completada` = `--color-success`;
-  `Abandonada` = `--color-danger`; `Derrotada` = `--color-danger`.
+  `Abandonada` = `--color-gray-600`; `Derrotada` = `--color-danger`.
 
 ### Scenario Cards / Timeline
 
@@ -204,7 +204,7 @@ that appear as decoration, evoking Mojo's game show aesthetic.
 | Default | `var(--campaign-surface)` | `var(--campaign-text)` | `var(--campaign-secondary)` | — |
 | Hover | `var(--campaign-primary)` (10%) | — | `var(--campaign-primary)` | Neon glow |
 | Completada | `var(--color-success)` (15%) | `var(--color-success)` | `var(--color-success)` | — |
-| Abandonada | `var(--color-danger)` (15%) | `var(--color-danger)` | `var(--color-danger)` | — |
+| Abandonada | `var(--color-gray-600)` (15%) | `var(--color-gray-600)` | `var(--color-gray-600)` | — |
 | Derrotada | `var(--color-danger)` (15%) | `var(--color-danger)` | `var(--color-danger)` | — |
 | Locked | `var(--surface-card)` | `var(--text-muted)` | `var(--surface-border)` | 60% opacity |
 

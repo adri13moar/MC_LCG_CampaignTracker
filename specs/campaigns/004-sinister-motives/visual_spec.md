@@ -323,7 +323,7 @@ Organic shapes of symbiote tendrils that appear as subtle decoration on the bord
 | Hover | `--tendril-purple` (10% opacity) | — | `--tendril-purple` | `.state-hover` |
 | En curso | `--color-info` (light) | `--color-info` | `--color-info` | `.state-in-progress` |
 | Completada | `--color-success` (light) | `--color-success` | `--color-success` | `.state-completed` |
-| Abandonada | `--color-danger` (light) | `--color-danger` | `--color-danger` | `.state-abandoned` |
+| Abandonada | `--color-gray-600` (light) | `--color-gray-600` | `--color-gray-600` | `.state-abandoned` |
 | Derrotada | `--color-danger` (light) | `--color-danger` | `--color-danger` | `.state-lost` |
 | Locked | `--surface-card` | `--text-muted` | `--surface-border` | `.state-locked` |
 

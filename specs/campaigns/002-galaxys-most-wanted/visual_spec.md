@@ -365,7 +365,7 @@ Estilo: Badge pill con color semántico y icono ★
 │ ★ Completada │  ← var(--color-success)
 └──────────────┘
 ┌──────────────┐
-│ ★ Abandonada │  ← var(--color-danger)
+│ ★ Abandonada │  ← var(--color-gray-600)
 └──────────────┘
 ┌──────────────┐
 │ ★ Derrotada  │  ← var(--color-danger)
@@ -433,7 +433,7 @@ Estilo: Badge pill con color semántico y icono ★
 | Hover | `var(--nebula-purple)` (10% opacity) | — | `var(--nebula-purple)` | Subtle overlay |
 | En curso | `var(--color-warning)` (light) | `var(--text-primary)` | `var(--color-warning)` | — |
 | Completada | `var(--color-success)` (light) | `var(--text-primary)` | `var(--color-success)` | — |
-| Abandonada | `var(--color-danger)` (light) | `var(--text-primary)` | `var(--color-danger)` | — |
+| Abandonada | `var(--color-gray-600)` (light) | `var(--text-primary)` | `var(--color-gray-600)` | — |
 | Derrotada | `var(--color-danger)` (light) | `var(--text-primary)` | `var(--color-danger)` | — |
 | Locked | `var(--surface-elevated)` | `var(--text-muted)` | `var(--surface-border)` | 60% opacity |
 

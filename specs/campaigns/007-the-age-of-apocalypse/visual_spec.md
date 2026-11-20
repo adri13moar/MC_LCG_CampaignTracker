@@ -156,7 +156,7 @@ motifs that appears in the header and main sections, evoking Apocalypse’s Egyp
 - Background: `var(--campaign-background)` (`#0A0F18`).
 - Title in Cinzel Decorative display, color `var(--campaign-text)`.
 - Status badge: `En curso` = `--color-info`; `Completada` = `--color-success`;
-  `Abandonada` = `--color-danger`; `LOST` = `--color-danger` (Derrotada).
+  `Abandonada` = `--color-gray-600`; `LOST` = `--color-gray-600` (Derrotada).
 
 ### Scenario Cards / Timeline
 
@@ -197,7 +197,7 @@ Mikhail Rasputin) shown as a checklist with defeat status toggles.
 | Hover | `var(--campaign-primary)` (10%) | — | `var(--campaign-primary)` | Subtle overlay |
 | En curso | `var(--color-info)` (light) | `var(--color-info)` | `var(--color-info)` | — |
 | Completada | `var(--color-success)` (light) | `var(--color-success)` | `var(--color-success)` | — |
-| Abandonada | `var(--color-danger)` (light) | `var(--color-danger)` | `var(--color-danger)` | — |
+| Abandonada | `var(--color-gray-600)` (light) | `var(--color-gray-600)` | `var(--color-gray-600)` | — |
 | Derrotada | `var(--color-danger)` (light) | `var(--color-danger)` | `var(--color-danger)` | — |
 | Locked | `var(--surface-card)` | `var(--text-muted)` | `var(--surface-border)` | 60% opacity |
 

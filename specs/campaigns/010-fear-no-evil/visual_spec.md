@@ -143,7 +143,7 @@ Additional tokens:
 - Background `var(--campaign-background)`, red display headline, double `--rule`
   rule under the headline (newspaper).
 - Status badge: `En curso` = `var(--campaign-secondary)` (orange) with dark text;
-  `Completada` = `var(--color-success)`; `Abandonada` = `var(--campaign-primary)`;
+  `Completada` = `var(--color-success)`; `Abandonada` = `var(--color-gray-600)`;
   `Derrotada` = `var(--color-danger)`. Nail-style badge
   in uppercase Oswald with `borderRadius: 0`.
 
@@ -242,7 +242,7 @@ Additional tokens:
 | Active | `var(--campaign-primary)` | `--color-white` | `var(--campaign-primary)` | Seals, Fracasado |
 | En curso | `var(--campaign-secondary)` (15%) | `var(--campaign-text)` | `var(--campaign-secondary)` | — |
 | Completada | `var(--color-success)` (15%) | `var(--campaign-text)` | `var(--color-success)` | Seal `VENCIDO` |
-| Abandonada | `var(--campaign-primary)` (15%) | `var(--campaign-text)` | `var(--campaign-primary)` | — |
+| Abandonada | `var(--color-gray-600)` (15%) | `var(--campaign-text)` | `var(--color-gray-600)` | — |
 | Derrotada | `var(--color-danger)` (15%) | `var(--campaign-text)` | `var(--color-danger)` | — |
 | Locked | `var(--campaign-surface)` (60%) | `--muted` | `--rule` | 60% opacity, no hover |
 
@@ -266,8 +266,8 @@ Additional tokens:
 
 ### Open Questions
 
-- [NEEDS CLARIFICATION] If the app can ever read the physical sheet,
-  contrast the palette with that of the real document.
+- Palette contrast against the physical sheet is deferred: the application does
+  not read the sheet, and the tokens below are the developer-authoritative values.
 - Kingpin (6th scenario) is in the data spec (victory in `kingpin.isDefeated`);
   its visual component is the special "final" cover described in this document.
 

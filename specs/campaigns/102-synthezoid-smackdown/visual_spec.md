@@ -151,7 +151,7 @@ visual element, evoking synthezoid technology and the identity conflict.
 - Side indicator: Registration uses `var(--campaign-secondary)` (`#CC2200`);
   Resistance uses `var(--campaign-primary)` (`#00AA44`).
 - Status badge: `En curso` = `--color-info`; `Completada` = `--color-success`;
-  `Abandonada` = `--color-danger`; `Derrotada` = `--color-danger`.
+  `Abandonada` = `--color-gray-600`; `Derrotada` = `--color-danger`.
 
 ### Scenario Cards / Timeline
 
@@ -186,7 +186,7 @@ with its faction color border and glow.
 | Default | `var(--campaign-surface)` | `var(--campaign-text)` | `var(--campaign-secondary)` | — |
 | Hover | `var(--campaign-primary)` (10%) | — | `var(--campaign-primary)` | Subtle overlay |
 | Completada | `var(--color-success)` (15%) | `var(--color-success)` | `var(--color-success)` | — |
-| Abandonada | `var(--color-danger)` (15%) | `var(--color-danger)` | `var(--color-danger)` | — |
+| Abandonada | `var(--color-gray-600)` (15%) | `var(--color-gray-600)` | `var(--color-gray-600)` | — |
 | Derrotada | `var(--color-danger)` (15%) | `var(--color-danger)` | `var(--color-danger)` | — |
 | Locked | `var(--surface-card)` | `var(--text-muted)` | `var(--surface-border)` | 60% opacity |
 

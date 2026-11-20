@@ -298,7 +298,7 @@ Static row, no interaction: gem colours defined in the Design Tokens
 | Hover | `var(--titan-purple)` (10% opacity) | — | `var(--titan-purple)` | Subtle overlay |
 | En curso | `var(--color-warning)` (light) | `var(--color-warning)` | `var(--color-warning)` | — |
 | Completada | `var(--color-success)` (light) | `var(--color-success)` | `var(--color-success)` | — |
-| Abandonada | `var(--color-danger)` (light) | `var(--color-danger)` | `var(--color-danger)` | — |
+| Abandonada | `var(--color-gray-600)` (light) | `var(--color-gray-600)` | `var(--color-gray-600)` | — |
 | Derrotada | `var(--color-danger)` (light) | `var(--color-danger)` | `var(--color-danger)` | — |
 | Locked | `var(--surface-card)` | `var(--text-muted)` | `var(--surface-border)` | 60% opacity |
 

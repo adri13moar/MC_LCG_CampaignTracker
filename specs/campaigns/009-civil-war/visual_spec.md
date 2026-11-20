@@ -153,7 +153,7 @@ representing the resistance, with patriotic stars as decoration.
 - Side indicator: Registration uses `var(--campaign-primary)` (`#B22222`);
   Resistance uses `var(--campaign-secondary)` (`#1E3A5F`).
 - Status badge: `En curso` = `--color-info`; `Completada` = `--color-success`;
-  `Abandonada` = `--color-danger`; `Derrotada` = `--color-danger`.
+  `Abandonada` = `--color-gray-600`; `Derrotada` = `--color-danger`.
 
 ### Scenario Cards / Timeline
 
@@ -188,7 +188,7 @@ with its faction color border and glow.
 | Default | `var(--campaign-surface)` | `var(--campaign-text)` | `var(--campaign-secondary)` | — |
 | Hover | `var(--campaign-primary)` (10%) | — | `var(--campaign-primary)` | Subtle overlay |
 | Completada | `var(--color-success)` (15%) | `var(--color-success)` | `var(--color-success)` | — |
-| Abandonada | `var(--color-danger)` (15%) | `var(--color-danger)` | `var(--color-danger)` | — |
+| Abandonada | `var(--color-gray-600)` (15%) | `var(--color-gray-600)` | `var(--color-gray-600)` | — |
 | Derrotada | `var(--color-danger)` (15%) | `var(--color-danger)` | `var(--color-danger)` | — |
 | Locked | `var(--surface-card)` | `var(--text-muted)` | `var(--surface-border)` | 60% opacity |
 
