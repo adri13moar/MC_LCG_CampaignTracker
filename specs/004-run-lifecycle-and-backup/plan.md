@@ -90,6 +90,15 @@ Constitution IV was amended to v1.0.1 on 2026-11-20 to remove the stale sentence
 Dexie as the planned library and to state that native IndexedDB is the persistence
 mechanism. The normative dependency rule is unchanged and fully honored here.
 
+## Status Transition Decision
+
+The common transition table is trigger-aware: users may request `ABANDONED` and
+reversion to `IN_PROGRESS`; `COMPLETED` and `LOST` are produced only by
+campaign-specific rules (`AGENTS.md`, "Campaign Run"). Direct transitions
+between terminal states are invalid, and `changeStatus` rejects them. This
+decision (developer, 2026-11-20) resolves the former conflict between
+`specs/campaigns/data_spec.md` and this feature's contract.
+
 ## Project Structure
 
 ### Documentation (this feature)

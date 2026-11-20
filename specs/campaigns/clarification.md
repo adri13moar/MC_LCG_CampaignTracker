@@ -35,3 +35,13 @@ None detected. (The shared theme is written in English and uses native CSS custo
 - Per-campaign impact recorded in each `clarification.md` under "Shared theme visual spec — impact".
 - Product decisions (mandatory override set, token-taxonomy reconciliation, canonical "Abandonada" color, multi-theme mechanism, missing 009/101/102 banners) registered in `clarification-campaigns.md` (Contrato visual común) pending the developer.
 - Correction, when approved, via the `visual-spec-generator` skill on `specs/campaigns/visual_spec.md` and then per-campaign.
+
+---
+
+## Follow-up (2026-11-20)
+
+- Mandatory override set: resolved as optional with a documented base fallback (`visual_spec.md:7`, §7).
+- `--font-body`/`--font-subhead`: mapped in the synonym map (§2.7).
+- Focus rings and worked example: token-derived; the example is now a placeholder.
+- Multi-theme scoping: `:root[data-campaign="NNN"]` defined (§7).
+- `.status-abandoned` vs campaign mappings: aligned; `Abandonada` now uses `var(--color-gray-600)` in every campaign visual spec, distinct from `Derrotada`.

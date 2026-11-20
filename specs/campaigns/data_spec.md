@@ -4,6 +4,14 @@
 
 This document defines the common data model, schema constraints, and user interface field specifications for Marvel Champions campaign tracking. It serves as a foundational specification for software development agents implementing campaign management tools.
 
+> **Source provenance:** Rulebook and campaign-log PDFs and physical sheets are
+> referenced as `.sources/campaigns/<campaign>/`. They are external,
+> non-versioned inputs and are not present in this repository. The transcribed
+> JSON data used by the implementation lives in `.sources/data/campaigns/`.
+> Two folder names differ between the conventions:
+> `007-the-age-of-apocalypse` → `007-age-of-apocalypse` and
+> `101-mojo-mania` → `101-mojomania`.
+
 ---
 
 ## Technical Specifications & Data Model
@@ -201,24 +209,22 @@ No two players in the same campaign run may have the same `heroeName`. The syste
 
 ### Valid Status Transitions
 
-All transitions between the four statuses are valid:
+Transitions are defined by their trigger. Only `ABANDONED` and reversion to
+`IN_PROGRESS` are user-controlled; `COMPLETED` and `LOST` are outcomes of
+campaign rules (see `AGENTS.md`, "Campaign Run").
 
-| From | To |
-|---|---|
-| `IN_PROGRESS` | `COMPLETED` |
-| `IN_PROGRESS` | `ABANDONED` |
-| `IN_PROGRESS` | `LOST` |
-| `COMPLETED` | `IN_PROGRESS` |
-| `COMPLETED` | `ABANDONED` |
-| `COMPLETED` | `LOST` |
-| `ABANDONED` | `IN_PROGRESS` |
-| `ABANDONED` | `COMPLETED` |
-| `ABANDONED` | `LOST` |
-| `LOST` | `IN_PROGRESS` |
-| `LOST` | `COMPLETED` |
-| `LOST` | `ABANDONED` |
+| From | To | Trigger |
+|---|---|---|
+| `IN_PROGRESS` | `ABANDONED` | User, after explicit confirmation |
+| `IN_PROGRESS` | `COMPLETED` | Automatic campaign completion rule (e.g. final scenario or mission outcome) |
+| `IN_PROGRESS` | `LOST` | Automatic campaign-specific defeat rule (campaigns defining one only) |
+| `COMPLETED` | `IN_PROGRESS` | User reversion |
+| `ABANDONED` | `IN_PROGRESS` | User reversion |
+| `LOST` | `IN_PROGRESS` | User reversion (campaign permitting) |
 
-> Reaching `LOST` is normally driven by the campaign-specific defeat rule (e.g., losing the final scenario in Expert difficulty); the remaining transitions are user-controlled, mirroring the behaviour of `COMPLETED` and `ABANDONED`.
+Direct transitions between terminal states (`COMPLETED`, `ABANDONED`, `LOST`)
+are not valid. To change a terminal run into another terminal state, revert it
+to `IN_PROGRESS` first and let the campaign rules determine the new outcome.
 
 ### Date Validation
 
@@ -307,7 +313,7 @@ The system must validate that all keys in the `scenarios` map match the scenario
 
 ### Tab Synchronization
 
-When multiple browser tabs or windows are open with the same campaign run, changes made in one tab must be reflected in others. The system uses `BroadcastChannel` or the Storage API to notify other tabs of data changes. Each tab listens for changes and reloads the relevant data when notified.
+When multiple browser tabs or windows are open with the same campaign run, changes made in one tab must be reflected in others. The system uses `BroadcastChannel` to notify other tabs of data changes. Each tab listens for changes and reloads the relevant data when notified.
 
 ### Hero Sheet (Derived View)
 
@@ -345,7 +351,7 @@ The hero sheet is computed in real-time from the campaign run data. No separate 
 ```
 
 - `format`: Fixed literal `"marvel-champions-campaign-backup"`. Import validates it before doing anything.
-- `schemaVersion`: Positive integer. `1` is the current version. Import rejects files whose `schemaVersion` is unsupported (higher than the application supports) without modifying local data (RF-26).
+- `schemaVersion`: Positive integer. `1` is the current version. Import rejects files whose `schemaVersion` is unsupported (higher than the application supports) without modifying local data (FR-026).
 - `exportedAt`: ISO 8601 UTC timestamp of the export.
 - `runs`: Array of Campaign Run serializations (below). May be empty.
 
@@ -381,8 +387,8 @@ Each entry in `runs` is the complete persisted state of one Campaign Run:
 
 Field mapping:
 
-- `runId`: Same format and generation rules as the internal `RunId` (see "ID Generation" above). Used as the merge key on import (RF-27).
-- `campaignId`: Identifies the campaign definition. Runs whose `campaignId` has no matching campaign in the application are discarded on import and counted (RF-29).
+- `runId`: Same format and generation rules as the internal `RunId` (see "ID Generation" above). Used as the merge key on import (FR-027).
+- `campaignId`: Identifies the campaign definition. Runs whose `campaignId` has no matching campaign in the application are discarded on import and counted (FR-029).
 - `campaignDifficulty` / `scenarioDifficulty`: `NORMAL` or `EXPERT`.
 - `status`: `IN_PROGRESS`, `COMPLETED`, `ABANDONED`, or `LOST`.
 - `startDate` / `endDate`: ISO 8601 `YYYY-MM-DD`; `endDate` is `null` while the run is `IN_PROGRESS`.
@@ -394,6 +400,6 @@ Field mapping:
 ### Schema Versioning Rules
 
 - Backward compatibility is preserved through `schemaVersion` bumps, never by ad-hoc field changes within a version.
-- A file with an unsupported (newer) `schemaVersion` is rejected in full, without modifying local data, and the user is informed (RF-26).
-- Files with the current `schemaVersion` but invalid structure: per-run discard with a reported count (RF-30); valid runs are still imported.
+- A file with an unsupported (newer) `schemaVersion` is rejected in full, without modifying local data, and the user is informed (FR-026).
+- Files with the current `schemaVersion` but invalid structure: per-run discard with a reported count (FR-030); valid runs are still imported.
 - This format is the versioned surface for export/import; the internal storage schema may evolve independently through versioned IndexedDB upgrade transactions.

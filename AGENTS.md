@@ -107,7 +107,8 @@ Newly created runs start as `In Progress`. Duplicated runs preserve the source r
 
 ### Sources and specifications
 
-- `.sources/campaigns/` holds the English-language rulebook/campaign-log PDFs (primary citable source) and the Spanish-language campaign sheets/images (physical sheets used for cross-checking) — treat the English PDFs as the citable source of truth for campaign rules, and the Spanish sheets as the authoritative physical reference for rule conflicts.
+- `.sources/campaigns/` is the convention for the English-language rulebook/campaign-log PDFs (primary citable source) and the Spanish-language campaign sheets/images (physical sheets used for cross-checking) — treat the English PDFs as the citable source of truth for campaign rules, and the Spanish sheets as the authoritative physical reference for rule conflicts. These files are external, non-versioned inputs and are not present in this repository.
+- `.sources/data/campaigns/` holds the versioned JSON transcriptions used by the implementation. Its folder names differ from the specification names for `007-age-of-apocalypse` and `101-mojomania` only.
 - `specs/campaigns/` contains the extracted campaign specifications (`{NNN}-{name}/spec.md`) derived from those sources.
 - `specs/` is created per-feature as part of the "spec before code" workflow.
 - Campaign-specific specifications define structure, interactions, scenario data, and campaign-specific rules.

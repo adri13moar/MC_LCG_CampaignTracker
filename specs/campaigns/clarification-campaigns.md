@@ -328,3 +328,15 @@
 - 009 (OOS): `--civil-steel` palette conflict (#708090 vs #C0C0C0).
 - 009/102 OOS defects + 101 BLOCKED stand as documented.
 - Deliverable: commit the working tree (awaiting developer decision).
+
+---
+
+## Post-audit update (2026-11-20)
+
+- 002 market-card costs: closed 2026-09-20; the stale banner in `002/clarification.md` was corrected.
+- Common contract C4 (run lifecycle + import): specified in `specs/004-run-lifecycle-and-backup/spec.md`.
+- D1: the common status transition table is now trigger-aware; `COMPLETED`/`LOST` are campaign-rule outcomes, not user actions.
+- Shared theme: `Abandonada` is now `var(--color-gray-600)` in all 12 campaign visual specs, matching the shared contract.
+- 010 aspect-change override was historical; the base rule now allows changes at all difficulties.
+- 009/102 FRs are explicitly marked as analysis-only; 010 visual palette note was closed as deferred.
+- Source PDFs/sheets remain external and non-versioned; JSON transcriptions are in `.sources/data/campaigns/`.

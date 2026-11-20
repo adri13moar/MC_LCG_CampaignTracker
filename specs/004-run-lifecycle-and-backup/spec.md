@@ -64,7 +64,10 @@ Status management:
 
 - FR-009: THE SYSTEM SHALL allow changing a run's status according to the
   transition table in the common campaign data contract, including reverting
-  `ABANDONED`, `LOST`, or `COMPLETED` to `IN_PROGRESS`.
+  `ABANDONED`, `LOST`, or `COMPLETED` to `IN_PROGRESS`. The user-facing status
+  selector SHALL offer only `ABANDONED` and reversion to `IN_PROGRESS`;
+  `COMPLETED` and `LOST` SHALL be set only by campaign-rule outcomes, as
+  defined in `AGENTS.md`.
 - FR-010: WHEN a run's status reverts to `IN_PROGRESS` via the status selector,
   THE SYSTEM SHALL apply the common reversion rules (end date cleared; scenario
   statuses adjusted per the common contract).
