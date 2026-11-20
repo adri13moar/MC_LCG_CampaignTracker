@@ -41,7 +41,7 @@ export class IndexedDbRunRepository implements RunRepository {
 
   private async request<T>(
     mode: IDBTransactionMode,
-    operation: (store: IDBObjectStore) => IDBRequest,
+    operation: (store: IDBObjectStore) => IDBRequest<T>,
   ): Promise<T> {
     const database = await openDatabase(this.indexedDb, this.name, this.version);
 
@@ -49,12 +49,8 @@ export class IndexedDbRunRepository implements RunRepository {
       return await new Promise<T>((resolve, reject) => {
         const transaction = database.transaction(STORE_NAME, mode);
         const request = operation(transaction.objectStore(STORE_NAME));
-        let result: T;
 
-        request.onsuccess = () => {
-          result = request.result as T;
-        };
-        transaction.oncomplete = () => resolve(result);
+        transaction.oncomplete = () => resolve(request.result);
         transaction.onerror = () =>
           reject(transaction.error ?? request.error ?? new Error('The IndexedDB transaction failed.'));
         transaction.onabort = () =>

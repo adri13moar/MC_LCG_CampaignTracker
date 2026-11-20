@@ -8,7 +8,7 @@ export interface BackupEnvelope {
   format: string;
   schemaVersion: number;
   exportedAt: string;
-  runs: CampaignRun[];
+  runs: readonly unknown[];
 }
 
 export type DecodeFailure = 'INVALID_JSON' | 'INVALID_FORMAT' | 'UNSUPPORTED_VERSION' | 'INVALID_STRUCTURE';
@@ -59,7 +59,7 @@ function isScenarios(value: unknown): boolean {
   return isRecord(value) && Object.values(value).every(isScenarioEntry);
 }
 
-export function isValidRun(value: unknown): boolean {
+export function isValidRun(value: unknown): value is CampaignRun {
   if (!isRecord(value)) return false;
 
   const players = value.players;
@@ -127,7 +127,7 @@ export function decodeBackup(text: string): DecodeResult {
       format: BACKUP_FORMAT,
       schemaVersion,
       exportedAt: parsed.exportedAt,
-      runs: parsed.runs as CampaignRun[],
+      runs: parsed.runs,
     },
   };
 }

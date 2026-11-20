@@ -18,7 +18,7 @@ function emptyResult(): MergeResult {
 
 export function mergeRuns(
   local: CampaignRun[],
-  incoming: CampaignRun[],
+  incoming: readonly unknown[],
   knownCampaignIds: readonly string[],
 ): { runs: CampaignRun[]; result: MergeResult } {
   const runs = local.map((run) => structuredClone(run));
