@@ -39,3 +39,28 @@
 2. [MINOR] Constitution rule 5 ("Offline-first persistence.") — The spec defines error states for data loading (RV-7, RV-13), but does not mention how the visual-spec data is loaded nor where the campaigns come from. If the campaign data is static (bundled), the loading error states are unlikely. If it is dynamic (IndexedDB), it should reference the persistence layer.
 
 3. [MINOR] Constitution rule 6 ("User-facing Spanish.") — The spec is written in English and the mentioned UI texts are in Spanish ("Aún no hay partidas", "Nueva partida"), which is correct. However, RV-6 mixes Spanish with English: "IF no hay campañas disponibles, THEN EL SISTEMA mostrará..." (EARS structure in English with content in Spanish). It is not a functional conflict, but inconsistent with the convention of the spec.
+
+---
+
+## 5. Review triage (2026-11-20)
+
+> **Status:** This QA review is historical and non-normative. Later authoritative sources take precedence: `specs/campaigns/data_spec.md`, `specs/campaigns/visual_spec.md`, `specs/004-run-lifecycle-and-backup/spec.md`, `AGENTS.md` and `.specify/memory/constitution.md` v1.0.1. `RESOLVED` means a later contract already answers the item; `OPEN` means it must be decided when this feature is planned. No new rule is introduced by this triage. References to `specs/shared-theme.md` have been replaced by `specs/campaigns/visual_spec.md`, the file that replaced it in commit `2052827`.
+
+| Item | Source section | Status | Resolution or next step |
+|---|---|---|---|
+| 1.1 | §1 #1 | RESOLVED | `AGENTS.md` mandates native CSS custom properties and forbids CSS-in-JS; `specs/campaigns/visual_spec.md` §7 scopes overrides with `:root[data-campaign="NNN"]`. |
+| 1.2 | §1 #2 | RESOLVED | RV-8 and the closure note enumerate the tokens: gradient, display font, bottom border and visual signature. |
+| 1.3 | §1 #3 | OPEN | The chip format (badge, dot or colored text) and the representation of a player without an aspect are undefined; the edge case only covers an empty hero area. |
+| 1.4 | §1 #4 | OPEN | The click target for RV-14 versus the nested buttons of RV-15 is undefined (see item 2.1). |
+| 1.5 | §1 #5 | OPEN | No minimum contrast ratio is defined; decide whether WCAG 2.1 AA 4.5:1 applies. |
+| 2.1 | §2 #1 | OPEN | Resolve the nested interaction between a clickable run card and its duplicate/delete buttons (stop propagation or separate click areas). |
+| 2.2 | §2 #2 | OPEN | The visual placement of the sort controls defined in Spec 002 RF-6/RF-7 is undefined. |
+| 2.3 | §2 #3 | RESOLVED | RV-10 defines the key card data and RV-11 the hero and aspect chips; together they cover Spec 002 RF-2. |
+| 3.1 | §3 #1 | RESOLVED | `specs/campaigns/visual_spec.md` §7 defines the optional override model; RV-1 and the aspect-token rule keep aspect colors global. |
+| 3.2 | §3 #2 | OPEN | RV-3 applies neutral tokens, but does not say whether the watermark is omitted or uses a default. |
+| 3.3 | §3 #3 | OPEN | No loading state is defined; only the error states of RV-7 and RV-13 exist. |
+| 3.4 | §3 #4 | OPEN | The strategy for many runs (infinite scroll, pagination or simple scroll) is undefined. |
+| 3.5 | §3 #5 | OPEN | The "essential transitions" allowed by RV-17 are not enumerated. |
+| 4.1 | §4 #1 | RESOLVED | The quoted rule is historical; current `AGENTS.md` requires TypeScript + Vite and native CSS, and forbids Tailwind and CSS-in-JS. |
+| 4.2 | §4 #2 | RESOLVED | Campaign data is static; run persistence is defined in Spec 004. |
+| 4.3 | §4 #3 | RESOLVED | `AGENTS.md` requires English technical documents and Spanish user-facing text; quoted Spanish UI labels inside EARS clauses are legitimate. |

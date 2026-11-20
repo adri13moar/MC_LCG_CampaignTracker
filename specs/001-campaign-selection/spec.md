@@ -44,7 +44,7 @@ Marvel Champions LCG has multiple campaigns (expansion boxes and blisters). The 
 ## Completion criteria
 
 - All RF verified with tests or manual demo.
-- Campaign grid visible with all 9 predefined campaigns.
+- Campaign grid visible with all defined campaigns.
 - Campaign selection navigates to the run screen.
 
 ## Open questions

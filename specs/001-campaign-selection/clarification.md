@@ -35,3 +35,26 @@
 2. [MINOR] Constitution rule 3 ("Logic separate from UI. Business rules live outside components.") — The spec describes only UI behavior (screen, grid, cards). There is no mention of separate business logic. This could be acceptable if the spec is purely presentational, but it should be explicitly stated that the campaign loading and sorting are handled in a separate layer.
 
 3. [MINOR] Constitution rule 4 ("Test what matters. Business logic and data flows must have tests.") — The spec says "All RF verified with tests or manual demo" without specifying which RFs require automated tests versus manual verification. Given that RF-1 and RF-2 involve loading and data sorting logic, they should have tests.
+
+---
+
+## 5. Review triage (2026-11-20)
+
+> **Status:** This QA review is historical and non-normative. Later authoritative sources take precedence: `specs/campaigns/data_spec.md`, `specs/campaigns/visual_spec.md`, `specs/004-run-lifecycle-and-backup/spec.md`, `AGENTS.md` and `.specify/memory/constitution.md` v1.0.1. `RESOLVED` means a later contract already answers the item; `OPEN` means it must be decided when this feature is planned. No new rule is introduced by this triage.
+
+| Item | Source section | Status | Resolution or next step |
+|---|---|---|---|
+| 1.1 | §1 #1 | RESOLVED | Campaign definitions are static JSON transcriptions under `.sources/data/campaigns/` (`specs/campaigns/data_spec.md:10`); only campaign runs are persisted (Spec 004). |
+| 1.2 | §1 #2 | OPEN | No `releaseDate` field exists in `specs/campaigns/data_spec.md` or the campaign JSON. Decide the ordering key and direction before planning. |
+| 1.3 | §1 #3 | OPEN | No campaign `description` field is defined in the data contract. Decide its source, maximum length and empty-value behavior. |
+| 1.4 | §1 #4 | RESOLVED | A static catalog load failure maps to the retryable error state in Spec 003 RV-7. |
+| 1.5 | §1 #5 | RESOLVED | The completion criterion now says "all defined campaigns"; 12 campaign folders exist as of 2026-11-20. |
+| 2.1 | §2 #1 | RESOLVED | Spec 003 §1 and RV-1/RV-2 define neutral campaign selection and campaign-themed run selection. |
+| 2.2 | §2 #2 | RESOLVED | RV-14 applies to run cards; Spec 002 RF-4 defines navigation to the run list. The scopes no longer overlap. |
+| 3.1 | §3 #1 | OPEN | RV-5 covers a missing cover with a placeholder; an incomplete or empty description remains covered by item 1.3. |
+| 3.2 | §3 #2 | RESOLVED | Spec 003 §4 defines 1/2/4 columns at <640/640-1023/≥1024px. |
+| 3.3 | §3 #3 | OPEN | No loading state is defined in Specs 001 or 003; decide spinner/skeleton behavior. |
+| 3.4 | §3 #4 | OPEN | No routing or state-restoration contract exists for direct URLs or refresh. |
+| 4.1 | §4 #1 | RESOLVED | Campaign data is static and run persistence is defined in Spec 004. The quoted rule number is historical. |
+| 4.2 | §4 #2 | RESOLVED | `AGENTS.md` defines feature-based separation of domain logic from UI; Spec 001 is presentational. |
+| 4.3 | §4 #3 | OPEN | Automated versus manual verification for sorting and loading is deferred to the plan and tasks of this feature. |

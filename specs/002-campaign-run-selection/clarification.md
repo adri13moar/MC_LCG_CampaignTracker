@@ -39,3 +39,28 @@
 2. [MINOR] Constitution rule 3 ("Logic separate from UI. Business rules live outside components.") — The spec mixes UI behavior (buttons, dropdowns, modals) with business logic (data duplication, sorting, deletion confirmation). The layers are not explicitly separated.
 
 3. [MINOR] Constitution rule 4 ("Test what matters.") — The spec says "All RF verified with tests or manual demo" without specifying which RFs require automated tests. RF-4 (duplication) and RF-5 (deletion with confirmation) involve persistence logic and should have tests.
+
+---
+
+## 5. Review triage (2026-11-20)
+
+> **Status:** This QA review is historical and non-normative. Later authoritative sources take precedence: `specs/campaigns/data_spec.md`, `specs/campaigns/visual_spec.md`, `specs/004-run-lifecycle-and-backup/spec.md`, `AGENTS.md` and `.specify/memory/constitution.md` v1.0.1. `RESOLVED` means a later contract already answers the item; `OPEN` means it must be decided when this feature is planned. No new rule is introduced by this triage.
+
+| Item | Source section | Status | Resolution or next step |
+|---|---|---|---|
+| 1.1 | §1 #1 | OPEN | Both `campaignDifficulty` and `scenarioDifficulty` are defined; Spec 003 RV-10 shows a single `difficulty` field. Decide which value the run card displays. |
+| 1.2 | §1 #2 | RESOLVED | Spec 002 RF-4 now delegates to Spec 004 FR-014–FR-016 (new ID, current start date, all other data deep-copied). |
+| 1.3 | §1 #3 | OPEN | The sort field `date` does not say whether it means `startDate` or `endDate`. |
+| 1.4 | §1 #4 | OPEN | No default sort direction is defined. |
+| 1.5 | §1 #5 | OPEN | Spec 002 RF-8 says "only the new run button"; Spec 003 RV-12 also requires an invitation message. Decide which contract governs. |
+| 2.1 | §2 #1 | RESOLVED | Spec 004 preserves the source status on duplication (developer decision 2026-09-20). |
+| 2.2 | §2 #2 | RESOLVED | Spec 003 RV-10 defines the key card data, RV-11 the hero and aspect chips, and Spec 004 FR-005 the `Entrar` action. |
+| 2.3 | §2 #3 | RESOLVED | Spec 003 RV-14 defines card click as pure navigation into the run view; Spec 002 excludes gameplay. |
+| 3.1 | §3 #1 | RESOLVED | Spec 004 FR-017 requires reporting a duplication failure and allowing retry; the concrete error presentation is a UI detail. |
+| 3.2 | §3 #2 | OPEN | Behavior after deleting the last run (stay on the empty state or navigate back) is undefined. |
+| 3.3 | §3 #3 | OPEN | No loading state is defined in Specs 002 or 003. |
+| 3.4 | §3 #4 | RESOLVED | Spec 004 FR-032 and the multi-tab integration scenario define synchronization across open tabs. |
+| 3.5 | §3 #5 | OPEN | The warning mentions a backup, but no mechanism to detect backup existence is defined. |
+| 4.1 | §4 #1 | RESOLVED | Spec 004 defines the repository, retry and multi-tab contract. The quoted rule number is historical. |
+| 4.2 | §4 #2 | RESOLVED | `AGENTS.md` defines feature-based separation of domain logic from UI. |
+| 4.3 | §4 #3 | RESOLVED | Spec 004 covers duplication and deletion confirmation in `src/features/run-lifecycle/domain/lifecycle.test.ts` and `src/features/run-lifecycle/ui/run-actions.test.ts`. |
