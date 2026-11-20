@@ -103,25 +103,31 @@ by the campaign `visual_spec.md`.
   each one accompanied by an aspect chip with its official color:
   "Liderazgo" blue (`#1565C0`), "Agresión" red (`#C62828`), "Protección" green
   (`#2E7D32`), "Justicia" yellow (`#F9A825`), "'Pool" pink (`#E91E8C`).
+  The chip is a colored pill bearing the Spanish aspect name; players without an
+  assigned aspect show no chip (D-12).
 - RV-12: WHEN there are no runs for the campaign, THEN THE SYSTEM SHALL display
   an invitation message ("Aún no hay partidas") next to a prominent "Nueva partida"
   button as the main action.
 - RV-13: IF the loading of runs fails, THEN THE SYSTEM SHALL display an error
   state with a retry option.
+- RV-18: THE SYSTEM SHALL present the sort field dropdown and direction toggle
+  defined in Spec 002 RF-6/RF-7 in a toolbar above the run list, using the
+  `select` and `btn` components of the active theme (D-15).
 
 ### Interaction and states
 
-- RV-14: WHEN a player clicks a run's card, THE SYSTEM SHALL navigate
-  directly to the game flow (enter, without changing any run status),
-  without going through an intermediate detail screen.
+- RV-14: WHEN a player presses the `Entrar` button on a run card, THE SYSTEM
+  SHALL navigate directly to the game flow (enter, without changing any run
+  status), without going through an intermediate detail screen. The card body and
+  the duplicate/delete buttons SHALL NOT trigger navigation (D-13).
 - RV-15: THE SYSTEM SHALL visually distinguish the duplicate and delete buttons
   (secondary / danger) from the main "Entrar" button, using the components
   `btn` of the active theme.
 - RV-16: WHEN deleting a run is requested, THE SYSTEM SHALL show the confirmation
   modal with the style of the active theme, warning that the action cannot be
   undone unless a backup exists.
-- RV-17: THE SYSTEM SHALL respect `prefers-reduced-motion`, limiting animations
-  to essential transitions.
+- RV-17: THE SYSTEM SHALL respect `prefers-reduced-motion` by disabling entrance
+  and transition animations; instant focus and state changes remain (D-18).
 
 ## 4. Rules and limits
 
@@ -132,15 +138,20 @@ by the campaign `visual_spec.md`.
   campaign grid; run list in a single column).
 - Touch targets shall measure at least 44×44px.
 - The visible text of the interface shall be in European Spanish.
-- The text shall maintain sufficient contrast over the surfaces of the active
-  theme (text/surface contrast according to the tokens of each theme).
+- The text shall meet WCAG 2.1 AA contrast over the surfaces of the active theme:
+  4.5:1 for normal text and 3:1 for large text (D-14).
+- While campaigns or runs are loading, both screens shall show skeleton
+  placeholders in place of the cards (D-03).
+- Many runs shall be presented with simple vertical scroll, without pagination
+  or infinite loading (D-17).
 - All actions shall be accessible by keyboard, with a visible focus
   (`:focus`/`ring` state defined in `specs/campaigns/visual_spec.md`).
 
 ### Edge cases
 
 - Campaign without a box cover (placeholder).
-- Campaign without `visual_spec.md` (neutral tokens).
+- Campaign without `visual_spec.md` (neutral tokens and no watermark; D-16).
+- Loading of campaigns or runs (skeleton placeholders; retry error state on failure).
 - Campaign without runs (invitation empty state).
 - Error loading campaigns or runs (error state with retry).
 - Newly created run without heroes/aspects assigned yet (the card shows the

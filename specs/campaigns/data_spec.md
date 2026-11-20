@@ -82,6 +82,16 @@ Components are separated by hyphens (`-`).
 
 The `campaignId` is the first 3 characters of the campaign folder name (e.g., `001-the-rise-of-red-skull` → `001`). This value is static and assigned when the campaign is defined.
 
+### Campaign Catalog (static UI metadata)
+
+The application uses a static, versioned catalog of campaign definitions; it is not
+persisted user data. Each entry carries `campaignId`, `campaignSpanishName`, an
+optional `description` (European Spanish, maximum 160 characters, omitted when
+empty) and the cover path `public/campaigns/{campaignId}/cover.webp`. The catalog
+feeds the selection grid and is ordered by `campaignId` ascending (D-01, D-02).
+The JSON files under `.sources/data/campaigns/` remain the external transcription
+inputs and are not modified by the application.
+
 ### Hero Catalog
 
 Heroes are loaded from a predefined JSON catalog located at `.sources/data/superheroes/superheroesData.json`. Each entry contains:
