@@ -103,7 +103,7 @@ The following enum values are used internally in code. The UI must display them 
 
 **CampaignStatus:**
 
-- `IN_PROGRESS` → En progreso
+- `IN_PROGRESS` → En curso
 - `COMPLETED` → Completada
 - `ABANDONED` → Abandonada
 - `LOST` → Derrotada
