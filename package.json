@@ -12,10 +12,10 @@
     "test:ci": "vitest run",
     "lint:lang": "node scripts/check-doc-lang.js"
   },
-  "dependencies": {},
   "devDependencies": {
     "@eslint/js": "^9.32.0",
     "eslint": "^9.32.0",
+    "fake-indexeddb": "^6.2.8",
     "globals": "^16.3.0",
     "jsdom": "^30.0.1",
     "typescript": "~5.8.3",
