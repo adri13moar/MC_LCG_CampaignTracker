@@ -2,7 +2,7 @@
 
 > **Derived** template from `templates/common.md` (`visual-spec-generator` skill)
 > for the **visual** specification of an options/settings screen: forms,
-> toggles, selects, sections, and states. Relies on `specs/shared-theme.md`.
+> toggles, selects, sections, and states. Relies on `specs/campaigns/visual_spec.md`.
 > Settings functionality goes in `functional-spec-generator/templates/options.md`
 > and data goes in `data-spec-generator/templates/options.md`.
 
@@ -37,7 +37,7 @@ settings.]
 ## 3. Design Tokens
 
 > `:root` CSS custom properties block. Only settings-screen-specific tokens; base
-> controls are already in `shared-theme.md` (`.input`, `.select`, `.checkbox`).
+> controls are already in `specs/campaigns/visual_spec.md` (`.input`, `.select`, `.checkbox`).
 
 ```css
 :root {

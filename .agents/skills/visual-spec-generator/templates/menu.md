@@ -3,7 +3,7 @@
 > **Derived** template from `templates/common.md` (`visual-spec-generator` skill)
 > for the **visual** specification of menus and navigation: the visual identity
 > of the sidebar/top bar, drawer, items, and navigation states. Relies on
-> `specs/shared-theme.md` and may extend the visual identity of a feature
+> `specs/campaigns/visual_spec.md` and may extend the visual identity of a feature
 > (e.g. a campaign). Navigation functionality goes in
 > `functional-spec-generator/templates/menu.md` and data goes in
 > `data-spec-generator/templates/menu.md`.
@@ -39,7 +39,7 @@ the item `type` from the data spec (`SECTION`/`LINK`/`ACTION`).]
 ## 3. Design Tokens
 
 > `:root` CSS custom properties block. Only navigation-specific tokens; the rest
-> goes in the feature's visual-spec or in `shared-theme.md`.
+> goes in the feature's visual-spec or in `specs/campaigns/visual_spec.md`.
 
 ```css
 :root {

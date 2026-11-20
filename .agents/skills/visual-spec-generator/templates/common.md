@@ -3,7 +3,7 @@
 > **Common** base template for the `visual-spec-generator` skill. Specifies the
 > **visual identity** of a feature or domain: mood, palette, typography, design
 > tokens, and component appearance. Relies on the shared theme
-> `specs/shared-theme.md` (base tokens for the whole project), which this spec
+> `specs/campaigns/visual_spec.md` (base tokens for the whole project), which this spec
 > extends/overrides. Does not specify functionality (that goes in
 > `functional-spec-generator`) nor data (that goes in `data-spec-generator`).
 > Derived templates (`campaign.md`, `menu.md`, `options.md`, ...) extend this
@@ -13,7 +13,7 @@
 
 [Define the feature/domain whose visual identity is being extracted. Source(s)
 consulted (physical sheet, art, branding, reference). Shared base:
-`specs/shared-theme.md`. Brief paragraph on the overall mood: epic, dark,
+`specs/campaigns/visual_spec.md`. Brief paragraph on the overall mood: epic, dark,
 vibrant, melancholic, etc.]
 
 ## 2. Visual Identity
@@ -83,7 +83,7 @@ UI.]
 
 > Each value must be briefly justified. If a token does not apply to this
 > feature, omit it (do not include with a default value). Do not duplicate
-> tokens already defined in `specs/shared-theme.md`.
+> tokens already defined in `specs/campaigns/visual_spec.md`.
 
 ## 4. Layout and Components
 

@@ -6,7 +6,7 @@
 > `specs/002-campaign-run-selection/spec.md`. The data modeling is in
 > `specs/campaigns/data_spec.md`. This spec defines the **visual** of both
 > screens: layout, tokens, components, responsive and states, relying on
-> `specs/shared-theme.md` and on the `specs/campaigns/*/visual_spec.md`.
+> `specs/campaigns/visual_spec.md` and on the `specs/campaigns/*/visual_spec.md`.
 
 ## 1. Context
 
@@ -43,14 +43,14 @@ This separation (neutral → themed) is the central visual decision of the spec.
 
 ### General appearance
 
-- RV-1: THE SYSTEM SHALL apply the visual base of `shared-theme.md` to the
+- RV-1: THE SYSTEM SHALL apply the visual base of `specs/campaigns/visual_spec.md` to the
   campaign selection screen (background, surfaces, text and neutral components).
 - RV-2: WHILE the run selection screen shows a campaign, THE SYSTEM SHALL load
   the visual tokens of `specs/campaigns/{id}/visual_spec.md` for
   that campaign (background gradient, primary color, surfaces, display font,
   bottom border and visual signature as watermark).
 - RV-3: WHEN `visual_spec.md` does not exist for a campaign, THEN THE SYSTEM
-  SHALL apply the neutral base tokens of `shared-theme.md` to its run selection.
+  SHALL apply the neutral base tokens of `specs/campaigns/visual_spec.md` to its run selection.
 
 ### Global aspect tokens (neutral, shared by all campaigns)
 
@@ -65,7 +65,7 @@ tokens, not per campaign:
 | Justicia | Yellow | `#F9A825` | `--aspect-justice` |
 | 'Pool | Pink | `#E91E8C` | `--aspect-pool` |
 
-These tokens are defined in the base theme (`shared-theme.md`) and are not overwritten
+These tokens are defined in the base theme (`specs/campaigns/visual_spec.md`) and are not overwritten
 by the campaign `visual_spec.md`.
 
 ### Cover image assets
@@ -128,14 +128,14 @@ by the campaign `visual_spec.md`.
 ### Non-functional requirements
 
 - Both screens shall be responsive and optimized for mobile (breakpoints of
-  `shared-theme.md`: 1 column at <640px, 2 at 640-1023px, 4 at ≥1024px for the
+  `specs/campaigns/visual_spec.md`: 1 column at <640px, 2 at 640-1023px, 4 at ≥1024px for the
   campaign grid; run list in a single column).
 - Touch targets shall measure at least 44×44px.
 - The visible text of the interface shall be in European Spanish.
 - The text shall maintain sufficient contrast over the surfaces of the active
   theme (text/surface contrast according to the tokens of each theme).
 - All actions shall be accessible by keyboard, with a visible focus
-  (`:focus`/`ring` state defined in `shared-theme.md`).
+  (`:focus`/`ring` state defined in `specs/campaigns/visual_spec.md`).
 
 ### Edge cases
 
@@ -162,11 +162,11 @@ by the campaign `visual_spec.md`.
 ### Completion criteria
 
 - Manual visual verification of both screens at the breakpoints of
-  `shared-theme.md` (mobile, tablet, desktop).
+  `specs/campaigns/visual_spec.md` (mobile, tablet, desktop).
 - The run selection loads and uses the tokens of at least one `visual_spec.md`
   of a campaign and the neutral fallback for another one.
 - Components (cards, aspect chips, buttons, confirmation modal, empty
-  states) consistent with `shared-theme.md`.
+  states) consistent with `specs/campaigns/visual_spec.md`.
 - Cover fallback, empty state for campaigns and for runs, and error states
   manually verified.
 - Touch targets (≥44px), visible focus and `prefers-reduced-motion` verified.
