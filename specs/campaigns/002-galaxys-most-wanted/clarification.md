@@ -3,8 +3,10 @@
 > Exhaustive re-review of the CURRENT file state (`spec.md` updated 2026-09-18 19:04,
 > `data_spec.md` updated 2026-09-18 19:04). Previous passes (v6 "all resolved", v7 PDF
 > cross-check) are now stale: the files were modified after the clarification was written.
-> The v6 "Remaining" note about 23 unverified market card costs is still live, and two
-> new cross-file issues were found.
+> The v6 "Remaining" note about 23 unverified market card costs was closed on
+> 2026-09-20 by developer-confirmed `marketCardsData.json`; the two cross-file
+> issues found in this pass were also resolved. The wording below is preserved
+> as historical QA evidence.
 
 ### 1. Ambiguities
 

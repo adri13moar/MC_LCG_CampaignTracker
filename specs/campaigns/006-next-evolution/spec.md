@@ -40,6 +40,11 @@ Players (1 to 4), the group playing the Campaign Run, and the system that enforc
 - FR-6: WHEN all 3 Marauder slots are filled with unique values, THEN THE SYSTEM SHALL enable the "mark as SUCCESSFUL" button for Scenario 1.
 - FR-7: WHEN the randomizer button is pressed for Scenario 2, THEN THE SYSTEM SHALL select one Marauder at random from the pool of Marauders NOT in `defeatedMarauders` and store it in `marauderScenario2`. The button can only be used once per playthrough attempt (it auto-re-enables only if Scenario 1 or 2 reverts, resetting `marauderScenario2` to `null`; on retry the draw is performed anew, the previous draw is not preserved).
 - FR-8: WHEN a player side scheme is assigned to a scenario and the scenario is marked SUCCESSFUL, THEN THE SYSTEM SHALL persist `chosenScenario` and allow `isAchieved` to be toggled.
+
+> **Exception to base spec:** `isAchieved` stays editable after the assigned
+> scenario becomes `SUCCESSFUL` so late achievements can be corrected. This
+> overrides the common `Scenario Data Editability` rule for this field only
+> (see `data_spec.md`, field mapping and BR-4).
 - FR-9: WHEN a player side scheme is assigned to a scenario and the scenario is fully reverted to `PENDING` (from `SUCCESSFUL` or `CURRENT`), THEN THE SYSTEM SHALL set `isLocked=true` for all unachieved schemes (`isAchieved: false`) assigned to that scenario. Locked schemes preserve `chosenScenario` and cannot be reassigned. On a `SUCCESSFUL` → `CURRENT` reversion (editing unlock), NO locks are applied (BR-5).
 - FR-10: WHEN a locked side scheme is displayed, THEN THE SYSTEM SHALL show `chosenScenario` and `isAchieved` as read-only (frozen state).
 - FR-11: WHEN Hope Summers damage is recorded after Scenario 3 or 4, THEN THE SYSTEM SHALL persist the damage value (0-3) and default to 0 on creation or reversion.

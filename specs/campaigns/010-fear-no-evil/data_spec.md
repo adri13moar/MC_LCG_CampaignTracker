@@ -35,12 +35,11 @@ while end-user UI labels, instructions, and localizations are provided in
   inherited `status`/`endingHp` fields from `ScenarioEntry` are **unused**.
   Campaign completion is driven by the Kingpin lock rules (`kingpin.isDefeated`
   = `true` → `COMPLETED`), not by the last scenario's status.
-- **[OVERRIDE, declared]** Expert aspect-change: the base rule that aspects
-  cannot change in Expert difficulty (AGENTS.md + common data_spec.md) is
-  **overridden** for this campaign run. Decision (developer, from Open
-  Questions below): the rulebook allows aspect changes in Expert; the family of
-  runs may change aspects between scenarios regardless of difficulty. The base
-  rule is updated in AGENTS.md and the common data_spec accordingly.
+- **[BASE RULE, aligned]** Expert aspect-change: aspects may be changed between
+  scenarios at all difficulties. This was previously recorded as a campaign-specific
+  override because the base rule and `AGENTS.md` restricted Expert; that
+  restriction has been removed globally (developer decision 2026-09-18), so 010
+  now follows the common contract without deviation.
 - **Field locking:** `assignedVillain` is frozen on the FIRST attempt (when `attemptState` transitions from `"NONE"` to any other value). Retries must keep the same villain (overrides the common "Scenario Data Editability" rule for this specific field only).
 - The campaign has 5 fixed scenarios (IDs 205–209) plus a final Kingpin scenario.
 - Each scenario has a villain assigned from a shared pool of 5 villains. Villains are unique across scenarios.

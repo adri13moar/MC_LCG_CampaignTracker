@@ -32,6 +32,9 @@ Players (1 to 4), the group playing the Campaign Run, and the system that enforc
 
 #### Campaign Run Creation
 
+> The FRs below document the analysis state only. This product is out of scope
+> and its FRs are not implementation targets.
+
 - FR-1: WHEN a new Civil War campaign run is created, THEN THE SYSTEM SHALL initialize `scenario1` as `CURRENT` and all other scenarios as `PENDING`.
 - FR-2: WHEN a `CURRENT` scenario is marked `SUCCESSFUL`, THEN THE SYSTEM SHALL advance the next scenario to `CURRENT`.
 - FR-3: WHEN the last scenario becomes `SUCCESSFUL`, THEN THE SYSTEM SHALL transition campaign `status` to `COMPLETED` and set `endDate` to the current date.
