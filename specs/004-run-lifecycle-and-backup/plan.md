@@ -2,7 +2,7 @@
 
 **Branch**: `004-run-lifecycle-and-backup` | **Date**: 2026-11-20 | **Spec**: [spec.md](./spec.md)
 
-**Input**: Feature specification from `/specs/004-run-lifecycle-and-backup/spec.md`
+**Input**: Feature specification from `specs/004-run-lifecycle-and-backup/spec.md`
 
 ## Summary
 
@@ -25,9 +25,8 @@ is preserved. See "Persistence Decision" below.
 
 **Testing**: Vitest + jsdom. Unit tests for domain and data-access logic; integration
 tests for creation→persistence, schema evolution, export/import roundtrip, and
-multi-tab synchronization. jsdom has no IndexedDB, so the integration tests use
-`fake-indexeddb` as a development-only dependency; its justification is recorded in
-"Persistence Decision" and its addition is task T038.
+multi-tab synchronization. jsdom has no IndexedDB; the development-only dependency
+used by the integration tests is justified in "Persistence Decision" (task T038).
 
 **Target Platform**: Modern browsers, offline/PWA capable, mobile-first responsive UI
 

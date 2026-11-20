@@ -1,7 +1,7 @@
 # Tasks: Campaign Run Lifecycle & Backup/Import
 
-**Input**: `/specs/004-run-lifecycle-and-backup/spec.md`, `plan.md`,
-`/specs/campaigns/data_spec.md`, and `.specify/memory/constitution.md`
+**Input**: `specs/004-run-lifecycle-and-backup/spec.md`, `plan.md`,
+`specs/campaigns/data_spec.md`, and `.specify/memory/constitution.md`
 
 **Tests**: MANDATORY for this feature. Constitution Principle III and SC-001 require
 each failing test to exist before the production logic it covers. SC-009 and SC-010 add
@@ -23,7 +23,7 @@ append-only so references from the analysis report remain valid.
 - [x] T001 Define strict `CampaignRun`, `CampaignStatus`, and backup envelope types from the canonical contract in `src/features/run-lifecycle/domain/campaign-run.ts`
 - [x] T002 Define the `RunRepository` interface (immediate persistence, explicit failures, transient retry) implemented by the native IndexedDB adapter in `src/features/run-lifecycle/data/run-repository.ts`
 - [x] T003 [P] Add shared run fixtures and assertion helpers in `src/features/run-lifecycle/domain/test-fixtures.ts`
-- [x] T038 Add `fake-indexeddb` as a development-only dependency with the justification recorded in `plan.md` → "Persistence Decision" (Constitution IV; scope: dev only, no runtime dependency). Installed as `^6.2.8`; verified absent from `dist/` after `npm run build`.
+- [x] T038 Add `fake-indexeddb` as a development-only dependency (justification in `plan.md` → "Persistence Decision"); installed as `^6.2.8` and verified absent from `dist/`.
 
 ## Phase 2: Foundational (Blocking Prerequisites)
 
@@ -135,6 +135,6 @@ persists through the same repository seam.
 
 ## Format Validation
 
-Every task uses `- [ ] TNNN [P?] [USn?] Description with file path`; setup, foundational,
+Every task uses `- [ ]` or `[x]` followed by `TNNN [P?] [USn?] Description with file path`; setup, foundational,
 and polish tasks omit the story label as required by the task-generation rules. T038 is a
 setup task whose "file path" is the dependency declaration it adds (`package.json`).

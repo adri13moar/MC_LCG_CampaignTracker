@@ -216,10 +216,9 @@ Persistence:
 
 ### Completion Criteria
 
-- All FRs verified: unit tests for lifecycle rules (creation validation gate,
-  duplication deep copy, status reversion application, import merge/ignore/
-  discard rules, export serialization) and integration tests for the
-  export→import roundtrip (including re-import idempotence).
+- All FRs verified: the automated coverage and failure-path requirements are
+  defined by SC-001–SC-005, SC-009 and SC-010; the manual verification scenarios
+  are defined by SC-007 and SC-008.
 - Manual demo of: create → cancel (nothing persisted), create → enter, duplicate
   (new ID + source status preserved), abandon (confirmation + effects), status
   revert (`ABANDONED`/`LOST`/`COMPLETED` → `IN_PROGRESS`), delete (confirmation +
