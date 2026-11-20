@@ -44,7 +44,9 @@
 
 ## 5. Review triage (2026-11-20)
 
-> **Status:** This QA review is historical and non-normative. Later authoritative sources take precedence: `specs/campaigns/data_spec.md`, `specs/campaigns/visual_spec.md`, `specs/004-run-lifecycle-and-backup/spec.md`, `AGENTS.md` and `.specify/memory/constitution.md` v1.0.1. `RESOLVED` means a later contract already answers the item; `OPEN` means it must be decided when this feature is planned. No new rule is introduced by this triage. References to `specs/shared-theme.md` have been replaced by `specs/campaigns/visual_spec.md`, the file that replaced it in commit `2052827`.
+> **Status:** This QA review is historical and non-normative. Later authoritative sources take precedence: `specs/campaigns/data_spec.md`, `specs/campaigns/visual_spec.md`, `specs/004-run-lifecycle-and-backup/spec.md`, `AGENTS.md` and `.specify/memory/constitution.md` v1.0.1. `RESOLVED` means a later contract already answers the item; `OPEN` means it must be decided when this feature is planned. No new rule is introduced by this triage.
+>
+> **Update (2026-11-20):** every item marked `OPEN` above was decided the same day. See `specs/decisions-2026-11-20.md` (D-03, D-12 to D-18) and this feature's spec. The table is kept as the historical review record. References to `specs/shared-theme.md` have been replaced by `specs/campaigns/visual_spec.md`, the file that replaced it in commit `2052827`.
 
 | Item | Source section | Status | Resolution or next step |
 |---|---|---|---|
