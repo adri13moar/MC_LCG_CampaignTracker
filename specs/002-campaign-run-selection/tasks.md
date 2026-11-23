@@ -10,18 +10,18 @@
 
 ## Phase 1: Setup (Shared Infrastructure)
 
-- [ ] T001 Create feature directory structure `src/features/campaign-run-selection/{domain,data,ui}/` and document public entry in `src/features/campaign-run-selection/index.ts`
-- [ ] T002 [P] Add run-list fixtures/helpers for campaign-filtered runs in `src/features/campaign-run-selection/domain/test-fixtures.ts`
+- [x] T001 Create feature directory structure `src/features/campaign-run-selection/{domain,data,ui}/` and document public entry in `src/features/campaign-run-selection/index.ts`
+- [x] T002 [P] Add run-list fixtures/helpers for campaign-filtered runs in `src/features/campaign-run-selection/domain/test-fixtures.ts`
 
 ## Phase 2: Foundational (Blocking Prerequisites)
 
-- [ ] T003 Write failing unit tests for filtering runs by `campaignId`, projecting display fields (`startDate`, `playerCount`, hero names, aspects, `campaignDifficulty`), and excluding runs from other campaigns in `src/features/campaign-run-selection/domain/run-list.test.ts` (RF-1, RF-2, D-06)
-- [ ] T004 [P] Write failing unit tests for sort by `playerCount`, `startDate`, `aspect`, `hero` using the normative comparison rules in `plan.md`, default descending, ascending toggle, missing values last, and stable tie order in `src/features/campaign-run-selection/domain/run-list.test.ts` (RF-6, RF-7, D-07, D-08)
-- [ ] T005 [P] Write failing unit tests for loading skeleton state, retryable load error state, and empty state message/button in `src/features/campaign-run-selection/ui/run-selection-screen.test.ts` (RF-8, D-03, D-09)
-- [ ] T006 Implement run-list filter/sort/projection model in `src/features/campaign-run-selection/domain/run-list.ts` (RF-1, RF-2, RF-6, RF-7, D-06, D-07, D-08)
-- [ ] T007 Implement screen state model for loading/error/empty/ready states in `src/features/campaign-run-selection/ui/run-selection-screen.ts` (RF-8, D-03, D-09)
-- [ ] T008a Write failing test for narrow `listRunsByCampaignId(campaignId)` query through existing repository seam; if seam already satisfies it, mark N/A with evidence in task note and skip T008b in `src/features/campaign-run-selection/data/campaign-run-list-repository.test.ts` (RF-1, Principle I, III)
-- [ ] T008b Implement `listRunsByCampaignId` only when T008a proves missing behavior in `src/features/campaign-run-selection/data/campaign-run-list-repository.ts` (RF-1)
+- [x] T003 Write failing unit tests for filtering runs by `campaignId`, projecting display fields (`startDate`, `playerCount`, hero names, aspects, `campaignDifficulty`), and excluding runs from other campaigns in `src/features/campaign-run-selection/domain/run-list.test.ts` (RF-1, RF-2, D-06)
+- [x] T004 [P] Write failing unit tests for sort by `playerCount`, `startDate`, `aspect`, `hero` using the normative comparison rules in `plan.md`, default descending, ascending toggle, missing values last, and stable tie order in `src/features/campaign-run-selection/domain/run-list.test.ts` (RF-6, RF-7, D-07, D-08)
+- [x] T005 [P] Write failing unit tests for loading skeleton state, retryable load error state, and empty state message/button in `src/features/campaign-run-selection/ui/run-selection-screen.test.ts` (RF-8, D-03, D-09)
+- [x] T006 Implement run-list filter/sort/projection model in `src/features/campaign-run-selection/domain/run-list.ts` (RF-1, RF-2, RF-6, RF-7, D-06, D-07, D-08)
+- [x] T007 Implement screen state model for loading/error/empty/ready states in `src/features/campaign-run-selection/ui/run-selection-screen.ts` (RF-8, D-03, D-09)
+- [x] T008a Write failing test for narrow `listRunsByCampaignId(campaignId)` query through existing repository seam; existing `RunRepository.getAll()` had no campaign filter, so the named query is new data-layer behavior in `src/features/campaign-run-selection/data/campaign-run-list-repository.test.ts` (RF-1, Principle I, III)
+- [x] T008b Implement `listRunsByCampaignId` as an in-memory campaign filter over the existing `RunRepository.getAll()` seam in `src/features/campaign-run-selection/data/campaign-run-list-repository.ts`; no 004 or IndexedDB changes (RF-1)
 
 **Checkpoint**: Run list can be loaded, filtered, sorted, and rendered in loading/error/empty/ready states.
 
