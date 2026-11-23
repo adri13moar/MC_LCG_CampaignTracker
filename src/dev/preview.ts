@@ -8,10 +8,20 @@ import { loadCatalog } from '../features/campaign-selection/data/campaign-catalo
 import { createCampaignSelectionScreen } from '../features/campaign-selection/ui/campaign-selection-screen';
 import { makeSortableRuns, makeTwoPlayerRun } from '../features/campaign-run-selection/domain/test-fixtures';
 import { createRunSelectionScreen } from '../features/campaign-run-selection/ui/run-selection-screen';
+import { createRunDetailScreen } from '../features/campaign-run-detail/ui/run-detail-screen';
 import { InMemoryRunRepository } from '../features/run-lifecycle/data/run-repository';
+import { createTabSync } from '../features/run-lifecycle/data/tab-sync';
 import type { CampaignRun } from '../features/run-lifecycle/domain/campaign-run';
+import { makeValidExpertPlayer, makeValidRun } from '../features/run-lifecycle/domain/test-fixtures';
 
-type PreviewId = 'campaigns' | 'themed' | 'neutral' | 'empty' | 'error';
+type PreviewId =
+  | 'campaigns'
+  | 'themed'
+  | 'neutral'
+  | 'empty'
+  | 'error'
+  | 'detail-normal'
+  | 'detail-expert';
 
 interface PreviewOption {
   id: PreviewId;
@@ -24,7 +34,11 @@ const PREVIEW_OPTIONS: readonly PreviewOption[] = [
   { id: 'neutral', label: 'Run selection — neutral fallback' },
   { id: 'empty', label: 'Run selection — empty' },
   { id: 'error', label: 'Run selection — load error' },
+  { id: 'detail-normal', label: 'Run detail — normal' },
+  { id: 'detail-expert', label: 'Run detail — Expert' },
 ];
+
+const previewTabSync = createTabSync();
 
 class FailingRunRepository extends InMemoryRunRepository {
   override getAll(): Promise<CampaignRun[]> {
@@ -50,8 +64,50 @@ async function campaignMetadata(campaignId: string): Promise<{ campaignName: str
   };
 }
 
+function detailRun(difficulty: 'NORMAL' | 'EXPERT'): CampaignRun {
+  return makeValidRun({
+    runId: `preview-detail-${difficulty.toLowerCase()}`,
+    campaignDifficulty: difficulty,
+    scenarioDifficulty: difficulty,
+    players:
+      difficulty === 'EXPERT'
+        ? [{ playerNumber: 1, ...makeValidExpertPlayer() }]
+        : undefined,
+    scenarios: {
+      scenario1: { status: 'CURRENT' },
+      scenario2: { status: 'PENDING' },
+    },
+  });
+}
+
+async function mountRunDetail(
+  run: CampaignRun,
+  host: HTMLElement,
+  onBack: () => void,
+): Promise<void> {
+  const metadata = await campaignMetadata(run.campaignId);
+  const screen = createRunDetailScreen({
+    runId: run.runId,
+    repository: new InMemoryRunRepository([run]),
+    today: new Date().toISOString().slice(0, 10),
+    onBack,
+    notify: (message) => console.info('[preview]', message),
+    confirm: (message) => window.confirm(message),
+    tabSync: previewTabSync,
+    ...metadata,
+  });
+  host.replaceChildren(screen.element);
+  await screen.load();
+}
+
 async function mount(option: PreviewId, campaignId: string, host: HTMLElement): Promise<void> {
   host.replaceChildren();
+
+  if (option === 'detail-normal' || option === 'detail-expert') {
+    const difficulty = option === 'detail-expert' ? 'EXPERT' : 'NORMAL';
+    await mountRunDetail(detailRun(difficulty), host, () => show('themed'));
+    return;
+  }
 
   if (option === 'campaigns') {
     const screen = createCampaignSelectionScreen({
@@ -75,7 +131,9 @@ async function mount(option: PreviewId, campaignId: string, host: HTMLElement): 
     today: new Date().toISOString().slice(0, 10),
     newRunId: 'preview-new-run',
     onCreateRun: (id) => console.info('[preview] create run', id),
-    onEnterRun: (run) => console.info('[preview] enter run', run.runId),
+    onEnterRun: (run) => {
+      void mountRunDetail(run, host, () => show(option));
+    },
     confirm: (message) => window.confirm(message),
     notify: (message) => console.info('[preview]', message),
     ...metadata,

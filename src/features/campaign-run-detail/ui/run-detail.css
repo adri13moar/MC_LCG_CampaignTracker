@@ -1,0 +1,246 @@
+/* ============================================
+   CAMPAIGN RUN DETAIL
+   Themed header, run summary, player panels,
+   ordered scenario list and notes. Layout only.
+   ============================================ */
+
+[data-role="run-detail"] {
+  display: flex;
+  flex-direction: column;
+  gap: var(--space-4);
+  width: 100%;
+  max-width: 960px;
+  margin-inline: auto;
+  padding: var(--space-4);
+  color: var(--text-primary);
+}
+
+/* --- Loading and message surfaces --- */
+
+[data-role="run-detail-skeleton"] {
+  height: 240px;
+  border-radius: var(--radius-md);
+  background: linear-gradient(
+    100deg,
+    var(--skeleton-base) 30%,
+    var(--skeleton-highlight) 50%,
+    var(--skeleton-base) 70%
+  );
+  background-size: 200% 100%;
+  animation: run-detail-shimmer 1.4s ease-in-out infinite;
+}
+
+@keyframes run-detail-shimmer {
+  from { background-position: 200% 0; }
+  to { background-position: -200% 0; }
+}
+
+[data-role="error-state"],
+[data-role="not-found-state"] {
+  display: flex;
+  flex-direction: column;
+  align-items: flex-start;
+  gap: var(--space-3);
+  padding: var(--space-4);
+  border: 1px solid var(--surface-border);
+  border-radius: var(--radius-md);
+  background-color: var(--surface-card);
+}
+
+[data-role="error-state"] p,
+[data-role="not-found-state"] p {
+  margin: 0;
+}
+
+/* --- Summary --- */
+
+[data-role="run-summary"] {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(140px, 1fr));
+  gap: var(--space-3);
+  padding: var(--space-3);
+  border: 1px solid var(--surface-border);
+  border-radius: var(--radius-md);
+  background-color: var(--surface-card);
+}
+
+[data-role="run-summary"] > [data-field] {
+  display: flex;
+  flex-direction: column;
+  gap: var(--space-1);
+  font-size: var(--text-sm);
+  font-weight: 600;
+}
+
+/* --- Players --- */
+
+[data-role="player-panel"] {
+  display: grid;
+  gap: var(--space-3);
+  padding: var(--space-3);
+  border: 1px solid var(--surface-border);
+  border-radius: var(--radius-md);
+  background-color: var(--surface-elevated);
+}
+
+[data-role="player-entry"] {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: flex-end;
+  gap: var(--space-3);
+}
+
+[data-role="player-entry"] > [data-field="hero-name"] {
+  flex: 1 1 160px;
+  font-weight: 700;
+}
+
+[data-role="player-entry"] label {
+  display: flex;
+  flex-direction: column;
+  gap: var(--space-1);
+  font-size: var(--text-sm);
+}
+
+[data-role="player-entry"] input,
+[data-role="player-entry"] select {
+  min-height: 44px;
+  padding: var(--space-2);
+  color: var(--text-primary);
+  border: 1px solid var(--surface-border);
+  border-radius: var(--radius-md);
+  background-color: var(--surface-input);
+  font-family: var(--font-sans);
+  font-size: var(--text-sm);
+}
+
+[data-role="player-entry"] input[type="number"] {
+  width: 88px;
+}
+
+/* --- Scenarios --- */
+
+[data-role="scenario-list"] {
+  display: grid;
+  gap: var(--space-2);
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+
+[data-role="scenario-row"] {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: var(--space-3);
+  padding: var(--space-3);
+  border: 1px solid var(--surface-border);
+  border-left: 4px solid var(--surface-border);
+  border-radius: var(--radius-md);
+  background-color: var(--surface-elevated);
+}
+
+[data-role="scenario-row"][data-status="CURRENT"] {
+  border-left-color: var(--color-primary);
+}
+
+[data-role="scenario-row"][data-status="SUCCESSFUL"] {
+  border-left-color: var(--color-success);
+}
+
+[data-role="scenario-row"][data-status="FAILED"] {
+  border-left-color: var(--color-danger);
+}
+
+[data-role="scenario-row"] [data-field="scenario-name"] {
+  flex: 1 1 140px;
+  font-weight: 700;
+}
+
+[data-role="scenario-row"] [data-field="scenario-status"] {
+  font-size: var(--text-sm);
+  color: var(--text-secondary);
+}
+
+/* --- Notes and actions --- */
+
+[data-role="run-detail"] textarea {
+  width: 100%;
+  min-height: 96px;
+  padding: var(--space-3);
+  color: var(--text-primary);
+  border: 1px solid var(--surface-border);
+  border-radius: var(--radius-md);
+  background-color: var(--surface-input);
+  font-family: var(--font-sans);
+  font-size: var(--text-sm);
+  resize: vertical;
+}
+
+[data-role="detail-actions"] {
+  display: flex;
+  flex-wrap: wrap;
+  gap: var(--space-2);
+}
+
+[data-role="detail-actions"] button,
+[data-role="error-state"] button,
+[data-role="not-found-state"] button,
+[data-action="succeed"],
+[data-action="fail"] {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  min-width: 44px;
+  min-height: 44px;
+  padding: var(--space-2) var(--space-4);
+  border: 1px solid transparent;
+  border-radius: var(--radius-md);
+  font-family: var(--font-sans);
+  font-size: var(--text-sm);
+  font-weight: 500;
+  cursor: pointer;
+  transition: background-color var(--transition-normal), box-shadow var(--transition-normal);
+}
+
+[data-action="succeed"] {
+  color: var(--text-on-primary);
+  background-color: var(--color-success);
+}
+
+[data-action="fail"],
+[data-action="abandon"] {
+  color: var(--text-on-primary);
+  background-color: var(--color-danger);
+}
+
+[data-action="back"],
+[data-action="reopen"],
+[data-action="retry"] {
+  color: var(--text-on-primary);
+  background-color: var(--color-primary);
+}
+
+[data-action="succeed"]:hover,
+[data-action="fail"]:hover,
+[data-action="abandon"]:hover,
+[data-action="back"]:hover,
+[data-action="reopen"]:hover,
+[data-action="retry"]:hover {
+  box-shadow: var(--shadow-md);
+}
+
+[data-role="run-detail"] :disabled {
+  opacity: 0.55;
+  cursor: not-allowed;
+}
+
+@media (max-width: 480px) {
+  [data-role="run-detail"] {
+    padding: var(--space-2);
+  }
+
+  [data-role="player-entry"] > * {
+    flex: 1 1 100%;
+  }
+}
