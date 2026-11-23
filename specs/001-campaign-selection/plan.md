@@ -123,3 +123,32 @@ src/features/campaign-selection/
 ## Complexity Tracking
 
 No constitution violations. This section remains empty.
+
+## Implementation Verification
+
+This section records scope verification after implementation. It does not reinterpret the
+historical requirements above.
+
+- **No campaign rules invented**: the feature owns only catalog metadata, active-scope
+  filtering, ordering and presentation. It adds no scenario, status, progress or campaign-specific
+  rule logic. Descriptions stay absent because no approved app-owned description exists.
+- **Developer decision 2026-11-23 preserved**: IDs 006 and 010 use the exact JSON transcriptions
+  `Próxima Evolución` and `No temeré ningún mal`. The divergent visual-spec strings were not used.
+- **Scope exclusions preserved**: `009-civil-war` + `102-synthezoid-smackdown` remain out of scope
+  and `101-mojo-mania` remains blocked; none appears in the static catalog. Run creation, run
+  editing, campaign editing, search, filtering, deep links and routing are not implemented.
+  `onSelectCampaign(campaignId)` is a callback boundary for later wiring, not a router.
+- **Visual ownership unchanged**: 001 provides semantic markup, state hooks and stable data
+  attributes. Feature 003 owns CSS, tokens, grid appearance and focus affordances. No cover
+  assets exist yet; the placeholder hook preserves the grid slot and remains selectable.
+- **Deferred analyzer priorities unchanged**: P7 (`FR-###`/`SHALL` convention) and P8 (local
+  ignored feature pointer) remain documented priorities; no historical spec identifier was
+  renamed to close them.
+- **Evidence**: 20 feature tests pass; the full suite, build, ESLint and document-language
+  check pass. Responsive layout and touch targets are recorded in
+  `src/features/campaign-selection/ui/campaign-selection.manual-check.md` for manual review.
+- **Post-implementation analysis**: `/speckit.analyze` for 001 found no CRITICAL, HIGH,
+  MEDIUM or LOW findings across `spec.md`, `plan.md` and `tasks.md`. Constrained-field checks
+  were not applicable because this feature has no `data-model.md`. Requirement coverage is
+  6/6 (100%).
+

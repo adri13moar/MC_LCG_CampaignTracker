@@ -55,10 +55,10 @@
 
 ## Phase 6: Polish & Cross-Cutting Concerns
 
-- [ ] T017 [P] Document manual responsive grid and visual verification scenarios in `src/features/campaign-selection/ui/campaign-selection.manual-check.md` (D-05, NFR)
-- [ ] T018 [P] Verify scope exclusions and no campaign-rule invention in `specs/001-campaign-selection/plan.md` and implementation notes (009+102 out of scope, 101 blocked)
-- [ ] T019 Run `npm run lint:lang`, `npm run build`, `npm run lint`, `npm run test:ci` from `package.json`
-- [ ] T020 Run `/speckit.analyze` for 001 and resolve findings before closing the feature
+- [x] T017 [P] Document manual responsive grid and visual verification scenarios in `src/features/campaign-selection/ui/campaign-selection.manual-check.md` (D-05, NFR)
+- [x] T018 [P] Verify scope exclusions and no campaign-rule invention in `specs/001-campaign-selection/plan.md` and implementation notes (009+102 out of scope, 101 blocked)
+- [x] T019 Run `npm run lint:lang`, `npm run build`, `npm run lint`, `npm run test:ci` from `package.json`
+- [x] T020 Run `/speckit.analyze` for 001 and resolve findings before closing the feature
 
 ## Dependencies & Execution Order
 
