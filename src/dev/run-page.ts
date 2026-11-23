@@ -31,10 +31,8 @@ export interface RunPageHandle {
 }
 
 const SEED_LABELS: Readonly<Record<SeedRunId, string>> = {
-  [SEED_RUN_IDS.DRAFT]: 'Borrador y obligaciones',
-  [SEED_RUN_IDS.ALLIES]: 'Aliados rescatados',
-  [SEED_RUN_IDS.REVERSION]: 'Reversiones',
-  [SEED_RUN_IDS.TERMINAL]: 'Partida terminada',
+  [SEED_RUN_IDS.ONE_PLAYER]: '1 jugador — experto',
+  [SEED_RUN_IDS.FOUR_PLAYERS]: '4 jugadores — normal',
 };
 
 const SEED_ERROR = 'No se pudo preparar la partida de desarrollo.';
