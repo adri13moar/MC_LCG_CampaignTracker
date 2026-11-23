@@ -8,7 +8,7 @@ import type { RunRepository } from '../../run-lifecycle/data/run-repository';
 import { deleteRun, duplicateRun } from '../../run-lifecycle/domain/lifecycle';
 import { listRunsByCampaignId } from '../data/campaign-run-list-repository';
 import { buildRunListEntries, sortRunListEntries } from '../domain/run-list';
-import type { RunListEntry } from '../domain/run-list';
+import type { RunListEntry, SortDirection, SortField } from '../domain/run-list';
 
 export interface RunSelectionDeps {
   campaignId: string;
@@ -45,6 +45,17 @@ const ENTER_LABEL = 'Entrar';
 const DUPLICATE_LABEL = 'Duplicar';
 const DELETE_LABEL = 'Eliminar';
 const HEROES_EMPTY_MESSAGE = 'Sin héroes asignados';
+const SORT_LABEL = 'Ordenar por';
+const SORT_OPTIONS: readonly (readonly [SortField, string])[] = [
+  ['playerCount', 'Jugadores'],
+  ['startDate', 'Fecha'],
+  ['aspect', 'Aspecto'],
+  ['hero', 'Héroe'],
+];
+const SORT_DIRECTION_LABELS: Readonly<Record<SortDirection, string>> = {
+  asc: 'Ascendente',
+  desc: 'Descendente',
+};
 
 const DIFFICULTY_LABELS: Readonly<Record<Difficulty, string>> = {
   NORMAL: 'Normal',
@@ -72,6 +83,10 @@ function createActionButton(action: string, label: string): HTMLButtonElement {
   button.dataset.action = action;
   button.textContent = label;
   return button;
+}
+
+function isSortField(value: string): value is SortField {
+  return SORT_OPTIONS.some(([field]) => field === value);
 }
 
 function createHeroEntry(player: PlayerData): HTMLLIElement {
@@ -144,6 +159,8 @@ export function createRunSelectionScreen(deps: RunSelectionDeps): RunSelectionSc
   const state = {
     runs: [] as CampaignRun[],
     entries: [] as RunListEntry[],
+    sortField: 'startDate' as SortField,
+    sortDirection: 'desc' as SortDirection,
     failedAction: null as { kind: 'duplicate' | 'delete'; run: CampaignRun } | null,
   };
 
@@ -233,6 +250,41 @@ export function createRunSelectionScreen(deps: RunSelectionDeps): RunSelectionSc
     element.append(container);
   }
 
+  function createSortControls(): HTMLElement[] {
+    const label = document.createElement('label');
+    label.textContent = SORT_LABEL;
+
+    const select = document.createElement('select');
+    select.dataset.role = 'sort-field';
+    select.dataset.field = 'sort-field';
+    for (const [value, text] of SORT_OPTIONS) {
+      const option = document.createElement('option');
+      option.value = value;
+      option.textContent = text;
+      select.append(option);
+    }
+    select.value = state.sortField;
+    select.addEventListener('change', () => {
+      if (!isSortField(select.value)) return;
+      state.sortField = select.value;
+      applySort();
+    });
+    label.append(select);
+
+    const toggle = createActionButton(
+      'toggle-sort-direction',
+      SORT_DIRECTION_LABELS[state.sortDirection],
+    );
+    toggle.dataset.role = 'sort-direction-toggle';
+    toggle.addEventListener('click', () => {
+      state.sortDirection = state.sortDirection === 'asc' ? 'desc' : 'asc';
+      toggle.textContent = SORT_DIRECTION_LABELS[state.sortDirection];
+      applySort();
+    });
+
+    return [label, toggle];
+  }
+
   function renderReady(): void {
     element.dataset.state = 'ready';
     element.removeAttribute('data-error-kind');
@@ -240,7 +292,7 @@ export function createRunSelectionScreen(deps: RunSelectionDeps): RunSelectionSc
 
     const toolbar = document.createElement('div');
     toolbar.dataset.role = 'run-toolbar';
-    toolbar.append(createNewRunButton());
+    toolbar.append(...createSortControls(), createNewRunButton());
 
     const list = document.createElement('ul');
     list.dataset.role = 'run-list';
@@ -266,6 +318,15 @@ export function createRunSelectionScreen(deps: RunSelectionDeps): RunSelectionSc
     }
 
     element.append(toolbar, list);
+  }
+
+  function applySort(): void {
+    state.entries = sortRunListEntries(
+      buildRunListEntries(state.runs, deps.campaignId),
+      state.sortField,
+      state.sortDirection,
+    );
+    renderReady();
   }
 
   async function runDuplicate(run: CampaignRun): Promise<void> {
@@ -327,8 +388,8 @@ export function createRunSelectionScreen(deps: RunSelectionDeps): RunSelectionSc
       state.runs = runs;
       state.entries = sortRunListEntries(
         buildRunListEntries(runs, deps.campaignId),
-        'startDate',
-        'desc',
+        state.sortField,
+        state.sortDirection,
       );
     } catch {
       renderError();

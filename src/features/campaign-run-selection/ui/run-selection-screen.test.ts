@@ -13,6 +13,7 @@ import {
   makeNoPlayerRun,
   makeOtherCampaignRun,
   makeRunsForCampaign,
+  makeSortableRuns,
   makeTwoPlayerRun,
 } from '../domain/test-fixtures';
 import { createRunSelectionScreen } from './run-selection-screen';
@@ -547,5 +548,137 @@ describe('createRunSelectionScreen enter navigation', () => {
       expect(screen.element.dataset.state).toBe('ready');
     });
     expect(deps.onEnterRun).toHaveBeenCalledTimes(1);
+  });
+});
+
+describe('createRunSelectionScreen sort controls', () => {
+  const IDS = SORTABLE_RUN_IDS;
+
+  const SORT_FIELD_SELECTOR =
+    '[data-role="run-toolbar"] select[data-role="sort-field"][data-field="sort-field"]';
+  const SORT_DIRECTION_SELECTOR =
+    '[data-role="run-toolbar"] [data-role="sort-direction-toggle"][data-action="toggle-sort-direction"]';
+
+  const START_DATE_DESC = [
+    IDS.lateJustice,
+    IDS.lateAggression,
+    IDS.latePool,
+    IDS.midProtection,
+    IDS.midJusticeTie,
+    IDS.earlyLeadership,
+    IDS.earlyLeadershipTie,
+    IDS.missingPlayers,
+  ];
+
+  const PLAYER_COUNT_DESC = [
+    IDS.lateJustice,
+    IDS.lateAggression,
+    IDS.latePool,
+    IDS.earlyLeadership,
+    IDS.earlyLeadershipTie,
+    IDS.midProtection,
+    IDS.midJusticeTie,
+    IDS.missingPlayers,
+  ];
+
+  const PLAYER_COUNT_ASC = [
+    IDS.missingPlayers,
+    IDS.midProtection,
+    IDS.midJusticeTie,
+    IDS.earlyLeadership,
+    IDS.earlyLeadershipTie,
+    IDS.latePool,
+    IDS.lateJustice,
+    IDS.lateAggression,
+  ];
+
+  const HERO_DESC = [
+    IDS.latePool,
+    IDS.earlyLeadership,
+    IDS.earlyLeadershipTie,
+    IDS.midProtection,
+    IDS.lateAggression,
+    IDS.lateJustice,
+    IDS.midJusticeTie,
+    IDS.missingPlayers,
+  ];
+
+  function sortFieldSelectOf(root: HTMLElement): HTMLSelectElement {
+    const select = query(root, SORT_FIELD_SELECTOR);
+    if (!(select instanceof HTMLSelectElement)) {
+      throw new Error('Expected a sort field select inside the run toolbar');
+    }
+    return select;
+  }
+
+  function visibleIdsOf(root: HTMLElement): string[] {
+    return idsOf(queryAll(root, '[data-role="run-card"]'));
+  }
+
+  it('renders sort controls with startDate descending by default', async () => {
+    const repository = new InMemoryRunRepository(makeSortableRuns());
+    const screen = createRunSelectionScreen(createDeps(repository));
+    mount(screen.element);
+
+    await screen.load();
+
+    expect(screen.element.dataset.state).toBe('ready');
+
+    const toolbar = required(screen.element, '[data-role="run-toolbar"]');
+    const select = sortFieldSelectOf(toolbar);
+    expect(select.value).toBe('startDate');
+    expect(
+      Array.from(select.options, (option) => [option.value, option.textContent?.trim() ?? '']),
+    ).toEqual([
+      ['playerCount', 'Jugadores'],
+      ['startDate', 'Fecha'],
+      ['aspect', 'Aspecto'],
+      ['hero', 'Héroe'],
+    ]);
+
+    const toggle = required(toolbar, SORT_DIRECTION_SELECTOR);
+    expect(textOf(toggle)).toBe('Descendente');
+
+    expect(visibleIdsOf(screen.element)).toEqual(START_DATE_DESC);
+  });
+
+  it('reorders cards when the sort field changes and when direction is toggled', async () => {
+    const repository = new InMemoryRunRepository(makeSortableRuns());
+    const getAll = vi.spyOn(repository, 'getAll');
+    const screen = createRunSelectionScreen(createDeps(repository));
+    mount(screen.element);
+
+    await screen.load();
+    expect(getAll).toHaveBeenCalledTimes(1);
+
+    const select = sortFieldSelectOf(screen.element);
+    select.value = 'playerCount';
+    select.dispatchEvent(new Event('change', { bubbles: true }));
+
+    expect(visibleIdsOf(screen.element)).toEqual(PLAYER_COUNT_DESC);
+
+    required(screen.element, SORT_DIRECTION_SELECTOR).click();
+    expect(textOf(required(screen.element, SORT_DIRECTION_SELECTOR))).toBe('Ascendente');
+    expect(visibleIdsOf(screen.element)).toEqual(PLAYER_COUNT_ASC);
+
+    required(screen.element, SORT_DIRECTION_SELECTOR).click();
+    expect(textOf(required(screen.element, SORT_DIRECTION_SELECTOR))).toBe('Descendente');
+    expect(visibleIdsOf(screen.element)).toEqual(PLAYER_COUNT_DESC);
+
+    expect(getAll).toHaveBeenCalledTimes(1);
+  });
+
+  it('sorts by the first hero name when the hero field is selected', async () => {
+    const repository = new InMemoryRunRepository(makeSortableRuns());
+    const screen = createRunSelectionScreen(createDeps(repository));
+    mount(screen.element);
+
+    await screen.load();
+
+    const select = sortFieldSelectOf(screen.element);
+    select.value = 'hero';
+    select.dispatchEvent(new Event('change', { bubbles: true }));
+
+    expect(visibleIdsOf(screen.element)).toEqual(HERO_DESC);
   });
 });

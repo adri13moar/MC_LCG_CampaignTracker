@@ -72,8 +72,8 @@
 
 **Independent Test**: Changing sort field or direction reorders visible runs; default is descending.
 
-- [ ] T020 [US5] Write failing UI tests for sort field dropdown, direction toggle, and default descending in `src/features/campaign-run-selection/ui/run-selection-screen.test.ts` (RF-6, RF-7, D-07, D-08)
-- [ ] T021 [US5] Implement sort controls wiring to domain sort model in `src/features/campaign-run-selection/ui/run-selection-screen.ts` (RF-6, RF-7)
+- [x] T020 [US5] Write failing UI tests for sort field dropdown, direction toggle, and default descending in `src/features/campaign-run-selection/ui/run-selection-screen.test.ts` (RF-6, RF-7, D-07, D-08)
+- [x] T021 [US5] Implement sort controls wiring to domain sort model in `src/features/campaign-run-selection/ui/run-selection-screen.ts` (RF-6, RF-7)
 
 ## Phase 8: Polish & Cross-Cutting Concerns
 
