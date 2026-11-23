@@ -74,11 +74,17 @@ This feature follows `specs/README.md` and `specs/campaigns/README.md`:
 
 - Use shared components/classes from `specs/campaigns/visual_spec.md`: cards, buttons, form controls, badges/chips as applicable.
 - Aspect chips use global aspect tokens (`--aspect-*`) and Spanish labels; no chip when player has no assigned aspect (RV-11, D-12).
-- `Entrar` is the only navigation trigger on run cards (RV-14, D-13). **Behavior ownership:** 002 implements the navigation callback/action; 003 implements visual affordance, hit-target separation, focus styling, and DOM/CSS structure that prevents card-body/duplicate/delete from appearing as the primary navigation target. 003 does not add navigation side effects.
+- `Entrar` is the only navigation trigger on run cards (RV-14, D-13). **Behavior ownership:** 002 implements the navigation callback/action and semantic markup; 003 implements CSS hit-target separation, focus styling, and visual affordance that prevents card-body/duplicate/delete from appearing as the primary navigation target. 003 does not add navigation side effects.
 - Delete confirmation uses active theme modal styling and required warning (RV-16, D-11). **Behavior ownership:** 002 owns confirmation behavior; 003 owns modal visual shell/theme and warning presentation.
 - Loading uses skeleton placeholders; errors use retry states (RV-7, RV-13, D-03).
 - Sort controls in a toolbar above single-column run list, using active theme `select` and `btn` (RV-18, D-15).
 - Cover assets: active campaigns use `public/campaigns/{id}/cover.webp`. Missing files fall back to a deterministic placeholder surface; implementation must not require external fetches.
+
+### UI contract boundary with 002
+
+- Feature 002 owns semantic markup, state hooks, and stable data attributes in `run-selection-screen.ts` (loading/error/empty/ready states; run cards; new-run, duplicate, delete, sort controls; modal shell hooks).
+- Feature 003 owns CSS classes, theme tokens, visual states, focus affordances, and hit-target separation in campaign CSS/manual checks.
+- 003 consumes 002's stable hooks/data attributes; it must not introduce independent navigation behavior. If a new state hook is needed, add it in 002 first and reference it from 003.
 
 ### Accessibility and responsiveness
 

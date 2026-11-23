@@ -61,7 +61,8 @@
 **Independent Test**: Each assigned player aspect renders as Spanish colored pill using official global token; no chip for missing aspect.
 
 - [ ] T017 [US4] Implement hero list and aspect chip styles using global `--aspect-*` tokens in `src/features/campaign-run-selection/ui/campaign-run-selection.css` (RV-11, D-12)
-- [ ] T018 [US4] Write failing UI/unit test for chip rendering rules (omit absent aspects; newly created run with no heroes/aspects shows empty/placeholder area) before implementation in `src/features/campaign-run-selection/ui/run-selection-screen.test.ts` and `src/features/campaign-run-selection/ui/run-selection-screen.ts` (RV-11, edge case)
+- [ ] T018a [US4] Write failing UI/unit test for chip visual presentation (omit absent aspects; newly created run with no heroes/aspects shows empty/placeholder area) using 002-owned semantic hooks/data attributes in `src/features/campaign-run-selection/ui/run-selection-screen.test.ts` (RV-11, edge case)
+- [ ] T018b [US4] Implement aspect-chip visual presentation and empty/placeholder styling in `src/features/campaign-run-selection/ui/campaign-run-selection.css` using global `--aspect-*` tokens; do not add navigation or data logic (RV-11, edge case; UI boundary from `plan.md`)
 
 ## Phase 7: US5 - First-run invitation (Priority: P1)
 
@@ -70,7 +71,7 @@
 **Independent Test**: No-runs state shows `Aún no hay partidas` and prominent `Nueva partida`.
 
 - [ ] T019 [US5] Implement empty-state invitation and prominent CTA styling in `src/features/campaign-run-selection/ui/campaign-run-selection.css` (RV-12, D-09)
-- [ ] T020 [US5] Verify empty-state wiring keeps user on run-selection screen after last-run deletion in `src/features/campaign-run-selection/ui/run-selection-screen.ts` (D-10, Spec 002 edge case)
+- [ ] T020 [US5] Verify empty-state visual presentation keeps the invitation and prominent CTA clearly visible after last-run deletion; behavior ownership remains in 002 T011/T018 in `src/features/campaign-run-selection/ui/run-selection.manual-check.md` (RV-12 visual, D-10 behavior, UI boundary from `plan.md`)
 
 ## Phase 8: Polish & Cross-Cutting Concerns
 
@@ -86,6 +87,7 @@
 - Phase 1 → Phase 2 → Phases 3–7 → Phase 8.
 - US2 depends on theme foundation; US3–US5 depend on run-selection screen styles and can share `campaign-run-selection.css` so sequence T014–T020 carefully.
 - US4 depends on run card structure from US3.
+- Run-selection visual checks (T018a, T020) depend on 002 semantic hooks/data attributes: if a hook is missing, add it in 002 first and then reference it here (UI boundary from `plan.md`).
 
 ## Parallel Opportunities
 

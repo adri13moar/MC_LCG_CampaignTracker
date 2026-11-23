@@ -43,7 +43,7 @@
 **Independent Test**: Clicking `Nueva partida` invokes the screen's new-run boundary callback; no persistence mutation occurs here.
 
 - [ ] T012 [US2] Write failing UI test for `Nueva partida` button visibility in ready and empty states and callback invocation in `src/features/campaign-run-selection/ui/run-selection-screen.test.ts` (RF-3, RF-8)
-- [ ] T013 [US2] Implement new-run action boundary in `src/features/campaign-run-selection/ui/run-selection-screen.ts` (RF-3; creation flow out of scope)
+- [ ] T013 [US2] Implement new-run action boundary `onCreateRun(campaignId: string): void` in `src/features/campaign-run-selection/ui/run-selection-screen.ts` (RF-3; creation flow out of scope; D-04 no router)
 
 ## Phase 5: US3 - Duplicate run (Priority: P1)
 

@@ -69,7 +69,13 @@ The 002 spec does not label priorities explicitly; priorities are recorded here 
 
 - **Duplicate**: call existing `duplicateRun` domain/service path; UI reports failure and allows retry (RF-10, FR-017 in 004). Copy semantics are owned by 004.
 - **Delete**: confirmation warns action cannot be undone unless a backup exists; no runtime backup detection (RF-5, D-11). Actual deletion uses existing `deleteRun`; failure reports and retry (RF-9, FR-020 in 004).
-- **Creation**: RF-3 provides a button to start a new run. The creation flow is out of scope; the action emits/navigates through a defined UI boundary (callback/route placeholder) without implementing creation.
+- **Creation**: RF-3 provides a button to start a new run. The creation flow is out of scope; the action emits/navigates through a defined UI boundary without implementing creation. Boundary contract: `onCreateRun(campaignId: string): void`; no route/router is introduced (D-04).
+
+### UI contract boundary with 003
+
+- Feature 002 owns semantic markup, state hooks, and stable data attributes in `run-selection-screen.ts` (loading/error/empty/ready states; run cards; new-run, duplicate, delete, sort controls; modal shell hooks).
+- Feature 003 owns CSS classes, theme tokens, visual states, focus affordances, and hit-target separation in campaign CSS/manual checks.
+- 003 consumes 002's stable hooks/data attributes; it must not introduce independent navigation behavior. If a new state hook is needed, add it in 002 first and reference it from 003.
 
 ### Run list behavior
 
