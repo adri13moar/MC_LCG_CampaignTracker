@@ -5,13 +5,13 @@ acceptance scenarios and FRs in `spec.md`.
 
 ## Block 1 — Catalogs and additive data contract (FR-001–FR-005)
 
-- [ ] T001 `[R]` Test typed catalogs expose source keys, Spanish labels and `setNumber` order.
-- [ ] T002 `[G]` Transcribe the seven JSON sources into `campaign-001/data/catalogs.ts`.
-- [ ] T003 `[R]` Test optional player, scenario and draft fields are accepted by the run model.
-- [ ] T004 `[G]` Extend `PlayerData`, `CampaignRun` and `ScenarioEntry` helpers.
-- [ ] T005 `[R]` Test backup validation rejects invalid additive values before import.
-- [ ] T006 `[G]` Extend `backup-codec.ts` validation and round-trip tests.
-- [ ] T007 `[V]` Confirm duplication carries the new fields without a schema bump.
+- [x] T001 `[R]` Test typed catalogs expose source keys, Spanish labels and `setNumber` order.
+- [x] T002 `[G]` Transcribe the seven JSON sources into `campaign-001/data/catalogs.ts`.
+- [x] T003 `[R]` Test optional player, scenario and draft fields are accepted by the run model.
+- [x] T004 `[G]` Extend `PlayerData`, `CampaignRun` and `ScenarioEntry` helpers.
+- [x] T005 `[R]` Test backup validation rejects invalid additive values before import.
+- [x] T006 `[G]` Extend `backup-codec.ts` validation and round-trip tests.
+- [x] T007 `[V]` Confirm duplication carries the new fields without a schema bump.
 
 ## Block 2 — Upgrade drafts and tier (FR-006–FR-020)
 
