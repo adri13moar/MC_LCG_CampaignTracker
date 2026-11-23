@@ -151,7 +151,7 @@ main sections, evoking the cybernetic nature of Cable and X-Force.
 - Background: `var(--campaign-background)` (`#0D0D0D`).
 - Title in Orbitron display, color `var(--campaign-text)`.
 - Status badge: `En curso` = `--color-info`; `Completada` = `--color-success`;
-  `Abandonada` = `--color-gray-600`; `LOST` = `--color-gray-600` (Derrotada).
+  `Abandonada` = `--color-gray-600`; `LOST` = `--color-danger` (Derrotada).
 
 ### Scenario Cards / Timeline
 

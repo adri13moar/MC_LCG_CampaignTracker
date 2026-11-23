@@ -156,7 +156,7 @@ motifs that appears in the header and main sections, evoking Apocalypse’s Egyp
 - Background: `var(--campaign-background)` (`#0A0F18`).
 - Title in Cinzel Decorative display, color `var(--campaign-text)`.
 - Status badge: `En curso` = `--color-info`; `Completada` = `--color-success`;
-  `Abandonada` = `--color-gray-600`; `LOST` = `--color-gray-600` (Derrotada).
+  `Abandonada` = `--color-gray-600`; `LOST` = `--color-danger` (Derrotada).
 
 ### Scenario Cards / Timeline
 

@@ -155,7 +155,7 @@ header and as a subtle watermark.
 - Background: `var(--campaign-background)` (`#0A0F1A`).
 - Title in Rajdhani display, color `var(--campaign-text)`.
 - Status badge: `En curso` = `--color-info`; `Completada` = `--color-success`;
-  `Abandonada` = `--color-gray-600`; `LOST` = `--color-gray-600` (Derrotada).
+  `Abandonada` = `--color-gray-600`; `LOST` = `--color-danger` (Derrotada).
 
 ### Scenario Cards / Timeline
 
