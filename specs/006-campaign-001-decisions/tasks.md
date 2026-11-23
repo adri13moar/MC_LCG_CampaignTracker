@@ -25,13 +25,13 @@ acceptance scenarios and FRs in `spec.md`.
 
 ## Block 3 — Allies and obligations (FR-021–FR-034)
 
-- [ ] T015 `[R]` Test ally add/remove, cap, global uniqueness and `[]` on last removal.
-- [ ] T016 `[G]` Implement `domain/allies.ts`.
-- [ ] T017 `[R]` Test gating by `scenario3` status and the count-mismatch warning input.
-- [ ] T018 `[R]` Test obligation popup data, duplicate prevention and sharing across players.
-- [ ] T019 `[R]` Test HP restoration before ending-HP capture and the at-or-above case.
-- [ ] T020 `[R]` Test four-obligation limit and Normal-difficulty suppression.
-- [ ] T021 `[G]` Implement `domain/obligations.ts`.
+- [x] T015 `[R]` Test ally add/remove, cap, global uniqueness and `[]` on last removal.
+- [x] T016 `[G]` Implement `domain/allies.ts`.
+- [x] T017 `[R]` Test gating by `scenario3` status and the count-mismatch warning input.
+- [x] T018 `[R]` Test obligation popup data, duplicate prevention and sharing across players.
+- [x] T019 `[R]` Test HP restoration before ending-HP capture and the at-or-above case.
+- [x] T020 `[R]` Test four-obligation limit and Normal-difficulty suppression.
+- [x] T021 `[G]` Implement `domain/obligations.ts`.
 
 ## Block 4 — Scenario data and reversion (FR-035–FR-055)
 
@@ -62,5 +62,5 @@ acceptance scenarios and FRs in `spec.md`.
 
 ## Verification status
 
-All tasks are open. The functional spec is committed at `2a4524d`; plan and data contract are
-committed with this file. No production code has been written for Spec 006 yet.
+Blocks 1–3 are complete. The functional spec is committed at `2a4524d`; plan and data contract
+are committed with this file. Block 4 (scenario data and reversion) is active.
