@@ -124,6 +124,14 @@ export function createRunSelectionScreen(deps: RunSelectionDeps): RunSelectionSc
     entries: [] as RunListEntry[],
   };
 
+  function createNewRunButton(): HTMLButtonElement {
+    const button = createActionButton('new-run', NEW_RUN_LABEL);
+    button.addEventListener('click', () => {
+      deps.onCreateRun(deps.campaignId);
+    });
+    return button;
+  }
+
   function renderLoading(): void {
     element.dataset.state = 'loading';
     element.replaceChildren();
@@ -168,18 +176,17 @@ export function createRunSelectionScreen(deps: RunSelectionDeps): RunSelectionSc
     const message = document.createElement('p');
     message.textContent = EMPTY_MESSAGE;
 
-    const newRunButton = document.createElement('button');
-    newRunButton.type = 'button';
-    newRunButton.dataset.action = 'new-run';
-    newRunButton.textContent = NEW_RUN_LABEL;
-
-    container.append(message, newRunButton);
+    container.append(message, createNewRunButton());
     element.append(container);
   }
 
   function renderReady(): void {
     element.dataset.state = 'ready';
     element.replaceChildren();
+
+    const toolbar = document.createElement('div');
+    toolbar.dataset.role = 'run-toolbar';
+    toolbar.append(createNewRunButton());
 
     const list = document.createElement('ul');
     list.dataset.role = 'run-list';
@@ -194,7 +201,7 @@ export function createRunSelectionScreen(deps: RunSelectionDeps): RunSelectionSc
       list.append(renderRunCard(run));
     }
 
-    element.append(list);
+    element.append(toolbar, list);
   }
 
   async function load(): Promise<void> {

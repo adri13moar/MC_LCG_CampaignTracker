@@ -215,3 +215,70 @@ describe('createRunSelectionScreen run cards', () => {
     expect(query(screen.element, `[data-run-id="${OTHER_CAMPAIGN_RUN_ID}"]`)).toBeNull();
   });
 });
+
+describe('createRunSelectionScreen new-run action', () => {
+  it('shows a toolbar new-run button in the ready state that calls onCreateRun', async () => {
+    const repository = new InMemoryRunRepository(makeRunsForCampaign(SELECTION_CAMPAIGN_ID));
+    const deps = createDeps(repository);
+    const screen = createRunSelectionScreen(deps);
+    mount(screen.element);
+
+    await screen.load();
+
+    expect(screen.element.dataset.state).toBe('ready');
+
+    const button = required(screen.element, '[data-role="run-toolbar"] [data-action="new-run"]');
+    expect(textOf(button)).toContain('Nueva partida');
+
+    button.click();
+
+    expect(deps.onCreateRun).toHaveBeenCalledTimes(1);
+    expect(deps.onCreateRun).toHaveBeenCalledWith(SELECTION_CAMPAIGN_ID);
+  });
+
+  it('calls onCreateRun from the empty-state new-run button', async () => {
+    const repository = new InMemoryRunRepository();
+    const deps = createDeps(repository);
+    const screen = createRunSelectionScreen(deps);
+    mount(screen.element);
+
+    await screen.load();
+
+    expect(screen.element.dataset.state).toBe('empty');
+
+    const button = required(screen.element, '[data-role="empty-state"] [data-action="new-run"]');
+    expect(textOf(button)).toContain('Nueva partida');
+
+    button.click();
+
+    expect(deps.onCreateRun).toHaveBeenCalledTimes(1);
+    expect(deps.onCreateRun).toHaveBeenCalledWith(SELECTION_CAMPAIGN_ID);
+  });
+
+  it('does not write to persistence when either new-run button is clicked', async () => {
+    const readyRepository = new InMemoryRunRepository(makeRunsForCampaign(SELECTION_CAMPAIGN_ID));
+    const emptyRepository = new InMemoryRunRepository();
+    const readyPut = vi.spyOn(readyRepository, 'put');
+    const readyDelete = vi.spyOn(readyRepository, 'delete');
+    const emptyPut = vi.spyOn(emptyRepository, 'put');
+    const emptyDelete = vi.spyOn(emptyRepository, 'delete');
+
+    const readyDeps = createDeps(readyRepository);
+    const readyScreen = createRunSelectionScreen(readyDeps);
+    mount(readyScreen.element);
+    await readyScreen.load();
+    required(readyScreen.element, '[data-role="run-toolbar"] [data-action="new-run"]').click();
+    readyScreen.element.remove();
+
+    const emptyDeps = createDeps(emptyRepository);
+    const emptyScreen = createRunSelectionScreen(emptyDeps);
+    mount(emptyScreen.element);
+    await emptyScreen.load();
+    required(emptyScreen.element, '[data-role="empty-state"] [data-action="new-run"]').click();
+
+    expect(readyPut).not.toHaveBeenCalled();
+    expect(readyDelete).not.toHaveBeenCalled();
+    expect(emptyPut).not.toHaveBeenCalled();
+    expect(emptyDelete).not.toHaveBeenCalled();
+  });
+});
