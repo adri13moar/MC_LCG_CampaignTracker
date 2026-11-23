@@ -23,7 +23,14 @@ function expertRun(playerCount: number, currentHp = 4, scenarioKey = 'scenario2'
       playerNumber: index + 1,
       ...makeValidExpertPlayer({ playerName: `Player ${index + 1}`, currentHp }),
     })),
-    scenarios: { [scenarioKey]: { status: 'CURRENT' } },
+    scenarios: {
+      scenario1: { status: 'PENDING' },
+      scenario2: { status: 'PENDING' },
+      scenario3: { status: 'PENDING' },
+      scenario4: { status: 'PENDING' },
+      scenario5: { status: 'PENDING' },
+      [scenarioKey]: { status: 'CURRENT' },
+    },
   });
 }
 
@@ -46,7 +53,10 @@ describe('campaign 001 Expert obligations', () => {
   });
 
   it('prevents duplicate types for a player but allows sharing across players', () => {
-    let run = addObligation(expertRun(2), 1, 'ZOLA_ALGORITHM', lookup).run;
+    const first = addObligation(expertRun(2), 1, 'ZOLA_ALGORITHM', lookup);
+    expect(first.ok).toBe(true);
+    if (!first.ok) return;
+    let run = first.run;
 
     const duplicate = addObligation(run, 1, 'ZOLA_ALGORITHM', lookup);
     expect(duplicate).toEqual({ ok: false, reason: 'DUPLICATE' });

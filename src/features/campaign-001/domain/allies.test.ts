@@ -1,6 +1,6 @@
 import { describe, expect, it } from 'vitest';
 
-import type { CampaignRun } from '../../run-lifecycle/domain/campaign-run';
+import type { CampaignRun, ScenarioEntry, ScenarioStatus } from '../../run-lifecycle/domain/campaign-run';
 import { makeValidExpertPlayer, makeValidRun } from '../../run-lifecycle/domain/test-fixtures';
 import { addRescuedAlly, canEditAllies, removeRescuedAlly, rescuedAlliesCountMismatch } from './allies';
 
@@ -15,7 +15,7 @@ function runWithPlayers(count: number, overrides: Partial<CampaignRun> = {}): Ca
   });
 }
 
-function scenario3(status: 'CURRENT' | 'PENDING' | 'SUCCESSFUL' | 'FAILED' = 'CURRENT'): Record<string, { status: string }> {
+function scenario3(status: ScenarioStatus = 'CURRENT'): Record<string, ScenarioEntry> {
   return { scenario3: { status } };
 }
 
