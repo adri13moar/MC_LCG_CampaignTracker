@@ -38,12 +38,12 @@ using campaign selection or run creation.
 screen.
 
 **Independent Test**: Open `run.html` with an empty IndexedDB and verify that the detail
-screen renders a seeded Expert run and that the run is stored locally.
+screen renders the default one-player Expert run and that the run is stored locally.
 
 **Acceptance Scenarios**:
 
-1. **Given** no run has been seeded, **When** the page loads, **Then** the seed runs are
-   written through the real repository and the default run detail is displayed.
+1. **Given** no run has been seeded, **When** the page loads, **Then** the default one-player
+   demo is written through the real repository and its run detail is displayed.
 2. **Given** a seed run ID already exists in IndexedDB, **When** the page loads, **Then** the
    stored run is left untouched and displayed.
 3. **Given** a run ID is supplied as a query parameter, **When** the page loads, **Then** the
@@ -69,17 +69,25 @@ Spanish error text appears in the page status region.
    detail screen reloads with that run and its own scenario state.
 3. **Given** the detail screen is mounted, **When** the page is left, **Then** the tab-sync
    subscription is disposed exactly as in the production app.
+4. **Given** either demo starts with `scenario1` as `CURRENT`, **When** the player records
+   successes through the campaign, **Then** all five scenarios and their campaign-001
+   decisions become reachable in order without editing stored data by hand.
 
 ## 4. Requirements *(mandatory)*
 
 - **FR-001**: THE SYSTEM SHALL provide a development-only `run.html` entry point and a
   `src/dev/run-page-entry.ts` module that are not imported by `src/main.ts`.
 - **FR-002**: THE SYSTEM SHALL accept a `runId` query parameter and SHALL default to the
-  draft-and-obligations seed when the parameter is absent.
+  one-player Expert demo when the parameter is absent.
 - **FR-003**: THE SYSTEM SHALL build seed runs with a pure builder and SHALL write a seed only
   when its run ID is not already present in the repository.
-- **FR-004**: THE SYSTEM SHALL provide seeds for an open tech draft with obligations, an open
-  rescued-ally decision, a completed Scenario 4 available for reversion, and a terminal run.
+- **FR-004**: THE SYSTEM SHALL provide exactly two fresh runs starting at `scenario1`:
+  - **FR-004a**: A one-player `EXPERT` campaign and `EXPERT` scenario run with
+    `Spiderman (Peter Parker)` using the `PROTECTION` aspect.
+  - **FR-004b**: A four-player `NORMAL` campaign and `NORMAL` scenario run with
+    `Iron Man` using `PROTECTION`, `Hulka` using `AGGRESSION`,
+    `Pantera Negra (T'chala)` using `JUSTICE`, and `Capitana Marvel` using `LEADERSHIP`,
+    in that player order.
 - **FR-005**: THE SYSTEM SHALL mount the unmodified `createRunDetailScreen` with the real
   IndexedDB repository, notifying wrapper and tab-sync implementation.
 - **FR-006**: THE SYSTEM SHALL expose a non-blocking `aria-live` status region for all
@@ -94,13 +102,13 @@ Spanish error text appears in the page status region.
 ## 5. Key entities
 
 - **Seed Run**: A valid campaign-001 `CampaignRun` built in development code with a fixed ID
-  and a deliberately chosen scenario state.
+  and a fresh start-of-campaign scenario state.
 - **Run Page Handle**: The mounted development page, exposing `load` and `dispose` so tests
   can verify lifecycle behaviour.
 
 ## 6. Success criteria
 
 - `run.html` opens directly on a seeded run and edits survive reload.
-- All four seed states reach their intended controls without touching production code.
+- Both demos start at `scenario1` and allow the full campaign flow with the requested rosters.
 - Validation and save failures are visible in the status region.
 - `npm run test:ci`, `npm run build`, `npm run lint` and `npm run lint:lang` pass.

@@ -2,8 +2,9 @@
 
 ## 1. Technical approach
 
-1. **Pure seeds first.** Build campaign-001 runs from fixed IDs and the supplied date in a
-   testable module. Never mutate a stored run with the same ID.
+1. **Pure seeds first.** Build two campaign-001 runs from fixed IDs and the supplied date in a
+   testable module. Never mutate a stored run with the same ID. The rosters and difficulties are
+   transcribed from the developer's demo request; all other campaign-001 fields start empty.
 2. **Testable page module.** `mountRunPage` receives a repository, tab sync, root element and
    run ID. It renders seed links and a status region, ensures the seed exists, then mounts the
    real `createRunDetailScreen`. Tests use the in-memory repository, so no browser database is
@@ -37,7 +38,8 @@ Each block is committed locally as RED and GREEN.
 
 - D-29: The development page is isolated from the production entry point; D-20 remains in
   force.
-- D-30: Four fixed seeds replace run creation for functional review.
+- D-30: Two fresh full-flow demos replace run creation and the intermediate-state seeds for
+  functional review. Both start at `scenario1` with no decisions prefilled.
 - D-31: Validation and save messages use an `aria-live` region instead of a native dialog.
 
 ## 5. Risks and mitigations

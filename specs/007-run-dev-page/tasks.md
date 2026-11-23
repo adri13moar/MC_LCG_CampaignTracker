@@ -19,10 +19,17 @@ Legend: `[R]` red test, `[G]` green implementation, `[V]` verification.
 
 - [x] T008 `[G]` Add `run.html` and `src/dev/run-page-entry.ts` with real IndexedDB deps.
 - [x] T009 `[V]` Run `npm run test:ci`, `npm run build`, `npm run lint`, `npm run lint:lang`.
-- [ ] T010 `[V]` Complete the browser checklist for the four seeds.
+- [ ] T010 `[V]` Complete the browser checklist for the two full-flow demos.
+
+## Block 4 — Two full-flow demos (FR-002, FR-004)
+
+- [ ] T011 `[R]` Replace the seed tests with cases for the one-player Expert and four-player
+      Normal demos, including exact rosters, aspects, difficulties and fresh scenario state.
+- [ ] T012 `[R]` Update page tests for two links, full-flow progression and preserved edits.
+- [ ] T013 `[G]` Replace the four intermediate seeds with the two requested demo runs.
+- [ ] T014 `[V]` Re-run the full validation suite and refresh the manual checklist.
 
 ## Verification status
 
-Specification and plan are committed with this file. All implementation tasks are complete and
-automated validation passes (30 test files, 251 tests). The browser checklist for the four
-seeds (T010) remains for the developer.
+Blocks 1–3 were completed for the earlier four-seed page. Block 4 reshapes the page into the two
+requested full-flow demos; its status is tracked above.
