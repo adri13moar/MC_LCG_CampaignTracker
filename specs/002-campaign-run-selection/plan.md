@@ -135,3 +135,26 @@ src/features/
 ## Complexity Tracking
 
 No constitution violations. This section remains empty.
+
+## Implementation Verification
+
+This section records scope verification after implementation. It does not reinterpret the
+historical requirements above.
+
+- **No campaign rules invented**: the feature imports only `duplicateRun` and `deleteRun`
+  from `src/features/run-lifecycle/domain/lifecycle.ts` for mutations. It adds no scenario,
+  status, progress, or campaign-specific rule logic. Sorting, filtering and presentation are
+  generic to the campaign run common data contract.
+- **004 contracts reused**: duplication copy semantics, deletion, confirmation warning and
+  persistence failure reporting remain owned by feature 004. This screen adds observable
+  retry states and refresh behavior only.
+- **Scope exclusions preserved**: `009-civil-war` and `102-synthezoid-smackdown` remain out of
+  scope; `101-mojo-mania` remains blocked. Run creation, run detail/gameplay and run editing
+  are not implemented here. `onCreateRun(campaignId)` and `onEnterRun(run)` are callbacks for
+  other features, not flows inside this one.
+- **Deferred analyzer priorities unchanged**: P7 (`FR-###`/`SHALL` convention) and P8 (local
+  ignored feature pointer) remain documented priorities; no historical spec identifier was
+  renamed to close them.
+- **Evidence**: 31 feature tests pass; the full suite, build, ESLint and document-language
+  check pass. Visual layout and touch targets are recorded in
+  `src/features/campaign-run-selection/ui/run-selection.manual-check.md` for manual review.
