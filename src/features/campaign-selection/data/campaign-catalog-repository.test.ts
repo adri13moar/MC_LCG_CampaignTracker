@@ -33,6 +33,26 @@ function expectedActiveEntries(): CampaignCatalogEntry[] {
   return EXPECTED_ACTIVE_IDS.map(makeEntry);
 }
 
+const EXPECTED_STATIC_CAMPAIGN_NAMES: readonly (readonly [string, string])[] = [
+  ['001', 'La Tiranía de Cráneo Rojo'],
+  ['002', 'Los Más Buscados de la Galaxia'],
+  ['003', 'La Sombra del Titán Loco'],
+  ['004', 'Motivos Siniestros'],
+  ['005', 'Génesis Mutante'],
+  ['006', 'Próxima Evolución'],
+  ['007', 'La Era de Apocalipsis'],
+  ['008', 'Agentes de S.H.I.E.L.D.'],
+  ['010', 'No temeré ningún mal'],
+];
+
+function expectedStaticEntries(): CampaignCatalogEntry[] {
+  return EXPECTED_STATIC_CAMPAIGN_NAMES.map(([campaignId, campaignSpanishName]) => ({
+    campaignId,
+    campaignSpanishName,
+    coverUrl: `/campaigns/${campaignId}/cover.webp`,
+  }));
+}
+
 describe('loadCatalog with an injected loader', () => {
   it('returns validated, active-only entries ordered by campaignId ascending', async () => {
     const loader = vi.fn<CampaignCatalogLoader>(async () => SHUFFLED_ENTRIES);
@@ -70,5 +90,11 @@ describe('loadCatalog with an injected loader', () => {
     await expect(loadCatalog(loader)).rejects.toThrow('offline');
     await expect(loadCatalog(loader)).resolves.toEqual(expectedActiveEntries());
     expect(loader).toHaveBeenCalledTimes(2);
+  });
+});
+
+describe('loadCatalog with the static catalog', () => {
+  it('loads the nine active static entries in catalog order', async () => {
+    await expect(loadCatalog()).resolves.toStrictEqual(expectedStaticEntries());
   });
 });

@@ -128,3 +128,81 @@ describe('createCampaignSelectionScreen load states', () => {
     expect(loadCatalog).toHaveBeenCalledTimes(2);
   });
 });
+
+describe('createCampaignSelectionScreen campaign cards', () => {
+  const SHUFFLED_IDS = ['010', '001', '002'] as const;
+
+  it('renders active campaigns in load order with name and cover', async () => {
+    const entries = SHUFFLED_IDS.map((campaignId) => ({
+      ...makeEntry(campaignId),
+      coverUrl: `/covers/${campaignId}-synthetic.webp`,
+    }));
+    const loadCatalog = vi.fn<() => Promise<CampaignCatalogEntry[]>>().mockResolvedValue(entries);
+    const screen = createCampaignSelectionScreen(createDeps(loadCatalog));
+    mount(screen.element);
+
+    await screen.load();
+
+    expect(screen.element.dataset.state).toBe('ready');
+    const grid = required(screen.element, '[data-role="campaign-grid"]');
+    const cards = queryAll(grid, ':scope > [data-role="campaign-card"]');
+    expect(cards).toHaveLength(entries.length);
+    expect(cards.map((card) => card.dataset.role)).toEqual(
+      entries.map(() => 'campaign-card'),
+    );
+    expect(cards.map((card) => card.dataset.campaignId)).toEqual([...SHUFFLED_IDS]);
+
+    for (const [index, card] of cards.entries()) {
+      const entry = entries[index];
+
+      expect(card.tagName).toBe('BUTTON');
+      expect(card).toBeInstanceOf(HTMLButtonElement);
+      expect((card as HTMLButtonElement).type).toBe('button');
+      expect(card.dataset.action).toBe('select-campaign');
+
+      const cover = required(card, '[data-role="campaign-cover"]');
+      expect(cover).toBeInstanceOf(HTMLImageElement);
+      expect(cover.dataset.field).toBe('cover');
+      expect(cover.getAttribute('src')).toBe(entry.coverUrl);
+      expect(cover.getAttribute('alt')).toBe(entry.campaignSpanishName);
+
+      const name = required(card, '[data-role="campaign-name"]');
+      expect(name.tagName).toBe('SPAN');
+      expect(name.dataset.field).toBe('campaign-name');
+      expect(textOf(name)).toBe(entry.campaignSpanishName);
+
+      expect(query(card, '[data-field="description"]')).toBeNull();
+    }
+  });
+
+  it('omits empty and whitespace-only descriptions', async () => {
+    const description = 'Descripción de prueba.';
+    const entries: CampaignCatalogEntry[] = [
+      { ...makeEntry('001'), description: '' },
+      { ...makeEntry('002'), description: '   ' },
+      { ...makeEntry('003'), description },
+    ];
+    const loadCatalog = vi.fn<() => Promise<CampaignCatalogEntry[]>>().mockResolvedValue(entries);
+    const screen = createCampaignSelectionScreen(createDeps(loadCatalog));
+    mount(screen.element);
+
+    await screen.load();
+
+    const grid = required(screen.element, '[data-role="campaign-grid"]');
+    const cards = queryAll(grid, ':scope > [data-role="campaign-card"]');
+    expect(cards).toHaveLength(entries.length);
+    expect(cards.map((card) => card.dataset.campaignId)).toEqual(['001', '002', '003']);
+
+    for (const card of cards.slice(0, 2)) {
+      expect(query(card, '[data-field="description"]')).toBeNull();
+      expect(query(card, '[data-role="campaign-description"]')).toBeNull();
+    }
+
+    const describedCard = cards[2];
+    expect(query(describedCard, '[data-field="description"]')).not.toBeNull();
+    const descriptionElement = required(describedCard, '[data-role="campaign-description"]');
+    expect(descriptionElement.tagName).toBe('P');
+    expect(descriptionElement.dataset.field).toBe('description');
+    expect(textOf(descriptionElement)).toBe(description);
+  });
+});

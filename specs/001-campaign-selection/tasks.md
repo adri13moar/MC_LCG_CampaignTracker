@@ -31,9 +31,9 @@
 
 **Independent Test**: Catalog renders 9 active campaigns ordered by `campaignId`; empty catalog shows message.
 
-- [ ] T010 [US1] Write failing UI test that renders active campaigns in `campaignId` order with name and cover, omitting missing descriptions in `src/features/campaign-selection/ui/campaign-selection-screen.test.ts` (RF-1, RF-2, RF-3, D-01, D-02)
-- [ ] T011 [US1] Implement campaign grid/card rendering and cover-placeholder fallback hook in `src/features/campaign-selection/ui/campaign-selection-screen.ts` (RF-1, RF-3, edge case)
-- [ ] T012 [US1] Add static active catalog entries for 001–008,010 with Spanish names, cover paths, and only approved optional descriptions (omit when absent; never invent) in `src/features/campaign-selection/data/campaign-catalog.ts` (RF-1, D-02, scope)
+- [x] T010 [US1] Write failing UI test that renders active campaigns in `campaignId` order with name and cover, omitting missing descriptions in `src/features/campaign-selection/ui/campaign-selection-screen.test.ts` (RF-1, RF-2, RF-3, D-01, D-02)
+- [x] T011 [US1] Implement campaign grid/card rendering and cover-placeholder fallback hook in `src/features/campaign-selection/ui/campaign-selection-screen.ts` (RF-1, RF-3, edge case)
+- [x] T012 [US1] Add static active catalog entries for 001–008,010 with Spanish names, cover paths, and only approved optional descriptions (omit when absent; never invent) in `src/features/campaign-selection/data/campaign-catalog.ts` (RF-1, D-02, scope)
 
 ## Phase 4: US2 - Select campaign (Priority: P1)
 
