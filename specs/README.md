@@ -1,0 +1,54 @@
+# Specification Trees
+
+This directory contains two specification trees with different purposes. Some numeric IDs overlap (for example, `001-campaign-selection` and `campaigns/001-the-rise-of-red-skull`), but they identify different artifacts.
+
+## 1. Feature specs — `specs/NNN-<feature>/`
+
+**Purpose:** Define application features, screens, and workflows to implement.
+
+**Current feature specs:**
+
+| Path | Purpose |
+|---|---|
+| `001-campaign-selection/` | Campaign catalog selection screen. |
+| `002-campaign-run-selection/` | Campaign run selection and management screen for a chosen campaign. |
+| `003-selection-visual/` | Visual appearance for the campaign and run selection screens. |
+| `004-run-lifecycle-and-backup/` | Campaign run lifecycle, persistence, backup/import. |
+
+**Typical artifacts:** `spec.md` (WHAT/WHY, acceptance criteria), `clarification.md` (QA review; historical/non-normative unless promoted by a decision or spec update), and, when planned, `plan.md`, `tasks.md`, and evidence/analysis artifacts.
+
+**Authority:** Application behavior and acceptance criteria. Feature specs must respect campaign contracts and the constitution; they must not invent or silently reinterpret campaign rules.
+
+## 2. Campaign specs — `specs/campaigns/`
+
+**Purpose:** Define campaign content and contracts derived from `.sources/` and validated campaign rules.
+
+**Shared contracts:**
+
+| File | Purpose |
+|---|---|
+| `campaigns/data_spec.md` | Common campaign data contract: entities, validation, business rules, and UI field mapping. |
+| `campaigns/visual_spec.md` | Shared visual/theme contract extended by campaign visual specs. |
+| `campaigns/README.md` | Layer precedence and scope status for campaign specs. |
+| `campaigns/clarification.md` / `campaigns/clarification-campaigns.md` | QA review history and cross-campaign tracking. |
+
+**Per-campaign folders:** `specs/campaigns/NNN-<campaign>/`
+
+| File | Purpose |
+|---|---|
+| `spec.md` | Functional campaign behavior (WHAT/WHY, EARS requirements). |
+| `data_spec.md` | Campaign data shape, validation, persistent business rules, and UI field mapping. |
+| `visual_spec.md` | Campaign visual identity, tokens, and component appearance. |
+| `clarification.md` | Campaign QA review history (non-normative unless promoted by a decision or spec update). |
+
+**Authority:** Campaign rules come from `.sources/` and these specs. When sources or specs conflict or are ambiguous, ask the developer; the developer has final authority.
+
+**Scope status:**
+
+- **Active:** `001`–`008`, `010`.
+- **Out of scope, grouped for later implementation:** `009-civil-war` + `102-synthezoid-smackdown`.
+- **Blocked by source availability:** `101-mojo-mania`.
+
+## Cross-cutting decisions
+
+- `specs/decisions-*.md` records approved developer decisions that resolve ambiguities or conflicts. Decisions should be incorporated into, or explicitly referenced by, the normative spec they affect.

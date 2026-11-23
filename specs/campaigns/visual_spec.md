@@ -4,6 +4,8 @@
 
 This specification defines the **shared visual foundation** used across all campaigns. Each campaign's `visual_spec.md` extends and overrides these base tokens.
 
+> **Layer precedence:** See [`README.md`](./README.md) for the authoritative boundary between `spec.md`, `data_spec.md`, and `visual_spec.md`.
+
 **Override model:** All "(campaigns override)" annotations are **optional**. A campaign may override all, some, or none of the annotated tokens. If a token is not overridden, components resolve to the base value documented here — this documented fallback is the expected behavior and requires no validation (§7).
 
 **Multi-theme scoping:** campaign overrides are applied with the attribute selector `:root[data-campaign="NNN"]` (§7). Only the active campaign's theme is in effect at a time.

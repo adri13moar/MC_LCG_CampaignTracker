@@ -4,6 +4,8 @@
 
 This document defines the common data model, schema constraints, and user interface field specifications for Marvel Champions campaign tracking. It serves as a foundational specification for software development agents implementing campaign management tools.
 
+> **Layer precedence:** See [`README.md`](./README.md) for the authoritative boundary between `spec.md`, `data_spec.md`, and `visual_spec.md`.
+
 > **Source provenance:** Rulebook and campaign-log PDFs and physical sheets are
 > referenced as `.sources/campaigns/<campaign>/`. They are external,
 > non-versioned inputs and are not present in this repository. The transcribed
