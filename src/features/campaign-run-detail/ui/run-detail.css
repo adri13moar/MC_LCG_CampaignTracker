@@ -266,6 +266,16 @@
   align-items: center;
 }
 
+[data-role="player-entry"] select {
+  min-height: 44px;
+  padding: var(--space-2);
+  color: var(--text-primary);
+  border: 1px solid var(--surface-border);
+  border-radius: var(--radius-md);
+  background-color: var(--surface-input);
+  font-family: var(--font-sans);
+}
+
 [data-role="player-entry"] input[type="checkbox"],
 [data-role="scenario-data"] input[type="checkbox"] {
   width: 24px;

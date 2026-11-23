@@ -125,6 +125,7 @@ function appendUpgradeControl(
   const options = isTech ? TECH_UPGRADES : BASIC_UPGRADES;
   const select = document.createElement('select');
   select.dataset.role = selectRole;
+  select.setAttribute('aria-label', isTech ? 'Mejora de Tecnología' : 'Mejora básica');
   const placeholder = document.createElement('option');
   placeholder.value = '';
   placeholder.textContent = NO_SELECTION;
@@ -375,6 +376,7 @@ export function appendScenarioControls(
     input.type = 'number';
     input.min = '0';
     input.dataset.role = 'delay-counter';
+    input.setAttribute('aria-label', 'Contadores de retraso');
     input.value = String(data.delayCountersOnMainScheme);
     input.disabled = readOnly;
     input.addEventListener('change', () => {
@@ -391,6 +393,7 @@ export function appendScenarioControls(
     input.type = 'number';
     input.min = '0';
     input.dataset.role = 'rescued-allies-count';
+    input.setAttribute('aria-label', 'Número de aliados rescatados');
     input.value = String(data.rescuedAlliesCount);
     input.disabled = readOnly;
     input.addEventListener('change', () => {

@@ -296,7 +296,11 @@ export function createRunDetailScreen(deps: RunDetailDeps): RunDetailScreen {
       }
 
       if (run.campaignId === '001') {
-        appendScenarioControls(row, run, scenario.key, readOnly, {
+        // FR-043 is a narrow exception to FR-056: completed Scenario 4 bookkeeping
+        // stays editable in a terminal run while the upgrade tier remains frozen.
+        const scenarioReadOnly =
+          readOnly && !(scenario.key === 'scenario4' && entry.status === 'SUCCESSFUL');
+        appendScenarioControls(row, run, scenario.key, scenarioReadOnly, {
           apply: applyChange,
           notify: deps.notify,
         });
@@ -415,7 +419,8 @@ export function createRunDetailScreen(deps: RunDetailDeps): RunDetailScreen {
       reportError(outcome.error);
       return;
     }
-    await persist(reevaluateBasicUpgradeTier(openDraftAfterSuccess(outcome.run, key)));
+    const next = run.campaignId === '001' ? openDraftAfterSuccess(outcome.run, key) : outcome.run;
+    await persist(reevaluateBasicUpgradeTier(next));
   }
 
   async function abandonCurrentRun(): Promise<void> {
