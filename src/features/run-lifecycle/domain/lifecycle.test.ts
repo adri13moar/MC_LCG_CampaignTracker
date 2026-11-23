@@ -1,6 +1,7 @@
 import { describe, expect, it, vi } from 'vitest';
 
 import { InMemoryRunRepository } from '../data/run-repository';
+import type { CampaignRun } from './campaign-run';
 import {
   abandonRun,
   cancelCreate,
@@ -62,6 +63,46 @@ describe('lifecycle domain', () => {
     expect(enterRun(completed)).toEqual({ run: completed, readOnly: true });
     expect(enterRun(abandoned)).toEqual({ run: abandoned, readOnly: true });
     expect(enterRun(lost)).toEqual({ run: lost, readOnly: true });
+  });
+
+  it('duplicateRun preserves additive campaign 001 data without sharing references', async () => {
+    const source = {
+      ...makeValidRun(),
+      players: [
+        {
+          playerNumber: 1,
+          playerName: 'Ana',
+          heroeId: 'SMPP',
+          heroeName: 'Spider-Man',
+          aspect: 'LEADERSHIP',
+          currentHp: 10,
+          obligations: ['ZOLA_ALGORITHM'],
+          techUpgrade: 'LASER_CANNON',
+          basicUpgrade: { type: 'ATTACK', tier: 'BASIC' },
+          rescuedAlly: ['SHANG_CHI'],
+        },
+      ],
+      drafts: {
+        techUpgrade: {
+          kind: 'TECH',
+          turnOrder: [1],
+          resolutions: { 1: { status: 'SELECTED', value: 'LASER_CANNON' } },
+          finalized: true,
+        },
+      },
+      scenarios: {
+        scenario1: { status: 'SUCCESSFUL', experimentalWeaponsAdded: ['LASER_RIFLE'] },
+      },
+    } as CampaignRun;
+    const repository = new InMemoryRunRepository([source]);
+
+    const duplicated = await duplicateRun(repository, source, { today: TODAY, newRunId: DUPLICATE_RUN_ID });
+
+    expect(duplicated.players[0]).toEqual(source.players[0]);
+    expect(duplicated.drafts).toEqual(source.drafts);
+    expect(duplicated.scenarios.scenario1).toEqual(source.scenarios.scenario1);
+    expect(duplicated.players[0]).not.toBe(source.players[0]);
+    expect(duplicated.players[0]).not.toEqual({});
   });
 
   it('duplicateRun deep-copies source data, preserves status/endDate, and sets new id and start date', async () => {

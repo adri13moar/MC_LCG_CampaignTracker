@@ -169,4 +169,142 @@ describe('backup-codec', () => {
     expect(isValidRun(decoded.envelope.runs[0])).toBe(true);
     expect(decoded.envelope.runs[0]).toEqual(run);
   });
+
+  it('isValidRun accepts additive campaign 001 fields', () => {
+    const run = {
+      ...makeValidRun(),
+      players: [
+        {
+          playerNumber: 1,
+          playerName: 'Ana',
+          heroeId: 'SMPP',
+          heroeName: 'Spider-Man',
+          aspect: 'LEADERSHIP',
+          currentHp: 10,
+          obligations: ['ZOLA_ALGORITHM', 'MEDICAL_EMERGENCY'],
+          techUpgrade: 'LASER_CANNON',
+          basicUpgrade: { type: 'ATTACK', tier: 'IMPROVED' },
+          rescuedAlly: ['SHANG_CHI'],
+        },
+      ],
+      drafts: {
+        techUpgrade: {
+          kind: 'TECH',
+          turnOrder: [1],
+          resolutions: { 1: { status: 'SELECTED', value: 'LASER_CANNON' } },
+          finalized: true,
+        },
+      },
+      scenarios: {
+        scenario1: { status: 'SUCCESSFUL', experimentalWeaponsAdded: ['LASER_RIFLE'] },
+        scenario4: {
+          status: 'CURRENT',
+          hydraPrisonDefeated: false,
+          playersEndedInHeroMode: [1],
+          playersEngagedWithEnemy: [],
+          alliesRemovedFromCampaign: ['ELEKTRA'],
+        },
+      },
+    };
+
+    expect(isValidRun(run)).toBe(true);
+  });
+
+  it('isValidRun rejects invalid additive campaign 001 fields', () => {
+    const base = makeValidRun();
+
+    expect(isValidRun({ ...base, players: [{ ...base.players[0], obligations: ['UNKNOWN'] }] })).toBe(false);
+    expect(
+      isValidRun({
+        ...base,
+        players: [{ ...base.players[0], obligations: ['ZOLA_ALGORITHM', 'ZOLA_ALGORITHM'] }],
+      }),
+    ).toBe(false);
+    expect(
+      isValidRun({
+        ...base,
+        players: [
+          {
+            ...base.players[0],
+            obligations: ['ZOLA_ALGORITHM', 'MEDICAL_EMERGENCY', 'MARTIAL_LAW', 'ANTI_HERO_PROPAGANDA', 'ZOLA_ALGORITHM'],
+          },
+        ],
+      }),
+    ).toBe(false);
+    expect(isValidRun({ ...base, players: [{ ...base.players[0], techUpgrade: 'UNKNOWN' }] })).toBe(false);
+    expect(
+      isValidRun({ ...base, players: [{ ...base.players[0], basicUpgrade: { type: 'ATTACK', tier: 'PERFECT' } }] }),
+    ).toBe(false);
+    expect(
+      isValidRun({ ...base, players: [{ ...base.players[0], rescuedAlly: ['SHANG_CHI', 'SHANG_CHI'] }] }),
+    ).toBe(false);
+    expect(isValidRun({ ...base, scenarios: { scenario1: { status: 'CURRENT', experimentalWeaponsAdded: ['UNKNOWN'] } } })).toBe(
+      false,
+    );
+    expect(
+      isValidRun({ ...base, scenarios: { scenario4: { status: 'CURRENT', playersEndedInHeroMode: [9] } } }),
+    ).toBe(false);
+    expect(
+      isValidRun({
+        ...base,
+        drafts: {
+          techUpgrade: {
+            kind: 'TECH',
+            turnOrder: [1, 1],
+            resolutions: {},
+            finalized: false,
+          },
+        },
+      }),
+    ).toBe(false);
+    expect(
+      isValidRun({
+        ...base,
+        drafts: {
+          basicUpgrade: {
+            kind: 'BASIC',
+            turnOrder: [1],
+            resolutions: { 1: { status: 'SELECTED', value: 'UNKNOWN' } },
+            finalized: false,
+          },
+        },
+      }),
+    ).toBe(false);
+  });
+
+  it('backup round-trip preserves additive campaign 001 fields', () => {
+    const run = {
+      ...makeValidRun(),
+      players: [
+        {
+          playerNumber: 1,
+          playerName: 'Ana',
+          heroeId: 'SMPP',
+          heroeName: 'Spider-Man',
+          aspect: 'LEADERSHIP',
+          currentHp: 10,
+          obligations: ['MARTIAL_LAW'],
+          techUpgrade: 'TACTICAL_SCANNER',
+          basicUpgrade: { type: 'DEFENSE', tier: 'BASIC' },
+          rescuedAlly: ['MOON_KNIGHT'],
+        },
+      ],
+      drafts: {
+        basicUpgrade: {
+          kind: 'BASIC',
+          turnOrder: [1],
+          resolutions: { 1: { status: 'SKIPPED' } },
+          finalized: true,
+        },
+      },
+      scenarios: { scenario2: { status: 'SUCCESSFUL', delayCountersOnMainScheme: 3 } },
+    };
+
+    const decoded = decodeBackup(encodeBackup([run], EXPORTED_AT));
+
+    expect(decoded.ok).toBe(true);
+    if (!decoded.ok) return;
+    expect(isValidRun(decoded.envelope.runs[0])).toBe(true);
+    expect(decoded.envelope.runs[0]).toEqual(run);
+  });
 });
