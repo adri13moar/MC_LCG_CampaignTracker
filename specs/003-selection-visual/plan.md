@@ -72,6 +72,17 @@ This feature follows `specs/README.md` and `specs/campaigns/README.md`:
 - Run selection sets `data-campaign="{campaignId}"` on the theme root; campaign CSS provides overrides under `:root[data-campaign="NNN"]` (RV-2, visual contract §7).
 - Missing campaign visual spec falls back to neutral tokens and omits watermark/signature (RV-3, D-16).
 
+**Developer decision 2026-11-23 (delete confirmation):** feature 002 keeps its injected
+synchronous `confirm(message): boolean` callback. This feature provides themed
+`.modal-overlay`/`.modal-content` CSS and manual-check expectations only; it does not change
+002 behavior or introduce an async confirmation contract. App-level wiring of a themed dialog
+remains future work.
+
+**Developer decision 2026-11-23 (themed header):** feature 002 accepts optional `campaignName`
+and `coverUrl` dependencies and renders the `[data-role="campaign-header"]` semantic hook.
+Feature 003 styles that hook; later app wiring supplies the values from the feature 001 catalog.
+No campaign name or cover data is duplicated in shared-theme.
+
 ### Components and states
 
 - Use shared components/classes from `specs/campaigns/visual_spec.md`: cards, buttons, form controls, badges/chips as applicable.

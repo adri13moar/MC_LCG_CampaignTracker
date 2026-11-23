@@ -1,0 +1,108 @@
+import type { HeroAspect } from '../../run-lifecycle/domain/campaign-run';
+
+export const ACTIVE_THEME_CAMPAIGN_IDS: readonly string[] = [
+  '001',
+  '002',
+  '003',
+  '004',
+  '005',
+  '006',
+  '007',
+  '008',
+  '010',
+];
+
+export type ThemeTarget =
+  | { kind: 'campaign-selection' }
+  | { kind: 'run-selection'; campaignId: string };
+
+export interface CampaignThemeResolution {
+  campaignId: string | null;
+  dataCampaign: string | null;
+  hasVisualSpec: boolean;
+  watermark: boolean;
+  themeName: 'neutral' | 'campaign';
+}
+
+const NEUTRAL_RESOLUTION: CampaignThemeResolution = Object.freeze({
+  campaignId: null,
+  dataCampaign: null,
+  hasVisualSpec: false,
+  watermark: false,
+  themeName: 'neutral',
+});
+
+export function resolveCampaignTheme(target: ThemeTarget): CampaignThemeResolution {
+  if (target.kind === 'campaign-selection') return NEUTRAL_RESOLUTION;
+
+  if (ACTIVE_THEME_CAMPAIGN_IDS.includes(target.campaignId)) {
+    return Object.freeze({
+      campaignId: target.campaignId,
+      dataCampaign: target.campaignId,
+      hasVisualSpec: true,
+      watermark: true,
+      themeName: 'campaign',
+    });
+  }
+
+  return NEUTRAL_RESOLUTION;
+}
+
+export function applyCampaignTheme(root: HTMLElement, target: ThemeTarget): void {
+  const resolution = resolveCampaignTheme(target);
+
+  if (resolution.dataCampaign === null) {
+    root.removeAttribute('data-campaign');
+  } else {
+    root.dataset.campaign = resolution.dataCampaign;
+  }
+
+  root.dataset.theme = resolution.themeName;
+  root.dataset.watermark = String(resolution.watermark);
+}
+
+export interface AspectVisual {
+  value: HeroAspect;
+  label: string;
+  color: string;
+  token: string;
+}
+
+export const ASPECT_VISUALS: Readonly<Record<HeroAspect, AspectVisual>> = Object.freeze({
+  LEADERSHIP: Object.freeze({
+    value: 'LEADERSHIP',
+    label: 'Liderazgo',
+    color: '#1565C0',
+    token: '--aspect-leadership',
+  }),
+  JUSTICE: Object.freeze({
+    value: 'JUSTICE',
+    label: 'Justicia',
+    color: '#F9A825',
+    token: '--aspect-justice',
+  }),
+  AGGRESSION: Object.freeze({
+    value: 'AGGRESSION',
+    label: 'Agresión',
+    color: '#C62828',
+    token: '--aspect-aggression',
+  }),
+  PROTECTION: Object.freeze({
+    value: 'PROTECTION',
+    label: 'Protección',
+    color: '#2E7D32',
+    token: '--aspect-protection',
+  }),
+  POOL: Object.freeze({
+    value: 'POOL',
+    label: 'Pool',
+    color: '#E91E8C',
+    token: '--aspect-pool',
+  }),
+});
+
+export function getAspectVisual(value: string | undefined | null): AspectVisual | null {
+  if (typeof value !== 'string' || value === '') return null;
+  if (!Object.prototype.hasOwnProperty.call(ASPECT_VISUALS, value)) return null;
+  return ASPECT_VISUALS[value as HeroAspect];
+}

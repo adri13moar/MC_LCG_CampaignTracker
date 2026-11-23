@@ -11,13 +11,13 @@
 ## Phase 1: Setup (Shared Infrastructure)
 
 - [ ] T001 Create shared theme/style directories `src/features/shared-theme/{theme,styles/campaigns}/` and feature UI style placeholders in `src/features/campaign-selection/ui/` and `src/features/campaign-run-selection/ui/`
-- [ ] T002 [P] Add active campaign visual-scope manifest/constants (001–008,010; exclude 009+102,101) in `src/features/shared-theme/theme/campaign-theme.ts`
+- [x] T002 [P] Add active campaign visual-scope manifest/constants (001–008,010; exclude 009+102,101) in `src/features/shared-theme/theme/campaign-theme.ts`
 
 ## Phase 2: Foundational (Blocking Prerequisites)
 
-- [ ] T003 Write failing unit tests for theme resolution: neutral for campaign selection, `data-campaign="NNN"` for run selection, neutral fallback when campaign visual spec missing in `src/features/shared-theme/theme/campaign-theme.test.ts` (RV-1, RV-2, RV-3, D-16)
-- [ ] T004 [P] Write failing unit tests for aspect chip mapping/visibility (official colors, Spanish labels, no chip when aspect absent) in `src/features/shared-theme/theme/campaign-theme.test.ts` (RV-11, D-12)
-- [ ] T005 Implement theme-resolution helpers and root attribute application in `src/features/shared-theme/theme/campaign-theme.ts` (RV-1, RV-2, RV-3, D-16)
+- [x] T003 Write failing unit tests for theme resolution: neutral for campaign selection, `data-campaign="NNN"` for run selection, neutral fallback when campaign visual spec missing in `src/features/shared-theme/theme/campaign-theme.test.ts` (RV-1, RV-2, RV-3, D-16)
+- [x] T004 [P] Write failing unit tests for aspect chip mapping/visibility (official colors, Spanish labels, no chip when aspect absent) in `src/features/shared-theme/theme/campaign-theme.test.ts` (RV-11, D-12)
+- [x] T005 Implement theme-resolution helpers and root attribute application in `src/features/shared-theme/theme/campaign-theme.ts` (RV-1, RV-2, RV-3, D-16)
 - [ ] T006 [P] Implement base shared token/component stylesheet imports/mapping in `src/features/shared-theme/styles/tokens.css` (RV-1, RV-15, RV-18)
 - [ ] T007 [P] Add/align active per-campaign override CSS files under `src/features/shared-theme/styles/campaigns/` for 001–008,010 using existing campaign visual specs (RV-2, RV-8)
 
@@ -61,7 +61,7 @@
 **Independent Test**: Each assigned player aspect renders as Spanish colored pill using official global token; no chip for missing aspect.
 
 - [ ] T017 [US4] Implement hero list and aspect chip styles using global `--aspect-*` tokens in `src/features/campaign-run-selection/ui/campaign-run-selection.css` (RV-11, D-12)
-- [ ] T018a [US4] Write failing UI/unit test for chip visual presentation (omit absent aspects; newly created run with no heroes/aspects shows empty/placeholder area) using 002-owned semantic hooks/data attributes in `src/features/campaign-run-selection/ui/run-selection-screen.test.ts` (RV-11, edge case)
+- [x] T018a [US4] Write failing UI/unit test for chip visual presentation (omit absent aspects; newly created run with no heroes/aspects shows empty/placeholder area) using 002-owned semantic hooks/data attributes in `src/features/campaign-run-selection/ui/run-selection-screen.test.ts` (RV-11, edge case)
 - [ ] T018b [US4] Implement aspect-chip visual presentation and empty/placeholder styling in `src/features/campaign-run-selection/ui/campaign-run-selection.css` using global `--aspect-*` tokens; do not add navigation or data logic (RV-11, edge case; UI boundary from `plan.md`)
 
 ## Phase 7: US5 - First-run invitation (Priority: P1)

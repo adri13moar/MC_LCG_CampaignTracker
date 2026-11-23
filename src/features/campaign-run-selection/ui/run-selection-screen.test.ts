@@ -2,8 +2,13 @@ import { afterEach, describe, expect, it, vi } from 'vitest';
 
 import type { RunRepository } from '../../run-lifecycle/data/run-repository';
 import { InMemoryRunRepository } from '../../run-lifecycle/data/run-repository';
-import type { CampaignRun, Difficulty, HeroAspect } from '../../run-lifecycle/domain/campaign-run';
-import { NEW_RUN_ID, TODAY } from '../../run-lifecycle/domain/test-fixtures';
+import type {
+  CampaignRun,
+  CampaignStatus,
+  Difficulty,
+  HeroAspect,
+} from '../../run-lifecycle/domain/campaign-run';
+import { NEW_RUN_ID, TODAY, makeValidRun } from '../../run-lifecycle/domain/test-fixtures';
 import {
   MISSING_PLAYER_START_DATE,
   OTHER_CAMPAIGN_RUN_ID,
@@ -21,7 +26,17 @@ import type { RunSelectionDeps } from './run-selection-screen';
 
 let mounted: HTMLElement | null = null;
 
-function createDeps(repository: RunRepository): RunSelectionDeps {
+interface ThemeMetadataDeps {
+  campaignName?: string;
+  coverUrl?: string;
+}
+
+type TestDeps = RunSelectionDeps & ThemeMetadataDeps;
+
+function createDeps(
+  repository: RunRepository,
+  overrides: Partial<Omit<RunSelectionDeps, 'repository'>> & ThemeMetadataDeps = {},
+): TestDeps {
   return {
     campaignId: SELECTION_CAMPAIGN_ID,
     repository,
@@ -31,6 +46,7 @@ function createDeps(repository: RunRepository): RunSelectionDeps {
     onEnterRun: vi.fn<(run: CampaignRun) => void>(),
     confirm: vi.fn<(message: string) => boolean>(() => true),
     notify: vi.fn<(message: string) => void>(),
+    ...overrides,
   };
 }
 
@@ -68,6 +84,22 @@ const ASPECT_LABELS: Readonly<Record<HeroAspect, string>> = {
   AGGRESSION: 'Agresión',
   PROTECTION: 'Protección',
   POOL: 'Pool',
+};
+
+const STATUSES: readonly CampaignStatus[] = ['IN_PROGRESS', 'COMPLETED', 'ABANDONED', 'LOST'];
+
+const STATUS_LABELS: Readonly<Record<CampaignStatus, string>> = {
+  IN_PROGRESS: 'En curso',
+  COMPLETED: 'Completada',
+  ABANDONED: 'Abandonada',
+  LOST: 'Derrotada',
+};
+
+const STATUS_RUN_IDS: Readonly<Record<CampaignStatus, string>> = {
+  IN_PROGRESS: '001-STATUS-IN-PROGRESS',
+  COMPLETED: '001-STATUS-COMPLETED',
+  ABANDONED: '001-STATUS-ABANDONED',
+  LOST: '001-STATUS-LOST',
 };
 
 function cardFor(root: HTMLElement, runId: string): HTMLElement {
@@ -680,5 +712,78 @@ describe('createRunSelectionScreen sort controls', () => {
     select.dispatchEvent(new Event('change', { bubbles: true }));
 
     expect(visibleIdsOf(screen.element)).toEqual(HERO_DESC);
+  });
+});
+
+describe('createRunSelectionScreen visual hooks', () => {
+  it('applies the selected campaign theme to the screen root', () => {
+    const deps = createDeps(new InMemoryRunRepository());
+    const screen = createRunSelectionScreen(deps);
+
+    expect(screen.element.dataset.campaign).toBe(deps.campaignId);
+  });
+
+  it('renders an optional themed campaign header when catalog metadata is supplied', async () => {
+    const campaignName = 'La Tiranía de Cráneo Rojo';
+    const coverUrl = '/campaigns/001/cover.webp';
+    const themedDeps = createDeps(new InMemoryRunRepository([makeTwoPlayerRun()]), {
+      campaignName,
+      coverUrl,
+    });
+    const themedScreen = createRunSelectionScreen(themedDeps);
+
+    await themedScreen.load();
+
+    const header = required(themedScreen.element, '[data-role="campaign-header"]');
+    const name = required(header, '[data-role="campaign-header-name"][data-field="campaign-name"]');
+    expect(textOf(name)).toBe(campaignName);
+
+    const cover = required(header, '[data-role="campaign-header-cover"][data-field="cover"]');
+    expect(cover.getAttribute('src')).toBe(coverUrl);
+    expect(cover.getAttribute('alt')).toBe(campaignName);
+
+    const plainScreen = createRunSelectionScreen(createDeps(new InMemoryRunRepository()));
+    mount(plainScreen.element);
+    await plainScreen.load();
+
+    expect(query(plainScreen.element, '[data-role="campaign-header"]')).toBeNull();
+  });
+
+  it('shows Spanish status text in each run card', async () => {
+    const runs = STATUSES.map((status) =>
+      makeValidRun({
+        runId: STATUS_RUN_IDS[status],
+        campaignId: SELECTION_CAMPAIGN_ID,
+        status,
+      }),
+    );
+    const screen = createRunSelectionScreen(createDeps(new InMemoryRunRepository(runs)));
+    mount(screen.element);
+
+    await screen.load();
+
+    expect(screen.element.dataset.state).toBe('ready');
+    for (const status of STATUSES) {
+      const card = cardFor(screen.element, STATUS_RUN_IDS[status]);
+      const statusField = required(card, `[data-field="status"][data-value="${status}"]`);
+      expect(textOf(statusField)).toBe(STATUS_LABELS[status]);
+    }
+  });
+
+  it('exposes aspect chip and empty-hero hooks for visual styling', async () => {
+    const repository = new InMemoryRunRepository([makeTwoPlayerRun(), makeNoPlayerRun()]);
+    const screen = createRunSelectionScreen(createDeps(repository));
+    mount(screen.element);
+
+    await screen.load();
+
+    const chip = required(
+      cardFor(screen.element, SORTABLE_RUN_IDS.earlyLeadership),
+      '[data-role="aspect-chip"][data-value="LEADERSHIP"]',
+    );
+    expect(textOf(chip)).toBe('Liderazgo');
+
+    const emptyCard = cardFor(screen.element, SORTABLE_RUN_IDS.missingPlayers);
+    expect(query(emptyCard, '[data-role="heroes-empty"]')).not.toBeNull();
   });
 });

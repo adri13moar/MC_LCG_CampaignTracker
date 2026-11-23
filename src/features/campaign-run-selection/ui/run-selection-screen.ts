@@ -1,11 +1,13 @@
 import type {
   CampaignRun,
+  CampaignStatus,
   Difficulty,
   HeroAspect,
   PlayerData,
 } from '../../run-lifecycle/domain/campaign-run';
 import type { RunRepository } from '../../run-lifecycle/data/run-repository';
 import { deleteRun, duplicateRun } from '../../run-lifecycle/domain/lifecycle';
+import { applyCampaignTheme } from '../../shared-theme/theme/campaign-theme';
 import { listRunsByCampaignId } from '../data/campaign-run-list-repository';
 import { buildRunListEntries, sortRunListEntries } from '../domain/run-list';
 import type { RunListEntry, SortDirection, SortField } from '../domain/run-list';
@@ -19,6 +21,8 @@ export interface RunSelectionDeps {
   onEnterRun: (run: CampaignRun) => void;
   confirm: (message: string) => boolean;
   notify: (message: string) => void;
+  campaignName?: string;
+  coverUrl?: string;
 }
 
 export interface RunSelectionScreen {
@@ -74,6 +78,13 @@ const DIFFICULTY_LABELS: Readonly<Record<Difficulty, string>> = {
   EXPERT: 'Experto',
 };
 
+const STATUS_LABELS: Readonly<Record<CampaignStatus, string>> = {
+  IN_PROGRESS: 'En curso',
+  COMPLETED: 'Completada',
+  ABANDONED: 'Abandonada',
+  LOST: 'Derrotada',
+};
+
 const ASPECT_LABELS: Readonly<Record<HeroAspect, string>> = {
   LEADERSHIP: 'Liderazgo',
   JUSTICE: 'Justicia',
@@ -127,6 +138,8 @@ function renderRunCard(run: CampaignRun, handlers: RunCardHandlers): HTMLLIEleme
   const playerCount = createField('player-count', String(run.playerCount));
   const difficulty = createField('difficulty', DIFFICULTY_LABELS[run.campaignDifficulty]);
   difficulty.dataset.value = run.campaignDifficulty;
+  const status = createField('status', STATUS_LABELS[run.status]);
+  status.dataset.value = run.status;
 
   const heroList = document.createElement('ul');
   heroList.dataset.role = 'hero-list';
@@ -153,7 +166,7 @@ function renderRunCard(run: CampaignRun, handlers: RunCardHandlers): HTMLLIEleme
   actions.dataset.role = 'run-actions';
   actions.append(enterButton, duplicateButton, deleteButton);
 
-  card.append(startDate, playerCount, difficulty, heroList);
+  card.append(startDate, playerCount, difficulty, status, heroList);
 
   if (run.players.length === 0) {
     const heroesEmpty = document.createElement('p');
@@ -168,6 +181,8 @@ function renderRunCard(run: CampaignRun, handlers: RunCardHandlers): HTMLLIEleme
 
 export function createRunSelectionScreen(deps: RunSelectionDeps): RunSelectionScreen {
   const element = document.createElement('section');
+  applyCampaignTheme(element, { kind: 'run-selection', campaignId: deps.campaignId });
+
   const state: ScreenState = {
     runs: [],
     entries: [],
@@ -175,6 +190,43 @@ export function createRunSelectionScreen(deps: RunSelectionDeps): RunSelectionSc
     sortDirection: DEFAULT_SORT_DIRECTION,
     failedAction: null,
   };
+
+  function createCampaignHeader(): HTMLElement | undefined {
+    if (deps.campaignName === undefined && deps.coverUrl === undefined) return undefined;
+
+    const name = deps.campaignName ?? deps.campaignId;
+    const header = document.createElement('header');
+    header.dataset.role = 'campaign-header';
+
+    if (deps.coverUrl !== undefined) {
+      const cover = document.createElement('img');
+      cover.dataset.role = 'campaign-header-cover';
+      cover.dataset.field = 'cover';
+      cover.setAttribute('src', deps.coverUrl);
+      cover.setAttribute('alt', name);
+      header.append(cover);
+    } else {
+      const placeholder = document.createElement('span');
+      placeholder.dataset.role = 'campaign-header-cover-placeholder';
+      placeholder.dataset.field = 'cover-placeholder';
+      placeholder.setAttribute('aria-hidden', 'true');
+      placeholder.textContent = name;
+      header.append(placeholder);
+    }
+
+    const heading = document.createElement('h1');
+    heading.dataset.role = 'campaign-header-name';
+    heading.dataset.field = 'campaign-name';
+    heading.textContent = name;
+    header.append(heading);
+
+    return header;
+  }
+
+  function appendCampaignHeader(): void {
+    const header = createCampaignHeader();
+    if (header !== undefined) element.append(header);
+  }
 
   function createNewRunButton(): HTMLButtonElement {
     const button = createActionButton('new-run', NEW_RUN_LABEL);
@@ -190,6 +242,7 @@ export function createRunSelectionScreen(deps: RunSelectionDeps): RunSelectionSc
     if (preserveList) return;
 
     element.replaceChildren();
+    appendCampaignHeader();
 
     for (let index = 0; index < SKELETON_COUNT; index += 1) {
       const skeleton = document.createElement('div');
@@ -203,6 +256,7 @@ export function createRunSelectionScreen(deps: RunSelectionDeps): RunSelectionSc
     element.dataset.state = 'error';
     element.dataset.errorKind = 'load';
     element.replaceChildren();
+    appendCampaignHeader();
 
     const container = document.createElement('div');
     container.dataset.role = 'load-error';
@@ -251,6 +305,7 @@ export function createRunSelectionScreen(deps: RunSelectionDeps): RunSelectionSc
     element.dataset.state = 'empty';
     element.removeAttribute('data-error-kind');
     element.replaceChildren();
+    appendCampaignHeader();
 
     const container = document.createElement('div');
     container.dataset.role = 'empty-state';
@@ -301,6 +356,7 @@ export function createRunSelectionScreen(deps: RunSelectionDeps): RunSelectionSc
     element.dataset.state = 'ready';
     element.removeAttribute('data-error-kind');
     element.replaceChildren();
+    appendCampaignHeader();
 
     const toolbar = document.createElement('div');
     toolbar.dataset.role = 'run-toolbar';
