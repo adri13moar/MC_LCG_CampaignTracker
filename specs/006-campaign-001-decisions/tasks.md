@@ -46,12 +46,12 @@ acceptance scenarios and FRs in `spec.md`.
 
 ## Block 5 — UI and preview (FR-056–FR-060)
 
-- [ ] T030 `[R]` Test player panels render gated upgrade, ally and obligation controls.
-- [ ] T031 `[R]` Test the obligation popup and the four-obligation message.
-- [ ] T032 `[R]` Test scenario-data sections respect status gating.
-- [ ] T033 `[R]` Test terminal runs disable every new control.
-- [ ] T034 `[R]` Test legacy runs show placeholders and do not write on load.
-- [ ] T035 `[G]` Extend `createRunDetailScreen` and add preview scenarios.
+- [x] T030 `[R]` Test player panels render gated upgrade, ally and obligation controls.
+- [x] T031 `[R]` Test the obligation popup and the four-obligation message.
+- [x] T032 `[R]` Test scenario-data sections respect status gating.
+- [x] T033 `[R]` Test terminal runs disable every new control.
+- [x] T034 `[R]` Test legacy runs show placeholders and do not write on load.
+- [x] T035 `[G]` Extend `createRunDetailScreen` and add preview scenarios.
 - [ ] T036 `[V]` Verify keyboard focus, touch targets and 360/640/1024 px manually.
 
 ## Block 6 — Final verification
@@ -62,5 +62,5 @@ acceptance scenarios and FRs in `spec.md`.
 
 ## Verification status
 
-Blocks 1–4 are complete. The functional spec is committed at `2a4524d`; plan and data contract
-are committed with this file. Block 5 (UI and preview) is active.
+Blocks 1–5 are code-complete. The functional spec is committed at `2a4524d`; plan and data
+contract are committed with this file. Manual browser verification (T036) and block 6 remain.
