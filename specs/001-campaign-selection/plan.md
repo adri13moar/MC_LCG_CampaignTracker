@@ -51,6 +51,8 @@ This feature follows `specs/README.md` and `specs/campaigns/README.md`:
 - `specs/campaigns/README.md` defines active scope and exclusions: 009+102 grouped out of scope, 101 blocked.
 - `specs/003-selection-visual/spec.md` owns visual appearance; 001 provides behavior/state hooks.
 
+**Requirement ID mapping**: Historical feature specs use `RF-*` (001/002) and `RV-*` (003); `/speckit.analyze` examples use `FR-*`/`SC-*`. In this plan, the spec prefixes are authoritative and map 1:1 to analyzer requirement keys for traceability only. P7 (unifying the `FR-###`/`SHALL` convention) remains deferred; spec IDs are not renamed.
+
 ## Story Priority Map
 
 | Story | Spec refs | Priority | Rationale |
@@ -68,6 +70,8 @@ Create a small static catalog module owned by the app, typed by the common contr
 The catalog may be seeded from `.sources/data/campaigns/*/campaignData.json` names/ids during implementation, but `.sources` remain external inputs and are not modified. If description metadata is absent, omit it (D-02).
 
 - `description` is optional static UI metadata (D-02). The catalog includes a description only when it exists in approved app-owned metadata; missing/empty descriptions are omitted. Do not invent descriptions from `.sources`, campaign rules, or external text during implementation.
+
+**Load boundary**: `src/features/campaign-selection/data/campaign-catalog.ts` exports the static active entries; `campaign-catalog-repository.ts` exposes `loadCatalog(): Promise<CampaignCatalogEntry[]>` that wraps the imported module in `Promise.resolve(...)`. There is no runtime `fetch`, HTTP, or filesystem read. The repository accepts an optional injected loader for tests; production uses the imported-module loader. This keeps loading deterministic, offline-safe, and dependency-free.
 
 ### Loading/error behavior
 

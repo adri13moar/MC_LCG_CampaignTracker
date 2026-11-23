@@ -51,6 +51,8 @@ This feature follows `specs/README.md` and `specs/campaigns/README.md`:
 - `specs/004-run-lifecycle-and-backup/spec.md` defines duplicate/delete lifecycle, confirmation, persistence failures, and retry contracts; 002 must not redefine them.
 - `specs/003-selection-visual/spec.md` will define appearance; this plan only covers behavior and testable UI state hooks needed by 002.
 
+**Requirement ID mapping**: Historical feature specs use `RF-*` (001/002) and `RV-*` (003); `/speckit.analyze` examples use `FR-*`/`SC-*`. In this plan, the spec prefixes are authoritative and map 1:1 to analyzer requirement keys for traceability only. P7 (unifying the `FR-###`/`SHALL` convention) remains deferred; spec IDs are not renamed.
+
 ## Story Priority Map
 
 The 002 spec does not label priorities explicitly; priorities are recorded here for task grouping (P7 deferred):

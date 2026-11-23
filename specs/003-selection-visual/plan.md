@@ -52,6 +52,8 @@ This feature follows `specs/README.md` and `specs/campaigns/README.md`:
 - Per-campaign `visual_spec.md` files define campaign identity overrides for active campaigns.
 - `RV-14`/`RV-16` interaction behavior is owned by 001/002; 003 owns visual presentation, accessibility affordances, and theme styling for those interactions.
 
+**Requirement ID mapping**: Historical feature specs use `RF-*` (001/002) and `RV-*` (003); `/speckit.analyze` examples use `FR-*`/`SC-*`. In this plan, the spec prefixes are authoritative and map 1:1 to analyzer requirement keys for traceability only. P7 (unifying the `FR-###`/`SHALL` convention) remains deferred; spec IDs are not renamed.
+
 ## Story Priority Map
 
 | Story | Spec refs | Priority | Rationale |
