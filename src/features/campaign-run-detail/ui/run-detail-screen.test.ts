@@ -270,4 +270,19 @@ describe('run detail screen', () => {
 
     await vi.waitFor(() => expect(get.mock.calls.length).toBeGreaterThan(1));
   });
+
+  it('stops reloading after dispose', async () => {
+    const tabSync = createTabSync();
+    const repository = new InMemoryRunRepository([normalRun()]);
+    const get = vi.spyOn(repository, 'get');
+    const screen = createRunDetailScreen(createDeps(normalRun(), { tabSync }, repository));
+    mount(screen);
+    await screen.load();
+
+    screen.dispose();
+    tabSync.listener();
+    await Promise.resolve();
+
+    expect(get).toHaveBeenCalledTimes(1);
+  });
 });

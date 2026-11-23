@@ -2,6 +2,7 @@ import { loadCatalog } from './features/campaign-selection/data/campaign-catalog
 import type { CampaignCatalogEntry } from './features/campaign-selection/domain/campaign-catalog';
 import { createCampaignSelectionScreen } from './features/campaign-selection/ui/campaign-selection-screen';
 import { createRunDetailScreen } from './features/campaign-run-detail/ui/run-detail-screen';
+import type { RunDetailScreen } from './features/campaign-run-detail/ui/run-detail-screen';
 import { createRunSelectionScreen } from './features/campaign-run-selection/ui/run-selection-screen';
 import { IndexedDbRunRepository } from './features/run-lifecycle/data/indexeddb-run-repository';
 import { notifyingRunRepository } from './features/run-lifecycle/data/notifying-run-repository';
@@ -44,6 +45,12 @@ export function App(overrides: Partial<AppDeps> = {}): HTMLElement {
   let view: AppView = 'campaign-selection';
   let campaignId: string | undefined;
   let detailCampaignId: string | undefined;
+  let activeDetail: RunDetailScreen | undefined;
+
+  function clearActiveDetail(): void {
+    activeDetail?.dispose();
+    activeDetail = undefined;
+  }
 
   function setView(next: AppView): void {
     view = next;
@@ -51,6 +58,7 @@ export function App(overrides: Partial<AppDeps> = {}): HTMLElement {
   }
 
   function showCampaignSelection(): void {
+    clearActiveDetail();
     root.replaceChildren();
     setView('campaign-selection');
     const screen = createCampaignSelectionScreen({
@@ -62,6 +70,7 @@ export function App(overrides: Partial<AppDeps> = {}): HTMLElement {
   }
 
   async function showCampaignRuns(id: string): Promise<void> {
+    clearActiveDetail();
     campaignId = id;
     root.replaceChildren();
     setView('run-selection');
@@ -94,6 +103,7 @@ export function App(overrides: Partial<AppDeps> = {}): HTMLElement {
   }
 
   function showRunDetail(run: CampaignRun): void {
+    clearActiveDetail();
     detailCampaignId = run.campaignId;
     root.replaceChildren();
     setView('run-detail');
@@ -109,6 +119,7 @@ export function App(overrides: Partial<AppDeps> = {}): HTMLElement {
       confirm: deps.confirm,
       tabSync: deps.tabSync,
     });
+    activeDetail = screen;
     root.replaceChildren(screen.element);
     void screen.load();
   }

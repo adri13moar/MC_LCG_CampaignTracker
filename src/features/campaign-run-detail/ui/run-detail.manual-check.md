@@ -10,7 +10,7 @@ detail view through `Entrar`, and `Volver` returns to the same run list.
 
 ## Automated verification already performed
 
-- [x] `npm run test:ci` — 189 tests passed, including 12 detail-screen tests, 2 persistence
+- [x] `npm run test:ci` — 190 tests passed, including 13 detail-screen tests, 2 persistence
       integration tests, 3 app-navigation tests, 14 progression tests, 3 catalog tests and
       the extended backup-codec notes cases.
 - [x] `npm run build` — TypeScript project references and Vite production build passed.

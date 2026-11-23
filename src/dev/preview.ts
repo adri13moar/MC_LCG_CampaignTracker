@@ -65,14 +65,18 @@ async function campaignMetadata(campaignId: string): Promise<{ campaignName: str
 }
 
 function detailRun(difficulty: 'NORMAL' | 'EXPERT'): CampaignRun {
+  const expertOverrides =
+    difficulty === 'EXPERT'
+      ? {
+          campaignDifficulty: 'EXPERT' as const,
+          scenarioDifficulty: 'EXPERT' as const,
+          players: [{ playerNumber: 1, ...makeValidExpertPlayer() }],
+        }
+      : {};
+
   return makeValidRun({
     runId: `preview-detail-${difficulty.toLowerCase()}`,
-    campaignDifficulty: difficulty,
-    scenarioDifficulty: difficulty,
-    players:
-      difficulty === 'EXPERT'
-        ? [{ playerNumber: 1, ...makeValidExpertPlayer() }]
-        : undefined,
+    ...expertOverrides,
     scenarios: {
       scenario1: { status: 'CURRENT' },
       scenario2: { status: 'PENDING' },

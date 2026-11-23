@@ -29,6 +29,7 @@ export interface RunDetailDeps {
 export interface RunDetailScreen {
   element: HTMLElement;
   load(): Promise<void>;
+  dispose(): void;
 }
 
 const RUN_STATUS_LABELS: Readonly<Record<CampaignRun['status'], string>> = {
@@ -111,7 +112,7 @@ export function createRunDetailScreen(deps: RunDetailDeps): RunDetailScreen {
   element.dataset.role = 'run-detail';
   const state: ScreenState = { run: undefined };
 
-  deps.tabSync.subscribe(() => {
+  const unsubscribeTabSync = deps.tabSync.subscribe(() => {
     void load();
   });
 
@@ -431,5 +432,5 @@ export function createRunDetailScreen(deps: RunDetailDeps): RunDetailScreen {
     }
   }
 
-  return { element, load };
+  return { element, load, dispose: unsubscribeTabSync };
 }
