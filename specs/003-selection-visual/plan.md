@@ -1,0 +1,128 @@
+# Implementation Plan: Selection Screens Visual Specification
+
+**Branch**: `003-selection-visual` | **Date**: 2026-11-23 | **Spec**: [spec.md](./spec.md)
+
+**Input**: Feature specification from `specs/003-selection-visual/spec.md`
+
+## Summary
+
+Implement the visual layer for campaign selection and campaign run selection screens. Campaign selection uses the neutral shared theme; run selection applies the selected campaign theme through `:root[data-campaign="NNN"]` token overrides from `specs/campaigns/visual_spec.md` and per-campaign visual specs. Behavior remains owned by specs 001/002; this feature delivers CSS tokens/components, theme resolution, accessible states, and manual visual verification.
+
+## Technical Context
+
+**Language/Version**: TypeScript 5.8, ES2020 target, ESNext modules (bundler resolution)
+
+**Primary Dependencies**: Vite 7, Vitest 4, jsdom 30, ESLint 9, TypeScript ESLint 8. No UI framework, no CSS-in-JS, no Tailwind, no runtime dependencies.
+
+**Storage**: N/A for new persistence. Reads static campaign visual metadata/catalog already owned by feature 001 and campaign contracts.
+
+**Testing**: Vitest + jsdom for theme-resolution and state-mapping logic. Visual components/layout/accessibility are verified by manual checks (no snapshot tests), per constitution.
+
+**Target Platform**: Modern browsers, offline/PWA capable, mobile-first responsive UI.
+
+**Project Type**: Single-page web application (no backend).
+
+**Performance Goals**: No numeric target; theme application is a small attribute/token switch.
+
+**Constraints**: Native CSS custom properties only; European Spanish UI text; WCAG 2.1 AA contrast (D-14); touch targets >=44px; `prefers-reduced-motion` disables entrance/transition animations (D-18); no pagination/infinite loading (D-17). Active campaign scope excludes 009+102 and 101 from implementation planning.
+
+**Scale/Scope**: Two screens, shared theme, and active campaign theme overrides (001–008,010).
+
+## Constitution Check
+
+*GATE: Pass before implementation and re-check after design.*
+
+| Principle | Status | Evidence |
+|-----------|--------|----------|
+| I. Architecture and Pattern Fidelity | PASS | Visual behavior implemented as feature CSS/modules; no business rules in UI styling; campaign rules not invented. |
+| II. Strict Typing and Proportional Simplicity | PASS | Small typed theme-resolution helpers; no framework/CSS-in-JS abstraction. |
+| III. Test-First Development | PASS | Failing tests before theme-resolution/state logic; visual layout/components manually verified as allowed. |
+| IV. Justified Dependencies Only | PASS | No new dependencies. |
+| V. Specification Before Code and Language Discipline | PASS | Spec 003 accepted with D-03/D-12-D-18; visual contracts in `specs/campaigns/visual_spec.md`; docs/code English, UI Spanish. |
+
+No violation requires a Complexity Tracking entry.
+
+## Specification Precedence
+
+This feature follows `specs/README.md` and `specs/campaigns/README.md`:
+
+- `specs/003-selection-visual/spec.md` defines observable visual behavior (RV-1–RV-18).
+- `specs/001-campaign-selection/spec.md` and `specs/002-campaign-run-selection/spec.md` define screen behavior/actions; 003 must not change them.
+- `specs/campaigns/visual_spec.md` defines shared tokens/components, override model, and `:root[data-campaign="NNN"]` scoping.
+- Per-campaign `visual_spec.md` files define campaign identity overrides for active campaigns.
+
+## Story Priority Map
+
+| Story | Spec refs | Priority | Rationale |
+|---|---|---|---|
+| H1 - Recognize campaigns | RV-1, RV-4, RV-5, RV-8a | P1 | Campaign selection entry experience. |
+| H2 - Distinguish campaign identity | RV-2, RV-3, RV-8 | P1 | Core neutral→themed transition. |
+| H3 - Readable run list | RV-9, RV-10, RV-18 | P1 | Primary run-selection usability. |
+| H4 - Identify heroes/aspects | RV-11 | P1 | Key run identification data. |
+| H5 - First-run invitation | RV-12 | P1 | Empty-state CTA. |
+
+## Design Decisions
+
+### Theme application
+
+- Campaign selection root has no campaign data attribute; shared neutral tokens apply (RV-1).
+- Run selection sets `data-campaign="{campaignId}"` on the theme root; campaign CSS provides overrides under `:root[data-campaign="NNN"]` (RV-2, visual contract §7).
+- Missing campaign visual spec falls back to neutral tokens and omits watermark/signature (RV-3, D-16).
+
+### Components and states
+
+- Use shared components/classes from `specs/campaigns/visual_spec.md`: cards, buttons, form controls, badges/chips as applicable.
+- Aspect chips use global aspect tokens (`--aspect-*`) and Spanish labels; no chip when player has no assigned aspect (RV-11, D-12).
+- `Entrar` is the only navigation trigger on run cards; duplicate/delete are secondary/danger and do not navigate (RV-14, RV-15, D-13).
+- Delete confirmation uses active theme modal styling and required warning (RV-16, D-11).
+- Loading uses skeleton placeholders; errors use retry states (RV-7, RV-13, D-03).
+- Sort controls in a toolbar above single-column run list, using active theme `select` and `btn` (RV-18, D-15).
+
+### Accessibility and responsiveness
+
+- Breakpoints per shared visual spec: campaign grid 1/2/4 columns at <640/640-1023/>=1024px; run list single column.
+- Touch targets >=44px; visible keyboard focus.
+- Contrast: 4.5:1 normal text, 3:1 large text (D-14).
+- `prefers-reduced-motion`: disable entrance/transition animations; keep instant focus/state changes (D-18).
+
+## Project Structure
+
+### Documentation (this feature)
+
+```text
+specs/003-selection-visual/
+├── spec.md
+├── clarification.md
+├── plan.md
+└── tasks.md
+```
+
+### Source Code (repository root)
+
+```text
+src/features/
+├── campaign-selection/
+│   └── ui/
+│       ├── campaign-selection.css
+│       └── campaign-selection.manual-check.md
+├── campaign-run-selection/
+│   └── ui/
+│       ├── campaign-run-selection.css
+│       └── run-selection.manual-check.md
+└── shared-theme/
+    ├── theme/
+    │   ├── campaign-theme.ts          # Resolve active theme/data-campaign attribute
+    │   └── campaign-theme.test.ts
+    └── styles/
+        ├── tokens.css                 # Shared base tokens/components mapping
+        └── campaigns/
+            ├── 001-the-rise-of-red-skull.css
+            ├── ...
+            └── 010-fear-no-evil.css   # Active campaigns only
+```
+
+**Structure Decision**: Keep theme-resolution logic small and testable; keep visual styling in native CSS. Exact file placement may follow existing repo conventions when implementation starts, but theme logic must be separate from CSS files and visual checks remain manual.
+
+## Complexity Tracking
+
+No constitution violations. This section remains empty.
