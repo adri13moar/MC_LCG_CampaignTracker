@@ -80,7 +80,7 @@
 - [x] T022 [P] Implement reduced-motion and contrast safeguards (`prefers-reduced-motion`, token usage/comments for WCAG AA) in `src/features/shared-theme/styles/tokens.css` and feature CSS files (RV-17, D-14, D-18)
 - [x] T023 [P] Complete manual visual checklist covering breakpoints, themed/fallback, states, keyboard focus, touch targets, and reduced motion in `src/features/campaign-selection/ui/campaign-selection.manual-check.md` and `src/features/campaign-run-selection/ui/run-selection.manual-check.md`
 - [x] T024 Run `npm run lint:lang`, `npm run build`, `npm run lint`, `npm run test:ci` from `package.json`
-- [ ] T025 Run `/speckit.analyze` for 003 and resolve findings before closing the feature
+- [x] T025 Run `/speckit.analyze` for 003 and resolve findings before closing the feature
 
 ## Dependencies & Execution Order
 

@@ -63,10 +63,11 @@ tokens, not per campaign:
 | Agresión | Red | `#C62828` | `--aspect-aggression` |
 | Protección | Green | `#2E7D32` | `--aspect-protection` |
 | Justicia | Yellow | `#F9A825` | `--aspect-justice` |
-| 'Pool | Pink | `#E91E8C` | `--aspect-pool` |
+| Pool | Pink | `#E91E8C` | `--aspect-pool` |
 
-These tokens are defined in the base theme (`specs/campaigns/visual_spec.md`) and are not overwritten
-by the campaign `visual_spec.md`.
+These tokens are defined in the shared theme stylesheet owned by this feature
+(`src/features/shared-theme/styles/tokens.css`) and are not overwritten by any
+per-campaign `visual_spec.md` or campaign CSS override.
 
 ### Cover image assets
 
@@ -102,7 +103,7 @@ by the campaign `visual_spec.md`.
 - RV-11: THE SYSTEM SHALL display on each card the list of the players' heroes,
   each one accompanied by an aspect chip with its official color:
   "Liderazgo" blue (`#1565C0`), "Agresión" red (`#C62828`), "Protección" green
-  (`#2E7D32`), "Justicia" yellow (`#F9A825`), "'Pool" pink (`#E91E8C`).
+  (`#2E7D32`), "Justicia" yellow (`#F9A825`), "Pool" pink (`#E91E8C`).
   The chip is a colored pill bearing the Spanish aspect name; players without an
   assigned aspect show no chip (D-12).
 - RV-12: WHEN there are no runs for the campaign, THEN THE SYSTEM SHALL display
@@ -144,8 +145,9 @@ by the campaign `visual_spec.md`.
   placeholders in place of the cards (D-03).
 - Many runs shall be presented with simple vertical scroll, without pagination
   or infinite loading (D-17).
-- All actions shall be accessible by keyboard, with a visible focus
-  (`:focus`/`ring` state defined in `specs/campaigns/visual_spec.md`).
+- All actions shall be accessible by keyboard, with a visible focus ring defined
+  in this feature's shared theme (`src/features/shared-theme/styles/tokens.css`),
+  applied through `:focus-visible` on interactive controls.
 
 ### Edge cases
 

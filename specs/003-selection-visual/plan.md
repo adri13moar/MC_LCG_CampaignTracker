@@ -155,6 +155,16 @@ src/features/
 
 **Structure Decision**: Keep theme-resolution logic small and testable; keep visual styling in native CSS. Exact file placement may follow existing repo conventions when implementation starts, but theme logic must be separate from CSS files and visual checks remain manual.
 
+## Post-implementation analysis
+
+`/speckit.analyze` for 003 initially reported three documentation-only findings: C1 and C2 cited
+tokens and a focus state in `specs/campaigns/visual_spec.md` that are actually owned by this
+feature's `src/features/shared-theme/styles/tokens.css`, and C3 used `'Pool` instead of the
+preserved UI label `Pool`. All three were approved and corrected in `spec.md`. Requirement coverage
+is 18/18 (100%); no CRITICAL, HIGH, MEDIUM or LOW findings remain. Constrained-field checks are not
+applicable because this feature has no `data-model.md`. The themed confirmation modal remains an
+intentional CSS-shell-only deviation recorded in the Design Decisions section above.
+
 ## Complexity Tracking
 
 No constitution violations. This section remains empty.
