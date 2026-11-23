@@ -13,6 +13,7 @@ import {
   makeNoPlayerRun,
   makeOtherCampaignRun,
   makeRunsForCampaign,
+  makeTwoPlayerRun,
 } from '../domain/test-fixtures';
 import { createRunSelectionScreen } from './run-selection-screen';
 import type { RunSelectionDeps } from './run-selection-screen';
@@ -280,5 +281,103 @@ describe('createRunSelectionScreen new-run action', () => {
     expect(readyDelete).not.toHaveBeenCalled();
     expect(emptyPut).not.toHaveBeenCalled();
     expect(emptyDelete).not.toHaveBeenCalled();
+  });
+});
+
+describe('createRunSelectionScreen duplicate action', () => {
+  const DUPLICATED_RUN_ID = '001-DUPLICATE-001';
+
+  it('duplicates a run through the lifecycle contract and refreshes the list on success', async () => {
+    const seededRuns = makeMixedCampaignRuns();
+    const source = seededRuns.find((run) => run.runId === SORTABLE_RUN_IDS.earlyLeadership);
+    if (source === undefined) throw new Error('Expected the source run in the fixture');
+
+    const repository = new InMemoryRunRepository(seededRuns);
+    const getAll = vi.spyOn(repository, 'getAll');
+    const put = vi.spyOn(repository, 'put');
+    const deps: RunSelectionDeps = { ...createDeps(repository), newRunId: DUPLICATED_RUN_ID };
+    const screen = createRunSelectionScreen(deps);
+    mount(screen.element);
+
+    await screen.load();
+
+    required(
+      cardFor(screen.element, SORTABLE_RUN_IDS.earlyLeadership),
+      '[data-action="duplicate"]',
+    ).click();
+
+    await vi.waitFor(() => {
+      expect(
+        query(screen.element, `[data-role="run-card"][data-run-id="${DUPLICATED_RUN_ID}"]`),
+      ).not.toBeNull();
+    });
+
+    expect(put).toHaveBeenCalledTimes(1);
+    const duplicated = await repository.get(DUPLICATED_RUN_ID);
+    expect(duplicated?.runId).toBe(DUPLICATED_RUN_ID);
+    expect(duplicated?.startDate).toBe(deps.today);
+    expect(duplicated).toEqual({
+      ...source,
+      runId: DUPLICATED_RUN_ID,
+      startDate: deps.today,
+    });
+    expect(getAll.mock.calls.length).toBeGreaterThanOrEqual(2);
+    expect(screen.element.dataset.state).toBe('ready');
+    expect(cardFor(screen.element, DUPLICATED_RUN_ID)).toBeDefined();
+    expect(deps.onEnterRun).not.toHaveBeenCalled();
+  });
+
+  it('reports a retryable Spanish error when duplication fails', async () => {
+    const source = makeTwoPlayerRun();
+    const repository = new InMemoryRunRepository([source]);
+    const originalPut = repository.put.bind(repository);
+    const put = vi.spyOn(repository, 'put');
+    put.mockImplementationOnce(async () => {
+      throw new Error('storage full');
+    });
+    put.mockImplementation(async (run) => originalPut(run));
+    const getAll = vi.spyOn(repository, 'getAll');
+    const deps: RunSelectionDeps = { ...createDeps(repository), newRunId: DUPLICATED_RUN_ID };
+    const screen = createRunSelectionScreen(deps);
+    mount(screen.element);
+
+    await screen.load();
+
+    required(
+      cardFor(screen.element, SORTABLE_RUN_IDS.earlyLeadership),
+      '[data-action="duplicate"]',
+    ).click();
+
+    await vi.waitFor(() => {
+      expect(query(screen.element, '[data-role="action-error"]')).not.toBeNull();
+    });
+
+    expect(screen.element.dataset.state).toBe('error');
+    expect(screen.element.dataset.errorKind).toBe('duplicate');
+
+    const actionError = required(screen.element, '[data-role="action-error"]');
+    const message = textOf(required(actionError, 'p'));
+    expect(message).toMatch(/duplicar/i);
+    expect(message).toMatch(/no se pudo/i);
+    expect(textOf(required(actionError, '[data-action="retry"]'))).toBe('Reintentar');
+    expect(deps.notify).toHaveBeenCalledTimes(1);
+    expect(deps.notify).toHaveBeenCalledWith(message);
+    await expect(repository.get(DUPLICATED_RUN_ID)).resolves.toBeUndefined();
+    expect(put).toHaveBeenCalledTimes(1);
+
+    const getAllCallsBeforeRetry = getAll.mock.calls.length;
+    required(actionError, '[data-action="retry"]').click();
+
+    await vi.waitFor(() => {
+      expect(screen.element.dataset.state).toBe('ready');
+    });
+
+    await expect(repository.get(DUPLICATED_RUN_ID)).resolves.toEqual({
+      ...source,
+      runId: DUPLICATED_RUN_ID,
+      startDate: deps.today,
+    });
+    expect(put).toHaveBeenCalledTimes(2);
+    expect(getAll.mock.calls.length).toBeGreaterThan(getAllCallsBeforeRetry);
   });
 });

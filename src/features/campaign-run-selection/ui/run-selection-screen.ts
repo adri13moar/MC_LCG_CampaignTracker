@@ -5,6 +5,7 @@ import type {
   PlayerData,
 } from '../../run-lifecycle/domain/campaign-run';
 import type { RunRepository } from '../../run-lifecycle/data/run-repository';
+import { duplicateRun } from '../../run-lifecycle/domain/lifecycle';
 import { listRunsByCampaignId } from '../data/campaign-run-list-repository';
 import { buildRunListEntries, sortRunListEntries } from '../domain/run-list';
 import type { RunListEntry } from '../domain/run-list';
@@ -27,6 +28,7 @@ export interface RunSelectionScreen {
 
 const SKELETON_COUNT = 3;
 const LOAD_ERROR_MESSAGE = 'No se pudo cargar las partidas.';
+const DUPLICATE_ERROR_MESSAGE = 'No se pudo duplicar la partida. Inténtalo de nuevo.';
 const RETRY_LABEL = 'Reintentar';
 const EMPTY_MESSAGE = 'Aún no hay partidas';
 const NEW_RUN_LABEL = 'Nueva partida';
@@ -80,7 +82,7 @@ function createHeroEntry(player: PlayerData): HTMLLIElement {
   return entry;
 }
 
-function renderRunCard(run: CampaignRun): HTMLLIElement {
+function renderRunCard(run: CampaignRun, onDuplicate: (run: CampaignRun) => void): HTMLLIElement {
   const card = document.createElement('li');
   card.dataset.role = 'run-card';
   card.dataset.runId = run.runId;
@@ -96,11 +98,16 @@ function renderRunCard(run: CampaignRun): HTMLLIElement {
     heroList.append(createHeroEntry(player));
   }
 
+  const duplicateButton = createActionButton('duplicate', DUPLICATE_LABEL);
+  duplicateButton.addEventListener('click', () => {
+    onDuplicate(run);
+  });
+
   const actions = document.createElement('div');
   actions.dataset.role = 'run-actions';
   actions.append(
     createActionButton('enter', ENTER_LABEL),
-    createActionButton('duplicate', DUPLICATE_LABEL),
+    duplicateButton,
     createActionButton('delete', DELETE_LABEL),
   );
 
@@ -122,6 +129,7 @@ export function createRunSelectionScreen(deps: RunSelectionDeps): RunSelectionSc
   const state = {
     runs: [] as CampaignRun[],
     entries: [] as RunListEntry[],
+    failedAction: null as { run: CampaignRun } | null,
   };
 
   function createNewRunButton(): HTMLButtonElement {
@@ -134,6 +142,7 @@ export function createRunSelectionScreen(deps: RunSelectionDeps): RunSelectionSc
 
   function renderLoading(): void {
     element.dataset.state = 'loading';
+    element.removeAttribute('data-error-kind');
     element.replaceChildren();
 
     for (let index = 0; index < SKELETON_COUNT; index += 1) {
@@ -146,6 +155,7 @@ export function createRunSelectionScreen(deps: RunSelectionDeps): RunSelectionSc
 
   function renderError(): void {
     element.dataset.state = 'error';
+    element.dataset.errorKind = 'load';
     element.replaceChildren();
 
     const container = document.createElement('div');
@@ -166,8 +176,30 @@ export function createRunSelectionScreen(deps: RunSelectionDeps): RunSelectionSc
     element.append(container);
   }
 
+  function renderActionError(message: string, onRetry: () => void): void {
+    element.dataset.state = 'error';
+    element.dataset.errorKind = 'duplicate';
+    element.replaceChildren();
+
+    const container = document.createElement('div');
+    container.dataset.role = 'action-error';
+
+    const text = document.createElement('p');
+    text.textContent = message;
+
+    const retry = document.createElement('button');
+    retry.type = 'button';
+    retry.dataset.action = 'retry';
+    retry.textContent = RETRY_LABEL;
+    retry.addEventListener('click', onRetry);
+
+    container.append(text, retry);
+    element.append(container);
+  }
+
   function renderEmpty(): void {
     element.dataset.state = 'empty';
+    element.removeAttribute('data-error-kind');
     element.replaceChildren();
 
     const container = document.createElement('div');
@@ -182,6 +214,7 @@ export function createRunSelectionScreen(deps: RunSelectionDeps): RunSelectionSc
 
   function renderReady(): void {
     element.dataset.state = 'ready';
+    element.removeAttribute('data-error-kind');
     element.replaceChildren();
 
     const toolbar = document.createElement('div');
@@ -198,10 +231,37 @@ export function createRunSelectionScreen(deps: RunSelectionDeps): RunSelectionSc
     for (const entry of state.entries) {
       const run = runsById.get(entry.runId);
       if (run === undefined) continue;
-      list.append(renderRunCard(run));
+      list.append(renderRunCard(run, (source) => {
+        void runDuplicate(source);
+      }));
     }
 
     element.append(toolbar, list);
+  }
+
+  async function runDuplicate(run: CampaignRun): Promise<void> {
+    renderLoading();
+
+    try {
+      await duplicateRun(deps.repository, run, { today: deps.today, newRunId: deps.newRunId });
+    } catch {
+      state.failedAction = { run };
+      deps.notify(DUPLICATE_ERROR_MESSAGE);
+      renderActionError(DUPLICATE_ERROR_MESSAGE, () => {
+        void retryFailedAction();
+      });
+      return;
+    }
+
+    state.failedAction = null;
+    await load();
+  }
+
+  async function retryFailedAction(): Promise<void> {
+    const failed = state.failedAction;
+    if (failed === null) return;
+
+    await runDuplicate(failed.run);
   }
 
   async function load(): Promise<void> {

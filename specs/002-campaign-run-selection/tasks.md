@@ -51,9 +51,9 @@
 
 **Independent Test**: Duplicate action calls lifecycle duplicate path; success refreshes list; failure shows Spanish error and retry re-invokes action.
 
-- [ ] T014 [US3] Write failing test that duplicate action delegates to existing `duplicateRun` contract and refreshes list on success in `src/features/campaign-run-selection/ui/run-selection-screen.test.ts` (RF-4, Spec 004 FR-014-FR-016)
-- [ ] T015 [US3] Write failing test for duplication failure reporting and retry in `src/features/campaign-run-selection/ui/run-selection-screen.test.ts` (RF-10, Spec 004 FR-017)
-- [ ] T016 [US3] Implement duplicate action wiring and retryable error state in `src/features/campaign-run-selection/ui/run-selection-screen.ts` (RF-4, RF-10)
+- [x] T014 [US3] Write failing test that duplicate action delegates to existing `duplicateRun` contract and refreshes list on success in `src/features/campaign-run-selection/ui/run-selection-screen.test.ts` (RF-4, Spec 004 FR-014-FR-016)
+- [x] T015 [US3] Write failing test for duplication failure reporting and retry in `src/features/campaign-run-selection/ui/run-selection-screen.test.ts` (RF-10, Spec 004 FR-017)
+- [x] T016 [US3] Implement duplicate action wiring and retryable error state in `src/features/campaign-run-selection/ui/run-selection-screen.ts` (RF-4, RF-10)
 
 ## Phase 6: US4 - Delete run (Priority: P1)
 
