@@ -1,0 +1,139 @@
+/**
+ * Development-only preview harness. It mounts the real selection screens with
+ * seeded in-memory data so visual checks do not require console snippets.
+ * This file is not part of the production entry point.
+ */
+import { ACTIVE_CAMPAIGN_IDS } from '../features/campaign-selection/domain/campaign-catalog';
+import { loadCatalog } from '../features/campaign-selection/data/campaign-catalog-repository';
+import { createCampaignSelectionScreen } from '../features/campaign-selection/ui/campaign-selection-screen';
+import { makeSortableRuns, makeTwoPlayerRun } from '../features/campaign-run-selection/domain/test-fixtures';
+import { createRunSelectionScreen } from '../features/campaign-run-selection/ui/run-selection-screen';
+import { InMemoryRunRepository } from '../features/run-lifecycle/data/run-repository';
+import type { CampaignRun } from '../features/run-lifecycle/domain/campaign-run';
+
+type PreviewId = 'campaigns' | 'themed' | 'neutral' | 'empty' | 'error';
+
+interface PreviewOption {
+  id: PreviewId;
+  label: string;
+}
+
+const PREVIEW_OPTIONS: readonly PreviewOption[] = [
+  { id: 'campaigns', label: 'Campaign selection' },
+  { id: 'themed', label: 'Run selection — themed' },
+  { id: 'neutral', label: 'Run selection — neutral fallback' },
+  { id: 'empty', label: 'Run selection — empty' },
+  { id: 'error', label: 'Run selection — load error' },
+];
+
+class FailingRunRepository extends InMemoryRunRepository {
+  override getAll(): Promise<CampaignRun[]> {
+    return Promise.reject(new Error('Preview load failure.'));
+  }
+}
+
+function seedRuns(): CampaignRun[] {
+  return [
+    ...makeSortableRuns(),
+    makeTwoPlayerRun({ runId: 'preview-completed', startDate: '2026-11-18', status: 'COMPLETED' }),
+    makeTwoPlayerRun({ runId: 'preview-abandoned', startDate: '2026-11-17', status: 'ABANDONED' }),
+    makeTwoPlayerRun({ runId: 'preview-lost', startDate: '2026-11-16', status: 'LOST' }),
+  ];
+}
+
+async function campaignMetadata(campaignId: string): Promise<{ campaignName: string; coverUrl: string }> {
+  const catalog = await loadCatalog();
+  const entry = catalog.find((candidate) => candidate.campaignId === campaignId);
+  return {
+    campaignName: entry?.campaignSpanishName ?? campaignId,
+    coverUrl: entry?.coverUrl ?? `/campaigns/${campaignId}/cover.webp`,
+  };
+}
+
+async function mount(option: PreviewId, campaignId: string, host: HTMLElement): Promise<void> {
+  host.replaceChildren();
+
+  if (option === 'campaigns') {
+    const screen = createCampaignSelectionScreen({
+      loadCatalog,
+      onSelectCampaign: (id) => console.info('[preview] select campaign', id),
+    });
+    host.replaceChildren(screen.element);
+    await screen.load();
+    return;
+  }
+
+  const metadata = await campaignMetadata(campaignId);
+  const repository =
+    option === 'error'
+      ? new FailingRunRepository()
+      : new InMemoryRunRepository(option === 'empty' ? [] : seedRuns());
+
+  const screen = createRunSelectionScreen({
+    campaignId,
+    repository,
+    today: new Date().toISOString().slice(0, 10),
+    newRunId: 'preview-new-run',
+    onCreateRun: (id) => console.info('[preview] create run', id),
+    onEnterRun: (run) => console.info('[preview] enter run', run.runId),
+    confirm: (message) => window.confirm(message),
+    notify: (message) => console.info('[preview]', message),
+    ...metadata,
+  });
+  host.replaceChildren(screen.element);
+  await screen.load();
+}
+
+const root = document.getElementById('root');
+if (root === null) {
+  throw new Error('Preview root element is missing.');
+}
+
+const toolbar = document.createElement('nav');
+toolbar.setAttribute('aria-label', 'Preview scenarios');
+toolbar.style.cssText =
+  'display:flex;flex-wrap:wrap;align-items:center;gap:8px;padding:12px;background:#1F2937;color:#F9FAFB;font-family:system-ui,sans-serif;font-size:14px';
+
+const campaignSelect = document.createElement('select');
+campaignSelect.setAttribute('aria-label', 'Preview campaign');
+for (const id of ACTIVE_CAMPAIGN_IDS) {
+  const choice = document.createElement('option');
+  choice.value = id;
+  choice.textContent = id;
+  campaignSelect.append(choice);
+}
+toolbar.append(campaignSelect);
+
+const host = document.createElement('main');
+root.replaceChildren(toolbar, host);
+
+const buttons = new Map<PreviewId, HTMLButtonElement>();
+let activeOption: PreviewId = 'campaigns';
+
+function show(option: PreviewId): void {
+  activeOption = option;
+  for (const [id, button] of buttons) {
+    button.setAttribute('aria-pressed', String(id === option));
+  }
+  const campaignId = option === 'neutral' ? '101' : campaignSelect.value;
+  void mount(option, campaignId, host);
+}
+
+for (const option of PREVIEW_OPTIONS) {
+  const button = document.createElement('button');
+  button.type = 'button';
+  button.textContent = option.label;
+  button.style.cssText =
+    'padding:8px 12px;border:1px solid #6B7280;border-radius:6px;background:#374151;color:#F9FAFB;cursor:pointer';
+  button.addEventListener('click', () => show(option.id));
+  buttons.set(option.id, button);
+  toolbar.append(button);
+}
+
+campaignSelect.addEventListener('change', () => {
+  if (activeOption !== 'campaigns' && activeOption !== 'neutral') {
+    show(activeOption);
+  }
+});
+
+show('campaigns');
