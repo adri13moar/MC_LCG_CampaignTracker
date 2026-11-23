@@ -10,7 +10,7 @@
 
 **Purpose**: Create the feature skeleton without changing behavior.
 
-- [ ] T001 Create `src/features/campaign-run-detail/data/`, `src/features/campaign-run-detail/domain/`, and `src/features/campaign-run-detail/ui/` directories.
+- [x] T001 Create `src/features/campaign-run-detail/data/`, `src/features/campaign-run-detail/domain/`, and `src/features/campaign-run-detail/ui/` directories.
 
 ---
 
@@ -20,13 +20,13 @@
 
 **⚠️ CRITICAL**: No user story work can begin until this phase is complete.
 
-- [ ] T002 [P] RED: add tests for optional `notes` acceptance, 2000-character limit, and rejection of non-string values in `src/features/run-lifecycle/data/backup-codec.test.ts`; run them and confirm failure.
-- [ ] T003 [P] RED: add tests for hero lookup by `heroeId`, missing ID behavior, and printed HP read-through in `src/features/campaign-run-detail/data/hero-catalog.test.ts`; run them and confirm failure.
-- [ ] T004 RED: add tests for ordered campaign-001 scenarios, `CURRENT → SUCCESSFUL` advancement, last-scenario completion, `scenario5` Expert defeat, invalid direct success, and unknown-key rejection in `src/features/campaign-run-detail/domain/scenario-progress.test.ts`; run them and confirm failure.
-- [ ] T005 GREEN: add `notes?: string` to `CampaignRun` in `src/features/run-lifecycle/domain/campaign-run.ts` and accept/validate it in `src/features/run-lifecycle/data/backup-codec.ts` (FR-026, FR-028).
-- [ ] T006 GREEN: implement the static hero catalog and `getHeroByHeroeId` in `src/features/campaign-run-detail/data/hero-catalog.ts` from `.sources/data/superheroes/superheroesData.json`.
-- [ ] T007 GREEN: implement ordered scenario definitions in `src/features/campaign-run-detail/domain/campaign-001-scenarios.ts` and pure result/validation rules in `src/features/campaign-run-detail/domain/scenario-progress.ts` (FR-009–FR-015).
-- [ ] T008 Run foundational unit tests and confirm all pass; commit the foundation as a local commit.
+- [x] T002 [P] RED: add tests for optional `notes` acceptance, 2000-character limit, and rejection of non-string values in `src/features/run-lifecycle/data/backup-codec.test.ts`; run them and confirm failure.
+- [x] T003 [P] RED: add tests for hero lookup by `heroeId`, missing ID behavior, and printed HP read-through in `src/features/campaign-run-detail/data/hero-catalog.test.ts`; run them and confirm failure.
+- [x] T004 RED: add tests for ordered campaign-001 scenarios, `CURRENT → SUCCESSFUL` advancement, last-scenario completion, `scenario5` Expert defeat, invalid direct success, and unknown-key rejection in `src/features/campaign-run-detail/domain/scenario-progress.test.ts`; run them and confirm failure.
+- [x] T005 GREEN: add `notes?: string` to `CampaignRun` in `src/features/run-lifecycle/domain/campaign-run.ts` and accept/validate it in `src/features/run-lifecycle/data/backup-codec.ts` (FR-026, FR-028).
+- [x] T006 GREEN: implement the static hero catalog and `getHeroByHeroeId` in `src/features/campaign-run-detail/data/hero-catalog.ts` from `.sources/data/superheroes/superheroesData.json`.
+- [x] T007 GREEN: implement ordered scenario definitions in `src/features/campaign-run-detail/domain/campaign-001-scenarios.ts` and pure result/validation rules in `src/features/campaign-run-detail/domain/scenario-progress.ts` (FR-009–FR-015).
+- [x] T008 Run foundational unit tests and confirm all pass; commit the foundation as a local commit.
 
 **Checkpoint**: Domain rules and data contracts are green; user story implementation can begin.
 
@@ -40,15 +40,15 @@
 
 ### Tests for User Story 1
 
-- [ ] T009 [P] [US1] RED: add jsdom tests for loading skeleton, loaded header/summary, five scenario rows, not-found state, load-error retry, and `Volver` callback in `src/features/campaign-run-detail/ui/run-detail-screen.test.ts`; run them and confirm failure.
-- [ ] T010 [P] [US1] RED: add jsdom tests for campaign selection → run selection → detail → back transitions with injected dependencies in `src/App.test.ts`; run them and confirm failure.
+- [x] T009 [P] [US1] RED: add jsdom tests for loading skeleton, loaded header/summary, five scenario rows, not-found state, load-error retry, and `Volver` callback in `src/features/campaign-run-detail/ui/run-detail-screen.test.ts`; run them and confirm failure.
+- [x] T010 [P] [US1] RED: add jsdom tests for campaign selection → run selection → detail → back transitions with injected dependencies in `src/App.test.ts`; run them and confirm failure.
 
 ### Implementation for User Story 1
 
-- [ ] T011 [US1] GREEN: implement `createRunDetailScreen` in `src/features/campaign-run-detail/ui/run-detail-screen.ts` with the semantic hooks required by T009 (FR-001–FR-010).
-- [ ] T012 [US1] GREEN: replace the stub in `src/App.ts` with the injectable in-memory state machine; wire `onSelectCampaign` and `onEnterRun` (FR-001–FR-003).
-- [ ] T013 [US1] GREEN: add `src/features/campaign-run-detail/ui/run-detail.css` and import it from `src/main.ts` (FR-007, FR-033).
-- [ ] T014 [US1] GREEN: add `Run detail — normal` and `Run detail — Expert` scenarios to `src/dev/preview.ts` using seeded in-memory runs.
+- [x] T011 [US1] GREEN: implement `createRunDetailScreen` in `src/features/campaign-run-detail/ui/run-detail-screen.ts` with the semantic hooks required by T009 (FR-001–FR-010).
+- [x] T012 [US1] GREEN: replace the stub in `src/App.ts` with the injectable in-memory state machine; wire `onSelectCampaign` and `onEnterRun` (FR-001–FR-003).
+- [x] T013 [US1] GREEN: add `src/features/campaign-run-detail/ui/run-detail.css` and import it from `src/main.ts` (FR-007, FR-033).
+- [x] T014 [US1] GREEN: add `Run detail — normal` and `Run detail — Expert` scenarios to `src/dev/preview.ts` using seeded in-memory runs.
 - [ ] T015 [US1] Manual: record 360/640/1024 px, keyboard focus, touch targets, and reduced-motion results in `src/features/campaign-run-detail/ui/run-detail.manual-check.md`.
 
 **Checkpoint**: US1 is independently demonstrable and does not mutate stored runs.
@@ -63,11 +63,11 @@
 
 ### Tests for User Story 2
 
-- [ ] T016 [P] [US2] RED: extend `src/features/campaign-run-detail/domain/scenario-progress.test.ts` with HP-independent result tests, and add UI tests for action visibility, persistence failure, and retry in `src/features/campaign-run-detail/ui/run-detail-screen.test.ts`; confirm failure.
+- [x] T016 [P] [US2] RED: extend `src/features/campaign-run-detail/domain/scenario-progress.test.ts` with HP-independent result tests, and add UI tests for action visibility, persistence failure, and retry in `src/features/campaign-run-detail/ui/run-detail-screen.test.ts`; confirm failure.
 
 ### Implementation for User Story 2
 
-- [ ] T017 [US2] GREEN: wire result actions through `scenario-progress.ts` and the existing `RunRepository`, including error state, no-success reporting, and retry (FR-011–FR-016).
+- [x] T017 [US2] GREEN: wire result actions through `scenario-progress.ts` and the existing `RunRepository`, including error state, no-success reporting, and retry (FR-011–FR-016).
 
 **Checkpoint**: US2 progresses and completes a run with immediate persistence.
 
@@ -81,11 +81,11 @@
 
 ### Tests for User Story 3
 
-- [ ] T018 [P] [US3] RED: add tests for numeric field visibility by difficulty, negative and over-max caps, integer/null rejection, ending-HP capture, and carry-over for 1–4 players in `src/features/campaign-run-detail/domain/scenario-progress.test.ts` and `src/features/campaign-run-detail/ui/run-detail-screen.test.ts`; confirm failure.
+- [x] T018 [P] [US3] RED: add tests for numeric field visibility by difficulty, negative and over-max caps, integer/null rejection, ending-HP capture, and carry-over for 1–4 players in `src/features/campaign-run-detail/domain/scenario-progress.test.ts` and `src/features/campaign-run-detail/ui/run-detail-screen.test.ts`; confirm failure.
 
 ### Implementation for User Story 3
 
-- [ ] T019 [US3] GREEN: implement HP initialization, validation, capping, capture, and display in the domain module and detail UI (FR-017–FR-023).
+- [x] T019 [US3] GREEN: implement HP initialization, validation, capping, capture, and display in the domain module and detail UI (FR-017–FR-023).
 
 **Checkpoint**: US3 preserves Expert HP rules across every scenario transition.
 
@@ -99,11 +99,11 @@
 
 ### Tests for User Story 4
 
-- [ ] T020 [P] [US4] RED: add tests for aspect persistence in both difficulties, fixed hero/player count, notes length boundaries, and backup round-trip in `src/features/campaign-run-detail/ui/run-detail-screen.test.ts` and `src/features/run-lifecycle/data/backup-codec.test.ts`; confirm failure.
+- [x] T020 [P] [US4] RED: add tests for aspect persistence in both difficulties, fixed hero/player count, notes length boundaries, and backup round-trip in `src/features/campaign-run-detail/ui/run-detail-screen.test.ts` and `src/features/run-lifecycle/data/backup-codec.test.ts`; confirm failure.
 
 ### Implementation for User Story 4
 
-- [ ] T021 [US4] GREEN: add aspect and notes controls with immediate persistence and validation (FR-024–FR-028).
+- [x] T021 [US4] GREEN: add aspect and notes controls with immediate persistence and validation (FR-024–FR-028).
 
 **Checkpoint**: US4 stores player-editable data without new persistence paths.
 
@@ -117,11 +117,11 @@
 
 ### Tests for User Story 5
 
-- [ ] T022 [P] [US5] RED: add tests for read-only modes, `Abandonar` confirmation/cancel, `Reabrir`, and reload after a cross-tab notification in `src/features/campaign-run-detail/ui/run-detail-screen.test.ts`; confirm failure.
+- [x] T022 [P] [US5] RED: add tests for read-only modes, `Abandonar` confirmation/cancel, `Reabrir`, and reload after a cross-tab notification in `src/features/campaign-run-detail/ui/run-detail-screen.test.ts`; confirm failure.
 
 ### Implementation for User Story 5
 
-- [ ] T023 [US5] GREEN: implement read-only rendering and lifecycle action wiring by calling existing Spec 004 operations; add an integration test in `src/features/campaign-run-detail/ui/run-detail.integration.test.ts` for save/reload/tab sync (FR-029–FR-032).
+- [x] T023 [US5] GREEN: implement read-only rendering and lifecycle action wiring by calling existing Spec 004 operations; add an integration test in `src/features/campaign-run-detail/ui/run-detail.integration.test.ts` for save/reload/tab sync (FR-029–FR-032).
 
 **Checkpoint**: All five user stories are independently functional.
 
@@ -131,10 +131,10 @@
 
 **Purpose**: Validation, documentation, and review.
 
-- [ ] T024 [P] Run `npm run build`, `npm run lint`, `npm run test:ci`, and `npm run lint:lang`; fix all findings.
+- [x] T024 [P] Run `npm run build`, `npm run lint`, `npm run test:ci`, and `npm run lint:lang`; fix all findings.
 - [ ] T025 [P] Update `src/features/campaign-run-detail/ui/run-detail.manual-check.md` with final manual results and known limitations.
-- [ ] T026 Request a read-only architecture/security/over-engineering review of the feature diff and apply approved fixes.
-- [ ] T027 Commit the completed feature locally; keep all commits unpushed.
+- [x] T026 Request a read-only architecture/security/over-engineering review of the feature diff and apply approved fixes.
+- [x] T027 Commit the completed feature locally; keep all commits unpushed.
 
 ---
 
@@ -202,3 +202,7 @@ Task: "RED app-shell tests in src/App.test.ts"
 - `[P]` marks different files with no unresolved dependency.
 - Constrained fields are defined in `specs/campaigns/data_spec.md`, `specs/campaigns/001-the-rise-of-red-skull/data_spec.md`, and `specs/005-campaign-run-detail/spec.md`; tasks reference requirement IDs instead of duplicating rules.
 - No snapshot tests: visual components are verified manually in the development preview.
+
+## Verification status
+
+- T015 and T025 remain open because the browser-based responsive, keyboard, touch and terminal-state checks need human verification. `src/features/campaign-run-detail/ui/run-detail.manual-check.md` records the automated results and the pending checklist.
