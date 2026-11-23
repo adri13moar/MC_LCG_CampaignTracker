@@ -1,0 +1,48 @@
+/* The Age of Apocalypse — Egyptian/Apocalypse identity.
+   Light text (#E0E8F0) over the dark blue surfaces meets WCAG AA for body copy.
+   Both scopes are supported: the document root or the themed screen element. */
+
+:root[data-campaign="007"],
+[data-campaign="007"] {
+  --color-primary: #1A3A5F;
+  --color-primary-hover: #2E5ABF;
+  --color-danger: #8B0000;
+  --color-danger-hover: #B22222;
+  --color-warning: #DAA520;
+  --color-success: #2D5A27;
+  --color-info: #1A3A5F;
+  --text-on-primary: #FFFFFF;
+
+  --surface-base: #0A0F18;
+  --surface-card: #141E2E;
+  --surface-elevated: #1E2E40;
+  --surface-border: #2A3A50;
+  --surface-input: var(--surface-elevated);
+  --surface-header: var(--surface-card);
+  --surface-hover: var(--surface-elevated);
+
+  --text-primary: #E0E8F0;
+  --text-secondary: #8899AA;
+  --text-muted: #556677;
+  --icon-color: #8899AA;
+
+  --font-display: 'Cinzel Decorative', Georgia, serif;
+
+  --focus-ring-color: #DAA520;
+  --skeleton-base: var(--surface-card);
+  --skeleton-highlight: var(--surface-elevated);
+
+  /* Solid background: no gradient and no bottom border for this identity. */
+  --campaign-header-gradient: #0A0F18;
+  --campaign-header-border: none;
+  --campaign-display-font: 'Cinzel Decorative', Georgia, serif;
+  --campaign-watermark: 'ANKH';
+  --campaign-placeholder-color: #DAA520;
+
+  --campaign-primary: #1A3A5F;
+  --egyptian-gold: #DAA520;
+}
+
+[data-campaign-id="007"] {
+  --campaign-placeholder-color: #DAA520;
+}

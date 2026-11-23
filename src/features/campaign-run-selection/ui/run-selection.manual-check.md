@@ -28,3 +28,15 @@ covers visual and interaction details that need a human judge.
 - [ ] Duplicating creates a new run with today's date and preserves all other data; the list refreshes and the duplicate is visible.
 - [ ] Deleting after the backup-only recovery warning removes the run; deleting the last run shows the empty state without navigation.
 - [ ] Only `Entrar` navigates; the card body, `Duplicar` and `Eliminar` never navigate.
+
+## Feature 003 visual checks
+
+- [ ] An active campaign (for example `001`) shows its themed header: campaign gradient, display font, accent border and low-opacity watermark.
+- [ ] An unknown or out-of-scope campaign (`101`, `999`) shows the neutral base header with no watermark.
+- [ ] The supplied optional `campaignName` and `coverUrl` render in the themed header; omitting them hides the header without affecting the run list.
+- [ ] Each run card shows the status pill `En curso`, `Completada`, `Abandonada` or `Derrotada` with the correct theme color; `Abandonada` uses the muted gray token.
+- [ ] Aspect chips use the official global colors and the Spanish labels; a run without heroes shows the muted `Sin héroes asignados` placeholder.
+- [ ] `Entrar` is visually primary, while `Duplicar` and `Eliminar` are quieter and never look like navigation.
+- [ ] The themed `.modal-overlay` / `.modal-content` shell keeps the confirmation readable and scrollable on a 360 px viewport. Note: 002 still injects the synchronous native confirmation; app-level wiring of a themed dialog is future work.
+- [ ] Keyboard focus is visible on controls, all touch targets are at least 44 × 44 px, and shimmer/hover/transition motion stops under `prefers-reduced-motion: reduce`.
+- [ ] Load and action errors differ visually: load failures use the danger accent, duplicate/delete failures use the warning accent.

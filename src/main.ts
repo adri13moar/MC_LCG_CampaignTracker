@@ -1,4 +1,17 @@
 import './index.css'
+import './features/shared-theme/styles/tokens.css'
+import './features/shared-theme/styles/campaigns/001-the-rise-of-red-skull.css'
+import './features/shared-theme/styles/campaigns/002-galaxys-most-wanted.css'
+import './features/shared-theme/styles/campaigns/003-the-mad-titans-shadow.css'
+import './features/shared-theme/styles/campaigns/004-sinister-motives.css'
+import './features/shared-theme/styles/campaigns/005-mutant-genesis.css'
+import './features/shared-theme/styles/campaigns/006-next-evolution.css'
+import './features/shared-theme/styles/campaigns/007-the-age-of-apocalypse.css'
+import './features/shared-theme/styles/campaigns/008-agents-of-shield.css'
+import './features/shared-theme/styles/campaigns/010-fear-no-evil.css'
+import './features/campaign-selection/ui/campaign-selection.css'
+import './features/campaign-run-selection/ui/campaign-run-selection.css'
+
 import { App } from './App.ts'
 
 const root = document.getElementById('root')

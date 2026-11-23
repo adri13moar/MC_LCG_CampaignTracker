@@ -1,0 +1,47 @@
+/* The Rise of Red Skull — Hydra identity.
+   Light text (#E8E8E8) is kept on the dark surfaces for WCAG AA body contrast.
+   Both scopes are supported: the document root or the themed screen element. */
+
+:root[data-campaign="001"],
+[data-campaign="001"] {
+  --color-primary: #8B1A1A;
+  --color-primary-hover: #B22222;
+  --color-danger: #8B1A1A;
+  --color-danger-hover: #5C1010;
+  --color-warning: #C5A55A;
+  --color-success: #2D5A27;
+  --color-info: #4A6A8A;
+  --text-on-primary: #FFFFFF;
+
+  --surface-base: #121212;
+  --surface-card: #1E1E1E;
+  --surface-elevated: #2A2A2A;
+  --surface-border: #333333;
+  --surface-input: var(--surface-elevated);
+  --surface-header: var(--surface-card);
+  --surface-hover: var(--surface-elevated);
+
+  --text-primary: #E8E8E8;
+  --text-secondary: #A0A0A0;
+  --text-muted: #666666;
+  --icon-color: #A0A0A0;
+
+  --font-display: 'Oswald', Impact, sans-serif;
+
+  --focus-ring-color: #C5A55A;
+  --skeleton-base: var(--surface-card);
+  --skeleton-highlight: var(--surface-elevated);
+
+  --campaign-header-gradient: linear-gradient(to right, #0D0D0D, #5C1010);
+  --campaign-header-border: 2px solid #C5A55A;
+  --campaign-display-font: 'Oswald', Impact, sans-serif;
+  --campaign-watermark: 'HYDRA';
+  --campaign-placeholder-color: #8B1A1A;
+
+  --hydra-red: #8B1A1A;
+  --hydra-gold: #C5A55A;
+}
+
+[data-campaign-id="001"] {
+  --campaign-placeholder-color: #8B1A1A;
+}

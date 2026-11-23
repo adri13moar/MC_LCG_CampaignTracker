@@ -83,6 +83,17 @@ and `coverUrl` dependencies and renders the `[data-role="campaign-header"]` sema
 Feature 003 styles that hook; later app wiring supplies the values from the feature 001 catalog.
 No campaign name or cover data is duplicated in shared-theme.
 
+**Implementation note 2026-11-23 (font assets):** the exact campaign display-font stacks are
+declared in the per-campaign CSS files with the fallbacks from the visual specs. The font files
+themselves are not bundled or referenced in the repository, so the real typographic identity
+depends on a future asset change. CSS tokens, layout, colors and fallbacks are complete and do
+not require external fetches.
+
+**Implementation note 2026-11-23 (theme scope):** `applyCampaignTheme` writes `data-campaign`
+on the screen element. Each campaign file therefore styles both `:root[data-campaign="NNN"]`
+and `[data-campaign="NNN"]`, preserving the documented override model while keeping overrides
+scoped to the themed screen.
+
 ### Components and states
 
 - Use shared components/classes from `specs/campaigns/visual_spec.md`: cards, buttons, form controls, badges/chips as applicable.

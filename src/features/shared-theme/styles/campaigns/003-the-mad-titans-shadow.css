@@ -1,0 +1,47 @@
+/* The Mad Titan's Shadow — Infinity Gauntlet identity.
+   Light violet-tinted text (#E8E0F0) over the void surfaces meets WCAG AA.
+   Both scopes are supported: the document root or the themed screen element. */
+
+:root[data-campaign="003"],
+[data-campaign="003"] {
+  --color-primary: #6B2D8B;
+  --color-primary-hover: #8B3DAB;
+  --color-danger: #DC143C;
+  --color-danger-hover: #B91C1C;
+  --color-warning: #FFD700;
+  --color-success: #2D5A27;
+  --color-info: #00BFFF;
+  --text-on-primary: #FFFFFF;
+
+  --surface-base: #0A0A0F;
+  --surface-card: #151520;
+  --surface-elevated: #202030;
+  --surface-border: #303040;
+  --surface-input: var(--surface-elevated);
+  --surface-header: var(--surface-card);
+  --surface-hover: var(--surface-elevated);
+
+  --text-primary: #E8E0F0;
+  --text-secondary: #9080A0;
+  --text-muted: #605070;
+  --icon-color: #9080A0;
+
+  --font-display: 'Cinzel', Georgia, serif;
+
+  --focus-ring-color: #FFD700;
+  --skeleton-base: var(--surface-card);
+  --skeleton-highlight: var(--surface-elevated);
+
+  --campaign-header-gradient: linear-gradient(#0D0D0D, #4A1A6B);
+  --campaign-header-border: 2px solid #FFD700;
+  --campaign-display-font: 'Cinzel', Georgia, serif;
+  --campaign-watermark: '∞';
+  --campaign-placeholder-color: #6B2D8B;
+
+  --titan-purple: #6B2D8B;
+  --infinity-gold: #FFD700;
+}
+
+[data-campaign-id="003"] {
+  --campaign-placeholder-color: #6B2D8B;
+}

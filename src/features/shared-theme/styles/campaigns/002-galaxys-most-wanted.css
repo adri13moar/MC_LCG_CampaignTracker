@@ -1,0 +1,47 @@
+/* Galaxy's Most Wanted — cosmic identity.
+   Light text (#E0E8F0) over the deep-space surfaces meets WCAG AA for body copy.
+   Both scopes are supported: the document root or the themed screen element. */
+
+:root[data-campaign="002"],
+[data-campaign="002"] {
+  --color-primary: #4A1A6B;
+  --color-primary-hover: #6A2A8B;
+  --color-danger: #FF1744;
+  --color-danger-hover: color-mix(in srgb, #FF1744 70%, #000000);
+  --color-warning: #FFD700;
+  --color-success: #00C853;
+  --color-info: #00CED1;
+  --text-on-primary: #FFFFFF;
+
+  --surface-base: #060D18;
+  --surface-card: #0F1A2E;
+  --surface-elevated: #1A2A4A;
+  --surface-border: #2A3A5A;
+  --surface-input: var(--surface-elevated);
+  --surface-header: var(--surface-card);
+  --surface-hover: var(--surface-elevated);
+
+  --text-primary: #E0E8F0;
+  --text-secondary: #8899AA;
+  --text-muted: #556677;
+  --icon-color: #8899AA;
+
+  --font-display: 'Orbitron', 'Arial Black', sans-serif;
+
+  --focus-ring-color: #FFD700;
+  --skeleton-base: var(--surface-card);
+  --skeleton-highlight: var(--surface-elevated);
+
+  --campaign-header-gradient: linear-gradient(135deg, #0A1628, #4A1A6B), radial-gradient(1px 1px at 20px 30px, #FFD700, transparent);
+  --campaign-header-border: 2px solid #FFD700;
+  --campaign-display-font: 'Orbitron', 'Arial Black', sans-serif;
+  --campaign-watermark: '✦';
+  --campaign-placeholder-color: #4A1A6B;
+
+  --nebula-purple: #4A1A6B;
+  --star-gold: #FFD700;
+}
+
+[data-campaign-id="002"] {
+  --campaign-placeholder-color: #4A1A6B;
+}

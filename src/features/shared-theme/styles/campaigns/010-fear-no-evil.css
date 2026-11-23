@@ -1,0 +1,51 @@
+/* Fear No Evil — Daily Bugle newspaper identity.
+   Bone-white text (#EDE6DA) on #1B1B1B is about 14:1, well above WCAG AA.
+   Both scopes are supported: the document root or the themed screen element. */
+
+:root[data-campaign="010"],
+[data-campaign="010"] {
+  --color-primary: #A4161A;
+  --color-primary-hover: #E07A1F;
+  --color-danger: #A4161A;
+  --color-danger-hover: #E07A1F;
+  --color-warning: #E07A1F;
+  --color-success: #2D7A27;
+  --color-info: #8A5A2B;
+  --text-on-primary: #FFFFFF;
+
+  --surface-base: #0E0E0E;
+  --surface-card: #1B1B1B;
+  --surface-elevated: #262626;
+  --surface-border: #3A3331;
+  --surface-input: var(--surface-elevated);
+  --surface-header: var(--surface-card);
+  --surface-hover: var(--surface-elevated);
+
+  --text-primary: #EDE6DA;
+  --text-secondary: #9C968C;
+  --text-muted: #9C968C;
+  --icon-color: #9C968C;
+
+  --font-display: 'Bangers', Impact, system-ui, sans-serif;
+
+  /* Orange is the legible accent of the newspaper identity. */
+  --focus-ring-color: #E07A1F;
+  --skeleton-base: var(--surface-card);
+  --skeleton-highlight: var(--surface-elevated);
+
+  /* Solid background: no gradient and no bottom border for this identity. */
+  --campaign-header-gradient: #0E0E0E;
+  --campaign-header-border: none;
+  --campaign-display-font: 'Bangers', Impact, system-ui, sans-serif;
+  --campaign-watermark: 'EXTRA!';
+  --campaign-placeholder-color: #E07A1F;
+
+  --campaign-primary: #A4161A;
+  --campaign-secondary: #E07A1F;
+  --campaign-surface: #1B1B1B;
+  --rule: #3A3331;
+}
+
+[data-campaign-id="010"] {
+  --campaign-placeholder-color: #E07A1F;
+}
