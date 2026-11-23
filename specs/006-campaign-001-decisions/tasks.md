@@ -35,14 +35,14 @@ acceptance scenarios and FRs in `spec.md`.
 
 ## Block 4 — Scenario data and reversion (FR-035–FR-055)
 
-- [ ] T022 `[R]` Test defaults and gating for all seven scenario fields.
-- [ ] T023 `[R]` Test weapon cap, counter normalization and active-player filtering.
-- [ ] T024 `[G]` Implement `domain/scenario-data.ts`.
-- [ ] T025 `[R]` Test each SUCCESSFUL→CURRENT and SUCCESSFUL→PENDING case per scenario.
-- [ ] T026 `[R]` Test later SUCCESSFUL scenarios cascade to PENDING with defaults.
-- [ ] T027 `[R]` Test obligations survive reversion and the ordering invariant holds.
-- [ ] T028 `[R]` Test terminal reversion preserves campaign-001 per-player data.
-- [ ] T029 `[G]` Implement `domain/reversion.ts`.
+- [x] T022 `[R]` Test defaults and gating for all seven scenario fields.
+- [x] T023 `[R]` Test weapon cap, counter normalization and active-player filtering.
+- [x] T024 `[G]` Implement `domain/scenario-data.ts`.
+- [x] T025 `[R]` Test each SUCCESSFUL→CURRENT and SUCCESSFUL→PENDING case per scenario.
+- [x] T026 `[R]` Test later SUCCESSFUL scenarios cascade to PENDING with defaults.
+- [x] T027 `[R]` Test obligations survive reversion and the ordering invariant holds.
+- [x] T028 `[R]` Test terminal reversion preserves campaign-001 per-player data.
+- [x] T029 `[G]` Implement `domain/reversion.ts`.
 
 ## Block 5 — UI and preview (FR-056–FR-060)
 
@@ -62,5 +62,5 @@ acceptance scenarios and FRs in `spec.md`.
 
 ## Verification status
 
-Blocks 1–3 are complete. The functional spec is committed at `2a4524d`; plan and data contract
-are committed with this file. Block 4 (scenario data and reversion) is active.
+Blocks 1–4 are complete. The functional spec is committed at `2a4524d`; plan and data contract
+are committed with this file. Block 5 (UI and preview) is active.
