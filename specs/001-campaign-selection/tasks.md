@@ -41,8 +41,8 @@
 
 **Independent Test**: Selecting a campaign card invokes navigation callback with selected `campaignId`.
 
-- [ ] T013 [US2] Write failing UI test for campaign selection invoking navigation boundary in `src/features/campaign-selection/ui/campaign-selection-screen.test.ts` (RF-4)
-- [ ] T014 [US2] Implement selection action boundary/callback in `src/features/campaign-selection/ui/campaign-selection-screen.ts` (RF-4, D-04 no router)
+- [x] T013 [US2] Write failing UI test for campaign selection invoking navigation boundary in `src/features/campaign-selection/ui/campaign-selection-screen.test.ts` (RF-4)
+- [x] T014 [US2] Implement selection action boundary/callback in `src/features/campaign-selection/ui/campaign-selection-screen.ts` (RF-4, D-04 no router)
 
 ## Phase 5: US3 - Identify campaign (Priority: P1)
 
@@ -50,8 +50,8 @@
 
 **Independent Test**: Card shows name and cover; description shown only when present.
 
-- [ ] T015 [US3] Write failing UI test for optional description rendering and missing-cover placeholder behavior (placeholder preserves grid alignment, exposes campaign name, does not block selection) in `src/features/campaign-selection/ui/campaign-selection-screen.test.ts` (RF-3, edge cases)
-- [ ] T016 [US3] Implement optional description/placeholder presentation in `src/features/campaign-selection/ui/campaign-selection-screen.ts` (RF-3)
+- [x] T015 [US3] Write failing UI test for optional description rendering and missing-cover placeholder behavior (placeholder preserves grid alignment, exposes campaign name, does not block selection) in `src/features/campaign-selection/ui/campaign-selection-screen.test.ts` (RF-3, edge cases)
+- [x] T016 [US3] Implement optional description/placeholder presentation in `src/features/campaign-selection/ui/campaign-selection-screen.ts` (RF-3)
 
 ## Phase 6: Polish & Cross-Cutting Concerns
 

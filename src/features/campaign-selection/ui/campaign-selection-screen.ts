@@ -75,6 +75,9 @@ export function createCampaignSelectionScreen(
     card.dataset.role = 'campaign-card';
     card.dataset.action = 'select-campaign';
     card.dataset.campaignId = entry.campaignId;
+    card.addEventListener('click', () => {
+      deps.onSelectCampaign(entry.campaignId);
+    });
 
     const cover = document.createElement('img');
     cover.dataset.role = 'campaign-cover';
