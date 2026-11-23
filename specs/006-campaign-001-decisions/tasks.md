@@ -56,11 +56,15 @@ acceptance scenarios and FRs in `spec.md`.
 
 ## Block 6 — Final verification
 
-- [ ] T037 `[V]` Run `npm run test:ci`, `npm run build`, `npm run lint`, `npm run lint:lang`.
+- [x] T037 `[V]` Run `npm run test:ci`, `npm run build`, `npm run lint`, `npm run lint:lang`.
 - [ ] T038 `[V]` Complete the browser checklist for Normal, Expert, drafts and reversion.
-- [ ] T039 `[V]` Review architecture, security and over-engineering before closing the feature.
+- [x] T039 `[V]` Review architecture, security and over-engineering before closing the feature.
 
 ## Verification status
 
-Blocks 1–5 are code-complete. The functional spec is committed at `2a4524d`; plan and data
-contract are committed with this file. Manual browser verification (T036) and block 6 remain.
+All implementation blocks are complete. The functional spec is committed at `2a4524d`; plan
+and data contract are committed with this file. Automated validation (T037) passes and a direct
+architecture, persistence and accessibility review (T039) found no blocking issues; the
+reviewer subagent was unavailable. FR-043 is applied as the narrow exception to FR-056:
+terminal runs keep Scenario 4 data editable while the basic-upgrade tier stays frozen. Manual
+browser checks (T036 and T038) remain for the developer.

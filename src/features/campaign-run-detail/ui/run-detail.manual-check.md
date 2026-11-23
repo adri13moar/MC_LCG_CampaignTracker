@@ -1,18 +1,20 @@
 # Manual verification checklist — Campaign run detail
 
-Scope: feature 005 vertical slice for `001-the-rise-of-red-skull`. Automated tests cover
-state transitions, progression, HP rules, persistence and tab synchronization; this
-checklist covers visual and interaction details that need a human judge.
+Scope: features 005 and 006 for `001-the-rise-of-red-skull`. Automated tests cover state
+transitions, progression, HP rules, campaign-001 decisions, persistence and tab
+synchronization; this checklist covers visual and interaction details that need a human judge.
 
 Open `http://localhost:5173/preview.html` and use the `Run detail — normal` and
 `Run detail — Expert` scenarios. The `Run selection — themed` scenario also opens the
-detail view through `Entrar`, and `Volver` returns to the same run list.
+detail view through `Entrar`, and `Volver` returns to the same run list. Feature 006 adds
+`Run detail — upgrade draft`, `Run detail — obligations`, `Run detail — rescued allies` and
+`Run detail — reversion cascade`.
 
 ## Automated verification already performed
 
-- [x] `npm run test:ci` — 190 tests passed, including 13 detail-screen tests, 2 persistence
-      integration tests, 3 app-navigation tests, 14 progression tests, 3 catalog tests and
-      the extended backup-codec notes cases.
+- [x] `npm run test:ci` — 244 tests passed, including the detail-screen suite, the
+      campaign-001 UI, domain and catalog suites, persistence integration tests and
+      app-navigation tests.
 - [x] `npm run build` — TypeScript project references and Vite production build passed.
 - [x] `npm run lint` and `npm run lint:lang` passed.
 
@@ -62,6 +64,26 @@ detail view through `Entrar`, and `Volver` returns to the same run list.
       HP, aspect and notes controls.
 - [ ] `Reabrir` returns the run to `En curso` and restores an editable scenario.
 - [ ] `Abandonar` cancels without changes when the confirmation is declined.
+- [ ] In a terminal run, draft, ally, obligation and earlier scenario-data controls stay
+      disabled, while `SUCCESSFUL` Scenario 4 fields remain editable with the basic-upgrade
+      tier label unchanged.
+
+## Campaign 001 decisions (feature 006)
+
+- [ ] `Run detail — upgrade draft`: resolving the tech draft keeps `No seleccionar` distinct
+      from an unresolved turn; assigned upgrades appear only after every player resolves.
+- [ ] `Run detail — obligations`: `Aleatorio` opens the four-option popup, assigned options are
+      muted, a selected option closes it, and the fourth selection shows
+      `Todas las obligaciones han sido añadidas al mazo del jugador`.
+- [ ] `Run detail — rescued allies`: ally options owned by another player are disabled and
+      show `Este aliado ya está seleccionado por otro jugador`; a count mismatch shows the
+      non-blocking warning.
+- [ ] `Run detail — reversion cascade`: reverting a completed scenario to `PENDING` reopens it,
+      cascades later completed scenarios and keeps obligations.
+- [ ] Scenario-data sections appear only for `CURRENT` or `SUCCESSFUL` scenarios; Scenario 5
+      shows the Expert engagement notice.
+- [ ] New selects, number inputs and buttons keep a visible focus ring and a 44 px touch
+      target at 360 px.
 
 ## Accessibility and motion
 
