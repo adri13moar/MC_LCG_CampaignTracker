@@ -10,18 +10,18 @@
 
 ## Phase 1: Setup (Shared Infrastructure)
 
-- [ ] T001 Create feature directory structure `src/features/campaign-selection/{domain,data,ui}/` and public entry in `src/features/campaign-selection/index.ts`
-- [ ] T002 [P] Define `CampaignCatalogEntry` type and active-scope constants in `src/features/campaign-selection/domain/campaign-catalog.ts` (D-01, D-02, scope)
+- [x] T001 Create feature directory structure `src/features/campaign-selection/{domain,data,ui}/` and public entry in `src/features/campaign-selection/index.ts`
+- [x] T002 [P] Define `CampaignCatalogEntry` type and active-scope constants in `src/features/campaign-selection/domain/campaign-catalog.ts` (D-01, D-02, scope)
 
 ## Phase 2: Foundational (Blocking Prerequisites)
 
-- [ ] T003 Write failing unit tests for catalog ordering by `campaignId` ascending and active-scope filtering (include 001–008,010; exclude 009+102,101) in `src/features/campaign-selection/domain/campaign-catalog.test.ts` (RF-1, RF-2, D-01)
-- [ ] T004 [P] Write failing unit tests for optional description handling (missing/empty omitted, max 160 chars enforced by type/validation helper) in `src/features/campaign-selection/domain/campaign-catalog.test.ts` (RF-3, D-02)
-- [ ] T005 [P] Write failing repository tests for successful load, load failure, and retry using the injected loader seam in `src/features/campaign-selection/data/campaign-catalog-repository.test.ts` (RF-6 catalog load failure, D-03)
-- [ ] T006 [P] Write failing UI state tests for loading skeletons, empty state, and retryable catalog-load error with retry in `src/features/campaign-selection/ui/campaign-selection-screen.test.ts` (RF-5, RF-6, D-03)
-- [ ] T007 Implement catalog ordering/filter/validation helpers in `src/features/campaign-selection/domain/campaign-catalog.ts` (RF-1, RF-2, RF-3, D-01, D-02)
-- [ ] T008 Implement static campaign catalog repository with `loadCatalog(): Promise<CampaignCatalogEntry[]>` wrapping imported entries from `src/features/campaign-selection/data/campaign-catalog.ts` in `Promise.resolve`; accept an optional injected loader for failure/retry tests; no fetch or filesystem read in `src/features/campaign-selection/data/campaign-catalog-repository.ts` (RF-1, RF-6 catalog load failure, D-03)
-- [ ] T009 Implement screen state model for loading/error/empty/ready states in `src/features/campaign-selection/ui/campaign-selection-screen.ts` (RF-5, RF-6, D-03)
+- [x] T003 Write failing unit tests for catalog ordering by `campaignId` ascending and active-scope filtering (include 001–008,010; exclude 009+102,101) in `src/features/campaign-selection/domain/campaign-catalog.test.ts` (RF-1, RF-2, D-01)
+- [x] T004 [P] Write failing unit tests for optional description handling (missing/empty omitted, max 160 chars enforced by type/validation helper) in `src/features/campaign-selection/domain/campaign-catalog.test.ts` (RF-3, D-02)
+- [x] T005 [P] Write failing repository tests for successful load, load failure, and retry using the injected loader seam in `src/features/campaign-selection/data/campaign-catalog-repository.test.ts` (RF-6 catalog load failure, D-03)
+- [x] T006 [P] Write failing UI state tests for loading skeletons, empty state, and retryable catalog-load error with retry in `src/features/campaign-selection/ui/campaign-selection-screen.test.ts` (RF-5, RF-6, D-03)
+- [x] T007 Implement catalog ordering/filter/validation helpers in `src/features/campaign-selection/domain/campaign-catalog.ts` (RF-1, RF-2, RF-3, D-01, D-02)
+- [x] T008 Implement static campaign catalog repository with `loadCatalog(): Promise<CampaignCatalogEntry[]>` wrapping imported entries from `src/features/campaign-selection/data/campaign-catalog.ts` in `Promise.resolve`; accept an optional injected loader for failure/retry tests; no fetch or filesystem read in `src/features/campaign-selection/data/campaign-catalog-repository.ts` (RF-1, RF-6 catalog load failure, D-03)
+- [x] T009 Implement screen state model for loading/error/empty/ready states in `src/features/campaign-selection/ui/campaign-selection-screen.ts` (RF-5, RF-6, D-03)
 
 **Checkpoint**: Catalog loads deterministically, active scope is enforced, and screen has loading/error/empty/ready states.
 

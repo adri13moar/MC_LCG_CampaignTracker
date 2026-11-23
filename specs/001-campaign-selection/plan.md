@@ -69,6 +69,10 @@ Create a small static catalog module owned by the app, typed by the common contr
 
 The catalog may be seeded from `.sources/data/campaigns/*/campaignData.json` names/ids during implementation, but `.sources` remain external inputs and are not modified. If description metadata is absent, omit it (D-02).
 
+**Developer decision 2026-11-23:** the per-campaign visual specs disagree with the JSON transcription for IDs 006 and 010. The static catalog uses the exact `.sources/data/campaigns/*/campaignData.json` values: `Próxima Evolución` for 006 and `No temeré ningún mal` for 010. These are preserved data values, not translated prose.
+
+**Cover URL representation:** `public/campaigns/{campaignId}/cover.webp` is the source-tree location from the data contract. Catalog entries store the equivalent runtime URL `/campaigns/{campaignId}/cover.webp`, which Vite serves from that public folder. No cover assets exist yet; the UI fallback hook is required from the start.
+
 - `description` is optional static UI metadata (D-02). The catalog includes a description only when it exists in approved app-owned metadata; missing/empty descriptions are omitted. Do not invent descriptions from `.sources`, campaign rules, or external text during implementation.
 
 **Load boundary**: `src/features/campaign-selection/data/campaign-catalog.ts` exports the static active entries; `campaign-catalog-repository.ts` exposes `loadCatalog(): Promise<CampaignCatalogEntry[]>` that wraps the imported module in `Promise.resolve(...)`. There is no runtime `fetch`, HTTP, or filesystem read. The repository accepts an optional injected loader for tests; production uses the imported-module loader. This keeps loading deterministic, offline-safe, and dependency-free.
