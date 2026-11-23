@@ -54,25 +54,30 @@ afterEach(() => {
 });
 
 describe('campaign 001 run development page', () => {
-  it('seeds the default run and mounts the real detail screen', async () => {
+  it('seeds the default one-player demo and mounts the real detail screen', async () => {
     const repository = new InMemoryRunRepository();
     const { root } = await mountPage(repository);
 
-    expect(root.querySelectorAll('[data-role="dev-seed-link"]')).toHaveLength(4);
+    expect(root.querySelectorAll('[data-role="dev-seed-link"]')).toHaveLength(2);
     expect(required(root, '[data-field="campaign-name"]').textContent).toBe('La Tiranía de Cráneo Rojo');
     expect(required(root, '[data-role="dev-run-detail"] [data-role="run-detail"]').dataset.state).toBe('ready');
-    expect((await repository.get(DEFAULT_SEED_RUN_ID))?.drafts?.techUpgrade?.finalized).toBe(false);
-    expect((required(root, '[data-role="tech-upgrade-select"]') as HTMLSelectElement).disabled).toBe(false);
+    expect(required(root, '[data-role="player-panel"]').dataset.player).toBe('1');
+    expect((required(root, '[data-role="aspect"][data-player="1"]') as HTMLSelectElement).value).toBe('PROTECTION');
+    expect(required(root, '[data-role="scenario-row"][data-scenario="scenario1"]').dataset.status).toBe('CURRENT');
+    expect(required(root, '[data-role="scenario-row"][data-scenario="scenario2"]').dataset.status).toBe('PENDING');
+    expect((await repository.get(DEFAULT_SEED_RUN_ID))?.campaignDifficulty).toBe('EXPERT');
   });
 
-  it('loads the requested seed and preserves an already stored run', async () => {
-    const stored = buildSeedRun(SEED_RUN_IDS.ALLIES, TODAY);
+  it('loads the requested demo and preserves an already stored run', async () => {
+    const stored = buildSeedRun(SEED_RUN_IDS.FOUR_PLAYERS, TODAY);
     stored.notes = 'Local edit';
     const repository = new InMemoryRunRepository([stored]);
-    const { root } = await mountPage(repository, SEED_RUN_IDS.ALLIES);
+    const { root } = await mountPage(repository, SEED_RUN_IDS.FOUR_PLAYERS);
 
-    expect((await repository.get(SEED_RUN_IDS.ALLIES))?.notes).toBe('Local edit');
-    expect(required(root, '[data-role="rescued-ally-checkbox"]')).toBeTruthy();
+    expect((await repository.get(SEED_RUN_IDS.FOUR_PLAYERS))?.notes).toBe('Local edit');
+    expect(required(root, '[data-role="player-panel"]').dataset.player).toBe('4');
+    expect((required(root, '[data-role="aspect"][data-player="3"]') as HTMLSelectElement).value).toBe('JUSTICE');
+    expect(root.textContent).toContain("Pantera Negra (T'chala)");
   });
 
   it('reports save failures in the aria-live status region', async () => {
@@ -80,7 +85,7 @@ describe('campaign 001 run development page', () => {
     const put = vi.spyOn(repository, 'put').mockRejectedValueOnce(new Error('Save failed'));
     const { root } = await mountPage(repository);
 
-    required(root, '[data-action="succeed"][data-scenario="scenario2"]').click();
+    required(root, '[data-action="succeed"][data-scenario="scenario1"]').click();
     await vi.waitFor(() => {
       expect(required(root, '[data-role="dev-status"]').textContent).toBe(
         'No se pudo guardar el cambio. Inténtalo de nuevo.',
@@ -89,16 +94,19 @@ describe('campaign 001 run development page', () => {
     expect(put).toHaveBeenCalled();
   });
 
-  it('switches seeds and disposes the detail subscription', async () => {
+  it('switches demos, advances the campaign flow and disposes the detail subscription', async () => {
     const repository = new InMemoryRunRepository();
     const { handle, root, unsubscribe } = await mountPage(repository);
 
-    const link = required(root, `[data-role="dev-seed-link"][data-run-id="${SEED_RUN_IDS.REVERSION}"]`);
-    link.click();
+    required(root, `[data-role="dev-seed-link"][data-run-id="${SEED_RUN_IDS.FOUR_PLAYERS}"]`).click();
     await vi.waitFor(() => {
-      expect(
-        required(root, '[data-role="scenario-row"][data-scenario="scenario5"]').dataset.status,
-      ).toBe('CURRENT');
+      expect(required(root, '[data-role="player-panel"]').dataset.player).toBe('4');
+    });
+
+    required(root, '[data-action="succeed"][data-scenario="scenario1"]').click();
+    await vi.waitFor(() => {
+      expect(required(root, '[data-role="scenario-row"][data-scenario="scenario1"]').dataset.status).toBe('SUCCESSFUL');
+      expect(required(root, '[data-role="scenario-row"][data-scenario="scenario2"]').dataset.status).toBe('CURRENT');
     });
 
     handle.dispose();

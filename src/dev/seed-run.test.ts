@@ -1,8 +1,8 @@
 import { describe, expect, it } from 'vitest';
 
-import { InMemoryRunRepository } from '../features/run-lifecycle/data/run-repository';
 import { isValidAdditiveRunFields } from '../features/campaign-001/domain/run-fields';
 import { scenarioInvariantHolds } from '../features/campaign-001/domain/reversion';
+import { InMemoryRunRepository } from '../features/run-lifecycle/data/run-repository';
 import {
   DEFAULT_SEED_RUN_ID,
   SEED_RUN_IDS,
@@ -14,47 +14,84 @@ import {
 
 const TODAY = '2026-11-23';
 
-describe('campaign 001 seed runs', () => {
-  it('builds valid runs with the intended state for every seed ID', () => {
+describe('campaign 001 demo seed runs', () => {
+  it('builds exactly two valid runs at the start of the campaign', () => {
+    expect(seedRunIds()).toEqual([SEED_RUN_IDS.ONE_PLAYER, SEED_RUN_IDS.FOUR_PLAYERS]);
+
     for (const runId of seedRunIds()) {
       const run = buildSeedRun(runId, TODAY);
       expect(run.runId).toBe(runId);
       expect(run.campaignId).toBe('001');
+      expect(run.status).toBe('IN_PROGRESS');
       expect(run.startDate).toBe(TODAY);
-      expect(run.campaignDifficulty).toBe('EXPERT');
-      expect(run.playerCount).toBe(2);
+      expect(run.endDate).toBeNull();
+      expect(Object.keys(run.scenarios)).toEqual([
+        'scenario1',
+        'scenario2',
+        'scenario3',
+        'scenario4',
+        'scenario5',
+      ]);
+      expect(run.scenarios.scenario1.status).toBe('CURRENT');
+      for (const key of ['scenario2', 'scenario3', 'scenario4', 'scenario5']) {
+        expect(run.scenarios[key].status).toBe('PENDING');
+      }
+      expect(run.drafts).toBeUndefined();
+      expect(
+        run.players.every(
+          (player) =>
+            player.obligations === undefined &&
+            player.techUpgrade === undefined &&
+            player.basicUpgrade === undefined &&
+            player.rescuedAlly === undefined,
+        ),
+      ).toBe(true);
       expect(isValidAdditiveRunFields(run, run.playerCount)).toBe(true);
+      expect(scenarioInvariantHolds(run)).toBe(true);
     }
+  });
 
-    const draft = buildSeedRun(SEED_RUN_IDS.DRAFT, TODAY);
-    expect(draft.scenarios.scenario1.status).toBe('SUCCESSFUL');
-    expect(draft.scenarios.scenario1.experimentalWeaponsAdded).toEqual(['LASER_RIFLE']);
-    expect(draft.scenarios.scenario2.status).toBe('CURRENT');
-    expect(draft.drafts?.techUpgrade).toEqual({
-      kind: 'TECH',
-      turnOrder: [1, 2],
-      resolutions: { 1: { status: 'UNRESOLVED' }, 2: { status: 'UNRESOLVED' } },
-      finalized: false,
-    });
-    expect(draft.players[0].obligations).toEqual(['ZOLA_ALGORITHM']);
-    expect(scenarioInvariantHolds(draft)).toBe(true);
+  it('builds the one-player Expert demo with Spiderman in Protection', () => {
+    const run = buildSeedRun(SEED_RUN_IDS.ONE_PLAYER, TODAY);
+    expect(run.playerCount).toBe(1);
+    expect(run.campaignDifficulty).toBe('EXPERT');
+    expect(run.scenarioDifficulty).toBe('EXPERT');
+    expect(run.players).toEqual([
+      {
+        playerNumber: 1,
+        playerName: 'Ana',
+        heroeId: 'SMPP',
+        heroeName: 'Spiderman (Peter Parker)',
+        aspect: 'PROTECTION',
+        currentHp: 10,
+      },
+    ]);
+  });
 
-    const allies = buildSeedRun(SEED_RUN_IDS.ALLIES, TODAY);
-    expect(allies.scenarios.scenario3.status).toBe('CURRENT');
-    expect(allies.players[0].rescuedAlly).toEqual(['ELEKTRA']);
-    expect(allies.scenarios.scenario3.rescuedAlliesCount).toBe(2);
-
-    const reversion = buildSeedRun(SEED_RUN_IDS.REVERSION, TODAY);
-    expect(reversion.scenarios.scenario4.status).toBe('SUCCESSFUL');
-    expect(reversion.scenarios.scenario4.alliesRemovedFromCampaign).toEqual(['ELEKTRA']);
-    expect(reversion.scenarios.scenario5.status).toBe('CURRENT');
-    expect(scenarioInvariantHolds(reversion)).toBe(true);
-
-    const terminal = buildSeedRun(SEED_RUN_IDS.TERMINAL, TODAY);
-    expect(terminal.status).toBe('COMPLETED');
-    expect(terminal.endDate).toBe(TODAY);
-    expect(terminal.players[0].basicUpgrade).toEqual({ type: 'ATTACK', tier: 'IMPROVED' });
-    expect(terminal.scenarios.scenario4.hydraPrisonDefeated).toBe(true);
+  it('builds the four-player Normal demo with the requested heroes and aspects', () => {
+    const run = buildSeedRun(SEED_RUN_IDS.FOUR_PLAYERS, TODAY);
+    expect(run.playerCount).toBe(4);
+    expect(run.campaignDifficulty).toBe('NORMAL');
+    expect(run.scenarioDifficulty).toBe('NORMAL');
+    expect(run.players.map((player) => player.playerNumber)).toEqual([1, 2, 3, 4]);
+    expect(
+      run.players.map((player) => ({
+        heroeId: player.heroeId,
+        heroeName: player.heroeName,
+        aspect: player.aspect,
+        currentHp: player.currentHp,
+      })),
+    ).toEqual([
+      { heroeId: 'IRMN', heroeName: 'Iron Man', aspect: 'PROTECTION', currentHp: null },
+      { heroeId: 'SHHU', heroeName: 'Hulka', aspect: 'AGGRESSION', currentHp: null },
+      {
+        heroeId: 'BPTC',
+        heroeName: "Pantera Negra (T'chala)",
+        aspect: 'JUSTICE',
+        currentHp: null,
+      },
+      { heroeId: 'CAMA', heroeName: 'Capitana Marvel', aspect: 'LEADERSHIP', currentHp: null },
+    ]);
   });
 
   it('rejects an unknown seed ID', () => {
