@@ -214,4 +214,43 @@ describe('campaign 001 detail controls', () => {
     expect((required(element, '[data-role="rescued-ally-checkbox"]') as HTMLInputElement).disabled).toBe(true);
     expect(element.querySelector('[data-action="revert-scenario"]')).toBeNull();
   });
+
+  it('keeps successful Scenario 4 data editable in a terminal run with a frozen tier', async () => {
+    const run = expertRun('scenario5', {
+      status: 'COMPLETED' as const,
+      endDate: TODAY,
+      players: [1, 2].map((playerNumber) => ({
+        playerNumber,
+        ...makeValidExpertPlayer({ playerName: `Player ${playerNumber}`, currentHp: 6 }),
+        basicUpgrade: { type: 'ATTACK' as const, tier: 'IMPROVED' as const },
+      })),
+      scenarios: {
+        scenario1: { status: 'SUCCESSFUL' as const },
+        scenario2: { status: 'SUCCESSFUL' as const },
+        scenario3: { status: 'SUCCESSFUL' as const },
+        scenario4: { status: 'SUCCESSFUL' as const, hydraPrisonDefeated: false },
+        scenario5: { status: 'SUCCESSFUL' as const },
+      },
+    } as Partial<CampaignRun>);
+    const { element, repository } = await mountScreen(run);
+
+    const prison = required(
+      element,
+      '[data-role="scenario-row"][data-scenario="scenario4"] [data-role="hydra-prison-defeated"]',
+    ) as HTMLInputElement;
+    expect(prison.disabled).toBe(false);
+    prison.checked = true;
+    prison.dispatchEvent(new Event('change', { bubbles: true }));
+
+    await vi.waitFor(async () => {
+      const stored = await repository.get(RUN_ID);
+      expect(stored?.scenarios.scenario4.hydraPrisonDefeated).toBe(true);
+      expect(stored?.players[0].basicUpgrade?.tier).toBe('IMPROVED');
+    });
+
+    const weapon = element.querySelector(
+      '[data-role="scenario-row"][data-scenario="scenario1"] [data-role="weapon-checkbox"]',
+    ) as HTMLInputElement | null;
+    expect(weapon?.disabled).toBe(true);
+  });
 });
