@@ -86,7 +86,7 @@ that appear as decoration, evoking Mojo's game show aesthetic.
 ## 3. Design Tokens
 
 ```css
-/* Tokens CSS — Mojo Mania campaign tokens (CSS custom properties, sin Tailwind) */
+/* Campaign tokens — Mojo Mania (CSS custom properties, native CSS only) */
 :root {
   /* === Color Palette === */
 

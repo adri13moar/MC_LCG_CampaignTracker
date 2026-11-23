@@ -75,7 +75,7 @@ main sections, evoking the cybernetic nature of Cable and X-Force.
 ## 3. Design Tokens
 
 ```css
-/* Tokens CSS — NEXT Evolution campaign tokens (CSS custom properties, sin Tailwind) */
+/* Campaign tokens — NEXT Evolution (CSS custom properties, native CSS only) */
 :root {
   /* === Color Palette === */
 

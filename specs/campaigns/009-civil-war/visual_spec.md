@@ -84,7 +84,7 @@ representing the resistance, with patriotic stars as decoration.
 ## 3. Design Tokens
 
 ```css
-/* Tokens CSS — Civil War campaign tokens (CSS custom properties, sin Tailwind) */
+/* Campaign tokens — Civil War (CSS custom properties, native CSS only) */
 :root {
   /* === Color Palette === */
 

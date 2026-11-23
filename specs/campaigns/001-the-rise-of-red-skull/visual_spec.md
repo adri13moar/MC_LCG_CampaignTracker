@@ -107,7 +107,7 @@ The tentacular Hydra shield as the campaign's distinctive visual element. It app
 ## 3. Design Tokens (CSS Custom Properties)
 
 ```css
-/* Tokens CSS — The Rise of Red Skull campaign tokens (CSS custom properties, sin Tailwind) */
+/* Campaign tokens — The Rise of Red Skull (CSS custom properties, native CSS only) */
 :root {
   /* === Color Palette === */
 

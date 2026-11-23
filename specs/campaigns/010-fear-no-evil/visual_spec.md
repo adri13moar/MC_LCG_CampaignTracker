@@ -88,7 +88,7 @@ Additional tokens:
 ## 3. Design Tokens
 
 ```css
-/* Tokens CSS — Fear No Evil campaign tokens (CSS custom properties, sin Tailwind) */
+/* Campaign tokens — Fear No Evil (CSS custom properties, native CSS only) */
 :root {
   /* === Color Palette === */
 

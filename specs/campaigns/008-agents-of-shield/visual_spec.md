@@ -78,7 +78,7 @@ header and as a subtle watermark.
 ## 3. Design Tokens
 
 ```css
-/* Tokens CSS — Agents of S.H.I.E.L.D. campaign tokens (CSS custom properties, sin Tailwind) */
+/* Campaign tokens — Agents of S.H.I.E.L.D. (CSS custom properties, native CSS only) */
 :root {
   /* === Color Palette === */
 

@@ -102,7 +102,7 @@ A stylised representation of the Infinity Gauntlet with the 6 gems, appearing as
 ## 3. Design Tokens (CSS Custom Properties)
 
 ```css
-/* Tokens CSS — The Mad Titan's Shadow campaign tokens (CSS custom properties, sin Tailwind) */
+/* Campaign tokens — The Mad Titan's Shadow (CSS custom properties, native CSS only) */
 :root {
   /* === Color Palette === */
 

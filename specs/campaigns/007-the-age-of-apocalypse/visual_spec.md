@@ -78,7 +78,7 @@ motifs that appears in the header and main sections, evoking Apocalypse’s Egyp
 ## 3. Design Tokens
 
 ```css
-/* Tokens CSS — The Age of Apocalypse campaign tokens (CSS custom properties, sin Tailwind) */
+/* Campaign tokens — The Age of Apocalypse (CSS custom properties, native CSS only) */
 :root {
   /* === Color Palette === */
 

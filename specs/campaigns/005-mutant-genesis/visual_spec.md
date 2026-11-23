@@ -89,7 +89,7 @@ A stylised representation of the Cerebro interface (tech brain with energy waves
 ## 3. Design Tokens
 
 ```css
-/* Tokens CSS — Mutant Genesis campaign tokens (CSS custom properties, sin Tailwind) */
+/* Campaign tokens — Mutant Genesis (CSS custom properties, native CSS only) */
 :root {
   /* === Color Palette === */
 

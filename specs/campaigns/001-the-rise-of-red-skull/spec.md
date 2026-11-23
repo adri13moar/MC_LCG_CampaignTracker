@@ -112,6 +112,8 @@ Players (1 to 4), the group playing the Campaign Run, and the system that enforc
 - FR-47: WHEN `hydraPrisonDefeated` is `true`, THEN THE SYSTEM SHALL disable `alliesRemovedFromCampaign` and keep it as an empty array `[]`, showing a warning if it contains any value.
 - FR-48: WHEN an ally present in `alliesRemovedFromCampaign` is also present in any player's `rescuedAlly` array, THEN THE SYSTEM SHALL display a warning indicating that the ally has been removed from the campaign for the remainder.
 
+## 4. Rules and Constraints
+
 ### Non-Functional Requirements
 
 - The system must work offline (no backend calls for core features).

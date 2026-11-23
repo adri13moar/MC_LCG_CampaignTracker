@@ -108,7 +108,7 @@ A subtle star field (white and gold dots of different sizes and opacities) that 
 ## 3. Design Tokens (CSS Custom Properties)
 
 ```css
-/* Tokens CSS — Galaxy's Most Wanted campaign tokens (CSS custom properties, sin Tailwind) */
+/* Campaign tokens — Galaxy's Most Wanted (CSS custom properties, native CSS only) */
 :root {
   /* === Color Palette === */
 
