@@ -235,6 +235,115 @@
   cursor: not-allowed;
 }
 
+/* --- Campaign 001 decision controls --- */
+
+[data-role="player-entry"] [data-role^="tech-upgrade"],
+[data-role="player-entry"] [data-role^="basic-upgrade"],
+[data-role="player-entry"] [data-role="rescued-ally"],
+[data-role="player-entry"] [data-role="obligation-panel"] {
+  display: flex;
+  flex: 1 1 180px;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: var(--space-2);
+  padding: var(--space-2);
+  border: 1px solid var(--surface-border);
+  border-radius: var(--radius-md);
+  background-color: var(--surface-card);
+}
+
+[data-role="player-entry"] [data-field="tech-upgrade"],
+[data-role="player-entry"] [data-field="basic-upgrade"],
+[data-role="player-entry"] [data-field="rescued-ally"],
+[data-role="player-entry"] [data-field="obligation"] {
+  font-size: var(--text-sm);
+  font-weight: 600;
+}
+
+[data-role="player-entry"] label {
+  min-height: 44px;
+  flex-direction: row;
+  align-items: center;
+}
+
+[data-role="player-entry"] input[type="checkbox"],
+[data-role="scenario-data"] input[type="checkbox"] {
+  width: 24px;
+  height: 24px;
+  accent-color: var(--color-primary);
+}
+
+[data-role="obligation-popup"] {
+  display: flex;
+  flex: 1 1 100%;
+  flex-wrap: wrap;
+  gap: var(--space-2);
+  padding: var(--space-2);
+  border: 1px solid var(--color-primary);
+  border-radius: var(--radius-md);
+  background-color: var(--surface-elevated);
+}
+
+[data-role="scenario-data"] {
+  display: flex;
+  flex: 1 1 100%;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: var(--space-2);
+  padding-top: var(--space-2);
+  border-top: 1px dashed var(--surface-border);
+}
+
+[data-role="scenario-data"] label {
+  display: inline-flex;
+  min-height: 44px;
+  align-items: center;
+  gap: var(--space-1);
+  font-size: var(--text-sm);
+}
+
+[data-role="scenario-data"] input[type="number"] {
+  width: 88px;
+  min-height: 44px;
+  padding: var(--space-2);
+  color: var(--text-primary);
+  border: 1px solid var(--surface-border);
+  border-radius: var(--radius-md);
+  background-color: var(--surface-input);
+  font-family: var(--font-sans);
+}
+
+[data-role="scenario-row"] [data-field^="ally-count-warning"],
+[data-role="scenario-row"] [data-field^="removed-ally-"],
+[data-role="scenario-row"] [data-field^="defeated-with-removals"],
+[data-role="player-entry"] [data-field$="-warning"] {
+  flex: 1 1 100%;
+  color: var(--color-warning);
+  font-size: var(--text-sm);
+}
+
+[data-action="revert-scenario"] {
+  min-height: 44px;
+  padding: var(--space-2) var(--space-3);
+  color: var(--text-primary);
+  border: 1px solid var(--surface-border);
+  border-radius: var(--radius-md);
+  background-color: var(--surface-card);
+  font-family: var(--font-sans);
+  font-size: var(--text-sm);
+  cursor: pointer;
+}
+
+@media (max-width: 480px) {
+  [data-role="player-entry"] [data-role^="tech-upgrade"],
+  [data-role="player-entry"] [data-role^="basic-upgrade"],
+  [data-role="player-entry"] [data-role="rescued-ally"],
+  [data-role="player-entry"] [data-role="obligation-panel"],
+  [data-role="scenario-data"] label {
+    flex: 1 1 100%;
+  }
+}
+
 @media (max-width: 480px) {
   [data-role="run-detail"] {
     padding: var(--space-2);

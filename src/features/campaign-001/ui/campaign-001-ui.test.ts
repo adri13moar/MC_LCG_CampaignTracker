@@ -45,13 +45,14 @@ function tabSync(): TabSync {
 async function mountScreen(
   run: CampaignRun,
   repository = new InMemoryRunRepository([run]),
-): Promise<{ element: HTMLElement; repository: InMemoryRunRepository }> {
+): Promise<{ element: HTMLElement; repository: InMemoryRunRepository; notify: ReturnType<typeof vi.fn> }> {
+  const notify = vi.fn();
   const deps: RunDetailDeps = {
     runId: RUN_ID,
     repository,
     today: TODAY,
     onBack: vi.fn(),
-    notify: vi.fn(),
+    notify,
     confirm: vi.fn(() => true),
     tabSync: tabSync(),
     campaignName: 'La Tiranía de Cráneo Rojo',
@@ -60,7 +61,7 @@ async function mountScreen(
   document.body.append(screen.element);
   mounted = screen.element;
   await screen.load();
-  return { element: screen.element, repository };
+  return { element: screen.element, repository, notify };
 }
 
 function required(root: HTMLElement, selector: string): HTMLElement {
@@ -141,23 +142,37 @@ describe('campaign 001 detail controls', () => {
 
   it('opens the tech draft after scenario 1 succeeds and persists the resolution', async () => {
     const repository = new InMemoryRunRepository([expertRun('scenario1')]);
-    const { element } = await mountScreen(expertRun('scenario1'), repository);
+    const { element, notify } = await mountScreen(expertRun('scenario1'), repository);
 
     required(element, '[data-action="succeed"][data-scenario="scenario1"]').click();
     await vi.waitFor(() => {
-      expect(required(element, '[data-role="tech-upgrade-select"]')).toBeTruthy();
+      expect((required(element, '[data-role="tech-upgrade-select"]') as HTMLSelectElement).disabled).toBe(false);
     });
     const select = required(element, '[data-role="tech-upgrade-select"]') as HTMLSelectElement;
     select.value = 'LASER_CANNON';
     select.dispatchEvent(new Event('change', { bubbles: true }));
+    expect(notify).not.toHaveBeenCalled();
 
     await vi.waitFor(async () => {
       const stored = await repository.get(RUN_ID);
-      expect(stored?.players[0].techUpgrade).toBe('LASER_CANNON');
       expect(stored?.drafts?.techUpgrade?.resolutions['1']).toEqual({
         status: 'SELECTED',
         value: 'LASER_CANNON',
       });
+      expect(stored?.players[0].techUpgrade).toBeUndefined();
+    });
+
+    const selects = element.querySelectorAll<HTMLSelectElement>('[data-role="tech-upgrade-select"]');
+    const second = selects[1];
+    expect(second.disabled).toBe(false);
+    second.value = 'TACTICAL_SCANNER';
+    second.dispatchEvent(new Event('change', { bubbles: true }));
+
+    await vi.waitFor(async () => {
+      const stored = await repository.get(RUN_ID);
+      expect(stored?.players[0].techUpgrade).toBe('LASER_CANNON');
+      expect(stored?.players[1].techUpgrade).toBe('TACTICAL_SCANNER');
+      expect(stored?.drafts?.techUpgrade?.finalized).toBe(true);
     });
   });
 

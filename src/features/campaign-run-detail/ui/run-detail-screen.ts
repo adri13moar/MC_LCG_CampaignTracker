@@ -13,6 +13,12 @@ import {
   setPlayerAspect,
   setPlayerHp,
 } from '../domain/scenario-progress';
+import {
+  appendPlayerControls,
+  appendReversionControls,
+  appendScenarioControls,
+} from '../../campaign-001/ui/decision-controls';
+import { openDraftAfterSuccess, reevaluateBasicUpgradeTier } from '../../campaign-001/domain/upgrades';
 
 export interface RunDetailDeps {
   runId: string;
@@ -239,6 +245,13 @@ export function createRunDetailScreen(deps: RunDetailDeps): RunDetailScreen {
       aspectLabel.append(aspectSelect);
       entry.append(aspectLabel);
 
+      if (run.campaignId === '001') {
+        appendPlayerControls(entry, run, player, readOnly, {
+          apply: applyChange,
+          notify: deps.notify,
+        });
+      }
+
       panel.append(entry);
     }
 
@@ -280,6 +293,17 @@ export function createRunDetailScreen(deps: RunDetailDeps): RunDetailScreen {
           });
           row.append(fail);
         }
+      }
+
+      if (run.campaignId === '001') {
+        appendScenarioControls(row, run, scenario.key, readOnly, {
+          apply: applyChange,
+          notify: deps.notify,
+        });
+        appendReversionControls(row, run, scenario.key, {
+          apply: applyChange,
+          notify: deps.notify,
+        });
       }
 
       list.append(row);
@@ -349,6 +373,10 @@ export function createRunDetailScreen(deps: RunDetailDeps): RunDetailScreen {
     );
   }
 
+  function applyChange(next: CampaignRun): void {
+    void persist(reevaluateBasicUpgradeTier(next));
+  }
+
   async function persist(next: CampaignRun): Promise<void> {
     try {
       await withRetry(() => deps.repository.put(next));
@@ -387,7 +415,7 @@ export function createRunDetailScreen(deps: RunDetailDeps): RunDetailScreen {
       reportError(outcome.error);
       return;
     }
-    await persist(outcome.run);
+    await persist(reevaluateBasicUpgradeTier(openDraftAfterSuccess(outcome.run, key)));
   }
 
   async function abandonCurrentRun(): Promise<void> {

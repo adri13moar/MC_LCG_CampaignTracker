@@ -21,7 +21,11 @@ type PreviewId =
   | 'empty'
   | 'error'
   | 'detail-normal'
-  | 'detail-expert';
+  | 'detail-expert'
+  | 'detail-draft'
+  | 'detail-obligations'
+  | 'detail-allies'
+  | 'detail-reversion';
 
 interface PreviewOption {
   id: PreviewId;
@@ -36,6 +40,10 @@ const PREVIEW_OPTIONS: readonly PreviewOption[] = [
   { id: 'error', label: 'Run selection — load error' },
   { id: 'detail-normal', label: 'Run detail — normal' },
   { id: 'detail-expert', label: 'Run detail — Expert' },
+  { id: 'detail-draft', label: 'Run detail — upgrade draft' },
+  { id: 'detail-obligations', label: 'Run detail — obligations' },
+  { id: 'detail-allies', label: 'Run detail — rescued allies' },
+  { id: 'detail-reversion', label: 'Run detail — reversion cascade' },
 ];
 
 const previewTabSync = createTabSync();
@@ -84,6 +92,87 @@ function detailRun(difficulty: 'NORMAL' | 'EXPERT'): CampaignRun {
   });
 }
 
+function decisionRun(id: Extract<PreviewId, 'detail-draft' | 'detail-obligations' | 'detail-allies' | 'detail-reversion'>): CampaignRun {
+  const players = [1, 2].map((playerNumber) => ({
+    playerNumber,
+    ...makeValidExpertPlayer({ playerName: `Player ${playerNumber}`, currentHp: 6 }),
+  }));
+
+  const base = {
+    runId: `preview-${id}`,
+    playerCount: 2,
+    campaignDifficulty: 'EXPERT' as const,
+    scenarioDifficulty: 'EXPERT' as const,
+    players,
+  };
+
+  if (id === 'detail-draft') {
+    return makeValidRun({
+      ...base,
+      scenarios: {
+        scenario1: { status: 'SUCCESSFUL', experimentalWeaponsAdded: ['LASER_RIFLE'] },
+        scenario2: { status: 'CURRENT' },
+        scenario3: { status: 'PENDING' },
+        scenario4: { status: 'PENDING' },
+        scenario5: { status: 'PENDING' },
+      },
+    });
+  }
+
+  if (id === 'detail-obligations') {
+    return makeValidRun({
+      ...base,
+      scenarios: {
+        scenario1: { status: 'SUCCESSFUL' },
+        scenario2: { status: 'CURRENT' },
+        scenario3: { status: 'PENDING' },
+        scenario4: { status: 'PENDING' },
+        scenario5: { status: 'PENDING' },
+      },
+    });
+  }
+
+  if (id === 'detail-allies') {
+    return makeValidRun({
+      ...base,
+      players: players.map((player, index) => ({
+        ...player,
+        rescuedAlly: index === 0 ? ['ELEKTRA'] : [],
+      })),
+      scenarios: {
+        scenario1: { status: 'SUCCESSFUL' },
+        scenario2: { status: 'SUCCESSFUL' },
+        scenario3: { status: 'CURRENT', rescuedAlliesCount: 1 },
+        scenario4: { status: 'PENDING' },
+        scenario5: { status: 'PENDING' },
+      },
+    });
+  }
+
+  return makeValidRun({
+    ...base,
+    players: players.map((player) => ({
+      ...player,
+      techUpgrade: 'LASER_CANNON' as const,
+      basicUpgrade: { type: 'ATTACK' as const, tier: 'IMPROVED' as const },
+      rescuedAlly: ['ELEKTRA' as const],
+      obligations: ['ZOLA_ALGORITHM' as const],
+    })),
+    scenarios: {
+      scenario1: { status: 'SUCCESSFUL', experimentalWeaponsAdded: ['LASER_RIFLE'] },
+      scenario2: { status: 'SUCCESSFUL', delayCountersOnMainScheme: 3 },
+      scenario3: { status: 'SUCCESSFUL', rescuedAlliesCount: 2 },
+      scenario4: {
+        status: 'SUCCESSFUL',
+        hydraPrisonDefeated: true,
+        playersEndedInHeroMode: [1, 2],
+        playersEngagedWithEnemy: [1],
+      },
+      scenario5: { status: 'CURRENT' },
+    },
+  });
+}
+
 async function mountRunDetail(
   run: CampaignRun,
   host: HTMLElement,
@@ -110,6 +199,11 @@ async function mount(option: PreviewId, campaignId: string, host: HTMLElement): 
   if (option === 'detail-normal' || option === 'detail-expert') {
     const difficulty = option === 'detail-expert' ? 'EXPERT' : 'NORMAL';
     await mountRunDetail(detailRun(difficulty), host, () => show('themed'));
+    return;
+  }
+
+  if (option === 'detail-draft' || option === 'detail-obligations' || option === 'detail-allies' || option === 'detail-reversion') {
+    await mountRunDetail(decisionRun(option), host, () => show('detail-expert'));
     return;
   }
 
