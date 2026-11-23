@@ -80,7 +80,7 @@
 - [x] T022 [P] Document manual responsive/loading/empty/error verification scenarios in `src/features/campaign-run-selection/ui/run-selection.manual-check.md` (NFR, D-03)
 - [x] T023 [P] Verify no campaign rules are invented and scope exclusions remain (009+102 out of scope, 101 blocked; no creation/detail/edit flows) in `specs/002-campaign-run-selection/plan.md` and implementation notes
 - [x] T024 Run `npm run lint:lang`, `npm run build`, `npm run lint`, `npm run test:ci` from `package.json`
-- [ ] T025 Run `/speckit.analyze` for 002 and resolve findings before closing the feature
+- [x] T025 Run `/speckit.analyze` for 002 and resolve findings before closing the feature
 
 ## Dependencies & Execution Order
 
