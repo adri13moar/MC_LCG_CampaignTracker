@@ -1,7 +1,118 @@
-export function App(): HTMLElement {
-  const div = document.createElement('div')
-  const h1 = document.createElement('h1')
-  h1.textContent = 'MC LCG Campaign Tracker'
-  div.appendChild(h1)
-  return div
+import { loadCatalog } from './features/campaign-selection/data/campaign-catalog-repository';
+import type { CampaignCatalogEntry } from './features/campaign-selection/domain/campaign-catalog';
+import { createCampaignSelectionScreen } from './features/campaign-selection/ui/campaign-selection-screen';
+import { createRunDetailScreen } from './features/campaign-run-detail/ui/run-detail-screen';
+import { createRunSelectionScreen } from './features/campaign-run-selection/ui/run-selection-screen';
+import { IndexedDbRunRepository } from './features/run-lifecycle/data/indexeddb-run-repository';
+import { notifyingRunRepository } from './features/run-lifecycle/data/notifying-run-repository';
+import type { RunRepository } from './features/run-lifecycle/data/run-repository';
+import { createTabSync } from './features/run-lifecycle/data/tab-sync';
+import type { TabSync } from './features/run-lifecycle/data/tab-sync';
+import type { CampaignRun } from './features/run-lifecycle/domain/campaign-run';
+
+export interface AppDeps {
+  loadCatalog: () => Promise<CampaignCatalogEntry[]>;
+  repository: RunRepository;
+  today: string;
+  newRunId: string;
+  confirm: (message: string) => boolean;
+  notify: (message: string) => void;
+  tabSync: TabSync;
+}
+
+type AppView = 'campaign-selection' | 'run-selection' | 'run-detail';
+
+function resolveDeps(overrides: Partial<AppDeps>): AppDeps {
+  const tabSync = overrides.tabSync ?? createTabSync();
+  return {
+    loadCatalog: overrides.loadCatalog ?? loadCatalog,
+    repository:
+      overrides.repository ?? notifyingRunRepository(new IndexedDbRunRepository(), tabSync),
+    today: overrides.today ?? new Date().toISOString().slice(0, 10),
+    newRunId: overrides.newRunId ?? crypto.randomUUID(),
+    confirm: overrides.confirm ?? ((message) => window.confirm(message)),
+    notify: overrides.notify ?? ((message) => window.alert(message)),
+    tabSync,
+  };
+}
+
+export function App(overrides: Partial<AppDeps> = {}): HTMLElement {
+  const deps = resolveDeps(overrides);
+  const root = document.createElement('div');
+  root.dataset.role = 'app';
+
+  let view: AppView = 'campaign-selection';
+  let campaignId: string | undefined;
+  let detailCampaignId: string | undefined;
+
+  function setView(next: AppView): void {
+    view = next;
+    root.dataset.view = next;
+  }
+
+  function showCampaignSelection(): void {
+    root.replaceChildren();
+    setView('campaign-selection');
+    const screen = createCampaignSelectionScreen({
+      loadCatalog: deps.loadCatalog,
+      onSelectCampaign: (id) => showCampaignRuns(id),
+    });
+    root.replaceChildren(screen.element);
+    void screen.load();
+  }
+
+  async function showCampaignRuns(id: string): Promise<void> {
+    campaignId = id;
+    root.replaceChildren();
+    setView('run-selection');
+
+    let metadata: { campaignName?: string; coverUrl?: string } = {};
+    try {
+      const catalog = await deps.loadCatalog();
+      const entry = catalog.find((candidate) => candidate.campaignId === id);
+      if (entry !== undefined) {
+        metadata = { campaignName: entry.campaignSpanishName, coverUrl: entry.coverUrl };
+      }
+    } catch {
+      metadata = {};
+    }
+    if (view !== 'run-selection' || campaignId !== id) return;
+
+    const screen = createRunSelectionScreen({
+      campaignId: id,
+      repository: deps.repository,
+      today: deps.today,
+      newRunId: deps.newRunId,
+      onCreateRun: () => undefined,
+      onEnterRun: (run: CampaignRun) => showRunDetail(run),
+      confirm: deps.confirm,
+      notify: deps.notify,
+      ...metadata,
+    });
+    root.replaceChildren(screen.element);
+    void screen.load();
+  }
+
+  function showRunDetail(run: CampaignRun): void {
+    detailCampaignId = run.campaignId;
+    root.replaceChildren();
+    setView('run-detail');
+
+    const screen = createRunDetailScreen({
+      runId: run.runId,
+      repository: deps.repository,
+      today: deps.today,
+      onBack: () => {
+        if (detailCampaignId !== undefined) void showCampaignRuns(detailCampaignId);
+      },
+      notify: deps.notify,
+      confirm: deps.confirm,
+      tabSync: deps.tabSync,
+    });
+    root.replaceChildren(screen.element);
+    void screen.load();
+  }
+
+  showCampaignSelection();
+  return root;
 }
