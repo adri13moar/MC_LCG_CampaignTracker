@@ -31,15 +31,16 @@ Legend: `[R]` red test, `[G]` green implementation, `[V]` verification.
 
 ## Block 5 — Single consolidated preview (FR-001, FR-002, FR-005–FR-007)
 
-- [ ] T015 `[R]` Test the seeded detail helper: loads a demo, preserves stored edits, reports
+- [x] T015 `[R]` Test the seeded detail helper: loads a demo, preserves stored edits, reports
       save failures in the status region and disposes its tab-sync subscription.
-- [ ] T016 `[G]` Add `src/dev/seeded-run-detail.ts` and remove `src/dev/run-page.ts` with its
+- [x] T016 `[G]` Add `src/dev/seeded-run-detail.ts` and remove `src/dev/run-page.ts` with its
       tests, entry modules and stylesheet.
-- [ ] T017 `[G]` Trim `preview.ts` to the requested options and mount both demos with real
+- [x] T017 `[G]` Trim `preview.ts` to the requested options and mount both demos with real
       IndexedDB persistence, tab sync and the shared status region.
-- [ ] T018 `[V]` Re-run validation and refresh the manual checklist for `preview.html`.
+- [x] T018 `[V]` Re-run validation and refresh the manual checklist for `preview.html`.
 
 ## Verification status
 
-Blocks 1–4 were completed for the earlier standalone run page. Block 5 consolidates development
-review into `preview.html`; its status is tracked above.
+All implementation tasks are complete. Automated validation passes: 30 test files, 253 tests,
+plus `build`, `lint` and `lint:lang`. The browser checklist for the two demos (T010) remains for
+the developer.

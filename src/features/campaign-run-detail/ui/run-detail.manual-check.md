@@ -4,17 +4,15 @@ Scope: features 005, 006 and 007 for `001-the-rise-of-red-skull`. Automated test
 transitions, progression, HP rules, campaign-001 decisions, persistence and tab
 synchronization; this checklist covers visual and interaction details that need a human judge.
 
-Open `http://localhost:5173/preview.html` and use the `Run detail — normal` and
-`Run detail — Expert` scenarios. The `Run selection — themed` scenario also opens the
-detail view through `Entrar`, and `Volver` returns to the same run list. Feature 006 adds
-`Run detail — upgrade draft`, `Run detail — obligations`, `Run detail — rescued allies` and
-`Run detail — reversion cascade`.
+Open `http://localhost:5173/preview.html`. The toolbar now offers only campaign selection, the
+four run selection states (`themed`, `neutral fallback`, `empty`, `load error`), and the two
+campaign-001 run demos. The `themed` run selection also opens a detail view through `Entrar`, and
+`Volver` returns to the same run list.
 
-Feature 007 adds an isolated end-user page at `http://localhost:5173/run.html`. It uses real
-IndexedDB persistence, so edits and validation messages behave as in production. It offers two
-fresh runs that start at `scenario1` so the full campaign flow can be reviewed: a one-player
-Expert demo (`001-DEV-ONE-PLAYER`) and a four-player Normal demo (`001-DEV-FOUR-PLAYERS`). The
-links switch between them, and `?runId=001-DEV-FOUR-PLAYERS` opens a specific demo directly.
+Feature 007 makes the two run demos the only way to review the run flow. They start at `scenario1`
+with no decisions prefilled and use real IndexedDB persistence, so edits, validation messages and
+reloads behave as in production. Use `Run detail — 1 player (Expert)` for `001-DEV-ONE-PLAYER` and
+`Run detail — 4 players (Normal)` for `001-DEV-FOUR-PLAYERS`.
 
 ## Automated verification already performed
 
@@ -76,32 +74,32 @@ links switch between them, and `?runId=001-DEV-FOUR-PLAYERS` opens a specific de
 
 ## Campaign 001 decisions (feature 006)
 
-- [ ] `Run detail — upgrade draft`: resolving the tech draft keeps `No seleccionar` distinct
-      from an unresolved turn; assigned upgrades appear only after every player resolves.
-- [ ] `Run detail — obligations`: `Aleatorio` opens the four-option popup, assigned options are
-      muted, a selected option closes it, and the fourth selection shows
+- [ ] After the first success, the tech draft keeps `No seleccionar` distinct from an unresolved
+      turn; assigned upgrades appear only after every player resolves.
+- [ ] `Aleatorio` opens the four-option popup, assigned options are muted, a selected option
+      closes it, and the fourth selection shows
       `Todas las obligaciones han sido añadidas al mazo del jugador`.
-- [ ] `Run detail — rescued allies`: ally options owned by another player are disabled and
-      show `Este aliado ya está seleccionado por otro jugador`; a count mismatch shows the
+- [ ] Ally options owned by another player are disabled and show
+      `Este aliado ya está seleccionado por otro jugador`; a count mismatch shows the
       non-blocking warning.
-- [ ] `Run detail — reversion cascade`: reverting a completed scenario to `PENDING` reopens it,
-      cascades later completed scenarios and keeps obligations.
+- [ ] Reverting a completed scenario to `PENDING` reopens it, cascades later completed scenarios
+      and keeps obligations.
 - [ ] Scenario-data sections appear only for `CURRENT` or `SUCCESSFUL` scenarios; Scenario 5
       shows the Expert engagement notice.
 - [ ] New selects, number inputs and buttons keep a visible focus ring and a 44 px touch
       target at 360 px.
 
-## Development run page (feature 007)
+## Development run demos (feature 007)
 
 Both demos start with `scenario1` as `En curso` and all later scenarios as `Pendientes`, with no
 drafts, obligations, upgrades or allies prefilled. Record successes in order to reach every
 campaign-001 decision without editing stored data by hand.
 
-- [ ] `1 jugador — experto`: one player, hero `Spiderman (Peter Parker)`, aspect `Protección`,
-      `HP impreso: 10`, campaign and scenarios in Expert mode.
-- [ ] `4 jugadores — normal`: no HP fields, four players in order `Iron Man` (`Protección`),
-      `Hulka` (`Agresividad`), `Pantera Negra (T'chala)` (`Justicia`) and `Capitana Marvel`
-      (`Liderazgo`), campaign and scenarios in Normal mode.
+- [ ] `Run detail — 1 player (Expert)`: one player, hero `Spiderman (Peter Parker)`, aspect
+      `Protección`, `HP impreso: 10`, campaign and scenarios in Expert mode.
+- [ ] `Run detail — 4 players (Normal)`: no HP fields, four players in order `Iron Man`
+      (`Protección`), `Hulka` (`Agresividad`), `Pantera Negra (T'chala)` (`Justicia`) and
+      `Capitana Marvel` (`Liderazgo`), campaign and scenarios in Normal mode.
 - [ ] Recording a success on `scenario1` moves the marker to `scenario2` and opens the tech-draft
       control; later successes expose obligations, rescued allies and the Scenario 4 decisions.
 - [ ] The four-player demo allows a different draft resolution for each player and shows ally
@@ -111,7 +109,8 @@ campaign-001 decision without editing stored data by hand.
 - [ ] Completing `scenario5` freezes decisions while keeping Scenario 4 bookkeeping editable.
 - [ ] A failed save writes `No se pudo guardar el cambio. Inténtalo de nuevo.` into the page
       status region instead of a native dialog.
-- [ ] Reloading `run.html` after an edit shows the edited run and leaves both demo links intact.
+- [ ] Switching toolbar options and returning to a demo after an edit shows the edited run, with
+      no stale tab-sync listener from the previous option.
 
 ## Accessibility and motion
 

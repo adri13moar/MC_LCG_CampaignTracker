@@ -1,7 +1,7 @@
 /**
- * Development-only preview harness. It mounts the real selection screens with
- * seeded in-memory data so visual checks do not require console snippets.
- * This file is not part of the production entry point.
+ * Development-only preview harness. It mounts the selection screens with seeded
+ * in-memory data and the two campaign-001 run demos with real IndexedDB
+ * persistence. This file is not part of the production entry point.
  */
 import { ACTIVE_CAMPAIGN_IDS } from '../features/campaign-selection/domain/campaign-catalog';
 import { loadCatalog } from '../features/campaign-selection/data/campaign-catalog-repository';
@@ -9,10 +9,13 @@ import { createCampaignSelectionScreen } from '../features/campaign-selection/ui
 import { makeSortableRuns, makeTwoPlayerRun } from '../features/campaign-run-selection/domain/test-fixtures';
 import { createRunSelectionScreen } from '../features/campaign-run-selection/ui/run-selection-screen';
 import { createRunDetailScreen } from '../features/campaign-run-detail/ui/run-detail-screen';
+import { IndexedDbRunRepository } from '../features/run-lifecycle/data/indexeddb-run-repository';
+import { notifyingRunRepository } from '../features/run-lifecycle/data/notifying-run-repository';
 import { InMemoryRunRepository } from '../features/run-lifecycle/data/run-repository';
 import { createTabSync } from '../features/run-lifecycle/data/tab-sync';
 import type { CampaignRun } from '../features/run-lifecycle/domain/campaign-run';
-import { makeValidExpertPlayer, makeValidRun } from '../features/run-lifecycle/domain/test-fixtures';
+import { mountSeededRunDetail } from './seeded-run-detail';
+import { SEED_RUN_IDS } from './seed-run';
 
 type PreviewId =
   | 'campaigns'
@@ -20,12 +23,8 @@ type PreviewId =
   | 'neutral'
   | 'empty'
   | 'error'
-  | 'detail-normal'
-  | 'detail-expert'
-  | 'detail-draft'
-  | 'detail-obligations'
-  | 'detail-allies'
-  | 'detail-reversion';
+  | 'detail-one-player'
+  | 'detail-four-players';
 
 interface PreviewOption {
   id: PreviewId;
@@ -38,15 +37,12 @@ const PREVIEW_OPTIONS: readonly PreviewOption[] = [
   { id: 'neutral', label: 'Run selection — neutral fallback' },
   { id: 'empty', label: 'Run selection — empty' },
   { id: 'error', label: 'Run selection — load error' },
-  { id: 'detail-normal', label: 'Run detail — normal' },
-  { id: 'detail-expert', label: 'Run detail — Expert' },
-  { id: 'detail-draft', label: 'Run detail — upgrade draft' },
-  { id: 'detail-obligations', label: 'Run detail — obligations' },
-  { id: 'detail-allies', label: 'Run detail — rescued allies' },
-  { id: 'detail-reversion', label: 'Run detail — reversion cascade' },
+  { id: 'detail-one-player', label: 'Run detail — 1 player (Expert)' },
+  { id: 'detail-four-players', label: 'Run detail — 4 players (Normal)' },
 ];
 
 const previewTabSync = createTabSync();
+const persistedRepository = notifyingRunRepository(new IndexedDbRunRepository(), previewTabSync);
 
 class FailingRunRepository extends InMemoryRunRepository {
   override getAll(): Promise<CampaignRun[]> {
@@ -72,138 +68,52 @@ async function campaignMetadata(campaignId: string): Promise<{ campaignName: str
   };
 }
 
-function detailRun(difficulty: 'NORMAL' | 'EXPERT'): CampaignRun {
-  const expertOverrides =
-    difficulty === 'EXPERT'
-      ? {
-          campaignDifficulty: 'EXPERT' as const,
-          scenarioDifficulty: 'EXPERT' as const,
-          players: [{ playerNumber: 1, ...makeValidExpertPlayer() }],
-        }
-      : {};
-
-  return makeValidRun({
-    runId: `preview-detail-${difficulty.toLowerCase()}`,
-    ...expertOverrides,
-    scenarios: {
-      scenario1: { status: 'CURRENT' },
-      scenario2: { status: 'PENDING' },
-    },
-  });
-}
-
-function decisionRun(id: Extract<PreviewId, 'detail-draft' | 'detail-obligations' | 'detail-allies' | 'detail-reversion'>): CampaignRun {
-  const players = [1, 2].map((playerNumber) => ({
-    playerNumber,
-    ...makeValidExpertPlayer({ playerName: `Player ${playerNumber}`, currentHp: 6 }),
-  }));
-
-  const base = {
-    runId: `preview-${id}`,
-    playerCount: 2,
-    campaignDifficulty: 'EXPERT' as const,
-    scenarioDifficulty: 'EXPERT' as const,
-    players,
-  };
-
-  if (id === 'detail-draft') {
-    return makeValidRun({
-      ...base,
-      scenarios: {
-        scenario1: { status: 'SUCCESSFUL', experimentalWeaponsAdded: ['LASER_RIFLE'] },
-        scenario2: { status: 'CURRENT' },
-        scenario3: { status: 'PENDING' },
-        scenario4: { status: 'PENDING' },
-        scenario5: { status: 'PENDING' },
-      },
-    });
-  }
-
-  if (id === 'detail-obligations') {
-    return makeValidRun({
-      ...base,
-      scenarios: {
-        scenario1: { status: 'SUCCESSFUL' },
-        scenario2: { status: 'CURRENT' },
-        scenario3: { status: 'PENDING' },
-        scenario4: { status: 'PENDING' },
-        scenario5: { status: 'PENDING' },
-      },
-    });
-  }
-
-  if (id === 'detail-allies') {
-    return makeValidRun({
-      ...base,
-      players: players.map((player, index) => ({
-        ...player,
-        rescuedAlly: index === 0 ? ['ELEKTRA'] : [],
-      })),
-      scenarios: {
-        scenario1: { status: 'SUCCESSFUL' },
-        scenario2: { status: 'SUCCESSFUL' },
-        scenario3: { status: 'CURRENT', rescuedAlliesCount: 1 },
-        scenario4: { status: 'PENDING' },
-        scenario5: { status: 'PENDING' },
-      },
-    });
-  }
-
-  return makeValidRun({
-    ...base,
-    players: players.map((player) => ({
-      ...player,
-      techUpgrade: 'LASER_CANNON' as const,
-      basicUpgrade: { type: 'ATTACK' as const, tier: 'IMPROVED' as const },
-      rescuedAlly: ['ELEKTRA' as const],
-      obligations: ['ZOLA_ALGORITHM' as const],
-    })),
-    scenarios: {
-      scenario1: { status: 'SUCCESSFUL', experimentalWeaponsAdded: ['LASER_RIFLE'] },
-      scenario2: { status: 'SUCCESSFUL', delayCountersOnMainScheme: 3 },
-      scenario3: { status: 'SUCCESSFUL', rescuedAlliesCount: 2 },
-      scenario4: {
-        status: 'SUCCESSFUL',
-        hydraPrisonDefeated: true,
-        playersEndedInHeroMode: [1, 2],
-        playersEngagedWithEnemy: [1],
-      },
-      scenario5: { status: 'CURRENT' },
-    },
-  });
-}
-
-async function mountRunDetail(
+async function mountInMemoryRunDetail(
   run: CampaignRun,
   host: HTMLElement,
+  status: HTMLElement,
   onBack: () => void,
-): Promise<void> {
+): Promise<{ dispose(): void }> {
   const metadata = await campaignMetadata(run.campaignId);
   const screen = createRunDetailScreen({
     runId: run.runId,
     repository: new InMemoryRunRepository([run]),
     today: new Date().toISOString().slice(0, 10),
     onBack,
-    notify: (message) => console.info('[preview]', message),
+    notify: (message) => {
+      status.textContent = message;
+    },
     confirm: (message) => window.confirm(message),
     tabSync: previewTabSync,
     ...metadata,
   });
   host.replaceChildren(screen.element);
   await screen.load();
+  return screen;
 }
 
-async function mount(option: PreviewId, campaignId: string, host: HTMLElement): Promise<void> {
+let activeDetail: { dispose(): void } | undefined;
+
+async function mount(option: PreviewId, campaignId: string, host: HTMLElement, status: HTMLElement): Promise<void> {
+  activeDetail?.dispose();
+  activeDetail = undefined;
+  status.textContent = '';
   host.replaceChildren();
 
-  if (option === 'detail-normal' || option === 'detail-expert') {
-    const difficulty = option === 'detail-expert' ? 'EXPERT' : 'NORMAL';
-    await mountRunDetail(detailRun(difficulty), host, () => show('themed'));
-    return;
-  }
-
-  if (option === 'detail-draft' || option === 'detail-obligations' || option === 'detail-allies' || option === 'detail-reversion') {
-    await mountRunDetail(decisionRun(option), host, () => show('detail-expert'));
+  if (option === 'detail-one-player' || option === 'detail-four-players') {
+    const metadata = await campaignMetadata('001');
+    const handle = mountSeededRunDetail({
+      host,
+      status,
+      repository: persistedRepository,
+      tabSync: previewTabSync,
+      runId: option === 'detail-one-player' ? SEED_RUN_IDS.ONE_PLAYER : SEED_RUN_IDS.FOUR_PLAYERS,
+      today: new Date().toISOString().slice(0, 10),
+      onBack: () => show('themed'),
+      ...metadata,
+    });
+    activeDetail = handle;
+    await handle.load();
     return;
   }
 
@@ -217,12 +127,12 @@ async function mount(option: PreviewId, campaignId: string, host: HTMLElement): 
     return;
   }
 
-  const metadata = await campaignMetadata(campaignId);
   const repository =
     option === 'error'
       ? new FailingRunRepository()
       : new InMemoryRunRepository(option === 'empty' ? [] : seedRuns());
 
+  const metadata = await campaignMetadata(campaignId);
   const screen = createRunSelectionScreen({
     campaignId,
     repository,
@@ -230,10 +140,14 @@ async function mount(option: PreviewId, campaignId: string, host: HTMLElement): 
     newRunId: 'preview-new-run',
     onCreateRun: (id) => console.info('[preview] create run', id),
     onEnterRun: (run) => {
-      void mountRunDetail(run, host, () => show(option));
+      void mountInMemoryRunDetail(run, host, status, () => show(option)).then((detail) => {
+        activeDetail = detail;
+      });
     },
     confirm: (message) => window.confirm(message),
-    notify: (message) => console.info('[preview]', message),
+    notify: (message) => {
+      status.textContent = message;
+    },
     ...metadata,
   });
   host.replaceChildren(screen.element);
@@ -260,8 +174,14 @@ for (const id of ACTIVE_CAMPAIGN_IDS) {
 }
 toolbar.append(campaignSelect);
 
+const status = document.createElement('div');
+status.dataset.role = 'preview-status';
+status.setAttribute('aria-live', 'polite');
+status.style.cssText =
+  'min-height:20px;padding:4px 12px;color:#FCA5A5;font-family:system-ui,sans-serif;font-size:13px';
+
 const host = document.createElement('main');
-root.replaceChildren(toolbar, host);
+root.replaceChildren(toolbar, status, host);
 
 const buttons = new Map<PreviewId, HTMLButtonElement>();
 let activeOption: PreviewId = 'campaigns';
@@ -272,7 +192,7 @@ function show(option: PreviewId): void {
     button.setAttribute('aria-pressed', String(id === option));
   }
   const campaignId = option === 'neutral' ? '101' : campaignSelect.value;
-  void mount(option, campaignId, host);
+  void mount(option, campaignId, host, status);
 }
 
 for (const option of PREVIEW_OPTIONS) {
@@ -287,7 +207,7 @@ for (const option of PREVIEW_OPTIONS) {
 }
 
 campaignSelect.addEventListener('change', () => {
-  if (activeOption !== 'campaigns' && activeOption !== 'neutral') {
+  if (activeOption === 'themed' || activeOption === 'empty' || activeOption === 'error') {
     show(activeOption);
   }
 });
