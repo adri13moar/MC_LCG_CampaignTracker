@@ -32,6 +32,18 @@ interface RunCardHandlers {
   onDelete: (run: CampaignRun) => void;
 }
 
+type ActionKind = 'duplicate' | 'delete';
+
+interface ScreenState {
+  runs: CampaignRun[];
+  entries: RunListEntry[];
+  sortField: SortField;
+  sortDirection: SortDirection;
+  failedAction: { kind: ActionKind; run: CampaignRun } | null;
+}
+
+const DEFAULT_SORT_FIELD: SortField = 'startDate';
+const DEFAULT_SORT_DIRECTION: SortDirection = 'desc';
 const SKELETON_COUNT = 3;
 const LOAD_ERROR_MESSAGE = 'No se pudo cargar las partidas.';
 const DUPLICATE_ERROR_MESSAGE = 'No se pudo duplicar la partida. Inténtalo de nuevo.';
@@ -156,12 +168,12 @@ function renderRunCard(run: CampaignRun, handlers: RunCardHandlers): HTMLLIEleme
 
 export function createRunSelectionScreen(deps: RunSelectionDeps): RunSelectionScreen {
   const element = document.createElement('section');
-  const state = {
-    runs: [] as CampaignRun[],
-    entries: [] as RunListEntry[],
-    sortField: 'startDate' as SortField,
-    sortDirection: 'desc' as SortDirection,
-    failedAction: null as { kind: 'duplicate' | 'delete'; run: CampaignRun } | null,
+  const state: ScreenState = {
+    runs: [],
+    entries: [],
+    sortField: DEFAULT_SORT_FIELD,
+    sortDirection: DEFAULT_SORT_DIRECTION,
+    failedAction: null,
   };
 
   function createNewRunButton(): HTMLButtonElement {
@@ -211,7 +223,7 @@ export function createRunSelectionScreen(deps: RunSelectionDeps): RunSelectionSc
   }
 
   function renderActionError(
-    kind: 'duplicate' | 'delete',
+    kind: ActionKind,
     message: string,
     onRetry: () => void,
   ): void {
