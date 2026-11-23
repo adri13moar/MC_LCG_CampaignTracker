@@ -1,0 +1,105 @@
+import { afterEach, describe, expect, it, vi } from 'vitest';
+
+import { InMemoryRunRepository } from '../features/run-lifecycle/data/run-repository';
+import type { TabSync } from '../features/run-lifecycle/data/tab-sync';
+import { SEED_RUN_IDS, buildSeedRun } from './seed-run';
+import { mountSeededRunDetail } from './seeded-run-detail';
+import type { SeededRunDetailDeps, SeededRunDetailHandle } from './seeded-run-detail';
+
+const TODAY = '2026-11-23';
+const mountedElements: HTMLElement[] = [];
+
+function tabSyncStub(): { tabSync: TabSync; unsubscribe: ReturnType<typeof vi.fn> } {
+  const unsubscribe = vi.fn(() => undefined);
+  return {
+    tabSync: {
+      publish: vi.fn(),
+      subscribe: vi.fn(() => unsubscribe),
+      close: vi.fn(),
+    },
+    unsubscribe,
+  };
+}
+
+function required(root: HTMLElement, selector: string): HTMLElement {
+  const element = root.querySelector<HTMLElement>(selector);
+  if (element === null) throw new Error(`Expected element matching ${selector}`);
+  return element;
+}
+
+async function mountDetail(
+  repository: InMemoryRunRepository,
+  runId: string = SEED_RUN_IDS.ONE_PLAYER,
+): Promise<{
+  handle: SeededRunDetailHandle;
+  host: HTMLElement;
+  status: HTMLElement;
+  unsubscribe: ReturnType<typeof vi.fn>;
+}> {
+  const host = document.createElement('div');
+  const status = document.createElement('div');
+  document.body.append(host, status);
+  mountedElements.push(host, status);
+  const { tabSync, unsubscribe } = tabSyncStub();
+  const deps: SeededRunDetailDeps = {
+    host,
+    status,
+    repository,
+    tabSync,
+    runId,
+    today: TODAY,
+    onBack: vi.fn(),
+    campaignName: 'La Tiranía de Cráneo Rojo',
+  };
+  const handle = mountSeededRunDetail(deps);
+  await handle.load();
+  return { handle, host, status, unsubscribe };
+}
+
+afterEach(() => {
+  for (const element of mountedElements.splice(0)) element.remove();
+});
+
+describe('seeded run detail preview helper', () => {
+  it('seeds the requested demo and mounts the real detail screen', async () => {
+    const repository = new InMemoryRunRepository();
+    const { host, status } = await mountDetail(repository);
+
+    expect(required(host, '[data-role="run-detail"]').dataset.state).toBe('ready');
+    expect(required(host, '[data-role="player-panel"]').dataset.player).toBe('1');
+    expect(required(host, '[data-role="scenario-row"][data-scenario="scenario1"]').dataset.status).toBe('CURRENT');
+    expect((await repository.get(SEED_RUN_IDS.ONE_PLAYER))?.campaignDifficulty).toBe('EXPERT');
+    expect(status.textContent).toBe('');
+  });
+
+  it('preserves an already stored run', async () => {
+    const stored = buildSeedRun(SEED_RUN_IDS.FOUR_PLAYERS, TODAY);
+    stored.notes = 'Local edit';
+    const repository = new InMemoryRunRepository([stored]);
+    const { host } = await mountDetail(repository, SEED_RUN_IDS.FOUR_PLAYERS);
+
+    expect((await repository.get(SEED_RUN_IDS.FOUR_PLAYERS))?.notes).toBe('Local edit');
+    expect(required(host, '[data-role="player-panel"]').dataset.player).toBe('4');
+    expect((required(host, '[data-role="aspect"][data-player="3"]') as HTMLSelectElement).value).toBe('JUSTICE');
+  });
+
+  it('reports save failures in the aria-live status element', async () => {
+    const repository = new InMemoryRunRepository([buildSeedRun(SEED_RUN_IDS.ONE_PLAYER, TODAY)]);
+    const put = vi.spyOn(repository, 'put').mockRejectedValueOnce(new Error('Save failed'));
+    const { host, status } = await mountDetail(repository);
+
+    required(host, '[data-action="succeed"][data-scenario="scenario1"]').click();
+    await vi.waitFor(() => {
+      expect(status.textContent).toBe('No se pudo guardar el cambio. Inténtalo de nuevo.');
+    });
+    expect(put).toHaveBeenCalled();
+  });
+
+  it('disposes the tab-sync subscription', async () => {
+    const repository = new InMemoryRunRepository();
+    const { handle, unsubscribe } = await mountDetail(repository);
+
+    handle.dispose();
+    expect(unsubscribe).toHaveBeenCalled();
+  });
+});
