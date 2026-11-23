@@ -151,4 +151,22 @@ describe('backup-codec', () => {
     expect(isValidRun({ ...makeValidRun(), players: null })).toBe(false);
     expect(isValidRun({ ...makeValidRun(), scenarios: null })).toBe(false);
   });
+
+  it('isValidRun accepts optional notes up to 2000 characters', () => {
+    expect(isValidRun({ ...makeValidRun(), notes: 'texto' })).toBe(true);
+    expect(isValidRun({ ...makeValidRun(), notes: 'x'.repeat(2000) })).toBe(true);
+    expect(isValidRun({ ...makeValidRun(), notes: undefined })).toBe(true);
+    expect(isValidRun({ ...makeValidRun(), notes: 'x'.repeat(2001) })).toBe(false);
+    expect(isValidRun({ ...makeValidRun(), notes: 123 })).toBe(false);
+  });
+
+  it('backup round-trip preserves campaign notes', () => {
+    const run = { ...makeValidRun(), notes: 'Notas de campaña' };
+    const decoded = decodeBackup(encodeBackup([run], EXPORTED_AT));
+
+    expect(decoded.ok).toBe(true);
+    if (!decoded.ok) return;
+    expect(isValidRun(decoded.envelope.runs[0])).toBe(true);
+    expect(decoded.envelope.runs[0]).toEqual(run);
+  });
 });
