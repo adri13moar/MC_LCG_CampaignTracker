@@ -1,0 +1,271 @@
+import { afterEach, describe, expect, it, vi } from 'vitest';
+
+import type { RunRepository } from '../../run-lifecycle/data/run-repository';
+import { InMemoryRunRepository } from '../../run-lifecycle/data/run-repository';
+import type { TabSync } from '../../run-lifecycle/data/tab-sync';
+import type { CampaignRun } from '../../run-lifecycle/domain/campaign-run';
+import { makeValidExpertPlayer, makeValidRun } from '../../run-lifecycle/domain/test-fixtures';
+import { createRunDetailScreen } from './run-detail-screen';
+import type { RunDetailDeps } from './run-detail-screen';
+
+const TODAY = '2026-11-23';
+const RUN_ID = '001-SMPP-LEADERSHIP-001';
+let mounted: HTMLElement | null = null;
+
+function normalRun(): CampaignRun {
+  return makeValidRun({
+    runId: RUN_ID,
+    scenarios: {
+      scenario1: { status: 'CURRENT' },
+      scenario2: { status: 'PENDING' },
+    },
+  });
+}
+
+function expertRun(): CampaignRun {
+  return makeValidRun({
+    runId: RUN_ID,
+    campaignDifficulty: 'EXPERT',
+    scenarioDifficulty: 'EXPERT',
+    players: [{ playerNumber: 1, ...makeValidExpertPlayer() }],
+    scenarios: {
+      scenario1: { status: 'CURRENT' },
+      scenario2: { status: 'PENDING' },
+    },
+  });
+}
+
+function finalExpertRun(): CampaignRun {
+  const run = expertRun();
+  return {
+    ...run,
+    scenarios: {
+      scenario1: { status: 'SUCCESSFUL', endingHp: { 1: 10 } },
+      scenario2: { status: 'SUCCESSFUL', endingHp: { 1: 9 } },
+      scenario3: { status: 'SUCCESSFUL', endingHp: { 1: 8 } },
+      scenario4: { status: 'SUCCESSFUL', endingHp: { 1: 7 } },
+      scenario5: { status: 'CURRENT' },
+    },
+  };
+}
+
+function createTabSync(): TabSync & { listener: () => void } {
+  let listener = (): void => undefined;
+  return {
+    listener,
+    publish: vi.fn(),
+    subscribe(next: () => void): () => void {
+      listener = next;
+      return () => undefined;
+    },
+    close: vi.fn(),
+  };
+}
+
+function createDeps(
+  run: CampaignRun | undefined,
+  overrides: Partial<Omit<RunDetailDeps, 'runId' | 'repository'>> = {},
+  repository?: RunRepository,
+): RunDetailDeps {
+  return {
+    runId: RUN_ID,
+    repository: repository ?? new InMemoryRunRepository(run === undefined ? [] : [run]),
+    today: TODAY,
+    onBack: vi.fn(),
+    notify: vi.fn(),
+    confirm: vi.fn(() => true),
+    campaignName: 'La Tiranía de Cráneo Rojo',
+    coverUrl: undefined,
+    tabSync: createTabSync(),
+    ...overrides,
+  };
+}
+
+function mount(screen: { element: HTMLElement }): HTMLElement {
+  document.body.append(screen.element);
+  mounted = screen.element;
+  return screen.element;
+}
+
+function required(root: HTMLElement, selector: string): HTMLElement {
+  const element = root.querySelector<HTMLElement>(selector);
+  if (element === null) throw new Error(`Expected element matching ${selector}`);
+  return element;
+}
+
+afterEach(() => {
+  mounted?.remove();
+  mounted = null;
+});
+
+describe('run detail screen', () => {
+  it('loads a run, renders the themed header and five ordered scenarios', async () => {
+    const screen = createRunDetailScreen(createDeps(normalRun()));
+    const element = mount(screen);
+
+    await screen.load();
+
+    expect(element.dataset.state).toBe('ready');
+    expect(element.dataset.campaign).toBe('001');
+    expect(required(element, '[data-field="campaign-name"]').textContent).toBe('La Tiranía de Cráneo Rojo');
+    expect(required(element, '[data-field="status"]').textContent).toBe('En curso');
+    expect(
+      Array.from(element.querySelectorAll('[data-role="scenario-row"]')).map((row) =>
+        row.querySelector('[data-field="scenario-name"]')?.textContent,
+      ),
+    ).toEqual(['Calavera', 'Hombre Absorbente', 'Supervisor', 'Arnim Zola', 'Cráneo Rojo']);
+  });
+
+  it('calls onBack from the Volver action', async () => {
+    const deps = createDeps(normalRun());
+    const screen = createRunDetailScreen(deps);
+    const element = mount(screen);
+    await screen.load();
+
+    required(element, '[data-action="back"]').click();
+
+    expect(deps.onBack).toHaveBeenCalledOnce();
+  });
+
+  it('renders a not-found state when the run was deleted', async () => {
+    const screen = createRunDetailScreen(createDeps(undefined));
+    const element = mount(screen);
+
+    await screen.load();
+
+    expect(element.dataset.state).toBe('not-found');
+    expect(required(element, '[data-action="back"]')).toBeTruthy();
+  });
+
+  it('retries a failed load', async () => {
+    const repository = new InMemoryRunRepository([normalRun()]);
+    const get = vi.spyOn(repository, 'get');
+    get.mockRejectedValueOnce(new Error('load failed'));
+    const screen = createRunDetailScreen(createDeps(normalRun(), {}, repository));
+    const element = mount(screen);
+
+    await screen.load();
+    expect(element.dataset.state).toBe('error');
+    expect(element.dataset.errorKind).toBe('load');
+
+    required(element, '[data-action="retry"]').click();
+    await vi.waitFor(() => expect(element.dataset.state).toBe('ready'));
+  });
+
+  it('records success and persists the advanced run', async () => {
+    const repository = new InMemoryRunRepository([normalRun()]);
+    const put = vi.spyOn(repository, 'put');
+    const screen = createRunDetailScreen(createDeps(normalRun(), {}, repository));
+    const element = mount(screen);
+    await screen.load();
+
+    required(element, '[data-action="succeed"][data-scenario="scenario1"]').click();
+    await vi.waitFor(() => expect(put).toHaveBeenCalledOnce());
+
+    const stored = await repository.get(RUN_ID);
+    expect(stored?.scenarios.scenario1.status).toBe('SUCCESSFUL');
+    expect(stored?.scenarios.scenario2.status).toBe('CURRENT');
+  });
+
+  it('does not offer a success action for a pending scenario', async () => {
+    const screen = createRunDetailScreen(createDeps(normalRun()));
+    const element = mount(screen);
+    await screen.load();
+
+    expect(element.querySelector('[data-action="succeed"][data-scenario="scenario2"]')).toBeNull();
+  });
+
+  it('sets LOST when the final Expert scenario fails', async () => {
+    const repository = new InMemoryRunRepository([finalExpertRun()]);
+    const screen = createRunDetailScreen(createDeps(finalExpertRun(), {}, repository));
+    const element = mount(screen);
+    await screen.load();
+
+    required(element, '[data-action="fail"][data-scenario="scenario5"]').click();
+    await vi.waitFor(async () => {
+      expect((await repository.get(RUN_ID))?.status).toBe('LOST');
+    });
+  });
+
+  it('shows a save error and keeps the stored run when persistence fails', async () => {
+    class FailingPutRepository extends InMemoryRunRepository {
+      override put(): Promise<void> {
+        return Promise.reject(new Error('storage full'));
+      }
+    }
+    const repository = new FailingPutRepository([normalRun()]);
+    const deps = createDeps(normalRun(), {}, repository);
+    const screen = createRunDetailScreen(deps);
+    const element = mount(screen);
+    await screen.load();
+
+    required(element, '[data-action="succeed"][data-scenario="scenario1"]').click();
+    await vi.waitFor(() => expect(element.dataset.state).toBe('error'));
+    expect(element.dataset.errorKind).toBe('save');
+    expect(deps.notify).toHaveBeenCalled();
+    expect((await repository.get(RUN_ID))?.scenarios.scenario1.status).toBe('CURRENT');
+  });
+
+  it('shows current HP only in Expert and uses the hero catalog for base HP', async () => {
+    const expert = createRunDetailScreen(createDeps(expertRun()));
+    const expertElement = mount(expert);
+    await expert.load();
+
+    expect(required(expertElement, '[data-role="current-hp"]')).toBeTruthy();
+    expect(required(expertElement, '[data-field="base-hp"]').textContent).toContain('10');
+
+    expertElement.remove();
+    mounted = null;
+
+    const normal = createRunDetailScreen(createDeps(normalRun()));
+    const normalElement = mount(normal);
+    await normal.load();
+
+    expect(normalElement.querySelector('[data-role="current-hp"]')).toBeNull();
+  });
+
+  it('edits aspect and notes with immediate persistence', async () => {
+    const repository = new InMemoryRunRepository([normalRun()]);
+    const screen = createRunDetailScreen(createDeps(normalRun(), {}, repository));
+    const element = mount(screen);
+    await screen.load();
+
+    const aspect = required(element, '[data-role="aspect"]') as HTMLSelectElement;
+    aspect.value = 'JUSTICE';
+    aspect.dispatchEvent(new Event('change', { bubbles: true }));
+    await vi.waitFor(async () => {
+      expect((await repository.get(RUN_ID))?.players[0].aspect).toBe('JUSTICE');
+    });
+
+    const notes = required(element, '[data-role="notes"]') as HTMLTextAreaElement;
+    notes.value = 'Notas de campaña';
+    notes.dispatchEvent(new Event('change', { bubbles: true }));
+    await vi.waitFor(async () => {
+      expect((await repository.get(RUN_ID))?.notes).toBe('Notas de campaña');
+    });
+  });
+
+  it('renders terminal runs read-only with a reopen action', async () => {
+    const completed = makeValidRun({ runId: RUN_ID, status: 'COMPLETED', endDate: TODAY });
+    const screen = createRunDetailScreen(createDeps(completed));
+    const element = mount(screen);
+    await screen.load();
+
+    expect(element.querySelector('[data-action="succeed"]')).toBeNull();
+    expect((required(element, '[data-role="notes"]') as HTMLTextAreaElement).disabled).toBe(true);
+    expect(required(element, '[data-action="reopen"]')).toBeTruthy();
+  });
+
+  it('reloads when another tab publishes a change', async () => {
+    const tabSync = createTabSync();
+    const repository = new InMemoryRunRepository([normalRun()]);
+    const get = vi.spyOn(repository, 'get');
+    const screen = createRunDetailScreen(createDeps(normalRun(), { tabSync }, repository));
+    mount(screen);
+    await screen.load();
+
+    tabSync.listener();
+
+    await vi.waitFor(() => expect(get.mock.calls.length).toBeGreaterThan(1));
+  });
+});
