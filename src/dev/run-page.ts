@@ -22,6 +22,7 @@ export interface RunPageDeps {
   today: string;
   onBack: () => void;
   confirm?: (message: string) => boolean;
+  campaignName?: string;
 }
 
 export interface RunPageHandle {
@@ -103,6 +104,7 @@ export function mountRunPage(deps: RunPageDeps): RunPageHandle {
       },
       confirm: deps.confirm ?? ((message) => window.confirm(message)),
       tabSync: deps.tabSync,
+      campaignName: deps.campaignName,
     });
     activeDetail = screen;
     host.replaceChildren(screen.element);

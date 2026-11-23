@@ -4,23 +4,25 @@ Legend: `[R]` red test, `[G]` green implementation, `[V]` verification.
 
 ## Block 1 — Seed runs (FR-003, FR-004)
 
-- [ ] T001 `[R]` Test each seed builder produces a valid campaign-001 run with its intended state.
-- [ ] T002 `[R]` Test `ensureSeedRun` writes only when the run ID is absent.
-- [ ] T003 `[G]` Implement `src/dev/seed-run.ts`.
+- [x] T001 `[R]` Test each seed builder produces a valid campaign-001 run with its intended state.
+- [x] T002 `[R]` Test `ensureSeedRun` writes only when the run ID is absent.
+- [x] T003 `[G]` Implement `src/dev/seed-run.ts`.
 
 ## Block 2 — Development page (FR-001, FR-002, FR-005–FR-007)
 
-- [ ] T004 `[R]` Test page mounting loads the requested seed and renders seed links.
-- [ ] T005 `[R]` Test validation notices reach the `aria-live` status region.
-- [ ] T006 `[R]` Test switching seeds loads a different run and disposal unsubscribes tab sync.
-- [ ] T007 `[G]` Implement `src/dev/run-page.ts`.
+- [x] T004 `[R]` Test page mounting loads the requested seed and renders seed links.
+- [x] T005 `[R]` Test validation notices reach the `aria-live` status region.
+- [x] T006 `[R]` Test switching seeds loads a different run and disposal unsubscribes tab sync.
+- [x] T007 `[G]` Implement `src/dev/run-page.ts`.
 
 ## Block 3 — Browser entry and verification (FR-001, FR-008, FR-009)
 
-- [ ] T008 `[G]` Add `run.html` and `src/dev/run-page-entry.ts` with real IndexedDB deps.
-- [ ] T009 `[V]` Run `npm run test:ci`, `npm run build`, `npm run lint`, `npm run lint:lang`.
+- [x] T008 `[G]` Add `run.html` and `src/dev/run-page-entry.ts` with real IndexedDB deps.
+- [x] T009 `[V]` Run `npm run test:ci`, `npm run build`, `npm run lint`, `npm run lint:lang`.
 - [ ] T010 `[V]` Complete the browser checklist for the four seeds.
 
 ## Verification status
 
-Specification and plan are committed with this file. No implementation block is complete yet.
+Specification and plan are committed with this file. All implementation tasks are complete and
+automated validation passes (30 test files, 251 tests). The browser checklist for the four
+seeds (T010) remains for the developer.

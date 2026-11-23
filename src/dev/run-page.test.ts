@@ -42,6 +42,7 @@ async function mountPage(
     runId,
     today: TODAY,
     onBack: vi.fn(),
+    campaignName: 'La Tiranía de Cráneo Rojo',
   };
   const handle = mountRunPage(deps);
   await handle.load();
@@ -58,6 +59,7 @@ describe('campaign 001 run development page', () => {
     const { root } = await mountPage(repository);
 
     expect(root.querySelectorAll('[data-role="dev-seed-link"]')).toHaveLength(4);
+    expect(required(root, '[data-field="campaign-name"]').textContent).toBe('La Tiranía de Cráneo Rojo');
     expect(required(root, '[data-role="dev-run-detail"] [data-role="run-detail"]').dataset.state).toBe('ready');
     expect((await repository.get(DEFAULT_SEED_RUN_ID))?.drafts?.techUpgrade?.finalized).toBe(false);
     expect((required(root, '[data-role="tech-upgrade-select"]') as HTMLSelectElement).disabled).toBe(false);

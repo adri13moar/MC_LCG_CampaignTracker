@@ -10,6 +10,10 @@ detail view through `Entrar`, and `Volver` returns to the same run list. Feature
 `Run detail — upgrade draft`, `Run detail — obligations`, `Run detail — rescued allies` and
 `Run detail — reversion cascade`.
 
+Feature 007 adds an isolated end-user page at `http://localhost:5173/run.html`. It uses real
+IndexedDB persistence, so edits and validation messages behave as in production. The seed links
+switch runs, and `?runId=001-DEV-ALLIES` (or another seed ID) opens a specific run directly.
+
 ## Automated verification already performed
 
 - [x] `npm run test:ci` — 244 tests passed, including the detail-screen suite, the
@@ -84,6 +88,20 @@ detail view through `Entrar`, and `Volver` returns to the same run list. Feature
       shows the Expert engagement notice.
 - [ ] New selects, number inputs and buttons keep a visible focus ring and a 44 px touch
       target at 360 px.
+
+## Development run page (feature 007)
+
+- [ ] `Borrador y obligaciones`: the tech draft shows `No seleccionar`, resolving both players
+      assigns the upgrades, and `Aleatorio` adds an obligation and restores printed HP.
+- [ ] `Aliados rescatados`: the count mismatch warning appears, ally options held by another
+      player are disabled, and the Scenario 3 fields are editable.
+- [ ] `Reversiones`: reverting Scenario 2 to `PENDING` cascades later scenarios and preserves
+      obligations; Scenario 4 removal warnings are visible.
+- [ ] `Partida terminada`: draft, ally, obligation and earlier scenario controls are disabled,
+      while Scenario 4 fields remain editable with the frozen tier label.
+- [ ] A failed save writes `No se pudo guardar el cambio. Inténtalo de nuevo.` into the page
+      status region instead of a native dialog.
+- [ ] Reloading `run.html` after an edit shows the edited run and leaves the seed links intact.
 
 ## Accessibility and motion
 
