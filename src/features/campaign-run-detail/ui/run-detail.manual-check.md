@@ -1,6 +1,6 @@
 # Manual verification checklist — Campaign run detail
 
-Scope: features 005 and 006 for `001-the-rise-of-red-skull`. Automated tests cover state
+Scope: features 005, 006 and 007 for `001-the-rise-of-red-skull`. Automated tests cover state
 transitions, progression, HP rules, campaign-001 decisions, persistence and tab
 synchronization; this checklist covers visual and interaction details that need a human judge.
 
@@ -11,14 +11,16 @@ detail view through `Entrar`, and `Volver` returns to the same run list. Feature
 `Run detail — reversion cascade`.
 
 Feature 007 adds an isolated end-user page at `http://localhost:5173/run.html`. It uses real
-IndexedDB persistence, so edits and validation messages behave as in production. The seed links
-switch runs, and `?runId=001-DEV-ALLIES` (or another seed ID) opens a specific run directly.
+IndexedDB persistence, so edits and validation messages behave as in production. It offers two
+fresh runs that start at `scenario1` so the full campaign flow can be reviewed: a one-player
+Expert demo (`001-DEV-ONE-PLAYER`) and a four-player Normal demo (`001-DEV-FOUR-PLAYERS`). The
+links switch between them, and `?runId=001-DEV-FOUR-PLAYERS` opens a specific demo directly.
 
 ## Automated verification already performed
 
-- [x] `npm run test:ci` — 244 tests passed, including the detail-screen suite, the
-      campaign-001 UI, domain and catalog suites, persistence integration tests and
-      app-navigation tests.
+- [x] `npm run test:ci` — 253 tests passed, including the detail-screen suite, the
+      campaign-001 UI, domain and catalog suites, persistence integration tests, the two
+      development demos and app-navigation tests.
 - [x] `npm run build` — TypeScript project references and Vite production build passed.
 - [x] `npm run lint` and `npm run lint:lang` passed.
 
@@ -91,17 +93,25 @@ switch runs, and `?runId=001-DEV-ALLIES` (or another seed ID) opens a specific r
 
 ## Development run page (feature 007)
 
-- [ ] `Borrador y obligaciones`: the tech draft shows `No seleccionar`, resolving both players
-      assigns the upgrades, and `Aleatorio` adds an obligation and restores printed HP.
-- [ ] `Aliados rescatados`: the count mismatch warning appears, ally options held by another
-      player are disabled, and the Scenario 3 fields are editable.
-- [ ] `Reversiones`: reverting Scenario 2 to `PENDING` cascades later scenarios and preserves
-      obligations; Scenario 4 removal warnings are visible.
-- [ ] `Partida terminada`: draft, ally, obligation and earlier scenario controls are disabled,
-      while Scenario 4 fields remain editable with the frozen tier label.
+Both demos start with `scenario1` as `En curso` and all later scenarios as `Pendientes`, with no
+drafts, obligations, upgrades or allies prefilled. Record successes in order to reach every
+campaign-001 decision without editing stored data by hand.
+
+- [ ] `1 jugador — experto`: one player, hero `Spiderman (Peter Parker)`, aspect `Protección`,
+      `HP impreso: 10`, campaign and scenarios in Expert mode.
+- [ ] `4 jugadores — normal`: no HP fields, four players in order `Iron Man` (`Protección`),
+      `Hulka` (`Agresividad`), `Pantera Negra (T'chala)` (`Justicia`) and `Capitana Marvel`
+      (`Liderazgo`), campaign and scenarios in Normal mode.
+- [ ] Recording a success on `scenario1` moves the marker to `scenario2` and opens the tech-draft
+      control; later successes expose obligations, rescued allies and the Scenario 4 decisions.
+- [ ] The four-player demo allows a different draft resolution for each player and shows ally
+      options already taken by another player as disabled.
+- [ ] Reverting a completed scenario from either demo cascades later scenarios and keeps
+      obligations.
+- [ ] Completing `scenario5` freezes decisions while keeping Scenario 4 bookkeeping editable.
 - [ ] A failed save writes `No se pudo guardar el cambio. Inténtalo de nuevo.` into the page
       status region instead of a native dialog.
-- [ ] Reloading `run.html` after an edit shows the edited run and leaves the seed links intact.
+- [ ] Reloading `run.html` after an edit shows the edited run and leaves both demo links intact.
 
 ## Accessibility and motion
 
@@ -113,6 +123,8 @@ switch runs, and `?runId=001-DEV-ALLIES` (or another seed ID) opens a specific r
 
 ## Known limitations
 
+- Earlier development seed runs from intermediate feature 007 versions can remain in IndexedDB;
+  they are unused by the two demos and can be deleted from the main app if they appear there.
 - Cover artwork and identity fonts are not bundled; the preview uses the cover placeholder and
   fallback font stacks from feature 003.
 - Run creation remains out of scope, so `Nueva partida` is still a no-op boundary callback.

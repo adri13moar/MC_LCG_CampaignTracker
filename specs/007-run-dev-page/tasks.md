@@ -23,13 +23,14 @@ Legend: `[R]` red test, `[G]` green implementation, `[V]` verification.
 
 ## Block 4 — Two full-flow demos (FR-002, FR-004)
 
-- [ ] T011 `[R]` Replace the seed tests with cases for the one-player Expert and four-player
+- [x] T011 `[R]` Replace the seed tests with cases for the one-player Expert and four-player
       Normal demos, including exact rosters, aspects, difficulties and fresh scenario state.
-- [ ] T012 `[R]` Update page tests for two links, full-flow progression and preserved edits.
-- [ ] T013 `[G]` Replace the four intermediate seeds with the two requested demo runs.
-- [ ] T014 `[V]` Re-run the full validation suite and refresh the manual checklist.
+- [x] T012 `[R]` Update page tests for two links, full-flow progression and preserved edits.
+- [x] T013 `[G]` Replace the four intermediate seeds with the two requested demo runs.
+- [x] T014 `[V]` Re-run the full validation suite and refresh the manual checklist.
 
 ## Verification status
 
-Blocks 1–3 were completed for the earlier four-seed page. Block 4 reshapes the page into the two
-requested full-flow demos; its status is tracked above.
+All implementation tasks are complete. Automated validation passes: 30 test files, 253 tests,
+plus `build`, `lint` and `lint:lang`. The browser checklist for the two demos (T010) remains for
+the developer.
