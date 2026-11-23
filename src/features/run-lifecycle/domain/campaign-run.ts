@@ -33,6 +33,7 @@ export interface CampaignRun {
   scenarioDifficulty: Difficulty;
   players: PlayerData[];
   scenarios: Record<string, ScenarioEntry>;
+  notes?: string;
 }
 
 export interface CreateRunInput {

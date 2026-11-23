@@ -75,7 +75,8 @@ export function isValidRun(value: unknown): value is CampaignRun {
     value.playerCount === players.length &&
     isOneOf(DIFFICULTIES, value.campaignDifficulty) &&
     isOneOf(DIFFICULTIES, value.scenarioDifficulty) &&
-    isScenarios(value.scenarios)
+    isScenarios(value.scenarios) &&
+    (value.notes === undefined || (typeof value.notes === 'string' && value.notes.length <= 2000))
   );
 }
 
