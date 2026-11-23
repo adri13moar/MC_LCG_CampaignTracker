@@ -50,13 +50,15 @@ function finalExpertRun(): CampaignRun {
 }
 
 function createTabSync(): TabSync & { listener: () => void } {
-  let listener = (): void => undefined;
+  let registered: (() => void) | undefined;
   return {
-    listener,
+    listener: () => registered?.(),
     publish: vi.fn(),
     subscribe(next: () => void): () => void {
-      listener = next;
-      return () => undefined;
+      registered = next;
+      return () => {
+        registered = undefined;
+      };
     },
     close: vi.fn(),
   };

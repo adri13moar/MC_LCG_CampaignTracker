@@ -94,6 +94,7 @@ describe('App navigation shell', () => {
     required(app, '[data-action="select-campaign"]').click();
     await vi.waitFor(() => expect(app.querySelector('[data-action="enter"]')).not.toBeNull());
     required(app, '[data-action="enter"]').click();
+    await vi.waitFor(() => expect(app.querySelector('[data-role="scenario-row"]')).not.toBeNull());
     required(app, '[data-action="back"]').click();
 
     expect(pushState).not.toHaveBeenCalled();
