@@ -2,9 +2,18 @@ import { afterEach, describe, expect, it, vi } from 'vitest';
 
 import type { RunRepository } from '../../run-lifecycle/data/run-repository';
 import { InMemoryRunRepository } from '../../run-lifecycle/data/run-repository';
-import type { CampaignRun } from '../../run-lifecycle/domain/campaign-run';
+import type { CampaignRun, Difficulty, HeroAspect } from '../../run-lifecycle/domain/campaign-run';
 import { NEW_RUN_ID, TODAY } from '../../run-lifecycle/domain/test-fixtures';
-import { SELECTION_CAMPAIGN_ID } from '../domain/test-fixtures';
+import {
+  MISSING_PLAYER_START_DATE,
+  OTHER_CAMPAIGN_RUN_ID,
+  SELECTION_CAMPAIGN_ID,
+  SORTABLE_RUN_IDS,
+  makeMixedCampaignRuns,
+  makeNoPlayerRun,
+  makeOtherCampaignRun,
+  makeRunsForCampaign,
+} from '../domain/test-fixtures';
 import { createRunSelectionScreen } from './run-selection-screen';
 import type { RunSelectionDeps } from './run-selection-screen';
 
@@ -44,6 +53,52 @@ function required(root: HTMLElement, selector: string): HTMLElement {
 
 function textOf(element: HTMLElement): string {
   return element.textContent ?? '';
+}
+
+const DIFFICULTY_LABELS: Readonly<Record<Difficulty, string>> = {
+  NORMAL: 'Normal',
+  EXPERT: 'Experto',
+};
+
+const ASPECT_LABELS: Readonly<Record<HeroAspect, string>> = {
+  LEADERSHIP: 'Liderazgo',
+  JUSTICE: 'Justicia',
+  AGGRESSION: 'Agresión',
+  PROTECTION: 'Protección',
+  POOL: 'Pool',
+};
+
+function cardFor(root: HTMLElement, runId: string): HTMLElement {
+  return required(root, `[data-role="run-card"][data-run-id="${runId}"]`);
+}
+
+function idsOf(cards: readonly HTMLElement[]): string[] {
+  return cards.map((card) => card.dataset.runId ?? '');
+}
+
+function expectCardFields(card: HTMLElement, run: CampaignRun): void {
+  expect(card.dataset.runId).toBe(run.runId);
+  expect(textOf(required(card, '[data-field="start-date"]'))).toBe(run.startDate);
+  expect(textOf(required(card, '[data-field="player-count"]'))).toBe(String(run.playerCount));
+
+  const difficulty = required(card, '[data-field="difficulty"]');
+  expect(difficulty.dataset.value).toBe(run.campaignDifficulty);
+  expect(textOf(difficulty)).toBe(DIFFICULTY_LABELS[run.campaignDifficulty]);
+
+  const heroEntries = queryAll(required(card, '[data-role="hero-list"]'), '[data-role="hero-entry"]');
+  expect(heroEntries.length).toBe(run.players.length);
+  run.players.forEach((player, index) => {
+    const entry = heroEntries[index];
+    if (entry === undefined) throw new Error(`Expected hero entry at index ${index}`);
+    expect(textOf(required(entry, '[data-role="hero-name"]'))).toBe(player.heroeName);
+    const chip = required(entry, '[data-role="aspect-chip"]');
+    expect(chip.dataset.value).toBe(player.aspect);
+    expect(textOf(chip)).toBe(ASPECT_LABELS[player.aspect]);
+  });
+
+  expect(textOf(required(card, '[data-action="enter"]'))).toBe('Entrar');
+  expect(textOf(required(card, '[data-action="duplicate"]'))).toBe('Duplicar');
+  expect(textOf(required(card, '[data-action="delete"]'))).toBe('Eliminar');
 }
 
 afterEach(() => {
@@ -100,5 +155,63 @@ describe('createRunSelectionScreen load states', () => {
       expect(screen.element.dataset.state).toBe('empty');
     });
     expect(getAll.mock.calls.length).toBeGreaterThan(callsAfterFailure);
+  });
+});
+
+describe('createRunSelectionScreen run cards', () => {
+  it('renders run cards with all required fields for the selected campaign', async () => {
+    const repository = new InMemoryRunRepository(makeMixedCampaignRuns());
+    const screen = createRunSelectionScreen(createDeps(repository));
+    mount(screen.element);
+
+    await screen.load();
+
+    expect(screen.element.dataset.state).toBe('ready');
+
+    const expectedRuns = makeRunsForCampaign(SELECTION_CAMPAIGN_ID);
+    const cards = queryAll(screen.element, '[data-role="run-card"]');
+    expect(idsOf(cards).slice().sort()).toEqual(expectedRuns.map((run) => run.runId).sort());
+    expect(query(screen.element, `[data-run-id="${OTHER_CAMPAIGN_RUN_ID}"]`)).toBeNull();
+
+    for (const run of expectedRuns) {
+      expectCardFields(cardFor(screen.element, run.runId), run);
+    }
+  });
+
+  it('renders a no-player run with a heroes placeholder and no aspect chips', async () => {
+    const run = makeNoPlayerRun();
+    const repository = new InMemoryRunRepository([run]);
+    const screen = createRunSelectionScreen(createDeps(repository));
+    mount(screen.element);
+
+    await screen.load();
+
+    expect(screen.element.dataset.state).toBe('ready');
+
+    const card = cardFor(screen.element, SORTABLE_RUN_IDS.missingPlayers);
+    expectCardFields(card, run);
+    expect(textOf(required(card, '[data-field="start-date"]'))).toBe(MISSING_PLAYER_START_DATE);
+    expect(textOf(required(card, '[data-field="player-count"]'))).toBe('0');
+    expect(queryAll(required(card, '[data-role="hero-list"]'), '[data-role="hero-entry"]')).toEqual(
+      [],
+    );
+    expect(textOf(required(card, '[data-role="heroes-empty"]'))).toBe('Sin héroes asignados');
+    expect(query(card, '[data-role="aspect-chip"]')).toBeNull();
+  });
+
+  it('keeps the empty state when only other campaigns have runs', async () => {
+    const repository = new InMemoryRunRepository([makeOtherCampaignRun()]);
+    const screen = createRunSelectionScreen(createDeps(repository));
+    mount(screen.element);
+
+    await screen.load();
+
+    expect(screen.element.dataset.state).toBe('empty');
+    expect(textOf(required(screen.element, '[data-role="empty-state"]'))).toContain(
+      'Aún no hay partidas',
+    );
+    expect(textOf(required(screen.element, '[data-action="new-run"]'))).toContain('Nueva partida');
+    expect(queryAll(screen.element, '[data-role="run-card"]')).toEqual([]);
+    expect(query(screen.element, `[data-run-id="${OTHER_CAMPAIGN_RUN_ID}"]`)).toBeNull();
   });
 });

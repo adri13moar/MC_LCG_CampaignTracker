@@ -31,10 +31,10 @@
 
 **Independent Test**: Given runs for multiple campaigns, only selected campaign runs render with date, player count, hero names, aspects, and campaign difficulty.
 
-- [ ] T009 [US1] Write failing UI test that renders a run list for a selected campaign and shows required fields in `src/features/campaign-run-selection/ui/run-selection-screen.test.ts` (RF-1, RF-2, D-06)
-- [ ] T010 [US1] Implement run list rendering/wiring in `src/features/campaign-run-selection/ui/run-selection-screen.ts` (RF-1, RF-2)
-- [ ] T010a [US1] Write failing UI test for a newly created run with no heroes/aspects yet: card renders key data and an empty/placeholder heroes area without breaking layout in `src/features/campaign-run-selection/ui/run-selection-screen.test.ts` (RF-2, edge case)
-- [ ] T011 [US1] Verify empty-campaign edge case keeps screen in run selection with `Aún no hay partidas` and `Nueva partida` in `src/features/campaign-run-selection/ui/run-selection-screen.test.ts` (RF-8, D-09, D-10)
+- [x] T009 [US1] Write failing UI test that renders a run list for a selected campaign and shows required fields in `src/features/campaign-run-selection/ui/run-selection-screen.test.ts` (RF-1, RF-2, D-06)
+- [x] T010 [US1] Implement run list rendering/wiring in `src/features/campaign-run-selection/ui/run-selection-screen.ts` (RF-1, RF-2)
+- [x] T010a [US1] Write failing UI test for a newly created run with no heroes/aspects yet: card renders key data and an empty/placeholder heroes area without breaking layout in `src/features/campaign-run-selection/ui/run-selection-screen.test.ts` (RF-2, edge case)
+- [x] T011 [US1] Verify empty-campaign edge case keeps screen in run selection with `Aún no hay partidas` and `Nueva partida` in `src/features/campaign-run-selection/ui/run-selection-screen.test.ts` (RF-8, D-09, D-10)
 
 ## Phase 4: US2 - Start a new run (Priority: P1)
 
