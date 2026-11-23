@@ -16,11 +16,12 @@
 ## Phase 2: Foundational (Blocking Prerequisites)
 
 - [ ] T003 Write failing unit tests for filtering runs by `campaignId`, projecting display fields (`startDate`, `playerCount`, hero names, aspects, `campaignDifficulty`), and excluding runs from other campaigns in `src/features/campaign-run-selection/domain/run-list.test.ts` (RF-1, RF-2, D-06)
-- [ ] T004 [P] Write failing unit tests for sort by `playerCount`, `startDate`, `aspect`, `hero`, default descending, and ascending toggle in `src/features/campaign-run-selection/domain/run-list.test.ts` (RF-6, RF-7, D-07, D-08)
+- [ ] T004 [P] Write failing unit tests for sort by `playerCount`, `startDate`, `aspect`, `hero` using the normative comparison rules in `plan.md`, default descending, ascending toggle, missing values last, and stable tie order in `src/features/campaign-run-selection/domain/run-list.test.ts` (RF-6, RF-7, D-07, D-08)
 - [ ] T005 [P] Write failing unit tests for loading skeleton state, retryable load error state, and empty state message/button in `src/features/campaign-run-selection/ui/run-selection-screen.test.ts` (RF-8, D-03, D-09)
 - [ ] T006 Implement run-list filter/sort/projection model in `src/features/campaign-run-selection/domain/run-list.ts` (RF-1, RF-2, RF-6, RF-7, D-06, D-07, D-08)
 - [ ] T007 Implement screen state model for loading/error/empty/ready states in `src/features/campaign-run-selection/ui/run-selection-screen.ts` (RF-8, D-03, D-09)
-- [ ] T008 Add or adapt a narrow repository read query for runs by campaign using existing `RunRepository`/IndexedDB seam in `src/features/campaign-run-selection/data/campaign-run-list-repository.ts` and cover with tests only if behavior is new (RF-1, Principle I)
+- [ ] T008a Write failing test for narrow `listRunsByCampaignId(campaignId)` query through existing repository seam; if seam already satisfies it, mark N/A with evidence in task note and skip T008b in `src/features/campaign-run-selection/data/campaign-run-list-repository.test.ts` (RF-1, Principle I, III)
+- [ ] T008b Implement `listRunsByCampaignId` only when T008a proves missing behavior in `src/features/campaign-run-selection/data/campaign-run-list-repository.ts` (RF-1)
 
 **Checkpoint**: Run list can be loaded, filtered, sorted, and rendered in loading/error/empty/ready states.
 
@@ -32,6 +33,7 @@
 
 - [ ] T009 [US1] Write failing UI test that renders a run list for a selected campaign and shows required fields in `src/features/campaign-run-selection/ui/run-selection-screen.test.ts` (RF-1, RF-2, D-06)
 - [ ] T010 [US1] Implement run list rendering/wiring in `src/features/campaign-run-selection/ui/run-selection-screen.ts` (RF-1, RF-2)
+- [ ] T010a [US1] Write failing UI test for a newly created run with no heroes/aspects yet: card renders key data and an empty/placeholder heroes area without breaking layout in `src/features/campaign-run-selection/ui/run-selection-screen.test.ts` (RF-2, edge case)
 - [ ] T011 [US1] Verify empty-campaign edge case keeps screen in run selection with `Aún no hay partidas` and `Nueva partida` in `src/features/campaign-run-selection/ui/run-selection-screen.test.ts` (RF-8, D-09, D-10)
 
 ## Phase 4: US2 - Start a new run (Priority: P1)
@@ -62,6 +64,7 @@
 - [ ] T017 [US4] Write failing tests for delete confirmation, generic backup warning, cancel no-op, and no backup-existence detection in `src/features/campaign-run-selection/ui/run-selection-screen.test.ts` (RF-5, D-11)
 - [ ] T018 [US4] Write failing tests for deletion failure reporting/retry and last-run deletion remaining on empty state in `src/features/campaign-run-selection/ui/run-selection-screen.test.ts` (RF-9, D-10, Spec 004 FR-018-FR-020)
 - [ ] T019 [US4] Implement delete confirmation/warning and retryable deletion flow in `src/features/campaign-run-selection/ui/run-selection-screen.ts` (RF-5, RF-9, D-10, D-11)
+- [ ] T019a [US4] Write failing UI test that only `Entrar` triggers navigation callback; duplicate/delete and card body do not navigate in `src/features/campaign-run-selection/ui/run-selection-screen.test.ts` (RV-14 behavior, D-13, Spec 003 boundary)
 
 ## Phase 7: US5 - Sort runs (Priority: P2)
 

@@ -50,6 +50,7 @@ This feature follows `specs/README.md` and `specs/campaigns/README.md`:
 - `specs/001-campaign-selection/spec.md` and `specs/002-campaign-run-selection/spec.md` define screen behavior/actions; 003 must not change them.
 - `specs/campaigns/visual_spec.md` defines shared tokens/components, override model, and `:root[data-campaign="NNN"]` scoping.
 - Per-campaign `visual_spec.md` files define campaign identity overrides for active campaigns.
+- `RV-14`/`RV-16` interaction behavior is owned by 001/002; 003 owns visual presentation, accessibility affordances, and theme styling for those interactions.
 
 ## Story Priority Map
 
@@ -73,10 +74,11 @@ This feature follows `specs/README.md` and `specs/campaigns/README.md`:
 
 - Use shared components/classes from `specs/campaigns/visual_spec.md`: cards, buttons, form controls, badges/chips as applicable.
 - Aspect chips use global aspect tokens (`--aspect-*`) and Spanish labels; no chip when player has no assigned aspect (RV-11, D-12).
-- `Entrar` is the only navigation trigger on run cards; duplicate/delete are secondary/danger and do not navigate (RV-14, RV-15, D-13).
-- Delete confirmation uses active theme modal styling and required warning (RV-16, D-11).
+- `Entrar` is the only navigation trigger on run cards (RV-14, D-13). **Behavior ownership:** 002 implements the navigation callback/action; 003 implements visual affordance, hit-target separation, focus styling, and DOM/CSS structure that prevents card-body/duplicate/delete from appearing as the primary navigation target. 003 does not add navigation side effects.
+- Delete confirmation uses active theme modal styling and required warning (RV-16, D-11). **Behavior ownership:** 002 owns confirmation behavior; 003 owns modal visual shell/theme and warning presentation.
 - Loading uses skeleton placeholders; errors use retry states (RV-7, RV-13, D-03).
 - Sort controls in a toolbar above single-column run list, using active theme `select` and `btn` (RV-18, D-15).
+- Cover assets: active campaigns use `public/campaigns/{id}/cover.webp`. Missing files fall back to a deterministic placeholder surface; implementation must not require external fetches.
 
 ### Accessibility and responsiveness
 

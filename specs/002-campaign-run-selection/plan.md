@@ -75,7 +75,12 @@ The 002 spec does not label priorities explicitly; priorities are recorded here 
 
 - Filter runs by selected `campaignId`.
 - Display `startDate`, `playerCount`, hero names, aspects, and `campaignDifficulty` (RF-2, D-06).
-- Sort by `playerCount`, `startDate`, `aspect`, or `hero` (RF-6, D-07). Default direction descending (RF-7, D-08). Aspect/hero sort use a deterministic comparable value (e.g., first assigned aspect/hero name, locale-aware Spanish collation) documented in tests.
+- Sort by `playerCount`, `startDate`, `aspect`, or `hero` (RF-6, D-07). Default direction descending (RF-7, D-08).
+  - `playerCount`: numeric compare.
+  - `startDate`: ISO `YYYY-MM-DD` string compare (lexicographic equals chronological).
+  - `hero`: `players[0]?.heroeName ?? ""`, compared with `localeCompare` using `'es'`, `{ sensitivity: 'base', numeric: true }`; missing value sorts last.
+  - `aspect`: `players[0]?.aspect ?? ""`, mapped to ES display label for comparison, same locale options; missing value sorts last.
+  - Ascending toggle inverts the comparator result; ties preserve original repository order.
 - Loading state shows skeleton placeholders (D-03). Load failure keeps retry error state.
 - Empty state shows `Aún no hay partidas` and prominent `Nueva partida` (RF-8, D-09). After deleting last run, stay on screen and show empty state (D-10).
 

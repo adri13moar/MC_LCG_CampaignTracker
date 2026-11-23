@@ -30,6 +30,7 @@
 **Independent Test**: Campaign grid renders with neutral theme, cover image/placeholder, name, and optional description.
 
 - [ ] T008 [US1] Implement campaign selection card/grid styles and cover placeholder in `src/features/campaign-selection/ui/campaign-selection.css` (RV-1, RV-4, RV-5, RV-8a)
+- [ ] T008a [US1] Verify active campaign cover assets resolve at `public/campaigns/{id}/cover.webp`; for missing assets implement deterministic placeholder (campaign primary color gradient + campaign name text) without breaking grid alignment in `src/features/campaign-selection/ui/campaign-selection.css` and asset/documentation notes (RV-8a, RV-5)
 - [ ] T009 [US1] Wire campaign selection UI state classes for loading skeleton, empty, and error/retry in `src/features/campaign-selection/ui/campaign-selection.css` and relevant UI module (RV-6, RV-7, D-03)
 - [ ] T010 [P] [US1] Document manual visual checks for campaign grid breakpoints, placeholders, and states in `src/features/campaign-selection/ui/campaign-selection.manual-check.md`
 
@@ -60,7 +61,7 @@
 **Independent Test**: Each assigned player aspect renders as Spanish colored pill using official global token; no chip for missing aspect.
 
 - [ ] T017 [US4] Implement hero list and aspect chip styles using global `--aspect-*` tokens in `src/features/campaign-run-selection/ui/campaign-run-selection.css` (RV-11, D-12)
-- [ ] T018 [US4] Wire chip rendering rules in run-selection UI module to omit absent aspects and handle newly created runs with no heroes/aspects in `src/features/campaign-run-selection/ui/run-selection-screen.ts` (RV-11, edge case)
+- [ ] T018 [US4] Write failing UI/unit test for chip rendering rules (omit absent aspects; newly created run with no heroes/aspects shows empty/placeholder area) before implementation in `src/features/campaign-run-selection/ui/run-selection-screen.test.ts` and `src/features/campaign-run-selection/ui/run-selection-screen.ts` (RV-11, edge case)
 
 ## Phase 7: US5 - First-run invitation (Priority: P1)
 
@@ -73,7 +74,8 @@
 
 ## Phase 8: Polish & Cross-Cutting Concerns
 
-- [ ] T021 [P] Implement interaction/accessibility states: Entrar-only navigation target styling, secondary/danger duplicate/delete, modal theme, visible focus, >=44px targets in relevant UI/CSS files (RV-14, RV-15, RV-16, D-13)
+- [ ] T021 [P] Implement interaction/accessibility visual states: Entrar primary target styling, card-body non-primary styling, secondary/danger duplicate/delete, modal theme shell, visible focus, >=44px targets in relevant UI/CSS files (RV-14 visual affordance only; behavior owned by 002, RV-15, RV-16 visual shell, D-13)
+- [ ] T021a [P] Add manual-check/assertion task for delete confirmation modal: active theme styling, focus trap/visible focus, and warning text equivalent to Spec 002 RF-5/D-11 ("no se puede deshacer salvo que exista una copia de seguridad"; no backup detection) in `src/features/campaign-run-selection/ui/run-selection.manual-check.md` and relevant UI test if present (RV-16, D-11)
 - [ ] T022 [P] Implement reduced-motion and contrast safeguards (`prefers-reduced-motion`, token usage/comments for WCAG AA) in `src/features/shared-theme/styles/tokens.css` and feature CSS files (RV-17, D-14, D-18)
 - [ ] T023 [P] Complete manual visual checklist covering breakpoints, themed/fallback, states, keyboard focus, touch targets, and reduced motion in `src/features/campaign-selection/ui/campaign-selection.manual-check.md` and `src/features/campaign-run-selection/ui/run-selection.manual-check.md`
 - [ ] T024 Run `npm run lint:lang`, `npm run build`, `npm run lint`, `npm run test:ci` from `package.json`

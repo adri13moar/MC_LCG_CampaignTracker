@@ -67,12 +67,15 @@ Create a small static catalog module owned by the app, typed by the common contr
 
 The catalog may be seeded from `.sources/data/campaigns/*/campaignData.json` names/ids during implementation, but `.sources` remain external inputs and are not modified. If description metadata is absent, omit it (D-02).
 
+- `description` is optional static UI metadata (D-02). The catalog includes a description only when it exists in approved app-owned metadata; missing/empty descriptions are omitted. Do not invent descriptions from `.sources`, campaign rules, or external text during implementation.
+
 ### Loading/error behavior
 
 - While loading catalog: show skeleton placeholders (D-03).
 - If catalog load fails: show retryable error state (RF-6, D-03).
 - If no campaigns available: show empty-state message (RF-5).
 - Missing cover image: placeholder/fallback in UI (edge case); selection still works.
+- `RF-6` is interpreted as failure to load or present selectable campaigns (catalog load/read failure). The selection action itself is an in-memory navigation boundary in this scope; it has no persistence/backend failure path. If implementation introduces a real selection failure path, add an explicit error state and test before coding it.
 
 ### Navigation
 
