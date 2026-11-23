@@ -15,13 +15,13 @@ acceptance scenarios and FRs in `spec.md`.
 
 ## Block 2 — Upgrade drafts and tier (FR-006–FR-020)
 
-- [ ] T008 `[R]` Test draft opens with all players unresolved on the granting success.
-- [ ] T009 `[R]` Test turn order, option removal, skip, finalization and immutability.
-- [ ] T010 `[R]` Test partial draft state survives reload and tab sync.
-- [ ] T011 `[G]` Implement the pure draft state machine in `domain/upgrades.ts`.
-- [ ] T012 `[R]` Test tier BASIC→IMPROVED→BASIC on Scenario 4 conditions.
-- [ ] T013 `[R]` Test tier stays frozen in terminal status.
-- [ ] T014 `[G]` Implement tier re-evaluation in `domain/upgrades.ts`.
+- [x] T008 `[R]` Test draft opens with all players unresolved on the granting success.
+- [x] T009 `[R]` Test turn order, option removal, skip, finalization and immutability.
+- [x] T010 `[R]` Test partial draft state survives reload and tab sync.
+- [x] T011 `[G]` Implement the pure draft state machine in `domain/upgrades.ts`.
+- [x] T012 `[R]` Test tier BASIC→IMPROVED→BASIC on Scenario 4 conditions.
+- [x] T013 `[R]` Test tier stays frozen in terminal status.
+- [x] T014 `[G]` Implement tier re-evaluation in `domain/upgrades.ts`.
 
 ## Block 3 — Allies and obligations (FR-021–FR-034)
 
