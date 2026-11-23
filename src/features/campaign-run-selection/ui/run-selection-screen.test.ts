@@ -381,3 +381,171 @@ describe('createRunSelectionScreen duplicate action', () => {
     expect(getAll.mock.calls.length).toBeGreaterThan(getAllCallsBeforeRetry);
   });
 });
+
+describe('createRunSelectionScreen delete action', () => {
+  const DELETE_CONFIRMATION =
+    '¿Seguro que quieres eliminar la partida? Esta acción no se puede deshacer y solo podrás recuperarla desde una copia de seguridad.';
+  const DELETE_ERROR_MESSAGE = 'No se pudo eliminar la partida. Inténtalo de nuevo.';
+
+  it('asks for the generic backup warning before deleting and does nothing when cancelled', async () => {
+    const seededRuns = makeRunsForCampaign(SELECTION_CAMPAIGN_ID);
+    const run = seededRuns.find(
+      (candidate) => candidate.runId === SORTABLE_RUN_IDS.earlyLeadership,
+    );
+    if (run === undefined) throw new Error('Expected the source run in the fixture');
+
+    const repository = new InMemoryRunRepository(seededRuns);
+    const getAll = vi.spyOn(repository, 'getAll');
+    const deleteSpy = vi.spyOn(repository, 'delete');
+    const deps = createDeps(repository);
+    deps.confirm = vi.fn<(message: string) => boolean>(() => false);
+    const screen = createRunSelectionScreen(deps);
+    mount(screen.element);
+
+    await screen.load();
+    expect(getAll).toHaveBeenCalledTimes(1);
+
+    required(
+      cardFor(screen.element, SORTABLE_RUN_IDS.earlyLeadership),
+      '[data-action="delete"]',
+    ).click();
+
+    await vi.waitFor(() => {
+      expect(deps.confirm).toHaveBeenCalledTimes(1);
+    });
+
+    expect(deps.confirm).toHaveBeenCalledWith(DELETE_CONFIRMATION);
+    expect(deleteSpy).not.toHaveBeenCalled();
+    expect(deps.notify).not.toHaveBeenCalled();
+    await expect(repository.get(run.runId)).resolves.toEqual(run);
+    expect(screen.element.dataset.state).toBe('ready');
+    expect(getAll).toHaveBeenCalledTimes(1);
+    expect(deps.onEnterRun).not.toHaveBeenCalled();
+  });
+
+  it('deletes after confirmation and refreshes the list', async () => {
+    const runId = SORTABLE_RUN_IDS.earlyLeadership;
+    const repository = new InMemoryRunRepository(makeMixedCampaignRuns());
+    const getAll = vi.spyOn(repository, 'getAll');
+    const deleteSpy = vi.spyOn(repository, 'delete');
+    const deps = createDeps(repository);
+    const screen = createRunSelectionScreen(deps);
+    mount(screen.element);
+
+    await screen.load();
+    const cardsBefore = queryAll(screen.element, '[data-role="run-card"]').length;
+
+    required(cardFor(screen.element, runId), '[data-action="delete"]').click();
+
+    await vi.waitFor(() => {
+      expect(query(screen.element, `[data-role="run-card"][data-run-id="${runId}"]`)).toBeNull();
+    });
+
+    expect(deleteSpy).toHaveBeenCalledTimes(1);
+    expect(deleteSpy).toHaveBeenCalledWith(runId);
+    expect(getAll.mock.calls.length).toBeGreaterThanOrEqual(2);
+    expect(screen.element.dataset.state).toBe('ready');
+    expect(queryAll(screen.element, '[data-role="run-card"]').length).toBe(cardsBefore - 1);
+    await expect(repository.get(runId)).resolves.toBeUndefined();
+    expect(deps.onEnterRun).not.toHaveBeenCalled();
+  });
+
+  it('reports a retryable Spanish error when deletion fails', async () => {
+    const run = makeTwoPlayerRun();
+    const repository = new InMemoryRunRepository([run]);
+    const originalDelete = repository.delete.bind(repository);
+    const deleteSpy = vi.spyOn(repository, 'delete');
+    deleteSpy.mockImplementationOnce(async () => {
+      throw new Error('storage locked');
+    });
+    deleteSpy.mockImplementation(async (id) => originalDelete(id));
+    const deps = createDeps(repository);
+    const screen = createRunSelectionScreen(deps);
+    mount(screen.element);
+
+    await screen.load();
+
+    required(cardFor(screen.element, run.runId), '[data-action="delete"]').click();
+
+    await vi.waitFor(() => {
+      expect(query(screen.element, '[data-role="action-error"]')).not.toBeNull();
+    });
+
+    expect(screen.element.dataset.state).toBe('error');
+    expect(screen.element.dataset.errorKind).toBe('delete');
+
+    const actionError = required(screen.element, '[data-role="action-error"]');
+    const message = textOf(required(actionError, 'p'));
+    expect(message).toBe(DELETE_ERROR_MESSAGE);
+    expect(message).toMatch(/eliminar/i);
+    expect(message).toMatch(/no se pudo/i);
+    expect(textOf(required(actionError, '[data-action="retry"]'))).toBe('Reintentar');
+    expect(deps.notify).toHaveBeenCalledTimes(1);
+    expect(deps.notify).toHaveBeenCalledWith(message);
+    expect(deps.confirm).toHaveBeenCalledTimes(1);
+    expect(deps.confirm).toHaveBeenCalledWith(DELETE_CONFIRMATION);
+    await expect(repository.get(run.runId)).resolves.toEqual(run);
+    expect(deleteSpy).toHaveBeenCalledTimes(1);
+
+    required(actionError, '[data-action="retry"]').click();
+
+    await vi.waitFor(() => {
+      expect(screen.element.dataset.state).toBe('empty');
+    });
+
+    expect(deps.confirm).toHaveBeenCalledTimes(2);
+    expect(deleteSpy).toHaveBeenCalledTimes(2);
+    await expect(repository.get(run.runId)).resolves.toBeUndefined();
+    const emptyState = required(screen.element, '[data-role="empty-state"]');
+    expect(textOf(emptyState)).toContain('Aún no hay partidas');
+    expect(textOf(emptyState)).toContain('Nueva partida');
+    expect(queryAll(screen.element, '[data-role="run-card"]')).toEqual([]);
+    expect(deps.notify).toHaveBeenCalledTimes(1);
+  });
+});
+
+describe('createRunSelectionScreen enter navigation', () => {
+  it('only the enter button triggers the navigation callback', async () => {
+    const seededRuns = makeMixedCampaignRuns();
+    const source = seededRuns.find(
+      (run) => run.runId === SORTABLE_RUN_IDS.earlyLeadership,
+    );
+    if (source === undefined) throw new Error('Expected the source run in the fixture');
+
+    const repository = new InMemoryRunRepository(seededRuns);
+    const deps: RunSelectionDeps = {
+      ...createDeps(repository),
+      newRunId: '001-NAVIGATION-DUPLICATE-001',
+      confirm: vi.fn<(message: string) => boolean>(() => false),
+    };
+    const screen = createRunSelectionScreen(deps);
+    mount(screen.element);
+
+    await screen.load();
+
+    required(
+      cardFor(screen.element, SORTABLE_RUN_IDS.earlyLeadership),
+      '[data-action="enter"]',
+    ).click();
+
+    expect(deps.onEnterRun).toHaveBeenCalledTimes(1);
+    expect(deps.onEnterRun).toHaveBeenCalledWith(source);
+
+    cardFor(screen.element, SORTABLE_RUN_IDS.lateJustice).click();
+
+    required(
+      cardFor(screen.element, SORTABLE_RUN_IDS.latePool),
+      '[data-action="delete"]',
+    ).click();
+
+    required(
+      cardFor(screen.element, SORTABLE_RUN_IDS.lateAggression),
+      '[data-action="duplicate"]',
+    ).click();
+
+    await vi.waitFor(() => {
+      expect(screen.element.dataset.state).toBe('ready');
+    });
+    expect(deps.onEnterRun).toHaveBeenCalledTimes(1);
+  });
+});

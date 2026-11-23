@@ -61,10 +61,10 @@
 
 **Independent Test**: Delete asks for confirmation with generic backup warning; confirm deletes and refreshes; failure shows error and retry; deleting last run shows empty state.
 
-- [ ] T017 [US4] Write failing tests for delete confirmation, generic backup warning, cancel no-op, and no backup-existence detection in `src/features/campaign-run-selection/ui/run-selection-screen.test.ts` (RF-5, D-11)
-- [ ] T018 [US4] Write failing tests for deletion failure reporting/retry and last-run deletion remaining on empty state in `src/features/campaign-run-selection/ui/run-selection-screen.test.ts` (RF-9, D-10, Spec 004 FR-018-FR-020)
-- [ ] T019 [US4] Implement delete confirmation/warning and retryable deletion flow in `src/features/campaign-run-selection/ui/run-selection-screen.ts` (RF-5, RF-9, D-10, D-11)
-- [ ] T019a [US4] Write failing UI test that only `Entrar` triggers navigation callback; duplicate/delete and card body do not navigate in `src/features/campaign-run-selection/ui/run-selection-screen.test.ts` (RV-14 behavior, D-13, Spec 003 boundary)
+- [x] T017 [US4] Write failing tests for delete confirmation, generic backup warning, cancel no-op, and no backup-existence detection in `src/features/campaign-run-selection/ui/run-selection-screen.test.ts` (RF-5, D-11)
+- [x] T018 [US4] Write failing tests for deletion failure reporting/retry and last-run deletion remaining on empty state in `src/features/campaign-run-selection/ui/run-selection-screen.test.ts` (RF-9, D-10, Spec 004 FR-018-FR-020)
+- [x] T019 [US4] Implement delete confirmation/warning and retryable deletion flow in `src/features/campaign-run-selection/ui/run-selection-screen.ts` (RF-5, RF-9, D-10, D-11)
+- [x] T019a [US4] Write failing UI test that only `Entrar` triggers navigation callback; duplicate/delete and card body do not navigate in `src/features/campaign-run-selection/ui/run-selection-screen.test.ts` (RV-14 behavior, D-13, Spec 003 boundary)
 
 ## Phase 7: US5 - Sort runs (Priority: P2)
 

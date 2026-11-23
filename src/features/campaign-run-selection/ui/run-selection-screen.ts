@@ -5,7 +5,7 @@ import type {
   PlayerData,
 } from '../../run-lifecycle/domain/campaign-run';
 import type { RunRepository } from '../../run-lifecycle/data/run-repository';
-import { duplicateRun } from '../../run-lifecycle/domain/lifecycle';
+import { deleteRun, duplicateRun } from '../../run-lifecycle/domain/lifecycle';
 import { listRunsByCampaignId } from '../data/campaign-run-list-repository';
 import { buildRunListEntries, sortRunListEntries } from '../domain/run-list';
 import type { RunListEntry } from '../domain/run-list';
@@ -26,9 +26,18 @@ export interface RunSelectionScreen {
   load(): Promise<void>;
 }
 
+interface RunCardHandlers {
+  onEnter: (run: CampaignRun) => void;
+  onDuplicate: (run: CampaignRun) => void;
+  onDelete: (run: CampaignRun) => void;
+}
+
 const SKELETON_COUNT = 3;
 const LOAD_ERROR_MESSAGE = 'No se pudo cargar las partidas.';
 const DUPLICATE_ERROR_MESSAGE = 'No se pudo duplicar la partida. Inténtalo de nuevo.';
+const DELETE_CONFIRMATION =
+  '¿Seguro que quieres eliminar la partida? Esta acción no se puede deshacer y solo podrás recuperarla desde una copia de seguridad.';
+const DELETE_ERROR_MESSAGE = 'No se pudo eliminar la partida. Inténtalo de nuevo.';
 const RETRY_LABEL = 'Reintentar';
 const EMPTY_MESSAGE = 'Aún no hay partidas';
 const NEW_RUN_LABEL = 'Nueva partida';
@@ -82,7 +91,7 @@ function createHeroEntry(player: PlayerData): HTMLLIElement {
   return entry;
 }
 
-function renderRunCard(run: CampaignRun, onDuplicate: (run: CampaignRun) => void): HTMLLIElement {
+function renderRunCard(run: CampaignRun, handlers: RunCardHandlers): HTMLLIElement {
   const card = document.createElement('li');
   card.dataset.role = 'run-card';
   card.dataset.runId = run.runId;
@@ -98,18 +107,24 @@ function renderRunCard(run: CampaignRun, onDuplicate: (run: CampaignRun) => void
     heroList.append(createHeroEntry(player));
   }
 
+  const enterButton = createActionButton('enter', ENTER_LABEL);
+  enterButton.addEventListener('click', () => {
+    handlers.onEnter(run);
+  });
+
   const duplicateButton = createActionButton('duplicate', DUPLICATE_LABEL);
   duplicateButton.addEventListener('click', () => {
-    onDuplicate(run);
+    handlers.onDuplicate(run);
+  });
+
+  const deleteButton = createActionButton('delete', DELETE_LABEL);
+  deleteButton.addEventListener('click', () => {
+    handlers.onDelete(run);
   });
 
   const actions = document.createElement('div');
   actions.dataset.role = 'run-actions';
-  actions.append(
-    createActionButton('enter', ENTER_LABEL),
-    duplicateButton,
-    createActionButton('delete', DELETE_LABEL),
-  );
+  actions.append(enterButton, duplicateButton, deleteButton);
 
   card.append(startDate, playerCount, difficulty, heroList);
 
@@ -129,7 +144,7 @@ export function createRunSelectionScreen(deps: RunSelectionDeps): RunSelectionSc
   const state = {
     runs: [] as CampaignRun[],
     entries: [] as RunListEntry[],
-    failedAction: null as { run: CampaignRun } | null,
+    failedAction: null as { kind: 'duplicate' | 'delete'; run: CampaignRun } | null,
   };
 
   function createNewRunButton(): HTMLButtonElement {
@@ -140,9 +155,11 @@ export function createRunSelectionScreen(deps: RunSelectionDeps): RunSelectionSc
     return button;
   }
 
-  function renderLoading(): void {
+  function renderLoading(preserveList = false): void {
     element.dataset.state = 'loading';
     element.removeAttribute('data-error-kind');
+    if (preserveList) return;
+
     element.replaceChildren();
 
     for (let index = 0; index < SKELETON_COUNT; index += 1) {
@@ -176,9 +193,13 @@ export function createRunSelectionScreen(deps: RunSelectionDeps): RunSelectionSc
     element.append(container);
   }
 
-  function renderActionError(message: string, onRetry: () => void): void {
+  function renderActionError(
+    kind: 'duplicate' | 'delete',
+    message: string,
+    onRetry: () => void,
+  ): void {
     element.dataset.state = 'error';
-    element.dataset.errorKind = 'duplicate';
+    element.dataset.errorKind = kind;
     element.replaceChildren();
 
     const container = document.createElement('div');
@@ -231,8 +252,16 @@ export function createRunSelectionScreen(deps: RunSelectionDeps): RunSelectionSc
     for (const entry of state.entries) {
       const run = runsById.get(entry.runId);
       if (run === undefined) continue;
-      list.append(renderRunCard(run, (source) => {
-        void runDuplicate(source);
+      list.append(renderRunCard(run, {
+        onEnter: (source) => {
+          deps.onEnterRun(source);
+        },
+        onDuplicate: (source) => {
+          void runDuplicate(source);
+        },
+        onDelete: (source) => {
+          void runDelete(source);
+        },
       }));
     }
 
@@ -245,9 +274,30 @@ export function createRunSelectionScreen(deps: RunSelectionDeps): RunSelectionSc
     try {
       await duplicateRun(deps.repository, run, { today: deps.today, newRunId: deps.newRunId });
     } catch {
-      state.failedAction = { run };
+      state.failedAction = { kind: 'duplicate', run };
       deps.notify(DUPLICATE_ERROR_MESSAGE);
-      renderActionError(DUPLICATE_ERROR_MESSAGE, () => {
+      renderActionError('duplicate', DUPLICATE_ERROR_MESSAGE, () => {
+        void retryFailedAction();
+      });
+      return;
+    }
+
+    state.failedAction = null;
+    await load();
+  }
+
+  async function runDelete(run: CampaignRun): Promise<void> {
+    if (!deps.confirm(DELETE_CONFIRMATION)) return;
+
+    // Keep the cards visible until the deletion resolves; load() then replaces them.
+    renderLoading(true);
+
+    try {
+      await deleteRun(deps.repository, run.runId);
+    } catch {
+      state.failedAction = { kind: 'delete', run };
+      deps.notify(DELETE_ERROR_MESSAGE);
+      renderActionError('delete', DELETE_ERROR_MESSAGE, () => {
         void retryFailedAction();
       });
       return;
@@ -260,6 +310,11 @@ export function createRunSelectionScreen(deps: RunSelectionDeps): RunSelectionSc
   async function retryFailedAction(): Promise<void> {
     const failed = state.failedAction;
     if (failed === null) return;
+
+    if (failed.kind === 'delete') {
+      await runDelete(failed.run);
+      return;
+    }
 
     await runDuplicate(failed.run);
   }
