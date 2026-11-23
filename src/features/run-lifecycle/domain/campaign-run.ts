@@ -1,3 +1,5 @@
+import type { Campaign001PlayerFields, Campaign001RunFields } from '../../campaign-001/domain/run-fields';
+
 export const CAMPAIGN_STATUSES = ['IN_PROGRESS', 'COMPLETED', 'ABANDONED', 'LOST'] as const;
 export type CampaignStatus = (typeof CAMPAIGN_STATUSES)[number];
 
@@ -7,7 +9,7 @@ export type ScenarioStatus = (typeof SCENARIO_STATUSES)[number];
 export type Difficulty = 'NORMAL' | 'EXPERT';
 export type HeroAspect = 'LEADERSHIP' | 'JUSTICE' | 'AGGRESSION' | 'PROTECTION' | 'POOL';
 
-export interface PlayerData {
+export interface PlayerData extends Campaign001PlayerFields {
   playerNumber: number;
   playerName: string;
   heroeId: string;
@@ -22,7 +24,7 @@ export interface ScenarioEntry {
   [key: string]: unknown;
 }
 
-export interface CampaignRun {
+export interface CampaignRun extends Campaign001RunFields {
   runId: string;
   campaignId: string;
   status: CampaignStatus;

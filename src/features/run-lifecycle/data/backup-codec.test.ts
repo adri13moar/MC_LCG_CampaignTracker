@@ -1,5 +1,6 @@
 import { describe, expect, it } from 'vitest';
 
+import type { CampaignRun } from '../domain/campaign-run';
 import {
   BACKUP_FORMAT,
   CURRENT_SCHEMA_VERSION,
@@ -298,7 +299,7 @@ describe('backup-codec', () => {
         },
       },
       scenarios: { scenario2: { status: 'SUCCESSFUL', delayCountersOnMainScheme: 3 } },
-    };
+    } as CampaignRun;
 
     const decoded = decodeBackup(encodeBackup([run], EXPORTED_AT));
 

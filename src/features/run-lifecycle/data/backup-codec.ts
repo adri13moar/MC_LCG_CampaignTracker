@@ -1,3 +1,4 @@
+import { isValidAdditiveRunFields } from '../../campaign-001/domain/run-fields';
 import type { CampaignRun } from '../domain/campaign-run';
 import { CAMPAIGN_STATUSES, SCENARIO_STATUSES } from '../domain/campaign-run';
 
@@ -76,7 +77,8 @@ export function isValidRun(value: unknown): value is CampaignRun {
     isOneOf(DIFFICULTIES, value.campaignDifficulty) &&
     isOneOf(DIFFICULTIES, value.scenarioDifficulty) &&
     isScenarios(value.scenarios) &&
-    (value.notes === undefined || (typeof value.notes === 'string' && value.notes.length <= 2000))
+    (value.notes === undefined || (typeof value.notes === 'string' && value.notes.length <= 2000)) &&
+    isValidAdditiveRunFields(value, value.playerCount)
   );
 }
 
