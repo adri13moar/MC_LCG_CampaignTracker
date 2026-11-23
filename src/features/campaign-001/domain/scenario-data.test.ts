@@ -81,7 +81,13 @@ describe('campaign 001 scenario data', () => {
   });
 
   it('normalizes negative and fractional counters and counts to non-negative integers', () => {
-    const run = runWithScenario('scenario2', 'CURRENT');
+    const run = makeValidRun({
+      playerCount: 3,
+      scenarios: {
+        scenario2: { status: 'CURRENT' },
+        scenario3: { status: 'CURRENT' },
+      },
+    }) as CampaignRun;
     const first = updateScenarioData(run, 'scenario2', { delayCountersOnMainScheme: -3 });
     expect(first.ok).toBe(true);
     if (!first.ok) return;

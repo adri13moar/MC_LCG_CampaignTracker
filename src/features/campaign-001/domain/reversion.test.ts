@@ -72,7 +72,7 @@ describe('campaign 001 scenario reversion', () => {
   });
 
   it('rejects targets that cannot be reverted', () => {
-    const run = completeRun();
+    const run = completeRun({ scenario1: 'CURRENT' });
 
     expect(revertScenario(run, 'scenario1', 'PENDING')).toEqual({ ok: false, reason: 'NOT_SUCCESSFUL' });
     expect(revertScenario(run, 'unknown', 'PENDING')).toEqual({ ok: false, reason: 'UNKNOWN_SCENARIO' });
