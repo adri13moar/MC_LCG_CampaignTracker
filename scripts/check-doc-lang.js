@@ -27,9 +27,7 @@ const ROOT = fileURLToPath(new URL('..', import.meta.url))
 
 /** Vendored third-party skills: upstream language, never translated. */
 const VENDORED = [
-  '.agents/skills/vercel-react-best-practices',
   '.agents/skills/frontend-design',
-  '.agents/skills/typescript-advanced-types',
 ]
 
 /** Source data transcribed from the physical sheets: data, never prose. */
