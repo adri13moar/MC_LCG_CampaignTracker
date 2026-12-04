@@ -105,6 +105,11 @@ Newly created runs start as `In Progress`. Duplicated runs preserve the source r
 - Local runs not present in the import remain untouched.
 - Import must validate the backup before modifying local data.
 
+### MCP usage
+
+- Use Context7 only for current documentation of browser platform APIs and approved development tooling (`TypeScript`, `Vite`, `Vitest`, `ESLint`). Never send campaign rule text from `.sources/`, campaign contracts from `specs/campaigns/`, or Campaign Run user data to remote MCP services.
+- Use Chrome DevTools MCP only against the local development server for verification of persistence, offline/PWA behavior, service worker caching and multi-tab synchronization. Its isolated profile and disabled telemetry, CrUX trace submission and npm update checks must remain configured.
+
 ### Sources and specifications
 
 - `.sources/campaigns/` is the convention for the English-language rulebook/campaign-log PDFs (primary citable source) and the Spanish-language campaign sheets/images (physical sheets used for cross-checking) — treat the English PDFs as the citable source of truth for campaign rules, and the Spanish sheets as the authoritative physical reference for rule conflicts. These files are external, non-versioned inputs and are not present in this repository.
@@ -134,6 +139,7 @@ Newly created runs start as `In Progress`. Duplicated runs preserve the source r
 - Use full autonomy for local, reversible implementation decisions.
 - Ask before changing business rules, persisted data semantics, architecture, campaign behavior, or adding significant dependencies.
 - Read only the specifications relevant to the current task.
+- Use `/speckit.clarify` for unresolved ambiguity in the active spec before planning, and `/speckit.analyze` for cross-artifact consistency checks. Use the `clarification` skill only for periodic non-normative QA audits that produce `clarification.md`; do not run overlapping audits on the same spec in one session.
 - Check existing code and conventions before introducing new patterns.
 - Keep changes focused and avoid unrelated modifications.
 - Prefer simple, maintainable, reversible solutions.
