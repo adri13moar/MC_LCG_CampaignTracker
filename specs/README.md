@@ -15,6 +15,7 @@ This directory contains two specification trees with different purposes. Some nu
 | `003-selection-visual/` | Visual appearance for the campaign and run selection screens. |
 | `004-run-lifecycle-and-backup/` | Campaign run lifecycle, persistence, backup/import. |
 | `005-campaign-run-detail/` | Campaign run detail view for campaign 001, driven by `onEnterRun`. |
+| `008-pwa-offline-install/` | Installable offline web app shell, service worker lifecycle and update flow. |
 
 **Typical artifacts:** `spec.md` (WHAT/WHY, acceptance criteria), `clarification.md` (QA review; historical/non-normative unless promoted by a decision or spec update), and, when planned, `plan.md`, `tasks.md`, and evidence/analysis artifacts.
 
