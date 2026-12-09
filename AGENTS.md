@@ -139,7 +139,18 @@ Newly created runs start as `In Progress`. Duplicated runs preserve the source r
 
 ### Agent rules
 
+**SDD phase ↔ agent.** `/speckit.*` commands run in the current agent, so select the right one:
+
+| Phase | Command or skill | Agent |
+|---|---|---|
+| Brainstorm and specify | `/speckit.specify`, spec-generator skills | `plan` |
+| Plan, tasks, consistency | `/speckit.plan`, `/speckit.tasks`, `/speckit.analyze`, `/speckit.converge` | `architect` |
+| Implement | `/speckit.implement` | `build`, delegating to `@test` → `@make` → `@refactor` → `@reviewer` → `@docs` |
+| Documentation closure | `@docs` | `build` |
+
 - Read and follow `.specify/memory/constitution.md` — non-negotiable project principles.
+- Customize spec-kit templates through `.specify/templates/overrides/`; `.specify/templates/*.md` are managed by Specify and must not be edited.
+- Subagents follow the `## Language` rule above: files in English, Spanish only for player-facing text. A subagent that writes Spanish prose into `specs/` or `docs/` fails `npm run lint:lang`.
 - Read and follow the `## Language` section above — English documents and code, Spanish only for the user-visible layer and the final report.
 - Use full autonomy for local, reversible implementation decisions.
 - Ask before changing business rules, persisted data semantics, architecture, campaign behavior, or adding significant dependencies.
