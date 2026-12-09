@@ -1,9 +1,14 @@
+<!-- spec-meta
+{"campaignId":"NNN","document":"spec"}
+-->
+
 # Spec NNN — <Campaign Feature>
 
 > **Derived** template from `templates/common.md` (`functional-spec-generator`
-> skill) for **campaign-centered** features: campaign selection, campaign run
-> creation and management, scenario flow, etc. Retains the **5 phases** of
-> `common.md` and adds domain vocabulary and constraints for campaigns.
+> skill) for campaign documents: campaign selection, campaign run
+> creation and management, scenario flow, etc. Keeps the five-section
+> campaign-document contract enforced by `lint:specs` and adds domain
+> vocabulary and constraints for campaigns.
 > Campaign data schemas and persistence rules go in
 > `data-spec-generator/templates/campaign.md`; aesthetics go in
 > `visual-spec-generator/templates/campaign.md`.

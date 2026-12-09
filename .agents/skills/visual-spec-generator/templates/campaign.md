@@ -1,3 +1,7 @@
+<!-- spec-meta
+{"campaignId":"NNN","document":"visual_spec"}
+-->
+
 # {Campaign Name} — Visual Specification
 
 > **Derived** template from `templates/common.md` (`visual-spec-generator` skill)

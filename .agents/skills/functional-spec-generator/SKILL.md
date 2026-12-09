@@ -40,12 +40,18 @@ contract: if something is not in here, it is not implemented.
    `common.md` base and the derived ones (`campaign.md`, `menu.md`, `options.md`, ...).
    Use `common.md` if the type has no template of its own; if it does, start from the
    derived one (which already extends the base). If the type is new and recurring, consider
-   adding a new derived template.
+   adding a new derived template. Campaign documents under
+   `specs/campaigns/<NNN>-<name>/` use `campaign.md` and must keep its `spec-meta`
+   block with the real three-digit campaign id; feature specs under
+   `specs/NNN-<feature>/` never include `spec-meta`.
 5. **Choose the number.** Look at `specs/` and use the next free
    three-digit number: `specs/NNN-<name-in-kebab-case>/spec.md`.
-6. **Draft** it using the chosen template, skipping no
-   phase (1. Context → 2. Needs → 3. Requirements → 4. Rules and limits →
-   5. Closure). Acceptance criteria **always in EARS notation**, numbered
+6. **Draft** it using the chosen template and **preserve its headings**: feature
+   specs use the ten sections of `common.md` (Context and objective → Needs →
+   User scenarios and testing → Functional requirements → Key entities → Success
+   criteria → Assumptions → Dependencies → Out of scope → Developer decisions);
+   campaign documents keep the five sections and the `spec-meta` block of
+   `campaign.md`. Acceptance criteria **always in EARS notation**, numbered
    as FR-1, FR-2, … Every requirement must be verifiable: if you cannot think of
    how to check it, it is badly written.
 7. **Flag what you do not know** as `[NEEDS CLARIFICATION: concrete question]`.

@@ -19,12 +19,16 @@ how it is displayed. This skill is NOT for functional/UI specs (that is
 
 - `templates/common.md` — generic base (TS schema + UI mapping + business rules).
 - `templates/campaign.md` — for campaign models (extends
-  `specs/004-campaigns/data_spec.md`, uses campaign prefixes).
+  `specs/campaigns/data_spec.md`, uses campaign prefixes).
 - `templates/menu.md` — for menu/navigation data.
 - `templates/options.md` — for options/configuration data.
 
 If the feature type has no template of its own, use `common.md`. If the type is new
 and recurring, consider adding a new derived template.
+
+Documents under `specs/campaigns/<NNN>-<name>/` must keep the `spec-meta`
+comment block from the campaign template with the real three-digit campaign id.
+Feature data specs under `specs/NNN-<feature>/` do not carry `spec-meta`.
 
 ## Process
 

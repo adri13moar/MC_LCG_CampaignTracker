@@ -26,6 +26,10 @@ functional specs (that is `functional-spec-generator`) nor for data (that is
 If the feature type has no template of its own, use `common.md`. If the type is
 new and recurring, consider adding a new derived template.
 
+Documents under `specs/campaigns/<NNN>-<name>/` must keep the `spec-meta`
+comment block from the campaign template with the real three-digit campaign id.
+Feature visual specs under `specs/NNN-<feature>/` do not carry `spec-meta`.
+
 ## Input sources
 
 For each feature this skill reads (whichever apply to that type):

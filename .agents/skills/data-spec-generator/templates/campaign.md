@@ -1,21 +1,25 @@
+<!-- spec-meta
+{"campaignId":"NNN","document":"data_spec"}
+-->
+
 # {Campaign Name} Campaign Data Specification
 
 > **Derived** template from `templates/common.md` (`data-spec-generator` skill)
 > for the **data model** of a campaign: schema, UI mapping, and business rules.
-> Extends `specs/004-campaigns/data_spec.md`. Functional specs go in
+> Extends `specs/campaigns/data_spec.md`. Functional specs go in
 > `functional-spec-generator/templates/campaign.md` and aesthetics go in
 > `visual-spec-generator/templates/campaign.md`.
 
 ## 1. Context
 
-This document defines the specific data model, UI field mappings, [dynamic calculations / selection rules / persistence mechanics], and business rules for "{Campaign Name}" campaign in Marvel Champions. It extends the core campaign structure defined in `specs/004-campaigns/data_spec.md`.
+This document defines the specific data model, UI field mappings, [dynamic calculations / selection rules / persistence mechanics], and business rules for "{Campaign Name}" campaign in Marvel Champions. It extends the core campaign structure defined in `specs/campaigns/data_spec.md`.
 
 All technical keys, code variables, and schema types are defined in **English**, while end-user UI labels, instructions, and localizations are provided in **Spanish (Spain)**.
 
 ## 2. Needs
 
 ### Actors
-Players (1 to 4), inheriting player configuration (including HP tracking, required only in Expert campaign difficulty) from `specs/004-campaigns/data_spec.md`.
+Players (1 to 4), inheriting player configuration (including HP tracking, required only in Expert campaign difficulty) from `specs/campaigns/data_spec.md`.
 
 ## 3. Requirements
 
