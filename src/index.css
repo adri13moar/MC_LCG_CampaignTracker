@@ -57,6 +57,14 @@
   /* --- Typography --- */
   --font-sans: 'Inter', system-ui, -apple-system, sans-serif;
   --font-mono: 'JetBrains Mono', 'Fira Code', Consolas, monospace;
+  --text-xs: 0.75rem;
+  --text-sm: 0.875rem;
+  --text-base: 1rem;
+  --text-lg: 1.125rem;
+  --text-xl: 1.25rem;
+  --text-2xl: 1.5rem;
+  --text-3xl: 1.875rem;
+  --text-4xl: 2.25rem;
 
   /* --- Transitions --- */
   --transition-fast: 150ms ease-in-out;
@@ -177,7 +185,7 @@ body {
 
 .btn-danger {
   background-color: var(--color-danger);
-  color: white;
+  color: var(--color-white);
 }
 
 .btn-danger:hover:not(:disabled) {
@@ -226,12 +234,12 @@ body {
 
 .badge-success {
   background-color: var(--color-success);
-  color: white;
+  color: var(--color-white);
 }
 
 .badge-danger {
   background-color: var(--color-danger);
-  color: white;
+  color: var(--color-white);
 }
 
 .badge-warning {
@@ -241,24 +249,24 @@ body {
 
 .badge-info {
   background-color: var(--color-info);
-  color: white;
+  color: var(--color-white);
 }
 
 /* --- Campaign Run Status --- */
 
 .status-in-progress {
   background-color: var(--color-info);
-  color: white;
+  color: var(--color-white);
 }
 
 .status-completed {
   background-color: var(--color-success);
-  color: white;
+  color: var(--color-white);
 }
 
 .status-abandoned {
-  background-color: var(--color-gray-500);
-  color: white;
+  background-color: var(--color-gray-600);
+  color: var(--text-on-primary);
 }
 
 /* --- Forms --- */
@@ -383,7 +391,7 @@ body {
   border-radius: var(--radius-md);
   font-size: 0.75rem;
   background-color: var(--color-gray-800);
-  color: white;
+  color: var(--color-white);
   pointer-events: none;
 }
 
