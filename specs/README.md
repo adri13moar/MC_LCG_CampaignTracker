@@ -19,6 +19,8 @@ This directory contains two specification trees with different purposes. Some nu
 | `007-run-dev-page/` | Single development preview page for the full run flow. |
 | `008-pwa-offline-install/` | Installable offline web app shell, service worker lifecycle and update flow. |
 | `009-campaign-004-shield-tech/` | Campaign 004 S.H.I.E.L.D. Tech assisted draft: shared pool, optional choice, reroll and reopening. |
+| `010-campaign-004-run-detail/` | Campaign 004 run detail: five scenarios, results, Expert defeat, Normal retry, HP, aspects, notes and preview demos. |
+| `011-campaign-004-reputation/` | Campaign 004 reputation: calculator, track and milestones, community service, Osborn Tech, S.H.I.E.L.D. Tech mount, reversion and final score. |
 
 **Typical artifacts:** `spec.md` (WHAT/WHY, acceptance criteria), `clarification.md` (QA review; historical/non-normative unless promoted by a decision or spec update), and, when planned, `plan.md`, `tasks.md`, and evidence/analysis artifacts.
 
@@ -60,3 +62,5 @@ This directory contains two specification trees with different purposes. Some nu
 - `specs/decisions-*.md` records approved developer decisions that resolve ambiguities or conflicts. Decisions should be incorporated into, or explicitly referenced by, the normative spec they affect.
 - [`decisions-2026-11-23.md`](./decisions-2026-11-23.md) — decisions D-19…D-32 for features 005–007, including the additive campaign-001 contract and the development preview page.
 - [`decisions-2026-12-09.md`](./decisions-2026-12-09.md) — decisions D-33…D-37 for feature 009, the campaign 004 S.H.I.E.L.D. Tech assistant.
+- [`decisions-2026-12-09-campaign-004.md`](./decisions-2026-12-09-campaign-004.md) — decisions D-38…D-40 for feature 010, the campaign 004 run detail and preview scope.
+- [`decisions-2026-12-09-campaign-004-reputation.md`](./decisions-2026-12-09-campaign-004-reputation.md) — decisions D-41…D-47 for feature 011, the campaign 004 reputation, assets and reversion slice.

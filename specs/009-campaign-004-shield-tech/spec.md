@@ -27,9 +27,10 @@ turn order over a shared pool, the optional choice, the reroll, the persistence 
 card, and reopening with recalculation. It does not change the reputation rule, the upgrade rule,
 the level-1 or level-13 thresholds, or the stored campaign contract.
 
-The campaign 004 run detail screen does not exist yet (campaign 004 has no implementation
-feature). This feature therefore ships a self-contained assistant with an explicit mount contract,
-so the future campaign 004 detail can integrate it without redesigning the draft.
+The campaign 004 run detail screen does not exist in code yet (campaign 004 has no implementation).
+This feature therefore ships a self-contained assistant with an explicit mount contract, so the
+campaign 004 detail delivered by features 010 and 011 can integrate it without redesigning the
+draft.
 
 ## 2. Needs
 
@@ -292,8 +293,9 @@ restated normatively here.
   `specs/campaigns/004-sinister-motives/`.
 - The 8-card catalog in `.sources/data/campaigns/004-sinister-motives/` is fixed, so 4 players
   can never exhaust the pool: at most 3 cards are stored before the last player is dealt.
-- The campaign 004 run detail feature does not exist yet; this feature is mounted through a
-  documented contract and is not exposed as a production screen until that feature exists.
+- Feature 010 provides the campaign 004 run detail foundation and feature 011 mounts this
+  assistant; this feature remains a documented contract and is not exposed as a production screen
+  on its own.
 - The shared repository, retry, lifecycle, read-mode and tab-sync contracts of specs 004 and 005
   are reused unchanged.
 - Stored `shieldTech` values are optional; a missing value means the player has no card.
@@ -307,7 +309,7 @@ restated normatively here.
 - `specs/campaigns/data_spec.md` for shared editability, read-mode, persistence and validation.
 - `specs/004-run-lifecycle-and-backup/` for the repository, retry and backup contracts.
 - `.sources/data/campaigns/004-sinister-motives/` for `shieldTechData.json`.
-- A future campaign 004 run detail feature for the production integration point.
+- Features 010 and 011 for the production integration point.
 
 ## 9. Out of scope
 

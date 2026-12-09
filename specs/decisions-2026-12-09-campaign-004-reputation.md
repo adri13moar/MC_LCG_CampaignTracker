@@ -1,0 +1,15 @@
+# Developer Decisions — 2026-12-09 (Feature 011)
+
+This log records the decisions that define feature 011, the campaign 004 reputation and asset
+slice. They are incorporated into `specs/011-campaign-004-reputation/spec.md` and `plan.md`;
+they implement the campaign 004 contract and do not change its rules.
+
+| ID | Decision | Rationale |
+|---|---|---|
+| D-41 | Derive the reputation track from `SUCCESSFUL` scenarios on every render. A `SUCCESSFUL` to `CURRENT` transition, including a campaign reopen, lowers the track immediately and reverses milestones with a warning. | The track is explicitly not persisted, so a frozen value cannot survive a reload. A single derived source is consistent after reload and makes milestone reversal observable. |
+| D-42 | Allow `Reiniciar escenario` only on the last `SUCCESSFUL` scenario. Reset clears its data and returns it to `PENDING`, and any later `CURRENT` scenario is demoted to `PENDING` with its campaign data cleared in the same action, so only one scenario stays active. Repeated resets move the frontier backwards one at a time, and `Empezar` makes the first `PENDING` scenario `CURRENT` when none is active. | Correcting a scenario must not leave a `CURRENT` scenario after a gap or silently invalidate later completed progress. A one-step frontier keeps the sequence valid, while `Empezar` restores a playable state after repeated resets. |
+| D-43 | Use one accessible modal dialog for milestone crossings and reversals, listing both track sides with the Spanish rule text and marking informational effects. | The campaign requires a notification and a pop-up with the unlock or penalty. A single dialog keeps long rule text readable, accessible and testable. |
+| D-44 | Propose the derived track capped at 25 as the optional final reputation score when scenario 5 becomes current; the value remains editable, clearable and never contributes to the track. | The value is a campaign-log record of the computed position. Proposing it reduces transcription errors without making it mandatory. |
+| D-45 | Keep manual campaign completion out of scope; completion stays automatic on the fifth success. | The common creation and manual-completion flow is still future work. Adding it here would mix a common lifecycle decision into the reputation slice. |
+| D-46 | Record Osborn Tech thresholds in ascending order (1, 13, 21) with a persistent pending indicator, allow deferral and re-record after removal. | The stored array keeps threshold insertion order, which makes descending removal possible and matches the campaign contract. |
+| D-47 | Retrying a `FAILED` scenario clears its campaign 004 data before the replay starts, as a campaign-specific override of the common preserve-on-retry rule and of the campaign's original on-win timing. | The developer chose a clean replay: clearing at the transition lets it start from documented defaults instead of inheriting stale calculator, community, Nightmare, villain or final-score values, and avoids mixing the failed attempt with the new one. |
