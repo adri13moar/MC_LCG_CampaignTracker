@@ -3,3 +3,8 @@
 
 # Shell scripts must use LF so their shebangs work on Unix hosts
 *.sh text eol=lf
+
+# Spec Kit managed files must stay byte-stable across checkouts so
+# `specify integration status` and diff-aware upgrades see the installed content.
+.specify/** text eol=lf
+.opencode/commands/** text eol=lf
