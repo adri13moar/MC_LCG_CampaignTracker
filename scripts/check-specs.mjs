@@ -53,6 +53,30 @@ const REQUIRED_SECTIONS = {
   ],
 }
 
+const FEATURE_SPEC_SECTIONS = [
+  '## 1. Context and objective',
+  '## 2. Needs',
+  '## 3. User scenarios and testing',
+  '## 4. Functional requirements',
+  '## 5. Key entities',
+  '## 6. Success criteria',
+  '## 7. Assumptions',
+  '## 8. Dependencies',
+  '## 9. Out of scope',
+  '## 10. Developer decisions applied',
+]
+
+const FEATURE_PLAN_SECTIONS = [
+  '## 1. Technical approach',
+  '## 2. File layout',
+  '## 3. Sequencing (TDD)',
+  '## 5. Risks and mitigations',
+]
+
+// Features 001–005 predate the canonical plan/tasks shapes. Their specs already
+// use the canonical ten-section shape, so only plan/tasks are grandfathered.
+const LEGACY_PLAN_TASKS_FEATURES = new Set(['001', '002', '003', '004', '005'])
+
 const REFERENCES_PREFIXES = [
   'specs/',
   'src/',
@@ -231,6 +255,7 @@ function checkFeatureSpecs() {
   for (const folder of readdirSync(SPECS_DIR, { withFileTypes: true })) {
     if (!folder.isDirectory() || !/^[0-9]{3}-/.test(folder.name)) continue
     const featureDir = join(SPECS_DIR, folder.name)
+    const featureNumber = folder.name.slice(0, 3)
     const specFile = join(featureDir, 'spec.md')
     if (!existsSync(specFile)) continue
     const text = readFileSync(specFile, 'utf8')
@@ -238,6 +263,43 @@ function checkFeatureSpecs() {
     checkLineCitations(specFile, text)
     if (text.includes('[NEEDS CLARIFICATION]')) {
       fail(rel(specFile), '[NEEDS CLARIFICATION] is not allowed in a feature spec')
+    }
+    checkCanonicalSections(specFile, text, FEATURE_SPEC_SECTIONS, 'spec-template')
+
+    if (LEGACY_PLAN_TASKS_FEATURES.has(featureNumber)) continue
+
+    const planFile = join(featureDir, 'plan.md')
+    if (existsSync(planFile)) {
+      const plan = readFileSync(planFile, 'utf8')
+      checkCanonicalSections(planFile, plan, FEATURE_PLAN_SECTIONS, 'plan-template')
+      if (!plan.includes('## 4. Decisions applied') && !plan.includes('## 4. Key decisions')) {
+        fail(
+          rel(planFile),
+          'missing canonical section "## 4. Decisions applied" (or the legacy "## 4. Key decisions")',
+        )
+      }
+    }
+
+    const tasksFile = join(featureDir, 'tasks.md')
+    if (existsSync(tasksFile)) {
+      const tasks = readFileSync(tasksFile, 'utf8')
+      if (!/^## Block \d+ /m.test(tasks)) {
+        fail(
+          rel(tasksFile),
+          'missing canonical "## Block N — <theme>" section (see .specify/templates/overrides/tasks-template.md)',
+        )
+      }
+    }
+  }
+}
+
+function checkCanonicalSections(file, text, headings, templateName) {
+  for (const heading of headings) {
+    if (!text.includes(heading)) {
+      fail(
+        rel(file),
+        `missing canonical section "${heading}" (see .specify/templates/overrides/${templateName}.md)`,
+      )
     }
   }
 }
