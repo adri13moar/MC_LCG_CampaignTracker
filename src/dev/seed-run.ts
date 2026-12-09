@@ -17,6 +17,7 @@ export const SEED_RUN_IDS = {
   FOUR_PLAYERS: '001-DEV-FOUR-PLAYERS',
   CAMPAIGN_004_ONE_PLAYER: '004-DEV-ONE-PLAYER',
   CAMPAIGN_004_FOUR_PLAYERS: '004-DEV-FOUR-PLAYERS',
+  CAMPAIGN_004_REPUTATION: '004-DEV-REPUTATION',
 } as const;
 
 export type SeedRunId = (typeof SEED_RUN_IDS)[keyof typeof SEED_RUN_IDS];
@@ -107,6 +108,39 @@ function buildCampaign004FourPlayerRun(runId: SeedRunId, today: string): Campaig
   ], '004');
 }
 
+function buildCampaign004ReputationRun(runId: SeedRunId, today: string): CampaignRun {
+  const run = makeBaseRun(runId, today, 2, 'NORMAL', 'NORMAL', [
+    makePlayer(1, 'Ana', 'SMPP', 'Spiderman (Peter Parker)', 'PROTECTION', null),
+    makePlayer(2, 'Luis', 'IRMN', 'Iron Man', 'JUSTICE', null),
+  ], '004');
+  const calculator = (victoryPoints: number) => ({
+    victoryPoints,
+    noMinionsInPlay: false,
+    noSideSchemesInPlay: false,
+    noMainSchemeThreat: false,
+    under18AccelerationTokens: false,
+    noHeroDefeated: false,
+  });
+  run.scenarios = {
+    scenario1: { status: 'SUCCESSFUL', reputationCalculator: calculator(9), communityServiceCard: '1' },
+    scenario2: { status: 'SUCCESSFUL', reputationCalculator: calculator(8), communityServiceCard: '2' },
+    scenario3: {
+      status: 'CURRENT',
+      reputationCalculator: calculator(3),
+      communityServiceCard: '3',
+      wakingNightmareCount: 2,
+    },
+    scenario4: { status: 'PENDING', lastOnesStanding: [] },
+    scenario5: { status: 'PENDING' },
+  };
+  run.osbornTechAdded = ['1'];
+  run.players[0].shieldTech = { cardId: '1', isUpgraded: true };
+  run.players[0].advantageAspectCard = 'Cambio de destino';
+  run.players[0].planningAheadCard = 'Preparación táctica';
+  run.notes = 'Partida de desarrollo con reputación, hitos y cartas de campaña.';
+  return run;
+}
+
 export function buildSeedRun(runId: SeedRunId, today: string): CampaignRun {
   switch (runId) {
     case SEED_RUN_IDS.ONE_PLAYER:
@@ -117,6 +151,8 @@ export function buildSeedRun(runId: SeedRunId, today: string): CampaignRun {
       return buildCampaign004OnePlayerRun(runId, today);
     case SEED_RUN_IDS.CAMPAIGN_004_FOUR_PLAYERS:
       return buildCampaign004FourPlayerRun(runId, today);
+    case SEED_RUN_IDS.CAMPAIGN_004_REPUTATION:
+      return buildCampaign004ReputationRun(runId, today);
     default:
       throw new Error('Unknown seed run ID.');
   }

@@ -95,6 +95,17 @@ describe('seeded run detail preview helper', () => {
     expect(put).toHaveBeenCalled();
   });
 
+  it('mounts the partial reputation demo with its track and stored assistant state', async () => {
+    const repository = new InMemoryRunRepository();
+    const { host } = await mountDetail(repository, SEED_RUN_IDS.CAMPAIGN_004_REPUTATION);
+
+    expect(required(host, '[data-role="reputation-track"]').dataset.value).toBe('17');
+    expect(required(host, '[data-scenario="scenario3"]').dataset.status).toBe('CURRENT');
+    expect(required(host, '[data-role="shield-tech-card"]').textContent).toContain('MEJORADO');
+    expect(required(host, '[data-role="osborn-pending"]').textContent).toContain('13');
+    expect(host.querySelectorAll('[data-action="shield-choose"][data-player="2"]')).toHaveLength(3);
+  });
+
   it('disposes the tab-sync subscription', async () => {
     const repository = new InMemoryRunRepository();
     const { handle, unsubscribe } = await mountDetail(repository);

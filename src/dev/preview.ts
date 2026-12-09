@@ -26,7 +26,8 @@ type PreviewId =
   | 'detail-one-player'
   | 'detail-four-players'
   | 'detail-004-one-player'
-  | 'detail-004-four-players';
+  | 'detail-004-four-players'
+  | 'detail-004-reputation';
 
 interface PreviewOption {
   id: PreviewId;
@@ -43,6 +44,7 @@ const PREVIEW_OPTIONS: readonly PreviewOption[] = [
   { id: 'detail-four-players', label: 'Run detail — 4 players (Normal)' },
   { id: 'detail-004-one-player', label: 'Run detail 004 — 1 player (Expert)' },
   { id: 'detail-004-four-players', label: 'Run detail 004 — 4 players (Normal)' },
+  { id: 'detail-004-reputation', label: 'Run detail 004 — Reputation' },
 ];
 
 const previewTabSync = createTabSync();
@@ -108,7 +110,8 @@ async function mount(option: PreviewId, campaignId: string, host: HTMLElement, s
     option === 'detail-one-player' ||
     option === 'detail-four-players' ||
     option === 'detail-004-one-player' ||
-    option === 'detail-004-four-players'
+    option === 'detail-004-four-players' ||
+    option === 'detail-004-reputation'
   ) {
     const detailCampaignId = option.startsWith('detail-004') ? '004' : '001';
     const metadata = await campaignMetadata(detailCampaignId);
@@ -119,7 +122,9 @@ async function mount(option: PreviewId, campaignId: string, host: HTMLElement, s
           ? SEED_RUN_IDS.FOUR_PLAYERS
           : option === 'detail-004-one-player'
             ? SEED_RUN_IDS.CAMPAIGN_004_ONE_PLAYER
-            : SEED_RUN_IDS.CAMPAIGN_004_FOUR_PLAYERS;
+            : option === 'detail-004-four-players'
+              ? SEED_RUN_IDS.CAMPAIGN_004_FOUR_PLAYERS
+              : SEED_RUN_IDS.CAMPAIGN_004_REPUTATION;
     const handle = mountSeededRunDetail({
       host,
       status,

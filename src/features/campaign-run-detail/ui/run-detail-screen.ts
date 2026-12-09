@@ -21,6 +21,16 @@ import {
   appendScenarioControls,
 } from '../../campaign-001/ui/decision-controls';
 import { openDraftAfterSuccess, reevaluateBasicUpgradeTier } from '../../campaign-001/domain/upgrades';
+import { createCampaign004ReputationSection } from '../../campaign-004/ui/campaign-004-reputation';
+import { applyReputationTransition } from '../../campaign-004/domain/reputation';
+import type {
+  Campaign004MutationError,
+  Campaign004MutationResult,
+  ReputationMilestoneEvent,
+} from '../../campaign-004/domain/reputation';
+import { retryCampaign004Scenario } from '../../campaign-004/domain/frontier';
+import type { Campaign004FrontierResult } from '../../campaign-004/domain/frontier';
+import { storeFinalReputationScoreProposal } from '../../campaign-004/domain/scenario-assets';
 
 export interface RunDetailDeps {
   runId: string;
@@ -122,6 +132,11 @@ export function createRunDetailScreen(deps: RunDetailDeps): RunDetailScreen {
   const element = document.createElement('section');
   element.dataset.role = 'run-detail';
   const state: ScreenState = { run: undefined };
+  const campaign004 = createCampaign004ReputationSection({
+    apply: applyCampaign004Change,
+    transition: applyCampaign004Frontier,
+    confirm: deps.confirm,
+  });
 
   const unsubscribeTabSync = deps.tabSync.subscribe(() => {
     void load();
@@ -341,6 +356,10 @@ export function createRunDetailScreen(deps: RunDetailDeps): RunDetailScreen {
         row.append(retry);
       }
 
+      if (run.campaignId === '004') {
+        campaign004.appendScenarioControls(row, run, scenario.key, readOnly);
+      }
+
       if (run.campaignId === '001') {
         // FR-043 is a narrow exception to FR-056: completed Scenario 4 bookkeeping
         // stays editable in a terminal run while the upgrade tier remains frozen.
@@ -423,28 +442,37 @@ export function createRunDetailScreen(deps: RunDetailDeps): RunDetailScreen {
       actions.append(abandon);
     }
 
-    element.append(
+    const content: HTMLElement[] = [
       createCampaignHeader(),
       summary,
       createPlayerPanel(run, readOnly),
-      createScenarioList(run, readOnly, definitions),
-      notesLabel,
-      actions,
-    );
+    ];
+    if (run.campaignId === '004') {
+      campaign004.render(run, readOnly);
+      content.push(campaign004.element);
+    }
+    content.push(createScenarioList(run, readOnly, definitions), notesLabel, actions);
+    element.append(...content);
   }
 
   function applyChange(next: CampaignRun): void {
     void persist(next.campaignId === '001' ? reevaluateBasicUpgradeTier(next) : next);
   }
 
-  async function persist(next: CampaignRun): Promise<void> {
+  async function persist(
+    next: CampaignRun,
+    milestoneEvents: readonly ReputationMilestoneEvent[] = [],
+  ): Promise<boolean> {
     try {
       await withRetry(() => deps.repository.put(next));
       state.run = next;
       renderReady();
+      campaign004.showMilestones(milestoneEvents);
+      return true;
     } catch {
       deps.notify(SAVE_ERROR_MESSAGE);
       renderMessageState('error', SAVE_ERROR_MESSAGE, 'save');
+      return false;
     }
   }
 
@@ -466,22 +494,89 @@ export function createRunDetailScreen(deps: RunDetailDeps): RunDetailScreen {
     await persist(result.run);
   }
 
+  function reportCampaign004Error(error: Campaign004MutationError): void {
+    const messages: Partial<Record<Campaign004MutationError, string>> = {
+      RUN_NOT_IN_PROGRESS: 'La partida no está en curso.',
+      UNKNOWN_SCENARIO: 'Escenario desconocido.',
+      SCENARIO_NOT_CURRENT: 'Ese escenario no está en curso.',
+      SCENARIO_NOT_FAILED: 'Ese escenario no está fallido.',
+      INVALID_VICTORY_POINTS: 'Los puntos de Victoria deben ser un entero igual o mayor que 0.',
+      UNKNOWN_COMMUNITY_CARD: 'La carta de Servicio Comunitario no es válida.',
+      COMMUNITY_CARD_UNAVAILABLE: 'Esa carta ya está asignada a otro escenario.',
+      COMMUNITY_CATALOG_UNAVAILABLE: 'No hay cartas de Servicio Comunitario disponibles.',
+      INVALID_NIGHTMARE_COUNT: 'Pesadilla despierta debe ser un entero igual o mayor que 0.',
+      UNKNOWN_VILLAIN: 'El villano no pertenece al catálogo de Asalto Siniestro.',
+      VILLAIN_ALREADY_SELECTED: 'Ese villano ya está en la lista.',
+      VILLAIN_LIMIT_REACHED: 'No puedes registrar más de seis villanos.',
+      INVALID_FINAL_SCORE: 'La puntuación final debe ser un entero entre 0 y 25.',
+      UNKNOWN_PLAYER: 'No se encontró al jugador.',
+      ASSET_LOCKED: 'Esa carta todavía no está desbloqueada por la reputación.',
+      ASSET_TOO_LONG: 'El nombre de la carta no puede superar los 50 caracteres.',
+      SHIELD_TECH_LOCKED: 'Las Tecnologías de S.H.I.E.L.D. se desbloquean en el nivel 1.',
+      SHIELD_CARD_UNAVAILABLE: 'Esa carta ya pertenece a otro jugador o no está disponible.',
+      NO_OSBORN_THRESHOLD_PENDING: 'No hay ningún umbral de Tecnología de Osborn pendiente.',
+      UNKNOWN_OSBORN_CARD: 'El accesorio de Osborn no es válido.',
+      OSBORN_CARD_ALREADY_ADDED: 'Ese accesorio ya está registrado.',
+      OSBORN_CATALOG_UNAVAILABLE: 'No hay catálogo de Tecnologías de Osborn disponible.',
+      NO_SCENARIO_TO_RESET: 'No hay ningún escenario superado que reiniciar.',
+      NO_SCENARIO_TO_START: 'No hay ningún escenario pendiente que empezar.',
+      SCENARIO_ALREADY_CURRENT: 'Ya hay un escenario en curso.',
+    };
+    deps.notify(messages[error] ?? 'No se pudo aplicar el cambio de campaña.');
+  }
+
+  async function applyCampaign004Change(
+    operation: (run: CampaignRun) => Campaign004MutationResult,
+  ): Promise<boolean> {
+    const run = state.run;
+    if (run === undefined) return false;
+    const outcome = operation(run);
+    if (!outcome.ok) {
+      reportCampaign004Error(outcome.error);
+      return false;
+    }
+    const transition = applyReputationTransition(run, outcome.run);
+    return persist(transition.run, transition.events);
+  }
+
+  async function applyCampaign004Frontier(result: Campaign004FrontierResult): Promise<boolean> {
+    if (!result.ok) {
+      reportCampaign004Error(result.error);
+      return false;
+    }
+    return persist(result.run, result.events);
+  }
+
   async function submitScenarioResult(key: string, result: ScenarioResultValue): Promise<void> {
     const run = state.run;
     if (run === undefined) return;
 
-    const outcome = recordCampaignScenarioResult(run, key, result, deps.today);
+    const prepared = run.campaignId === '004' && key === 'scenario5' && result === 'SUCCESSFUL'
+      ? storeFinalReputationScoreProposal(run)
+      : run;
+    const outcome = recordCampaignScenarioResult(prepared, key, result, deps.today);
     if (!outcome.ok) {
       reportError(outcome.error);
       return;
     }
-    const next = run.campaignId === '001' ? openDraftAfterSuccess(outcome.run, key) : outcome.run;
-    await persist(next.campaignId === '001' ? reevaluateBasicUpgradeTier(next) : next);
+    if (run.campaignId === '004') {
+      const transition = applyReputationTransition(run, outcome.run);
+      await persist(transition.run, transition.events);
+      return;
+    }
+
+    const next = openDraftAfterSuccess(outcome.run, key);
+    await persist(reevaluateBasicUpgradeTier(next));
   }
 
   async function retryScenario(key: string): Promise<void> {
     const run = state.run;
     if (run === undefined) return;
+
+    if (run.campaignId === '004') {
+      await applyCampaign004Frontier(retryCampaign004Scenario(run, key));
+      return;
+    }
 
     const outcome = retryFailedScenario(run, key);
     if (!outcome.ok) {
@@ -533,5 +628,12 @@ export function createRunDetailScreen(deps: RunDetailDeps): RunDetailScreen {
     }
   }
 
-  return { element, load, dispose: unsubscribeTabSync };
+  return {
+    element,
+    load,
+    dispose(): void {
+      unsubscribeTabSync();
+      campaign004.dispose();
+    },
+  };
 }

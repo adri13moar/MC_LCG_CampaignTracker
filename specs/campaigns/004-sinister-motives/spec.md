@@ -163,8 +163,8 @@ Players (1 to 4), the group playing the Campaign Run, and the system that enforc
 <!-- BEGIN GENERATED: implementation-status -->
 | Field | Value |
 |---|---|
-| Implementation | Partial (`010-campaign-004-run-detail`) |
-| Implemented by | `010-campaign-004-run-detail` |
-| Pending verification | 011 T042-T045 manual campaign 004 reputation checks |
+| Implementation | Complete (`009-campaign-004-shield-tech`, `010-campaign-004-run-detail`, `011-campaign-004-reputation`) |
+| Implemented by | `009-campaign-004-shield-tech`, `010-campaign-004-run-detail`, `011-campaign-004-reputation` |
+| Pending verification | — |
 | Last reviewed | 2026-12-09 |
 <!-- END GENERATED: implementation-status -->

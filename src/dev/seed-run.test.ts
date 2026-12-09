@@ -21,6 +21,7 @@ describe('campaign 001 demo seed runs', () => {
       SEED_RUN_IDS.FOUR_PLAYERS,
       SEED_RUN_IDS.CAMPAIGN_004_ONE_PLAYER,
       SEED_RUN_IDS.CAMPAIGN_004_FOUR_PLAYERS,
+      SEED_RUN_IDS.CAMPAIGN_004_REPUTATION,
     ]);
 
     for (const runId of [SEED_RUN_IDS.ONE_PLAYER, SEED_RUN_IDS.FOUR_PLAYERS]) {
@@ -97,6 +98,23 @@ describe('campaign 001 demo seed runs', () => {
       },
       { heroeId: 'CAMA', heroeName: 'Capitana Marvel', aspect: 'LEADERSHIP', currentHp: null },
     ]);
+  });
+
+  it('builds the partial campaign 004 reputation demo with derived-track assets', () => {
+    const run = buildSeedRun(SEED_RUN_IDS.CAMPAIGN_004_REPUTATION, TODAY);
+    expect(run.campaignId).toBe('004');
+    expect(run.playerCount).toBe(2);
+    expect(run.scenarios.scenario1.status).toBe('SUCCESSFUL');
+    expect(run.scenarios.scenario2.status).toBe('SUCCESSFUL');
+    expect(run.scenarios.scenario3.status).toBe('CURRENT');
+    expect(run.scenarios.scenario1.communityServiceCard).toBe('1');
+    expect(run.scenarios.scenario2.communityServiceCard).toBe('2');
+    expect(run.scenarios.scenario3.wakingNightmareCount).toBe(2);
+    expect(run.osbornTechAdded).toEqual(['1']);
+    expect(run.players[0].shieldTech).toEqual({ cardId: '1', isUpgraded: true });
+    expect(run.players[0].advantageAspectCard).toBeDefined();
+    expect(run.players[0].planningAheadCard).toBeDefined();
+    expect(run.players[1].shieldTech).toBeUndefined();
   });
 
   it('rejects an unknown seed ID', () => {

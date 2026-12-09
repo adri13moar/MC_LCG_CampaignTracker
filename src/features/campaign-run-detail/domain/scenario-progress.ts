@@ -231,6 +231,21 @@ export function recordCampaignScenarioResult(
   );
 }
 
+export function initializeCurrentScenarioHp(
+  run: CampaignRun,
+  scenarioKey: string,
+  lookup: HeroLookup = getHeroByHeroeId,
+): ProgressResult {
+  const definitions = getCampaignScenarioDefinitions(run.campaignId);
+  if (definitions === undefined || !definitions.some((scenario) => scenario.key === scenarioKey)) {
+    return failure('UNKNOWN_SCENARIO');
+  }
+  const cloned = structuredClone(run);
+  const hpError = initializeExpertHp(cloned, definitions, scenarioKey, lookup);
+  if (hpError !== undefined) return failure(hpError);
+  return success(cloned);
+}
+
 export function retryFailedScenario(
   run: CampaignRun,
   scenarioKey: string,

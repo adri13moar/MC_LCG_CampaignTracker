@@ -1,0 +1,78 @@
+import { afterEach, describe, expect, it } from 'vitest';
+
+import { milestonesAtLevel } from '../data/catalogs';
+import { openMilestoneDialog } from './milestone-dialog';
+import type { ReputationMilestoneEvent } from '../domain/reputation';
+
+const events: ReputationMilestoneEvent[] = [
+  { level: 1, direction: 'UNLOCK', milestones: milestonesAtLevel(1), warnings: [] },
+  { level: 9, direction: 'REVERSE', milestones: milestonesAtLevel(9), warnings: ['Retira las copias del mazo.'] },
+];
+
+afterEach(() => {
+  document.body.replaceChildren();
+});
+
+describe('campaign 004 milestone dialog', () => {
+  it('opens one accessible dialog with both sides, informational markers and warnings', () => {
+    const trigger = document.createElement('button');
+    trigger.textContent = 'Origen';
+    document.body.append(trigger);
+    trigger.focus();
+
+    const handle = openMilestoneDialog(events);
+    const dialog = document.querySelector<HTMLDialogElement>('[data-role="milestone-dialog"]');
+    expect(dialog).not.toBeNull();
+    expect(dialog?.open).toBe(true);
+    expect(dialog?.getAttribute('aria-modal')).toBe('true');
+    expect(dialog?.textContent).toContain('Nivel 1');
+    expect(dialog?.textContent).toContain('Nivel 9');
+    expect(dialog?.textContent).toContain('Ventaja');
+    expect(dialog?.textContent).toContain('Desventaja');
+    expect(dialog?.textContent).toContain('Informativo');
+    expect(dialog?.textContent).toContain('Retira las copias del mazo.');
+    expect(dialog?.dataset.mode).toBe('warning');
+    expect(document.activeElement).toBe(dialog?.querySelector('[data-action="close-milestones"]'));
+
+    handle.close();
+    expect(document.querySelector('[data-role="milestone-dialog"]')).toBeNull();
+    expect(document.activeElement).toBe(trigger);
+  });
+
+  it('closes with Escape and restores focus', () => {
+    const trigger = document.createElement('button');
+    document.body.append(trigger);
+    trigger.focus();
+    openMilestoneDialog([events[0]]);
+    const dialog = document.querySelector<HTMLDialogElement>('[data-role="milestone-dialog"]');
+    expect(dialog).not.toBeNull();
+
+    dialog?.dispatchEvent(new KeyboardEvent('keydown', { key: 'Escape', bubbles: true }));
+    expect(document.querySelector('[data-role="milestone-dialog"]')).toBeNull();
+    expect(document.activeElement).toBe(trigger);
+  });
+
+  it('falls back to Volver when the opening control was replaced by a render', () => {
+    const back = document.createElement('button');
+    back.dataset.action = 'back';
+    const trigger = document.createElement('button');
+    document.body.append(back, trigger);
+    trigger.focus();
+    const handle = openMilestoneDialog([events[0]]);
+    trigger.remove();
+
+    handle.close();
+    expect(document.activeElement).toBe(back);
+  });
+
+  it('falls back to Volver when the dialog opens with focus already on body', () => {
+    const back = document.createElement('button');
+    back.dataset.action = 'back';
+    document.body.append(back);
+    document.body.focus();
+    const handle = openMilestoneDialog([events[0]]);
+
+    handle.close();
+    expect(document.activeElement).toBe(back);
+  });
+});

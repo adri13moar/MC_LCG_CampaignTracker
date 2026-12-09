@@ -1,0 +1,148 @@
+/* Campaign 004 reputation, assets and scenario controls. */
+[data-role="campaign004-reputation"],
+[data-role="campaign004-scenario-controls"] {
+  display: grid;
+  gap: var(--space-3);
+}
+
+[data-role="campaign004-reputation"] {
+  padding: var(--space-3);
+  border: 1px solid var(--surface-border);
+  border-radius: var(--radius-md);
+  background-color: var(--surface-card);
+}
+
+[data-role="reputation-track"],
+[data-role="osborn-tech"],
+[data-role="campaign004-player-assets"],
+[data-role="campaign004-player-asset"] {
+  display: grid;
+  gap: var(--space-2);
+  padding: var(--space-3);
+  border: 1px solid var(--surface-border);
+  border-radius: var(--radius-md);
+  background-color: var(--surface-elevated);
+}
+
+[data-role="reputation-levels"],
+[data-role="osborn-tech-added"],
+[data-role="last-ones-standing"] {
+  display: grid;
+  gap: var(--space-2);
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+
+[data-role="reputation-levels"] > li {
+  padding: var(--space-2);
+  border-left: 4px solid var(--surface-border);
+}
+
+[data-role="reputation-levels"] > li[data-reached="true"] {
+  border-left-color: var(--color-success);
+}
+
+[data-role="campaign004-scenario-controls"] {
+  flex: 1 1 100%;
+  padding-top: var(--space-3);
+  border-top: 1px solid var(--surface-border);
+}
+
+[data-role="campaign004-scenario-controls"] label,
+[data-role="campaign004-player-asset"] label {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: var(--space-2);
+  font-size: var(--text-sm);
+}
+
+[data-role="campaign004-scenario-controls"] input,
+[data-role="campaign004-scenario-controls"] select,
+[data-role="campaign004-player-asset"] input {
+  min-height: 44px;
+  max-width: 100%;
+  padding: var(--space-2);
+  color: var(--text-primary);
+  border: 1px solid var(--surface-border);
+  border-radius: var(--radius-md);
+  background-color: var(--surface-input);
+  font-family: var(--font-sans);
+}
+
+[data-role="campaign004-scenario-controls"] input[type="checkbox"] {
+  width: 44px;
+}
+
+[data-role="campaign004-scenario-controls"] input[type="number"] {
+  width: 96px;
+}
+
+[data-role="campaign004-scenario-controls"] button,
+[data-role="campaign004-reputation"] button,
+[data-role="milestone-dialog"] button {
+  min-width: 44px;
+  min-height: 44px;
+  padding: var(--space-2) var(--space-3);
+  color: var(--text-primary);
+  border: 1px solid var(--surface-border);
+  border-radius: var(--radius-md);
+  background-color: var(--surface-card);
+  font-family: var(--font-sans);
+  cursor: pointer;
+}
+
+[data-role="shield-tech-offers"] {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(min(180px, 100%), 1fr));
+  gap: var(--space-2);
+}
+
+[data-role="shield-tech-badge"],
+[data-role="informational-effect"] {
+  font-size: var(--text-sm);
+  font-weight: 700;
+}
+
+[data-role="milestone-dialog"] {
+  width: min(680px, calc(100% - var(--space-4)));
+  max-height: 85vh;
+  overflow: auto;
+  padding: var(--space-4);
+  color: var(--text-primary);
+  border: 1px solid var(--surface-border);
+  border-radius: var(--radius-md);
+  background-color: var(--surface-elevated);
+}
+
+[data-role="milestone-dialog"]::backdrop {
+  background-color: var(--surface-base);
+  opacity: 0.85;
+}
+
+[data-role="milestone-dialog"] section {
+  margin-bottom: var(--space-3);
+}
+
+[data-role="milestone-dialog"] li {
+  margin-bottom: var(--space-2);
+}
+
+[data-role="milestone-warnings"] {
+  color: var(--color-warning);
+}
+
+@media (max-width: 480px) {
+  [data-role="campaign004-scenario-controls"] label,
+  [data-role="campaign004-player-asset"] label {
+    align-items: stretch;
+    flex-direction: column;
+  }
+
+  [data-role="campaign004-scenario-controls"] input[type="number"],
+  [data-role="campaign004-scenario-controls"] select,
+  [data-role="campaign004-player-asset"] input {
+    width: 100%;
+  }
+}
