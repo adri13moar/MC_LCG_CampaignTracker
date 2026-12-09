@@ -1,0 +1,137 @@
+{
+  "schemaVersion": 1,
+  "campaigns": [
+    {
+      "campaignId": "001",
+      "specFolder": "001-the-rise-of-red-skull",
+      "sourceDataFolder": "001-the-rise-of-red-skull",
+      "status": "active",
+      "implementation": "complete",
+      "implementedBy": ["005-campaign-run-detail", "006-campaign-001-decisions"],
+      "pendingVerification": ["005 T015/T025 manual visual checks", "006 T036/T038 manual visual checks"],
+      "decisions": ["D-19", "D-20", "D-21", "D-22", "D-23", "D-24", "D-25", "D-26", "D-27", "D-28"],
+      "lastReviewed": "2026-12-04"
+    },
+    {
+      "campaignId": "002",
+      "specFolder": "002-galaxys-most-wanted",
+      "sourceDataFolder": "002-galaxys-most-wanted",
+      "status": "active",
+      "implementation": "none",
+      "implementedBy": [],
+      "pendingVerification": [],
+      "decisions": [],
+      "lastReviewed": "2026-12-04"
+    },
+    {
+      "campaignId": "003",
+      "specFolder": "003-the-mad-titans-shadow",
+      "sourceDataFolder": "003-the-mad-titans-shadow",
+      "status": "active",
+      "implementation": "none",
+      "implementedBy": [],
+      "pendingVerification": [],
+      "decisions": [],
+      "lastReviewed": "2026-12-04"
+    },
+    {
+      "campaignId": "004",
+      "specFolder": "004-sinister-motives",
+      "sourceDataFolder": "004-sinister-motives",
+      "status": "active",
+      "implementation": "none",
+      "implementedBy": [],
+      "pendingVerification": [],
+      "decisions": [],
+      "lastReviewed": "2026-12-09"
+    },
+    {
+      "campaignId": "005",
+      "specFolder": "005-mutant-genesis",
+      "sourceDataFolder": "005-mutant-genesis",
+      "status": "active",
+      "implementation": "none",
+      "implementedBy": [],
+      "pendingVerification": [],
+      "decisions": [],
+      "lastReviewed": "2026-12-04"
+    },
+    {
+      "campaignId": "006",
+      "specFolder": "006-next-evolution",
+      "sourceDataFolder": "006-next-evolution",
+      "status": "active",
+      "implementation": "none",
+      "implementedBy": [],
+      "pendingVerification": [],
+      "decisions": [],
+      "lastReviewed": "2026-12-04"
+    },
+    {
+      "campaignId": "007",
+      "specFolder": "007-age-of-apocalypse",
+      "sourceDataFolder": "007-age-of-apocalypse",
+      "status": "active",
+      "implementation": "none",
+      "implementedBy": [],
+      "pendingVerification": [],
+      "decisions": [],
+      "lastReviewed": "2026-12-04"
+    },
+    {
+      "campaignId": "008",
+      "specFolder": "008-agents-of-shield",
+      "sourceDataFolder": "008-agents-of-shield",
+      "status": "active",
+      "implementation": "none",
+      "implementedBy": [],
+      "pendingVerification": [],
+      "decisions": [],
+      "lastReviewed": "2026-12-04"
+    },
+    {
+      "campaignId": "009",
+      "specFolder": "009-civil-war",
+      "sourceDataFolder": "009-civil-war",
+      "status": "out-of-scope",
+      "implementation": "none",
+      "implementedBy": [],
+      "pendingVerification": [],
+      "decisions": [],
+      "lastReviewed": "2026-12-04"
+    },
+    {
+      "campaignId": "010",
+      "specFolder": "010-fear-no-evil",
+      "sourceDataFolder": "010-fear-no-evil",
+      "status": "active",
+      "implementation": "none",
+      "implementedBy": [],
+      "pendingVerification": [],
+      "decisions": [],
+      "lastReviewed": "2026-12-04"
+    },
+    {
+      "campaignId": "101",
+      "specFolder": "101-mojomania",
+      "sourceDataFolder": "101-mojomania",
+      "status": "blocked",
+      "implementation": "none",
+      "implementedBy": [],
+      "pendingVerification": [],
+      "decisions": [],
+      "lastReviewed": "2026-12-04"
+    },
+    {
+      "campaignId": "102",
+      "specFolder": "102-synthezoid-smackdown",
+      "sourceDataFolder": "102-synthezoid-smackdown",
+      "status": "out-of-scope",
+      "implementation": "none",
+      "implementedBy": [],
+      "pendingVerification": [],
+      "decisions": [],
+      "lastReviewed": "2026-12-04"
+    }
+  ]
+}

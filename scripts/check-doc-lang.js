@@ -64,7 +64,7 @@ const ALLOWED = [
 const MARKERS = new Set(
   (
     'de la el los las un una unas unos del al se en por para con sin sobre como más pero ' +
-    'resuelto resuelta pendientes aplica aplicada aplica session sesión sesion sesiones ' +
+    'resuelto resuelta pendientes aplica aplicada aplica sesión sesion sesiones ' +
     'hallazgo hallazgos verificar verificado bloqueado bloqueada escenario escenarios ' +
     'campaña campañas campanas jugador jugadores jugadora mazo mazos nombre nombres ' +
     'dato datos campo campos regla reglas está están esta este esto son ser ' +
@@ -139,7 +139,7 @@ function isExcluded(rel) {
 const files = []
 for (const abs of walk(ROOT)) {
   const rel = relative(ROOT, abs)
-  if (!isExcluded(rel)) continue
+  if (isExcluded(rel)) continue
   files.push(rel)
 }
 files.sort()

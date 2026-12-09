@@ -31,6 +31,11 @@ Two languages, two purposes, no overlap.
 - `npm run build` — type-check + production build (`tsc -b && vite build`).
 - `npm run lint` — ESLint.
 - `npm run lint:lang` — check that technical documents contain no untranslated Spanish prose.
+- `npm run lint:specs` — check campaign/feature specification structure, references and decisions.
+- `npm run lint:tokens` — check that runtime CSS uses only declared design tokens.
+- `npm run lint:data` — validate the `campaignData.json` source shapes.
+- `npm run spec:index` — regenerate the campaign index tables and implementation status.
+- `npm run verify:docs` — run every documentation check (`lint:lang`, `lint:specs`, `lint:tokens`, `lint:data`, `spec:index --check`).
 - `npm run preview` — preview production build locally.
 
 ### Architecture
@@ -113,7 +118,7 @@ Newly created runs start as `In Progress`. Duplicated runs preserve the source r
 ### Sources and specifications
 
 - `.sources/campaigns/` is the convention for the English-language rulebook/campaign-log PDFs (primary citable source) and the Spanish-language campaign sheets/images (physical sheets used for cross-checking) — treat the English PDFs as the citable source of truth for campaign rules, and the Spanish sheets as the authoritative physical reference for rule conflicts. These files are external, non-versioned inputs and are not present in this repository.
-- `.sources/data/campaigns/` holds the versioned JSON transcriptions used by the implementation. Its folder names differ from the specification names for `007-age-of-apocalypse` and `101-mojomania` only.
+- `.sources/data/campaigns/` holds the versioned JSON transcriptions used by the implementation. Its folder names match the specification folder names; the external `.sources/campaigns/` PDF/sheet folders may use the publication slug.
 - `specs/campaigns/` contains the extracted campaign specifications (`{NNN}-{name}/spec.md`) derived from those sources.
 - `specs/` is created per-feature as part of the "spec before code" workflow.
 - Campaign-specific specifications define structure, interactions, scenario data, and campaign-specific rules.
