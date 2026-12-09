@@ -1,3 +1,7 @@
+<!-- spec-meta
+{"campaignId":"004","document":"spec"}
+-->
+
 # Sinister Motives — Campaign Functional Specification
 
 > **Derived** template from `templates/common.md` (`functional-spec-generator`
@@ -153,3 +157,14 @@ Players (1 to 4), the group playing the Campaign Run, and the system that enforc
 - [RESOLVED] Sinister Six villain list: backed by `sinisterAssaultData.json`.
 - [RESOLVED] SHIELD Tech and Community Service datasets exist (`shieldTechData.json`, `communityServiceData.json`).
 - [RESOLVED] Complete reputation milestones JSON for exact level-by-level left/right split: the two JSON sources above are authoritative; the visual track layout in the UI must mirror them.
+
+## Implementation status
+
+<!-- BEGIN GENERATED: implementation-status -->
+| Field | Value |
+|---|---|
+| Implementation | Not implemented |
+| Implemented by | — |
+| Pending verification | — |
+| Last reviewed | 2026-12-09 |
+<!-- END GENERATED: implementation-status -->

@@ -1,10 +1,14 @@
+<!-- spec-meta
+{"campaignId":"007","document":"visual_spec"}
+-->
+
 # The Age of Apocalypse — Visual Specification
 
 > **Derived** template from `templates/common.md` (`visual-spec-generator` skill)
 > for the **visual/aesthetic** specification of a campaign: palette, typography,
 > design tokens (CSS custom properties), and component appearance. Based on the visual identity
 > extracted from the physical sheet and the campaign's data spec
-> (`specs/campaigns/007-the-age-of-apocalypse/data_spec.md`).
+> (`specs/campaigns/007-age-of-apocalypse/data_spec.md`).
 
 ## 1. Context
 
@@ -15,7 +19,7 @@ Egyptian architecture, ruins, deserts, dystopian aesthetic. Emotional response:
 desolation, survival, battle for existence.
 
 **Sources consulted:** Physical sheet `.sources/campaigns/007-the-age-of-apocalypse/`.
-**Data spec reference:** `specs/campaigns/007-the-age-of-apocalypse/data_spec.md`.
+**Data spec reference:** `specs/campaigns/007-age-of-apocalypse/data_spec.md`.
 
 > Visual note: official Marvel Champions artwork is informational only; the UI palette is extracted from the physical campaign sheet.
 
@@ -129,8 +133,8 @@ motifs that appears in the header and main sections, evoking Apocalypse’s Egyp
   --font-mono: 'JetBrains Mono', Consolas, monospace;
 
   /* === Box Shadows === */
-  --shadow-card: 0 2px 8px rgba(0, 0, 0, 0.4);
-  --shadow-card-hover: 0 4px 16px rgba(0, 0, 0, 0.5);
+  --shadow-md: 0 2px 8px rgba(0, 0, 0, 0.4);
+  --shadow-lg: 0 4px 16px rgba(0, 0, 0, 0.5);
   --shadow-glow-gold: 0 0 12px rgba(218, 165, 32, 0.4);
 }
 ```

@@ -1,10 +1,14 @@
+<!-- spec-meta
+{"campaignId":"007","document":"data_spec"}
+-->
+
 # The Age of Apocalypse Campaign Data Specification
 
 > **Derived** template from `templates/common.md` (`data-spec-generator` skill)
 > for the **data model** of a campaign: schema, UI mapping, and business rules.
 > Extends `specs/campaigns/data_spec.md`. Functional specs go in
-> `specs/campaigns/spec.md` and aesthetics go in
-> `specs/campaigns/visual_spec.md`.
+> `./spec.md` and aesthetics go in
+> `./visual_spec.md`.
 
 ## 1. Context
 
@@ -20,6 +24,14 @@ All technical keys, code variables, and schema types are defined in **English**,
 - Each side mission tracks a defeated/not-defeated result as mutually exclusive checkboxes.
 - 5 Overseers (Mister Sinister, Shadow King, Abyss, Sugar Man, Mikhail Rasputin) are tracked independently of side mission results.
 - Campaign outcome is determined by the "Protect the Professor" mission result after Scenario 5: if defeated → WIN; if not defeated → LOST.
+
+### Common contract deviations
+
+| Common rule | Campaign behavior | Declaration |
+|---|---|---|
+| Scenario data editability | Mission result is editable while the mission's assigned scenario is `CURRENT` (Scenario 5 for the professor mission). | `[OVERRIDE, declared]` |
+| Campaign outcome | Outcome is mission-gated after Scenario 5: professor mission defeated → `COMPLETED`, not defeated → `LOST`. | `[BASE RULE, aligned]` |
+| Terminal result lock | The mission result is locked once the campaign is `COMPLETED`. | `[OVERRIDE, declared]` |
 
 ## 2. Needs
 

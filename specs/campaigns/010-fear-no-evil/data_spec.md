@@ -1,10 +1,14 @@
+<!-- spec-meta
+{"campaignId":"010","document":"data_spec"}
+-->
+
 # Fear No Evil Campaign Data Specification
 
 > **Derived** template from `templates/common.md` (`data-spec-generator` skill)
 > for the **data model** of a campaign: schema, UI mapping, and business rules.
 > Extends `specs/campaigns/data_spec.md`. Functional specs go in
-> `specs/campaigns/spec.md` and aesthetics go in
-> `specs/campaigns/visual_spec.md`.
+> `./spec.md` and aesthetics go in
+> `./visual_spec.md`.
 
 ## 1. Context
 
@@ -46,6 +50,14 @@ while end-user UI labels, instructions, and localizations are provided in
 - **Villain selection mode:** chosen at run creation (`villainMode`): `ORDER` follows the rulebook list order (Hammerhead → Bullseye → Electro → Purple Man → Typhoid Mary), with a free player choice when only 2 villains remain; `RANDOM` draws villains randomly among the remaining free ones ("Sortear Villano"). The mode is immutable for the run.
 - A scenario randomizer tool selects 2 available scenarios and increments their attempt state.
 - The Kingpin scenario is locked until all 5 scenarios are resolved (completed or failed).
+
+### Common contract deviations
+
+| Common rule | Campaign behavior | Declaration |
+|---|---|---|
+| Per-scenario status model | Progress uses `isCompleted`/`attemptState`; inherited `status`/`endingHp` are unused and completion is driven by the Kingpin lock rules. | `[OVERRIDE, declared]` |
+| Scenario data editability | `assignedVillain` is frozen on the first attempt; retries keep the same villain. | `[OVERRIDE, declared]` |
+| Expert aspect mutability | Aspects may change between scenarios at all difficulties. | `[BASE RULE, aligned]` |
 
 ## 2. Needs
 

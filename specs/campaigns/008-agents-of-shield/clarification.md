@@ -1,3 +1,9 @@
+> **Non-normative QA record (reviewed 2026-12-04).** This file preserves historical
+> review evidence. It is not a specification and never overrides `spec.md`,
+> `data_spec.md`, `visual_spec.md`, the campaign contracts or a decision log. Line
+> references and findings may be stale; promote any still-valid item through a
+> decision or a specification update before acting on it.
+
 ## QA Review — Campaign 008: Agents of S.H.I.E.L.D. (Batch 5 — Full re-review 2026-09-18)
 
 > Exhaustive re-review of the CURRENT file state (`spec.md` updated 2026-09-18 19:02,

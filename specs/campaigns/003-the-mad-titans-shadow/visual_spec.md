@@ -1,3 +1,7 @@
+<!-- spec-meta
+{"campaignId":"003","document":"visual_spec"}
+-->
+
 # The Mad Titan's Shadow — Visual Specification
 
 > **Derived** template from `templates/common.md` (`visual-spec-generator` skill)
@@ -194,8 +198,8 @@ A stylised representation of the Infinity Gauntlet with the 6 gems, appearing as
   --border-width-section: 2px;
 
   /* === Box Shadows === */
-  --shadow-card: 0 2px 8px rgba(0, 0, 0, 0.4);
-  --shadow-card-hover: 0 4px 16px rgba(0, 0, 0, 0.5);
+  --shadow-md: 0 2px 8px rgba(0, 0, 0, 0.4);
+  --shadow-lg: 0 4px 16px rgba(0, 0, 0, 0.5);
   --shadow-elevated: 0 8px 24px rgba(0, 0, 0, 0.6);
   --shadow-glow-purple: 0 0 12px rgba(107, 45, 139, 0.5);
   --shadow-glow-gold: 0 0 12px rgba(255, 215, 0, 0.4);

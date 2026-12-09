@@ -1,3 +1,7 @@
+<!-- spec-meta
+{"campaignId":"101","document":"visual_spec"}
+-->
+
 # Mojo Mania — Visual Specification
 
 > **⚠️ BLOCKED** — The only citable source is `mojomania-insert.pdf`, an image-only
@@ -10,7 +14,7 @@
 > for the **visual/aesthetic** specification of a campaign: palette, typography,
 > design tokens (CSS custom properties), and component appearance. Based on the visual identity
 > extracted from the physical sheet and the campaign's data spec
-> (`specs/campaigns/101-mojo-mania/data_spec.md`).
+> (`specs/campaigns/101-mojomania/data_spec.md`).
 
 ## 1. Context
 
@@ -21,7 +25,7 @@ game show aesthetic. Emotional response: fun, absurdity, spectacle,
 excessive entertainment.
 
 **Sources consulted:** Physical sheet `.sources/campaigns/101-mojo-mania/`.
-**Data spec reference:** `specs/campaigns/101-mojo-mania/data_spec.md`.
+**Data spec reference:** `specs/campaigns/101-mojomania/data_spec.md`.
 
 > Visual note: official Marvel Champions artwork is informational only; the UI palette is extracted from the physical campaign sheet.
 
@@ -132,8 +136,8 @@ that appear as decoration, evoking Mojo's game show aesthetic.
   --font-mono: 'JetBrains Mono', Consolas, monospace;
 
   /* === Box Shadows === */
-  --shadow-card: 0 2px 8px rgba(0, 0, 0, 0.5);
-  --shadow-card-hover: 0 4px 16px rgba(0, 0, 0, 0.6);
+  --shadow-md: 0 2px 8px rgba(0, 0, 0, 0.5);
+  --shadow-lg: 0 4px 16px rgba(0, 0, 0, 0.6);
   --shadow-glow-yellow: 0 0 12px rgba(255, 215, 0, 0.5);
   --shadow-glow-pink: 0 0 12px rgba(255, 105, 180, 0.5);
   --shadow-glow-blue: 0 0 12px rgba(0, 191, 255, 0.5);

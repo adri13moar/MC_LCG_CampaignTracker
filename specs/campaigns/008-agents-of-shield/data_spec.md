@@ -1,10 +1,14 @@
+<!-- spec-meta
+{"campaignId":"008","document":"data_spec"}
+-->
+
 # Agents of S.H.I.E.L.D. Campaign Data Specification
 
 > **Derived** template from `templates/common.md` (`data-spec-generator` skill)
 > for the **data model** of a campaign: schema, UI mapping, and business rules.
 > Extends `specs/campaigns/data_spec.md`. Functional specs go in
-> `specs/campaigns/spec.md` and aesthetics go in
-> `specs/campaigns/visual_spec.md`.
+> `./spec.md` and aesthetics go in
+> `./visual_spec.md`.
 
 ## 1. Context
 
@@ -27,6 +31,14 @@ All technical keys, code variables, and schema types are defined in **English**,
 - **Exception to base spec — scenario 1-4 evidence and Scenario 5 assigned cards:** on ANY reversion of a scenario 1-4 (to `CURRENT` or `PENDING`), its revealed evidence card is removed from the section and returned to the pool; on any reversion of scenario 5, `assignedEvidence` is cleared and the "Añadir carta" button resets to 0 presses. Evidence cards are a reward for completing the scenario, so revoking the completion revokes the cards.
 - If the reverted scenario is scenario 5, the campaign status reverts to `"IN_PROGRESS"` and `endDate` becomes `null` — unless the campaign is `"ABANDONED"`, in which case it stays `"ABANDONED"`. `moleRevealed` persists and is NEVER reset. After reversion, the reverted scenario's fields are validated against required field rules.
 - The deduction grid is 100% derived from revealed evidence cards; no additional schema fields are needed to persist grid state. A revealed evidence card eliminates every suspicion row (in any of the 3 director grids) in which the card appears.
+
+### Common contract deviations
+
+| Common rule | Campaign behavior | Declaration |
+|---|---|---|
+| Scenario data editability | Evidence reveal slots stay available while a scenario is `SUCCESSFUL`; other scenario fields are locked on `SUCCESSFUL`. | `[OVERRIDE, declared]` |
+| Reversion | Any reversion of a scenario 1-4 returns its evidence card to the pool; reverting Scenario 5 clears `assignedEvidence` and resets the add button. `remainingSecrets` is preserved on `SUCCESSFUL → CURRENT`. | `[OVERRIDE, declared]` |
+| Campaign status | `COMPLETED` is derived when all scenarios are `SUCCESSFUL`; `ABANDONED` always wins over the derived status. | `[BASE RULE, aligned]` |
 
 ## 2. Needs
 
@@ -168,7 +180,6 @@ export interface AgentsOfShieldCampaignState extends CommonCampaignState {
   // Evidence & Clue Selection (revealed across scenarios)
   revealedEvidenceScenarios1To4: Record<ScenarioKey1To4, string | null>; // Keys restricted to 1-4, values are card IDs or null
 
-  notes?: string; // Optional freeform campaign notes. Max 2000 characters.
 }
 ```
 

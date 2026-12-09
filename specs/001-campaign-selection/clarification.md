@@ -1,3 +1,9 @@
+> **Non-normative QA record (reviewed 2026-12-04).** This file preserves historical
+> review evidence. It is not a specification and never overrides `spec.md`,
+> `data_spec.md`, `visual_spec.md`, the campaign contracts or a decision log. Line
+> references and findings may be stale; promote any still-valid item through a
+> decision or a specification update before acting on it.
+
 ## QA Review — Spec 001: Campaign Selection Page
 
 ### 1. Ambiguities

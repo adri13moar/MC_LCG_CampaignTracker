@@ -1,61 +1,138 @@
 # Spec 002 — Campaign Run Selection Screen
 
-## Context and objective
+This feature's requirements use the `F002-FR-xx` namespace. Older plans and tasks
+cite `RF-n`; map them by numeric suffix.
+
+## 1. Context and objective
 
 After selecting a campaign from the campaign grid (Spec 001), the user needs a screen to view all existing runs of that campaign, start a new one, or manage existing ones (duplicate, delete). This screen is the bridge between campaign selection and gameplay.
 
-## Users / actors
+## 2. Needs
+
+### Users / actors
 
 - Marvel Champions LCG player who wants to view, start, duplicate, or delete a campaign run.
 
-## User stories
+### User stories
 
-- H1: As a player I want to see all existing runs of a campaign to choose which one to continue.
-- H2: As a player I want to start a new run for a campaign.
-- H3: As a player I want to duplicate an existing run to replay the same campaign setup.
-- H4: As a player I want to delete a run I no longer need.
-- H5: As a player I want to sort runs by different criteria to find the one I'm looking for.
+- **H1**: As a player I want to see all existing runs of a campaign to choose which one to continue.
+- **H2**: As a player I want to start a new run for a campaign.
+- **H3**: As a player I want to duplicate an existing run to replay the same campaign setup.
+- **H4**: As a player I want to delete a run I no longer need.
+- **H5**: As a player I want to sort runs by different criteria to find the one I am looking for.
 
-## Functional requirements (acceptance criteria in EARS)
+## 3. User scenarios and testing
 
-- RF-1: THE SYSTEM will display all runs belonging to the selected campaign in a list.
-- RF-2: Each run entry will display start date, player count, hero names, aspects,
-  and `campaignDifficulty` (the immutable campaign-level value; D-06).
-- RF-3: THE SYSTEM will provide a button to start a new run for the current campaign.
-- RF-4: WHEN the user clicks "duplicate run", THE SYSTEM will create a new run following the duplication rules defined in Spec 004 (new run ID, start date set to today, all other data deep-copied verbatim including scenario progress and status).
-- RF-5: WHEN the user clicks "delete run", THE SYSTEM will ask for confirmation and warn that the action cannot be undone unless a backup exists. No runtime detection of backup existence is performed (D-11).
-- RF-6: THE SYSTEM will provide a dropdown to select the sort field (player count, `startDate`, aspect, hero; D-07).
-- RF-7: THE SYSTEM will provide a button to toggle between ascending and descending sort order, defaulting to descending (D-08).
-- RF-8: IF no runs exist for the campaign, THEN THE SYSTEM will display the invitation message `Aún no hay partidas` next to a prominent `Nueva partida` button (D-09; Spec 003 RV-12).
-- RF-9: IF run deletion fails, THEN THE SYSTEM will report the error and allow retrying.
-- RF-10: IF run duplication fails, THEN THE SYSTEM will report the error and allow retrying.
+### User Story 1 — Review the runs of a campaign (Priority: P1)
 
-## Non-functional requirements
+The player reaches the run selection after choosing a campaign and sees every run with its key data.
 
-- The interface must be responsive and optimized for mobile use.
-- UI text will be in European Spanish.
+**Why this priority**: Continuing an existing run is the most frequent action.
 
-## Edge cases
+**Independent Test**: Open a campaign with several runs and verify that each card shows date, player count, heroes, aspects and campaign difficulty.
+
+**Acceptance scenarios**:
+
+1. **Given** a campaign has runs, **When** the screen opens, **Then** every run appears in a single-column list.
+2. **Given** a run card, **When** it renders, **Then** it shows start date, player count, hero names, aspects and `campaignDifficulty` (D-06).
+3. **Given** the run list is loading, **When** the screen renders, **Then** skeleton cards are shown (D-03).
+4. **Given** the run list fails to load, **When** the failure is reported, **Then** an error state offers retry.
+
+### User Story 2 — Start, duplicate or delete a run (Priority: P1)
+
+The player can create a new run, duplicate an existing one, or delete one after confirmation.
+
+**Why this priority**: These are the management actions the screen exists for.
+
+**Independent Test**: Duplicate a run and verify the copy follows Spec 004; delete a run and verify the confirmation warning.
+
+**Acceptance scenarios**:
+
+1. **Given** the campaign has a run, **When** the player duplicates it, **Then** a new run is created with a new ID, today's start date and every other field copied (Spec 004).
+2. **Given** the player requests deletion, **When** the confirmation appears, **Then** it warns that recovery requires a backup; cancelling changes nothing.
+3. **Given** duplication or deletion fails, **When** the error is reported, **Then** the player can retry.
+4. **Given** the last run is deleted, **When** the list refreshes, **Then** the screen stays on run selection and shows the empty state (D-10).
+
+### User Story 3 — Sort the run list (Priority: P2)
+
+The player changes the sort field and direction to find a run.
+
+**Why this priority**: It improves navigation once several runs exist.
+
+**Independent Test**: Sort by each field in both directions and verify the order.
+
+**Acceptance scenarios**:
+
+1. **Given** several runs, **When** the player selects a sort field, **Then** the list orders by player count, `startDate`, aspect or hero (D-07).
+2. **Given** a selected field, **When** the player toggles direction, **Then** the order reverses; the default is descending (D-08).
+3. **Given** no runs exist, **When** the screen renders, **Then** the invitation message and `Nueva partida` button are shown (D-09).
+
+### Edge cases
 
 - A run has no heroes or aspects yet (newly created, not yet started).
-- All runs are deleted (the screen stays on run selection and shows the empty state; D-10).
+- All runs are deleted (empty state; D-10).
 - Attempting to duplicate when storage is full.
-- The run list is loading (placeholder cards; retry error state on failure; D-03).
+- The run list is loading (skeleton cards; retry error state on failure; D-03).
 
-## Out of scope
+## 4. Functional requirements
 
-- Run creation flow (to be specified in another spec).
-- Run detail/gameplay screen (to be specified in another spec).
+- **F002-FR-01**: THE SYSTEM SHALL display all runs belonging to the selected campaign in a list.
+- **F002-FR-02**: Each run entry SHALL display start date, player count, hero names, aspects, and `campaignDifficulty` (the immutable campaign-level value; D-06).
+- **F002-FR-03**: THE SYSTEM SHALL provide a button to start a new run for the current campaign.
+- **F002-FR-04**: WHEN the user activates "duplicate run", THE SYSTEM SHALL create a new run following the duplication rules defined in Spec 004 (new run ID, start date set to today, all other data deep-copied verbatim including scenario progress and status).
+- **F002-FR-05**: WHEN the user activates "delete run", THE SYSTEM SHALL ask for confirmation and warn that the action cannot be undone unless a backup exists. No runtime detection of backup existence is performed (D-11).
+- **F002-FR-06**: THE SYSTEM SHALL provide a dropdown to select the sort field (player count, `startDate`, aspect, hero; D-07).
+- **F002-FR-07**: THE SYSTEM SHALL provide a button to toggle between ascending and descending sort order, defaulting to descending (D-08).
+- **F002-FR-08**: IF no runs exist for the campaign, THEN THE SYSTEM SHALL display the invitation message `Aún no hay partidas` next to a prominent `Nueva partida` button (D-09; Spec 003 RV-12).
+- **F002-FR-09**: IF run deletion fails, THEN THE SYSTEM SHALL report the error and allow retrying.
+- **F002-FR-10**: IF run duplication fails, THEN THE SYSTEM SHALL report the error and allow retrying.
+
+### Non-functional requirements
+
+- The interface SHALL be responsive and optimized for mobile use.
+- UI text SHALL be in European Spanish.
+
+## 5. Key entities
+
+- **Campaign Run**: A user's concrete playthrough of a campaign.
+- **Run card**: The visual representation of one run with its summary data and actions.
+- **Sort state**: The selected sort field and direction.
+
+## 6. Success criteria
+
+- All F002 requirements are verified with tests or manual demo.
+- The run list is visible for a campaign with at least one run.
+- Duplicate and delete actions behave as specified.
+- Sorting works with all fields and both directions.
+
+## 7. Assumptions
+
+- Runs are already persisted and readable through the data-access layer.
+- Duplication and deletion semantics are owned by Spec 004 and reused unchanged.
+- A campaign may legitimately have zero runs.
+
+## 8. Dependencies
+
+- Spec 001 (`specs/001-campaign-selection/spec.md`) for the incoming navigation.
+- Spec 003 (`specs/003-selection-visual/spec.md`) for the visual contract.
+- Spec 004 (`specs/004-run-lifecycle-and-backup/spec.md`) for duplication and deletion.
+- `specs/campaigns/data_spec.md` for the Campaign Run shape.
+
+## 9. Out of scope
+
+- Run creation flow (specified in another spec).
+- Run detail/gameplay screen (specified in another spec).
 - Campaign selection (Spec 001).
 - Editing run data (players, heroes, aspects).
 
-## Completion criteria
+## 10. Developer decisions applied
 
-- All RF verified with tests or manual demo.
-- Run list visible for a campaign with at least one run.
-- Duplicate and delete actions work as specified.
-- Sort functionality works with all fields and both directions.
-
-## Open questions
-
-- (None)
+| ID | Decision |
+|---|---|
+| D-03 | Show skeleton placeholders while the run list loads. |
+| D-06 | The card shows `campaignDifficulty`, the immutable campaign-level value. |
+| D-07 | The sort field `date` means `startDate`. |
+| D-08 | Default sort direction is descending. |
+| D-09 | The empty state shows the invitation message and `Nueva partida` button. |
+| D-10 | Deleting the last run stays on run selection with the empty state. |
+| D-11 | Deletion warns about backups without checking whether one exists. |

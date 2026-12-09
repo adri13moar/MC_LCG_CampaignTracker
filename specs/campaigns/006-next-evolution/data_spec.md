@@ -1,10 +1,14 @@
+<!-- spec-meta
+{"campaignId":"006","document":"data_spec"}
+-->
+
 # NEXT Evolution Campaign Data Specification
 
 > **Derived** template from `templates/common.md` (`data-spec-generator` skill)
 > for the **data model** of a campaign: schema, UI mapping, and business rules.
 > Extends `specs/campaigns/data_spec.md`. Functional specs go in
-> `specs/campaigns/spec.md` and aesthetics go in
-> `specs/campaigns/visual_spec.md`.
+> `./spec.md` and aesthetics go in
+> `./visual_spec.md`.
 
 ## 1. Context
 
@@ -21,6 +25,14 @@ All technical keys, code variables, and schema types are defined in **English**,
 - The campaign tracks Morlocks saved (1–4), Hope Summers' damage across scenarios 3–4, and 6 fixed player side schemes.
 - Player side schemes are trackers only; achieving them does not grant modeled benefits.
 - When a player side scheme is not achieved and the scenario reverts, the scheme is locked (removed from the campaign). On retry, the same scheme must be reused.
+
+### Common contract deviations
+
+| Common rule | Campaign behavior | Declaration |
+|---|---|---|
+| Scenario data editability | `isAchieved` remains toggleable while its assigned scenario is `SUCCESSFUL`, for error correction (BR-4). | `[OVERRIDE, declared]` |
+| Reversion | On `SUCCESSFUL → CURRENT` no locks are applied; locked schemes are only produced by a full reversion. | `[BASE RULE, aligned]` |
+| Campaign status | Scenario 5 `FAILED` in `EXPERT` makes the campaign `LOST`. | `[BASE RULE, aligned]` |
 
 ## 2. Needs
 

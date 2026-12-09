@@ -147,7 +147,6 @@ Campaign specs historically use parallel names for the same contract tokens. Bot
 | `--text-h1` | `--text-3xl` |
 | `--text-h2` | `--text-2xl` |
 | `--text-caption` | `--text-xs` |
-| `--shadow-card` | `--shadow-md` |
 
 ### 2.8 Transitions
 
@@ -299,7 +298,7 @@ Campaign specs historically use parallel names for the same contract tokens. Bot
 
 .status-abandoned {
   background-color: var(--color-gray-600);
-  color: var(--color-white);
+  color: var(--text-on-primary);
 }
 
 .status-lost {

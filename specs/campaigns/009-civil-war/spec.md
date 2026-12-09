@@ -1,3 +1,7 @@
+<!-- spec-meta
+{"campaignId":"009","document":"spec"}
+-->
+
 # Civil War — Campaign Functional Specification
 
 > **\u26a0\ufe0f OUT OF SCOPE** \u2014 This product **is not a campaign** (no campaign mode; 4
@@ -73,3 +77,14 @@ Players (1 to 4), the group playing the Campaign Run, and the system that enforc
 - [NEEDS CLARIFICATION] Scenario names: pending validation.
 - [NEEDS CLARIFICATION] Campaign-specific per-scenario data fields: pending validation.
 - [NEEDS CLARIFICATION] Campaign log narrative states: pending validation.
+
+## Implementation status
+
+<!-- BEGIN GENERATED: implementation-status -->
+| Field | Value |
+|---|---|
+| Implementation | Not implemented |
+| Implemented by | — |
+| Pending verification | — |
+| Last reviewed | 2026-12-04 |
+<!-- END GENERATED: implementation-status -->

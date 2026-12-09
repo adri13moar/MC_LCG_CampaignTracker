@@ -1,3 +1,7 @@
+<!-- spec-meta
+{"campaignId":"101","document":"spec"}
+-->
+
 # Mojo Mania — Campaign Functional Specification
 
 > **⚠️ BLOCKED** — The only citable source is `mojomania-insert.pdf`, an image-only
@@ -64,3 +68,14 @@ Players (1 to 4), the group playing the Campaign Run, and the system that enforc
 ### Open Questions
 
 - [PENDING] Campaign-specific details to be extracted from the campaign sheet.
+
+## Implementation status
+
+<!-- BEGIN GENERATED: implementation-status -->
+| Field | Value |
+|---|---|
+| Implementation | Not implemented |
+| Implemented by | — |
+| Pending verification | — |
+| Last reviewed | 2026-12-04 |
+<!-- END GENERATED: implementation-status -->

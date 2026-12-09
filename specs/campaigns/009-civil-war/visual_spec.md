@@ -1,3 +1,7 @@
+<!-- spec-meta
+{"campaignId":"009","document":"visual_spec"}
+-->
+
 # Civil War — Visual Specification
 
 > **\u26a0\ufe0f OUT OF SCOPE** \u2014 This product **is not a campaign** (no campaign mode; 4
@@ -121,8 +125,8 @@ representing the resistance, with patriotic stars as decoration.
   --font-mono: 'JetBrains Mono', Consolas, monospace;
 
   /* === Box Shadows === */
-  --shadow-card: 0 2px 8px rgba(0, 0, 0, 0.5);
-  --shadow-card-hover: 0 4px 16px rgba(0, 0, 0, 0.6);
+  --shadow-md: 0 2px 8px rgba(0, 0, 0, 0.5);
+  --shadow-lg: 0 4px 16px rgba(0, 0, 0, 0.6);
   --shadow-glow-red: 0 0 12px rgba(178, 34, 34, 0.5);
   --shadow-glow-blue: 0 0 12px rgba(30, 58, 95, 0.5);
 }

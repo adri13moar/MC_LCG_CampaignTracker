@@ -1,3 +1,7 @@
+<!-- spec-meta
+{"campaignId":"102","document":"data_spec"}
+-->
+
 # Synthezoid Smackdown Campaign Data Specification
 
 > **⚠️ OUT OF SCOPE** — This product is a **Scenario Pack** (competitive mode,
@@ -7,8 +11,8 @@
 > **Derived** template from `templates/common.md` (`data-spec-generator` skill)
 > for the **data model** of a campaign: schema, UI mapping, and business rules.
 > Extends `specs/campaigns/data_spec.md`. Functional specs go in
-> `specs/campaigns/spec.md` and aesthetics go in
-> `specs/campaigns/visual_spec.md`.
+> `./spec.md` and aesthetics go in
+> `./visual_spec.md`.
 
 ## 1. Context
 
@@ -26,6 +30,16 @@ All technical keys, code variables, and schema types are defined in **English**,
 - Number of scenarios is defined by the physical product (pending validation).
 - Scenario status tracking (`SUCCESSFUL | CURRENT | PENDING`), progression, reversion, and auto-completion are defined in `specs/campaigns/data_spec.md` (common rules).
 - Player configuration, campaign difficulty, and scenario difficulty rules per `specs/campaigns/data_spec.md`.
+
+### Common contract deviations
+
+> Out of scope: the rows below describe the analysis-only state and are not an implementation contract.
+
+| Common rule | Campaign behavior | Declaration |
+|---|---|---|
+| Scenario status | `ScenarioStatus` omits `FAILED`. | `[OUT OF SCOPE, analysis only]` |
+| Reversion | Some fields are documented as reverting to defaults. | `[OUT OF SCOPE, analysis only]` |
+| Aspect mutability | Expert aspects are documented as immutable. | `[OUT OF SCOPE, analysis only]` |
 
 ## 2. Needs
 
@@ -71,7 +85,6 @@ export interface SynthezoidSmackdownCampaignState extends CommonCampaignState {
   chosenSide: SynthezoidSide;            // Immutable after creation
   registration: SynthezoidSideConfig;    // Static data from campaign JSON
   resistance: SynthezoidSideConfig;      // Static data from campaign JSON
-  notes?: string;                        // Free-form text. Max 2000 characters.
 }
 ```
 

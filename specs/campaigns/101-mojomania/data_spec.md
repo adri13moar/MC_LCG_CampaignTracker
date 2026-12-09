@@ -1,3 +1,7 @@
+<!-- spec-meta
+{"campaignId":"101","document":"data_spec"}
+-->
+
 # Mojo Mania Campaign Data Specification
 
 > **⚠️ BLOCKED** — The only citable source is `mojomania-insert.pdf`, an image-only
@@ -9,8 +13,8 @@
 > **Derived** template from `templates/common.md` (`data-spec-generator` skill)
 > for the **data model** of a campaign: schema, UI mapping, and business rules.
 > Extends `specs/campaigns/data_spec.md`. Functional specs go in
-> `specs/campaigns/spec.md` and aesthetics go in
-> `specs/campaigns/visual_spec.md`.
+> `./spec.md` and aesthetics go in
+> `./visual_spec.md`.
 
 ## 1. Context
 
@@ -23,6 +27,14 @@ All technical keys, code variables, and schema types are defined in **English**,
 - **Source document:** `.sources/campaigns/101-mojo-mania/` — English rulebook `mojomania-insert.pdf` (image-only PDF; requires OCR/manual review).
 - [PENDING: extraction from .sources/campaigns/101-mojo-mania/ — blocked until the image-only PDF is OCR'd/transcribed]
 - Campaign-specific notes are pending extraction from the source campaign sheet.
+
+### Common contract deviations
+
+> Blocked by source availability: the image-only PDF prevents verifying any campaign-specific deviation.
+
+| Common rule | Campaign behavior | Declaration |
+|---|---|---|
+| Full common contract | Cannot be evaluated until the source is OCR'd or transcribed. | `[BLOCKED]` |
 
 ## 2. Needs
 

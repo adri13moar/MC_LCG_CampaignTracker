@@ -1,3 +1,7 @@
+<!-- spec-meta
+{"campaignId":"008","document":"spec"}
+-->
+
 # Agents of S.H.I.E.L.D. — Campaign Functional Specification
 
 > **Derived** template from `templates/common.md` (`functional-spec-generator`
@@ -152,3 +156,14 @@ only in Expert campaign difficulty) is inherited from
 ### Open Questions
 
 - [RESOLVED] Scenario names confirmed via rulebook: 1 Black Widow, 2 Batroc, 3 M.O.D.O.K., 4 Thunderbolts, 5 Baron Zemo.
+
+## Implementation status
+
+<!-- BEGIN GENERATED: implementation-status -->
+| Field | Value |
+|---|---|
+| Implementation | Not implemented |
+| Implemented by | — |
+| Pending verification | — |
+| Last reviewed | 2026-12-04 |
+<!-- END GENERATED: implementation-status -->

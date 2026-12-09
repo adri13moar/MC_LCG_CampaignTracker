@@ -1,10 +1,14 @@
+<!-- spec-meta
+{"campaignId":"002","document":"data_spec"}
+-->
+
 # Galaxy's Most Wanted Campaign Data Specification
 
 > **Derived** template from `templates/common.md` (`data-spec-generator` skill)
 > for the **data model** of a campaign: schema, UI mapping, and business rules.
 > Extends `specs/campaigns/data_spec.md`. Functional specs go in
-> `specs/campaigns/spec.md` and aesthetics go in
-> `specs/campaigns/visual_spec.md`.
+> `./spec.md` and aesthetics go in
+> `./visual_spec.md`.
 
 ## 1. Context
 
@@ -20,6 +24,14 @@ All technical keys, code variables, and schema types are defined in **English**,
 - Headhunter encounter set cards accumulate based on the number of headhunters defeated across scenarios.
 - Galactic Artifacts are tracked in a global victory display.
 - The Power Gem controller is editable only while scenario 4 is CURRENT.
+
+### Common contract deviations
+
+| Common rule | Campaign behavior | Declaration |
+|---|---|---|
+| Scenario data editability | `earnedUnits`, `evasionCounters` and `eliminatedPlayers` remain editable while their scenario is `SUCCESSFUL`, for error correction. | `[OVERRIDE, declared]` |
+| Campaign status | Scenario 5 `FAILED` in `EXPERT` makes the campaign `LOST` instead of offering a retry. | `[BASE RULE, aligned]` |
+| Market units | `earnedUnits` is persisted per scenario; campaign totals are derived at runtime. | `[BASE RULE, aligned]` |
 
 ## 2. Needs
 

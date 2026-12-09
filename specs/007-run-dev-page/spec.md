@@ -6,6 +6,9 @@
 
 **Input**: Developer request: "Prepare a functional campaign 001 run preview to review validations and interactions as an end user, without changing production navigation."
 
+This feature’s requirements use the `F007-FR-xxx` namespace. Older plans and tasks
+cite `FR-...` without a namespace; map them by numeric suffix.
+
 ## 1. Context and objective
 
 Feature 006 completed the campaign-001 decision controls inside `createRunDetailScreen`, but the
@@ -75,30 +78,30 @@ error text appears in the page status region.
 3. **Given** the detail screen is mounted, **When** another option is selected, **Then** the tab
    sync subscription is disposed and no stale listener remains.
 
-## 4. Requirements *(mandatory)*
+## 4. Functional requirements *(mandatory)*
 
-- **FR-001**: THE SYSTEM SHALL provide `preview.html` and `src/dev/preview.ts` as the only
+- **F007-FR-001**: THE SYSTEM SHALL provide `preview.html` and `src/dev/preview.ts` as the only
   development preview entry point and SHALL remove the separate `run.html` entry point.
-- **FR-002**: THE SYSTEM SHALL expose exactly these preview options: campaign selection,
+- **F007-FR-002**: THE SYSTEM SHALL expose exactly these preview options: campaign selection,
   `themed`, `neutral fallback`, `empty` and `load error` run selections, and the two campaign-001
   run demos. Decision-focused in-memory detail fixtures SHALL be removed.
-- **FR-003**: THE SYSTEM SHALL build seed runs with a pure builder and SHALL write a seed only
+- **F007-FR-003**: THE SYSTEM SHALL build seed runs with a pure builder and SHALL write a seed only
   when its run ID is not already present in the repository.
-- **FR-004**: THE SYSTEM SHALL provide exactly two fresh runs starting at `scenario1`:
-  - **FR-004a**: A one-player `EXPERT` campaign and `EXPERT` scenario run with
+- **F007-FR-004**: THE SYSTEM SHALL provide exactly two fresh runs starting at `scenario1`:
+  - **F007-FR-004a**: A one-player `EXPERT` campaign and `EXPERT` scenario run with
     `Spiderman (Peter Parker)` using the `PROTECTION` aspect.
-  - **FR-004b**: A four-player `NORMAL` campaign and `NORMAL` scenario run with
+  - **F007-FR-004b**: A four-player `NORMAL` campaign and `NORMAL` scenario run with
     `Iron Man` using `PROTECTION`, `Hulka` using `AGGRESSION`,
     `Pantera Negra (T'chala)` using `JUSTICE`, and `Capitana Marvel` using `LEADERSHIP`,
     in that player order.
-- **FR-005**: THE SYSTEM SHALL mount the unmodified `createRunDetailScreen` for both demos with
+- **F007-FR-005**: THE SYSTEM SHALL mount the unmodified `createRunDetailScreen` for both demos with
   the real IndexedDB repository, notifying wrapper and tab-sync implementation.
-- **FR-006**: THE SYSTEM SHALL expose a non-blocking `aria-live` status region for all
+- **F007-FR-006**: THE SYSTEM SHALL expose a non-blocking `aria-live` status region for all
   validation and save messages in the preview instead of `window.alert` or console-only output.
-- **FR-007**: THE SYSTEM SHALL dispose a mounted detail screen when the preview option changes.
-- **FR-008**: THE SYSTEM SHALL NOT change production navigation, business rules, persisted
+- **F007-FR-007**: THE SYSTEM SHALL dispose a mounted detail screen when the preview option changes.
+- **F007-FR-008**: THE SYSTEM SHALL NOT change production navigation, business rules, persisted
   data semantics, or add a runtime dependency or router.
-- **FR-009**: THE SYSTEM SHALL keep code, test names and documentation in English, with
+- **F007-FR-009**: THE SYSTEM SHALL keep code, test names and documentation in English, with
   player-facing strings in European Spanish.
 
 ## 5. Key entities
@@ -114,3 +117,34 @@ error text appears in the page status region.
 - Both demos start at `scenario1`, reach all campaign-001 decisions and survive reload.
 - Validation and save failures are visible in the status region.
 - `npm run test:ci`, `npm run build`, `npm run lint` and `npm run lint:lang` pass.
+
+## 7. Assumptions
+
+- The development preview may write to the same IndexedDB origin used by the local app; the
+  developer accepts that seeded runs persist until removed manually.
+- Feature 006 already exposes every campaign-001 decision through
+  `createRunDetailScreen`; this feature only needs to mount it.
+- A fixed seed ID per demo is enough to make reload behaviour deterministic.
+
+## 8. Dependencies
+
+- Feature 006 (`createRunDetailScreen`, campaign-001 controls and persistence wiring).
+- Campaign 001 contract (`specs/campaigns/001-the-rise-of-red-skull/`) for labels and rules.
+- Feature 004 run repository, notifying wrapper and tab synchronization.
+- Decision D-20 (production navigation stays in memory).
+
+## 9. Out of scope
+
+- Production navigation, routing, URL deep links or a replacement for run creation.
+- New campaign content, campaign rules or persisted-data semantics.
+- Runtime dependencies, a UI framework or snapshot tests.
+- Removing the preview page from the repository; it remains a development-only entry point.
+
+## 10. Developer decisions applied
+
+| ID | Decision |
+|---|---|
+| D-29 | One development preview page; production navigation remains in-memory (D-20). |
+| D-30 | Two fresh full-flow demos instead of run-creation and intermediate-state fixtures. |
+| D-31 | Validation and save messages use an `aria-live` region, not a native dialog or console-only output. |
+| D-32 | Run selection previews keep in-memory fixtures; only the two run-detail demos use real persistence. |

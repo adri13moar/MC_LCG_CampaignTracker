@@ -149,7 +149,7 @@ historical requirements above.
   persistence failure reporting remain owned by feature 004. This screen adds observable
   retry states and refresh behavior only.
 - **Scope exclusions preserved**: `009-civil-war` and `102-synthezoid-smackdown` remain out of
-  scope; `101-mojo-mania` remains blocked. Run creation, run detail/gameplay and run editing
+  scope; `101-mojomania` remains blocked. Run creation, run detail/gameplay and run editing
   are not implemented here. `onCreateRun(campaignId)` and `onEnterRun(run)` are callbacks for
   other features, not flows inside this one.
 - **Deferred analyzer priorities unchanged**: P7 (`FR-###`/`SHALL` convention) and P8 (local

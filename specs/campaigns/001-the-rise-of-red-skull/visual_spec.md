@@ -1,3 +1,7 @@
+<!-- spec-meta
+{"campaignId":"001","document":"visual_spec"}
+-->
+
 # The Rise of Red Skull — Visual Specification
 
 > **Derived** template from `templates/common.md` (`visual-spec-generator` skill)
@@ -188,8 +192,8 @@ The tentacular Hydra shield as the campaign's distinctive visual element. It app
   --border-width-section: 2px;
 
   /* === Box Shadows === */
-  --shadow-card: 0 2px 8px rgba(0, 0, 0, 0.3);
-  --shadow-card-hover: 0 4px 16px rgba(0, 0, 0, 0.4);
+  --shadow-md: 0 2px 8px rgba(0, 0, 0, 0.3);
+  --shadow-lg: 0 4px 16px rgba(0, 0, 0, 0.4);
   --shadow-elevated: 0 8px 24px rgba(0, 0, 0, 0.5);
   --shadow-glow-red: 0 0 12px rgba(139, 26, 26, 0.4);
   --shadow-glow-gold: 0 0 12px rgba(197, 165, 90, 0.3);
@@ -257,7 +261,7 @@ Estilo: Tarjeta compacta con indicador de estado
   background: var(--surface-card);
   border-left-width: var(--border-width-card-accent);
   border-radius: var(--radius-card);
-  box-shadow: var(--shadow-card);
+  box-shadow: var(--shadow-md);
 }
 .scenario-card--completed { border-left-color: var(--color-success); }
 .scenario-card--current   { border-left-color: var(--hydra-gold); }
@@ -281,7 +285,7 @@ Estilo: Tarjeta con header de color de aspecto
 │  - Aliados: [checkboxes]        │
 │                                 │
 │  ▓▓ Borde: 1px solid var(--surface-border) ▓▓
-│  ▓▓ Shadow: var(--shadow-card) ▓▓
+│  ▓▓ Shadow: var(--shadow-md) ▓▓
 └─────────────────────────────────┘
 ```
 
@@ -299,10 +303,10 @@ Estilo: Tarjeta con header de color de aspecto
   background: var(--surface-card);
   border: var(--border-width-card) solid var(--surface-border);
   border-radius: var(--radius-card);
-  box-shadow: var(--shadow-card);
+  box-shadow: var(--shadow-md);
 }
 .player-table:hover {
-  box-shadow: var(--shadow-card-hover);
+  box-shadow: var(--shadow-lg);
   transition: box-shadow 0.2s ease;
 }
 ```

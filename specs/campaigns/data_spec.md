@@ -10,9 +10,9 @@ This document defines the common data model, schema constraints, and user interf
 > referenced as `.sources/campaigns/<campaign>/`. They are external,
 > non-versioned inputs and are not present in this repository. The transcribed
 > JSON data used by the implementation lives in `.sources/data/campaigns/`.
-> Two folder names differ between the conventions:
-> `007-the-age-of-apocalypse` → `007-age-of-apocalypse` and
-> `101-mojo-mania` → `101-mojomania`.
+> The specification folder name and the transcribed-data folder name are identical
+> for every campaign. The external `.sources/campaigns/` PDF/sheet folders follow
+> the publication slug and are outside the repository, so they are not renamed.
 
 ---
 
@@ -60,6 +60,7 @@ interface CommonCampaignState {
   status: CampaignStatus;
   players: CommonPlayerData[]; // Array length must match playerCount
   scenarios: Record<string, ScenarioEntry>; // Map: scenario key → ScenarioEntry. Keys defined per campaign. Campaign-specific specs extend ScenarioEntry.
+  notes?: string;              // Optional free-form campaign notes. Max 2000 characters.
 }
 
 type RunId = string; // Format: {campaignId}-{heroeId}-{aspectId}-{autoincrement}
@@ -83,6 +84,24 @@ Components are separated by hyphens (`-`).
 ### Campaign ID Origin
 
 The `campaignId` is the first 3 characters of the campaign folder name (e.g., `001-the-rise-of-red-skull` → `001`). This value is static and assigned when the campaign is defined.
+
+### Additive Field Policy
+
+Campaign-specific data extends this contract without changing the meaning of the
+common fields:
+
+- Campaign-specific fields are **optional** on the persisted run. A missing field
+  means "not yet recorded", never a silent zero or empty array.
+- Campaign-specific fields live on the player entries and on `scenarios[key]`.
+  A campaign specification must not redeclare a common field; it only documents
+  its own additive fields and their defaults.
+- Reading a run written by an earlier schema version must not write back defaults.
+  Missing additive fields render placeholders/defaults at read time and stay
+  untouched on disk until the user edits them (D-28).
+- Every additive field that can be edited MUST define its default value and its
+  reversion behaviour in the campaign `data_spec.md`.
+- Unknown additive fields are preserved in the stored run; import/export must not
+  drop them silently when the campaign is still recognised.
 
 ### Campaign Catalog (static UI metadata)
 
@@ -135,9 +154,9 @@ The following enum values are used internally in code. The UI must display them 
 **HeroAspect:**
 
 - `LEADERSHIP` → Liderazgo
-- `JUSTICE` → Justicia
-- `AGGRESSION` → Agresión
-- `PROTECTION` → Protección
+- `JUSTICE` → `Justicia`
+- `AGGRESSION` → `Agresión`
+- `PROTECTION` → `Protección`
 - `POOL` → Pool
 
 ---
@@ -148,24 +167,30 @@ The following enum values are used internally in code. The UI must display them 
 
 | Technical Key | Type | Description / Constraints | UI Label (ES) | UI Component |
 |---|---|---|---|---|
-| `playerCount` | Integer | Total number of participating players. Range: 1 - 4. Immutable after creation. | Número de jugadores | Dropdown / Numeric Input |
-| `campaignDifficulty` | Enum | Global campaign difficulty. Values: `NORMAL`, `EXPERT`. Immutable after creation. | Dificultad de campaña | Radio / Toggle |
-| `scenarioDifficulty` | Enum | Base difficulty of the scenarios. Values: `NORMAL`, `EXPERT`. Editable after creation. | Dificultad de escenarios | Radio / Toggle |
-| `startDate` | Date | Start date of the playthrough (format: YYYY-MM-DD). Cannot be a future date. | Fecha de inicio | Date Picker |
-| `endDate` | Date | End date of the playthrough (format: YYYY-MM-DD). Automatically assigned to the current day when the status changes to `COMPLETED`, `ABANDONED` or `LOST`. Optional until then. Editable after assignment (only >= startDate). | Fecha de finalización | Date Picker |
-| `status` | Enum | Current status of the playthrough. Values: `IN_PROGRESS`, `COMPLETED`, `ABANDONED`, `LOST`. See the valid transition rules. | Estado actual de la partida | Badge / Status Selector |
+| `playerCount` | Integer | Total number of participating players. Range: 1 - 4. Immutable after creation. | `Número de jugadores` | Dropdown / Numeric Input |
+| `campaignDifficulty` | Enum | Global campaign difficulty. Values: `NORMAL`, `EXPERT`. Immutable after creation. | `Dificultad de campaña` | Radio / Toggle |
+| `scenarioDifficulty` | Enum | Base difficulty of the scenarios. Values: `NORMAL`, `EXPERT`. Editable after creation. | `Dificultad de escenarios` | Radio / Toggle |
+| `startDate` | Date | Start date of the playthrough (format: YYYY-MM-DD). Cannot be a future date. | `Fecha de inicio` | Date Picker |
+| `endDate` | Date | End date of the playthrough (format: YYYY-MM-DD). Automatically assigned to the current day when the status changes to `COMPLETED`, `ABANDONED` or `LOST`. Optional until then. Editable after assignment (only >= startDate). | `Fecha de finalización` | Date Picker |
+| `status` | Enum | Current status of the playthrough. Values: `IN_PROGRESS`, `COMPLETED`, `ABANDONED`, `LOST`. See the valid transition rules. | `Estado actual de la partida` | Badge / Status Selector |
 | `scenarios` | Map | Map of the campaign's scenarios. Keys defined per campaign. Each entry contains `status` (SUCCESSFUL, CURRENT, PENDING, FAILED) and `endingHp` (Expert only). See the progression rules. | (internal) | (internal — UI derived from the scenario statuses and data) |
 
 ### 2. Player Data (Per Player)
 
 | Technical Key | Type | Description / Constraints | UI Label (ES) | UI Component |
 |---|---|---|---|---|
-| `playerNumber` | Integer | Unique identifying index of the player within the playthrough (1 to 4). Automatically assigned by position in the array. | Jugador N | Section Header |
-| `playerName` | String | Player name (person/seat), entered when creating the run (AGENTS.md). Stored in IndexedDB. | Jugador | Text Input |
-| `heroeName` | String | Name of the superhero selected from the predefined catalog. Two players cannot pick the same hero in the same playthrough. | Superhéroe | Dropdown (catalog) |
+| `playerNumber` | Integer | Unique identifying index of the player within the playthrough (1 to 4). Automatically assigned by position in the array. | `Jugador N` | Section Header |
+| `playerName` | String | Player name (person/seat), entered when creating the run (AGENTS.md). Stored in IndexedDB. | `Jugador` | Text Input |
+| `heroeName` | String | Name of the superhero selected from the predefined catalog. Two players cannot pick the same hero in the same playthrough. | `Superhéroe` | Dropdown (catalog) |
 | `heroeId` | String | Hero identifier copied from the catalog when creating the run. Stored in IndexedDB for RunId stability. | (internal) | (n/a) |
-| `aspect` | Enum | Main aspect of the player's deck. Values: `LEADERSHIP`, `JUSTICE`, `AGGRESSION`, `PROTECTION`, `POOL`. Two players may share the same aspect. Editable between scenarios at all difficulties (`NORMAL` and `EXPERT`), per the rulebook (developer decision 2026-09-18). | Aspecto | Dropdown |
-| `currentHp` | Integer \| null | Hit points remaining between scenarios. Required when `campaignDifficulty` is `EXPERT` (non-negative integer, validated with `Number.isInteger()`). `null` when `campaignDifficulty` is `NORMAL`. | Vida actual | Numeric Input |
+| `aspect` | Enum | Main aspect of the player's deck. Values: `LEADERSHIP`, `JUSTICE`, `AGGRESSION`, `PROTECTION`, `POOL`. Two players may share the same aspect. Editable between scenarios at all difficulties (`NORMAL` and `EXPERT`), per the rulebook (developer decision 2026-09-18). | `Aspecto` | Dropdown |
+| `currentHp` | Integer \| null | Hit points remaining between scenarios. Required when `campaignDifficulty` is `EXPERT` (non-negative integer, validated with `Number.isInteger()`). `null` when `campaignDifficulty` is `NORMAL`. | `Vida actual` | Numeric Input |
+
+### 3. Campaign Notes (Run-Level, Optional)
+
+| Technical Key | Type | Description / Constraints | UI Label (ES) | UI Component |
+|---|---|---|---|---|
+| `notes` | String (optional) | Free-form campaign annotations. Maximum 2000 characters. Remains editable in every campaign status, including `COMPLETED`, `ABANDONED` and `LOST`. Preserved by duplication and export/import. | `Notas de campaña` | Textarea |
 
 ---
 
@@ -393,7 +418,8 @@ Each entry in `runs` is the complete persisted state of one Campaign Run:
   "scenarios": {
     "scenario1": { "status": "CURRENT" },
     "scenario2": { "status": "PENDING" }
-  }
+  },
+  "notes": "Recordar la mejora de la tercera partida."
 }
 ```
 
@@ -406,6 +432,7 @@ Field mapping:
 - `startDate` / `endDate`: ISO 8601 `YYYY-MM-DD`; `endDate` is `null` while the run is `IN_PROGRESS`.
 - `players`: Array matching `CommonPlayerData`, with `currentHp` `null` in NORMAL and a non-negative integer in EXPERT.
 - `scenarios`: Map of scenario keys defined per campaign (as in `CommonCampaignState.scenarios`), each entry containing its campaign-specific fields (common `status`/`endingHp` plus the campaign extensions).
+- `notes`: Optional free-form text, at most 2000 characters. Omitted or `undefined` when never recorded; preserved by duplication and export/import (D-22).
 
 > Note: `heroeAlterEgo`/`heroePrintedHp` are NOT included (they are read live from the catalog; see "Catalog Data Preservation").
 

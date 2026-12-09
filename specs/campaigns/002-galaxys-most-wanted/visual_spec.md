@@ -1,3 +1,7 @@
+<!-- spec-meta
+{"campaignId":"002","document":"visual_spec"}
+-->
+
 # Galaxy's Most Wanted — Visual Specification
 
 > **Derived** template from `templates/common.md` (`visual-spec-generator` skill)
@@ -195,8 +199,8 @@ A subtle star field (white and gold dots of different sizes and opacities) that 
   --border-width-section: 2px;
 
   /* === Box Shadows === */
-  --shadow-card: 0 2px 8px rgba(0, 0, 0, 0.4);
-  --shadow-card-hover: 0 4px 16px rgba(0, 0, 0, 0.5);
+  --shadow-md: 0 2px 8px rgba(0, 0, 0, 0.4);
+  --shadow-lg: 0 4px 16px rgba(0, 0, 0, 0.5);
   --shadow-elevated: 0 8px 24px rgba(0, 0, 0, 0.6);
   --shadow-glow-purple: 0 0 12px rgba(74, 26, 107, 0.5);
   --shadow-glow-gold: 0 0 12px rgba(255, 215, 0, 0.4);
@@ -304,7 +308,7 @@ Estilo: Tarjeta cósmica con indicador de unidades ganadas
   background: var(--surface-card);
   border-left-width: var(--border-width-card-accent);
   border-radius: var(--radius-card);
-  box-shadow: var(--shadow-card);
+  box-shadow: var(--shadow-md);
 }
 .scenario-card--completed { border-left-color: var(--color-success); }
 .scenario-card--current   { border-left-color: var(--cosmic-teal); }
@@ -336,10 +340,10 @@ Estilo: Tarjeta con header de color de aspecto y sección de mercado
   background: var(--surface-card);
   border: var(--border-width-card) solid var(--surface-border);
   border-radius: var(--radius-card);
-  box-shadow: var(--shadow-card);
+  box-shadow: var(--shadow-md);
 }
 .player-table:hover {
-  box-shadow: var(--shadow-card-hover);
+  box-shadow: var(--shadow-lg);
   transition: box-shadow 0.2s ease;
 }
 ```

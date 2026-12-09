@@ -1,3 +1,7 @@
+<!-- spec-meta
+{"campaignId":"005","document":"visual_spec"}
+-->
+
 # Mutant Genesis — Visual Specification
 
 > **Derived** template from `templates/common.md` (`visual-spec-generator` skill)
@@ -143,8 +147,8 @@ A stylised representation of the Cerebro interface (tech brain with energy waves
   --text-mono: 0.875rem;    /* line-height 1.4, weight 500 */
 
   /* === Box Shadows === */
-  --shadow-card: 0 2px 8px rgba(0, 0, 0, 0.4);
-  --shadow-card-hover: 0 4px 16px rgba(0, 0, 0, 0.5);
+  --shadow-md: 0 2px 8px rgba(0, 0, 0, 0.4);
+  --shadow-lg: 0 4px 16px rgba(0, 0, 0, 0.5);
   --shadow-elevated: 0 8px 24px rgba(0, 0, 0, 0.6);
   --shadow-glow-blue: 0 0 12px rgba(30, 58, 95, 0.5);
   --shadow-glow-gold: 0 0 12px rgba(255, 215, 0, 0.4);

@@ -1,3 +1,7 @@
+<!-- spec-meta
+{"campaignId":"102","document":"visual_spec"}
+-->
+
 # Synthezoid Smackdown — Visual Specification
 
 > **⚠️ OUT OF SCOPE** — This product is a **Scenario Pack** (competitive mode,
@@ -119,8 +123,8 @@ visual element, evoking synthezoid technology and the identity conflict.
   --font-mono: 'JetBrains Mono', Consolas, monospace;
 
   /* === Box Shadows === */
-  --shadow-card: 0 2px 8px rgba(0, 0, 0, 0.5);
-  --shadow-card-hover: 0 4px 16px rgba(0, 0, 0, 0.6);
+  --shadow-md: 0 2px 8px rgba(0, 0, 0, 0.5);
+  --shadow-lg: 0 4px 16px rgba(0, 0, 0, 0.6);
   --shadow-glow-green: 0 0 12px rgba(0, 170, 68, 0.5);
   --shadow-glow-red: 0 0 12px rgba(204, 34, 0, 0.5);
 }

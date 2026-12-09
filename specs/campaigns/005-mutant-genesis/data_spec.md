@@ -1,3 +1,7 @@
+<!-- spec-meta
+{"campaignId":"005","document":"data_spec"}
+-->
+
 # Mutant Genesis Campaign Data Specification
 
 > **Derived** template from `templates/common.md` (`data-spec-generator` skill)
@@ -21,6 +25,14 @@ All technical keys, code variables, and schema types are defined in **English**,
 - Captured allies are tracked in scenarios 2 and 3 with no interdependencies beyond scenario gating.
 - Role upgrades are random per scenario, retired at the end of each scenario, and gated on the previous scenario's side-scheme defeat (Scenario 1 is unconditional).
 - In Expert difficulty, defeating Scenario 5 (Magneto) results in campaign `LOST`.
+
+### Common contract deviations
+
+| Common rule | Campaign behavior | Declaration |
+|---|---|---|
+| Scenario data editability | Gated fields remain editable while their scenario is `SUCCESSFUL`, for error correction (BR-6). | `[OVERRIDE, declared]` |
+| Campaign status | Defeating Scenario 5 (Magneto) in `EXPERT` makes the campaign `LOST`. | `[BASE RULE, aligned]` |
+| Role aspects | `roleAspects` stores the English keys from `campaignRoles.json`; the UI maps them to Spanish labels. | `[BASE RULE, aligned]` |
 
 ## 2. Needs
 

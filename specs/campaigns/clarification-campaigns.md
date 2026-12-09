@@ -1,3 +1,9 @@
+> **Non-normative QA record (reviewed 2026-12-04).** This file preserves historical
+> review evidence. It is not a specification and never overrides `spec.md`,
+> `data_spec.md`, `visual_spec.md`, the campaign contracts or a decision log. Line
+> references and findings may be stale; promote any still-valid item through a
+> decision or a specification update before acting on it.
+
 # Campaign Specs QA Review
 
 **Date:** 2026-02-16 (initial), 2026-09-18 (exhaustive re-review), 2026-09-18 (Batch 5 full re-audit), 2026-09-19 (Batch 6 fresh re-audit)
@@ -60,7 +66,7 @@
 | Campaign | BLOCKER | MAJOR | MINOR | Total | Key finding | Estado (sesión 15) |
 |----------|---------|-------|-------|-------|-------------|--------------------|
 | 001 | 1 | 2 | 16 | 19 | FR-4 CURRENT→SUCCESSFUL on ABANDONED vs data_spec CURRENT→PENDING | ✅ Resuelto |
-| 002 | 0 | 1 | 9 | 10 | Market message cites absent "aliados" mechanic; 23 costs unverified | ✅ Resuelto — costs cerrados en Batch 8 (2026-09-20) |
+| 002 | 0 | 1 | 9 | 10 | Market message cites absent "aliados" mechanic; 23 costs unverified | ✅ Resolved — costs closed in Batch 8 (2026-09-20) |
 | 003 | 0 | 1 | 5 | 6 | Edge case says Loki has editable fields; FR-4 says Loki has none | ✅ Resuelto |
 | 004 | 3 | 4 | 5 | 12 | Recalc in SUCCESSFUL vs "not possible"; reversion reset vs common | ✅ Resuelto |
 | 005 | 0 | 5 | 8 | 13 | Edge case "Defeating S5 → LOST" inverts win/loss; roleAspects no ES map | ✅ Resuelto |
@@ -69,12 +75,12 @@
 | 008 | 1 | 5 | 7 | 13 | FR-13 evidence gate unsatisfiable under data_spec reveal timing | ✅ Resuelto (evidencia = gate; decisión) |
 | 010 | 1 | 3 | 5 | 9 | FR-10 "NO auto-advance" vs data_spec "advances by 1" | ✅ Resuelto (villainMode + overrides) |
 | 009 | 2 | 5 | 5 | 12 | Banner "no es campaña" vs normative FR-1/2/3; invented immutable side | ⛔ OUT OF SCOPE |
-| 101 | 0 | 1 | 4 | 5 | FRs look finished but data_spec says content unknowable; no BLOCKED banner | 🔒 BLOQUEADO (banner añadido sesión 15) |
+| 101 | 0 | 1 | 4 | 5 | FRs look finished but data_spec says content unknowable; no BLOCKED banner | 🔒 BLOCKED (banner added in session 15) |
 | 102 | 2 | 5 | 5 | 12 | Banner vs body; wrong main-scheme names copied from 009 | ⛔ OUT OF SCOPE |
 
 **Batch 5 total:** 12 BLOCKER, 38 MAJOR, 82 MINOR = 132 findings across 12 campaigns.
-**Resolución (sesión 15):** todos los hallazgos de campañas activas (001–010) corregidos;
-009/102 cerrados como out of scope; 101 bloqueado (fuente imagen-only, banner añadido).
+**Resolution (session 15):** all findings in active campaigns (001–010) were corrected;
+009/102 closed as out of scope; 101 blocked (image-only source, banner added).
 
 > NOTE: Batches 1–4 "All Resolved" claims are **stale** for all active campaigns.
 > The Batch 5 audit supersedes them. Individual `clarification.md` files document
@@ -116,28 +122,28 @@
 
 ## Key Patterns (Batch 5)
 
-1. **Spec-common overrides undocumented.** 004, 005, 006, 008 override the common data contract (reversion reset, editability at SUCCESSFUL) without the "Exception to base spec" note that the common spec's structure implies. **CORREGIDO (sesión 15)** — overrides declarados en 005, 006, 008 y 010 (progression no-lineal + aspecto-Expert). 009/102 out of scope.
-2. **"Defeating Scenario 5 → LOST" phrasing inverted.** 005 and 006 edge cases say "defeating" (winning) transitions to LOST, while the FRs correctly say defeat (losing) does. Identical defective phrasing in both files. **CORREGIDO (sesión 14)** — cambiado a "Failing" en 005 y 006.
+1. **Spec-common overrides undocumented.** 004, 005, 006, 008 override the common data contract (reversion reset, editability at SUCCESSFUL) without the "Exception to base spec" note that the common spec's structure implies. **FIXED (session 15)** — overrides declared in 005, 006, 008 and 010 (non-linear progression + Expert aspect). 009/102 out of scope.
+2. **"Defeating Scenario 5 → LOST" phrasing inverted.** 005 and 006 edge cases say "defeating" (winning) transitions to LOST, while the FRs correctly say defeat (losing) does. Identical defective phrasing in both files. **FIXED (session 14)** — changed to "Failing" in 005 and 006.
 3. **Two clarification docs resolving the same BLOCKER in opposite directions.** 008's evidence model: `008/clarification.md` says evidence NOT required before SUCCESSFUL; `clarification-campaigns.md` N1 says evidence IS required. Both cannot be right. **RESUELTO (sesión 15)** — decisión del desarrollador: evidencia = gate ANTES de marcar `SUCCESSFUL`; slot habilitado mientras el escenario 1-4 es CURRENT (o SUCCESSFUL); según reversión, reaparece en CURRENT. `data_spec.md` alineado.
-4. **FR-3 auto-COMPLETED persists despite correction claims.** 007's FR-3 (spec.md:33) was flagged CRITICAL in v6-2 and recorded as "resolved" — but the line was never changed. **CORREGIDO (sesión 14)** — FR-3 eliminado; gating por misión implementado.
-5. **Common-spec endDate/LOST omission.** The common data_spec.md's endDate field table (line 134) omits `LOST` as a trigger, while line 182 includes it. Affects 001, 002, 009, 102. **CORREGIDO** — línea 134 añadido `LOST`; parentética de la línea 247 también.
+4. **FR-3 auto-COMPLETED persists despite correction claims.** 007's FR-3 (spec.md:33) was flagged CRITICAL in v6-2 and recorded as "resolved" — but the line was never changed. **FIXED (session 14)** — FR-3 removed; mission gating implemented.
+5. **Common-spec endDate/LOST omission.** The common data_spec.md's endDate field table (line 134) omits `LOST` as a trigger, while line 182 includes it. Affects 001, 002, 009, 102. **FIXED** — line 134 added `LOST`; line 247 parenthetical too.
 
 ---
 
 ## Batch 5 — Resoluciones aplicadas (sesión 15, 2026-09-18)
 
-> Correcciones aplicadas a los specs de campañas activas (001–010) y a la spec común.
+> Corrections applied to the active campaign specs (001–010) and the common spec.
 > The historical tracker was removed; its findings are preserved in this review. Out-of-scope (009/102) and blocked (101) cases were closed without correction.
 
 - **001 (B5-14/15):** FR-41 notes maxlength alineado (2000); completion criterion alineado con FR-32.
 - **002 (B5-16):** mensaje de mercado corregido.
 - **003 (B5-17):** edge case Loki alineado con FR-4.
-- **004 (B5-18/20/21/22):** `finalReputationScore` = registro final sin aporte; Osborn Tech armonizado; umbral de milestone; regla LOST añadida.
-- **005 (B5-24/25/26):** mapa EN→ES de `roleAspects`; overrides declarados; Future Past armonizado.
-- **006 (B5-28/29):** toggle `isAchieved`/edición alineado con read-only común; reversión sin reset completo.
-- **007 (B5-31/32/33/34):** invariant Esc. 5 reconciliado; "Overseers"; misión en creación; lock de resultado post-COMPLETED.
-- **008 (B5-35/38 + BLOCKER evidencia):** dual storage resuelto (typed `scenario1…5` única fuente); reset-on-revert con override; **evidencia = gate antes de SUCCESSFUL** (decisión desarrollador).
-- **010 (B5-39/40/41):** `villainMode` (ORDER/RANDOM) elegido al crear la run, inmutable (decisión desarrollador); overrides de progression no-lineal y aspecto-Expert declarados; **AGENTS.md + common data_spec.md**: aspecto editable en todas las dificultades.
+- **004 (B5-18/20/21/22):** `finalReputationScore` = final record with no contribution; Osborn Tech harmonized; milestone threshold; LOST rule added.
+- **005 (B5-24/25/26):** EN→ES map for `roleAspects`; overrides declared; Future Past harmonized.
+- **006 (B5-28/29):** toggle `isAchieved`/editing aligned with the common read-only rule; reversion without a full reset.
+- **007 (B5-31/32/33/34):** Scenario 5 invariant reconciled; "Overseers"; mission at creation; result lock after COMPLETED.
+- **008 (B5-35/38 + evidence BLOCKER):** dual storage resolved (typed `scenario1…5` single source); reset-on-revert with override; **evidence = gate before SUCCESSFUL** (developer decision).
+- **010 (B5-39/40/41):** `villainMode` (ORDER/RANDOM) chosen when creating the run, immutable (developer decision); non-linear progression and Expert aspect overrides declared; **AGENTS.md + common data_spec.md**: aspect editable at all difficulties.
 - **Common:** parentética `LOST` (data_spec:247). **101:** banner BLOCKED añadido; marcadores normalizados a inglés.
 
 ---
@@ -153,11 +159,11 @@
 
 | # | Severity | Finding |
 |---|----------|---------|
-| T1 | [MAJOR] | The removed tracker contradicted itself on the 003 data-folder rename: lines 38–39 say **RESUELTO** (renamed to `003-the-mad-titans-shadow`, 2026-09-19) while lines 68–69 and 245–246 still list it as **PENDIENTE**. Actual state: rename is DONE (folders, `.sources/data`, git staging). Fix the two stale spots. |
+| T1 | [MAJOR] | The removed tracker contradicted itself on the 003 data-folder rename: lines 38–39 say **RESOLVED** (renamed to `003-the-mad-titans-shadow`, 2026-09-19) while lines 68–69 and 245–246 still list it as **PENDING**. Actual state: rename is DONE (folders, `.sources/data`, git staging). Fix the two stale spots. |
 | T2 | [MAJOR] | `clarification-campaigns.md:3` header says "Last updated: 2026-09-18 (Batch 5)" and the aggregate never records the 2026-09-19 003 rename. Header must be bumped (done by this section). |
 | T3 | [MAJOR] | `clarification-campaigns.md:63` marks the 002 "23 market card costs" item "✅ Resuelto (… manual/PDF pendiente)" — it is genuinely OPEN (002/spec.md:144, 002/data_spec.md:256 carry a live `[NEEDS CLARIFICATION]`). |
 | T4 | [MAJOR] | `clarification-campaigns.md:228–232` says `[NEEDS CLARIFICATION]` exists "solo en out-of-scope (009/102)" — false: **002/spec.md:144** (active) legitimately carries one for the 23 costs. |
-| T5 | [MINOR] | The removed tracker's session table ended at sesión 14, but `003/clarification.md:43` references "sesión 16"; line 24 lists "commits" as ✅ while line 239 leaves the commit "pendiente decisión del desarrollador". Self-contradictory. |
+| T5 | [MINOR] | The removed tracker's session table ended at session 14, but `003/clarification.md:43` references "session 16"; line 24 lists "commits" as ✅ while line 239 leaves the commit "pending developer decision". Self-contradictory. |
 | T6 | [MINOR] | Non-word "**Pendencia**" (should be "Pendiente") in `002/clarification.md:46` and `003/clarification.md:43`. |
 | T7 | [MINOR] | Language convention mixed: the removed tracker was Spanish while this file is English — no declared convention for tracking docs. |
 
@@ -288,8 +294,8 @@
 ### Trackers (A)
 - **T1** ✅ — The removed tracker's 003-rename duplication was fixed (marked RESUELTO in both spots).
 - **T2** ✅ — header bumped to 2026-09-19 (this Batch-6 section).
-- **T3** ✅ — `clarification-campaigns.md:63` 002 status corrected to "⚠️ 23 costs ABIERTO (manual/PDF) — resto ✅ (ver T3)". **→ Batch 8 (2026-09-20)** — costs cerrados: `marketCardsData.json` definitivo por el desarrollador.
-- **T4** ✅ — The removed tracker's transversal-check claim was corrected: `[NEEDS CLARIFICATION]` legitimately present at `002/spec.md:144` (23 costs) + OOS 009/102 + palette note 010. **→ Batch 8 (2026-09-20)** — `002/spec.md:144` ahora `[RESOLVED]`; solo quedan 009/102 y la nota de paleta 010.
+- **T3** ✅ — `clarification-campaigns.md:63` 002 status corrected to "⚠️ 23 costs OPEN (manual/PDF) — remainder ✅ (see T3)". **→ Batch 8 (2026-09-20)** — costs closed: `marketCardsData.json` finalized by the developer.
+- **T4** ✅ — The removed tracker's transversal-check claim was corrected: `[NEEDS CLARIFICATION]` legitimately present at `002/spec.md:144` (23 costs) + OOS 009/102 + palette note 010. **→ Batch 8 (2026-09-20)** — `002/spec.md:144` is now `[RESOLVED]`; only 009/102 and the 010 palette note remain.
 - **T5** ⚠️ — session row 16 added (✅); checklist line about commits still says "pendiente decisión del desarrollador" (kept by design; T5's commit contradiction left as the explicit open entregable).
 - **T6** ✅ — "Pendencia" → "Pendiente" (`002/`, `003/` clarification.md).
 - **T7** ⚠️ — language convention mixed (removed tracker ES / this file EN) left as-is; no decision requested.

@@ -1,3 +1,9 @@
+> **Non-normative QA record (reviewed 2026-12-04).** This file preserves historical
+> review evidence. It is not a specification and never overrides `spec.md`,
+> `data_spec.md`, `visual_spec.md`, the campaign contracts or a decision log. Line
+> references and findings may be stale; promote any still-valid item through a
+> decision or a specification update before acting on it.
+
 ## QA Review — Campaign 007: The Age of Apocalypse (Batch 5 — Full re-review 2026-09-18)
 
 > Exhaustive re-review of the CURRENT file state (`spec.md` updated 2026-09-18 18:42,
@@ -37,9 +43,9 @@ None detected. (UI labels in data_spec.md are Spanish; no other constitution rul
 
 ### Files
 
-- `specs/campaigns/007-the-age-of-apocalypse/spec.md` — updated 2026-09-18 18:42
-- `specs/campaigns/007-the-age-of-apocalypse/data_spec.md` — updated 2026-09-18 18:42
-- `specs/campaigns/007-the-age-of-apocalypse/clarification.md` — This file (Batch 5)
+- `specs/campaigns/007-age-of-apocalypse/spec.md` — updated 2026-09-18 18:42
+- `specs/campaigns/007-age-of-apocalypse/data_spec.md` — updated 2026-09-18 18:42
+- `specs/campaigns/007-age-of-apocalypse/clarification.md` — This file (Batch 5)
 
 ---
 

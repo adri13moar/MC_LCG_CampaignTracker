@@ -8,6 +8,10 @@
 
 **Input**: User description: "Resume campaign 001; the preview is missing the decisions taken when a scenario is completed."
 
+Campaign 001 rules are cited as `C001-FR-xx`; this feature’s implementation requirements
+use `F006-FR-xxx`. The reference table in section 4 is the only place where both
+namespaces meet.
+
 ## 1. Context and objective
 
 Spec 005 delivered the common campaign run detail for `001-the-rise-of-red-skull`: scenario
@@ -193,7 +197,7 @@ player, then mark the prison defeated and verify the list is cleared and locked 
 Reverting a completed scenario restores its defaults and forces later completed scenarios back
 to `PENDING`, while preserving campaign-level obligations.
 
-**Why this priority**: Developer decision D-27 selects the full FR-34 cascade; a partial
+**Why this priority**: Developer decision D-27 selects the full C001-FR-34 cascade; a partial
 implementation would leave inconsistent progression data.
 
 **Independent Test**: Complete Scenarios 1–4, revert Scenario 2 to `PENDING`, and verify its
@@ -258,92 +262,110 @@ no write on load, and correct disabling in each terminal status.
 
 ## 4. Functional requirements *(mandatory)*
 
+### Campaign rule references
+
+Campaign 001 (`specs/campaigns/001-the-rise-of-red-skull/spec.md`) owns the campaign rules.
+This feature adds the additive data contract and its implementation. If a sentence below
+restates a campaign rule, the campaign spec wins.
+
+| Area | Campaign 001 reference | Delta owned by this feature |
+|---|---|---|
+| Upgrade drafts | C001-FR-06..C001-FR-11, C001-FR-12..C001-FR-18 | Persisted draft state, turn order and gating (D-25) |
+| Rescued allies | C001-FR-19..C001-FR-24 | Additive field shape, UI wiring and count warning |
+| Expert obligations | C001-FR-25..C001-FR-31 | Obligation storage, popup and HP restoration order (D-26) |
+| Scenario data | C001-FR-32..C001-FR-40, C001-FR-44..C001-FR-48 | Additive fields, validation and UI controls |
+| Reversion | C001-FR-34, C001-FR-42, C001-FR-43 | Persisted cascade and legacy defaults (D-27, D-28) |
+| Catalog data | `data_spec.md` | Typed transcription modules and `setNumber` ordering |
+
+Only the delta column introduces implementation constraints; the campaign reference column
+is not restated normatively here.
+
 ### Static catalogs and data contract
 
-- **FR-001**: THE SYSTEM SHALL source option labels and ordering from typed modules transcribed from `.sources/data/campaigns/001-the-rise-of-red-skull/`, using each source's `setNumber` as the display order.
-- **FR-002**: THE SYSTEM SHALL extend `CampaignRun` with optional campaign-001 player fields (`obligations`, `techUpgrade`, `basicUpgrade`, `rescuedAlly`) and optional scenario fields, plus explicit draft state, without changing any existing field, run ID or scenario key.
-- **FR-003**: THE SYSTEM SHALL validate all new optional fields in backup import; invalid values SHALL be rejected before local data is modified.
-- **FR-004**: THE SYSTEM SHALL preserve the new fields in duplication, export and import, without bumping the IndexedDB schema version while the fields remain optional.
-- **FR-005**: THE SYSTEM SHALL NOT write defaults into storage merely because a legacy run was opened.
+- **F006-FR-001**: THE SYSTEM SHALL source option labels and ordering from typed modules transcribed from `.sources/data/campaigns/001-the-rise-of-red-skull/`, using each source's `setNumber` as the display order.
+- **F006-FR-002**: THE SYSTEM SHALL extend `CampaignRun` with optional campaign-001 player fields (`obligations`, `techUpgrade`, `basicUpgrade`, `rescuedAlly`) and optional scenario fields, plus explicit draft state, without changing any existing field, run ID or scenario key.
+- **F006-FR-003**: THE SYSTEM SHALL validate all new optional fields in backup import; invalid values SHALL be rejected before local data is modified.
+- **F006-FR-004**: THE SYSTEM SHALL preserve the new fields in duplication, export and import, without bumping the IndexedDB schema version while the fields remain optional.
+- **F006-FR-005**: THE SYSTEM SHALL NOT write defaults into storage merely because a legacy run was opened.
 
 ### Upgrade drafts
 
-- **FR-006**: THE SYSTEM SHALL persist explicit draft state for the tech and basic drafts, containing the turn order and, for each player, an unresolved, selected or skipped resolution.
-- **FR-007**: WHEN `scenario1` becomes `SUCCESSFUL`, THE SYSTEM SHALL open the tech draft with all players unresolved.
-- **FR-008**: WHEN `scenario2` becomes `SUCCESSFUL`, THE SYSTEM SHALL open the basic draft with all players unresolved.
-- **FR-009**: WHILE a draft is open, THE SYSTEM SHALL enable choices only for the active player, in ascending `playerNumber` order.
-- **FR-010**: WHEN the active player selects an option, THE SYSTEM SHALL store that resolution, remove the option from the shared pool, and advance to the next unresolved player.
-- **FR-011**: WHEN the active player activates `No seleccionar`, THE SYSTEM SHALL store a skipped resolution, leave the assigned field undefined, and advance the turn.
-- **FR-012**: IF a player attempts to select an option already taken, THEN THE SYSTEM SHALL reject the selection without changing the draft.
-- **FR-013**: WHEN every player is resolved, THE SYSTEM SHALL finalize the draft, write the selected values to the assigned fields, and SHALL NOT impose a timeout or partial finalization.
-- **FR-014**: ONCE a draft is finalized, THE SYSTEM SHALL treat the assigned upgrade as immutable and SHALL NOT offer a reassignment control.
-- **FR-015**: WHEN the detail view reloads or receives a tab-sync notification during an open draft, THE SYSTEM SHALL restore the stored turn and resolutions.
-- **FR-016**: IF a legacy run has all upgrade fields assigned but no draft state, THEN THE SYSTEM SHALL treat both drafts as finalized without writing to storage.
+- **F006-FR-006**: THE SYSTEM SHALL persist explicit draft state for the tech and basic drafts, containing the turn order and, for each player, an unresolved, selected or skipped resolution.
+- **F006-FR-007**: WHEN `scenario1` becomes `SUCCESSFUL`, THE SYSTEM SHALL open the tech draft with all players unresolved.
+- **F006-FR-008**: WHEN `scenario2` becomes `SUCCESSFUL`, THE SYSTEM SHALL open the basic draft with all players unresolved.
+- **F006-FR-009**: WHILE a draft is open, THE SYSTEM SHALL enable choices only for the active player, in ascending `playerNumber` order.
+- **F006-FR-010**: WHEN the active player selects an option, THE SYSTEM SHALL store that resolution, remove the option from the shared pool, and advance to the next unresolved player.
+- **F006-FR-011**: WHEN the active player activates `No seleccionar`, THE SYSTEM SHALL store a skipped resolution, leave the assigned field undefined, and advance the turn.
+- **F006-FR-012**: IF a player attempts to select an option already taken, THEN THE SYSTEM SHALL reject the selection without changing the draft.
+- **F006-FR-013**: WHEN every player is resolved, THE SYSTEM SHALL finalize the draft, write the selected values to the assigned fields, and SHALL NOT impose a timeout or partial finalization.
+- **F006-FR-014**: ONCE a draft is finalized, THE SYSTEM SHALL treat the assigned upgrade as immutable and SHALL NOT offer a reassignment control.
+- **F006-FR-015**: WHEN the detail view reloads or receives a tab-sync notification during an open draft, THE SYSTEM SHALL restore the stored turn and resolutions.
+- **F006-FR-016**: IF a legacy run has all upgrade fields assigned but no draft state, THEN THE SYSTEM SHALL treat both drafts as finalized without writing to storage.
 
 ### Basic upgrade tier
 
-- **FR-017**: WHEN a player's BASIC upgrade exists, Scenario 4 is `SUCCESSFUL`, `hydraPrisonDefeated` is `true` and the player is in `playersEndedInHeroMode`, THE SYSTEM SHALL set the tier to `IMPROVED`.
-- **FR-018**: WHEN any of those conditions ceases to hold, THE SYSTEM SHALL set the tier back to `BASIC` in a non-terminal run.
-- **FR-019**: WHILE the run status is `COMPLETED`, `ABANDONED` or `LOST`, THE SYSTEM SHALL block automatic tier transitions and keep the stored tier unchanged.
-- **FR-020**: WHEN the tier changes, THE SYSTEM SHALL update the displayed label from `Mejora básica de ...` to `Mejora superior de ...` and back.
+- **F006-FR-017**: WHEN a player's BASIC upgrade exists, Scenario 4 is `SUCCESSFUL`, `hydraPrisonDefeated` is `true` and the player is in `playersEndedInHeroMode`, THE SYSTEM SHALL set the tier to `IMPROVED`.
+- **F006-FR-018**: WHEN any of those conditions ceases to hold, THE SYSTEM SHALL set the tier back to `BASIC` in a non-terminal run.
+- **F006-FR-019**: WHILE the run status is `COMPLETED`, `ABANDONED` or `LOST`, THE SYSTEM SHALL block automatic tier transitions and keep the stored tier unchanged.
+- **F006-FR-020**: WHEN the tier changes, THE SYSTEM SHALL update the displayed label from `Mejora básica de ...` to `Mejora superior de ...` and back.
 
 ### Rescued allies
 
-- **FR-021**: WHILE `scenario3` is `CURRENT`, THE SYSTEM SHALL allow each player to add up to four rescued allies from the static catalog.
-- **FR-022**: IF an ally is already held by another player, THEN THE SYSTEM SHALL disable that option, block the assignment, and show `Este aliado ya está seleccionado por otro jugador`.
-- **FR-023**: WHEN a player removes their last rescued ally, THE SYSTEM SHALL store `[]`.
-- **FR-024**: WHILE `scenario3` is `PENDING`, `SUCCESSFUL` or `FAILED`, THE SYSTEM SHALL disable rescued ally controls.
-- **FR-025**: WHEN `rescuedAlliesCount` does not match the total number of rescued allies, THE SYSTEM SHALL show a non-blocking warning.
-- **FR-026**: THE SYSTEM SHALL display `No disponible` for missing optional player fields without mutating the run.
+- **F006-FR-021**: WHILE `scenario3` is `CURRENT`, THE SYSTEM SHALL allow each player to add up to four rescued allies from the static catalog.
+- **F006-FR-022**: IF an ally is already held by another player, THEN THE SYSTEM SHALL disable that option, block the assignment, and show `Este aliado ya está seleccionado por otro jugador`.
+- **F006-FR-023**: WHEN a player removes their last rescued ally, THE SYSTEM SHALL store `[]`.
+- **F006-FR-024**: WHILE `scenario3` is `PENDING`, `SUCCESSFUL` or `FAILED`, THE SYSTEM SHALL disable rescued ally controls.
+- **F006-FR-025**: WHEN `rescuedAlliesCount` does not match the total number of rescued allies, THE SYSTEM SHALL show a non-blocking warning.
+- **F006-FR-026**: THE SYSTEM SHALL display `No disponible` for missing optional player fields without mutating the run.
 
 ### Expert obligations
 
-- **FR-027**: WHILE the campaign difficulty is `EXPERT` and a scenario from `scenario2` onwards is active, THE SYSTEM SHALL display obligation controls for each player.
-- **FR-028**: WHILE the campaign difficulty is `NORMAL`, THE SYSTEM SHALL hide obligation controls and keep `obligations` as `[]`.
-- **FR-029**: WHEN `Aleatorio` is activated, THE SYSTEM SHALL show all four obligations, with already assigned ones muted and unassigned ones emphasized.
-- **FR-030**: WHEN an unassigned obligation is selected, THE SYSTEM SHALL append it to the player's `obligations`, close the popup, and prevent a duplicate type for that player.
-- **FR-031**: THE SYSTEM SHALL allow the same obligation type to be held by different players.
-- **FR-032**: WHEN an obligation is added in `EXPERT`, THE SYSTEM SHALL restore that player's `currentHp` to the printed HP from the hero catalog before any ending-HP capture for the active scenario.
-- **FR-033**: IF `currentHp` is already at or above the printed HP, THEN THE SYSTEM SHALL leave `currentHp` unchanged when an obligation is added.
-- **FR-034**: WHEN a player holds four obligations, THE SYSTEM SHALL replace the `Aleatorio` control with `Todas las obligaciones han sido añadidas al mazo del jugador`.
+- **F006-FR-027**: WHILE the campaign difficulty is `EXPERT` and a scenario from `scenario2` onwards is active, THE SYSTEM SHALL display obligation controls for each player.
+- **F006-FR-028**: WHILE the campaign difficulty is `NORMAL`, THE SYSTEM SHALL hide obligation controls and keep `obligations` as `[]`.
+- **F006-FR-029**: WHEN `Aleatorio` is activated, THE SYSTEM SHALL show all four obligations, with already assigned ones muted and unassigned ones emphasized.
+- **F006-FR-030**: WHEN an unassigned obligation is selected, THE SYSTEM SHALL append it to the player's `obligations`, close the popup, and prevent a duplicate type for that player.
+- **F006-FR-031**: THE SYSTEM SHALL allow the same obligation type to be held by different players.
+- **F006-FR-032**: WHEN an obligation is added in `EXPERT`, THE SYSTEM SHALL restore that player's `currentHp` to the printed HP from the hero catalog before any ending-HP capture for the active scenario.
+- **F006-FR-033**: IF `currentHp` is already at or above the printed HP, THEN THE SYSTEM SHALL leave `currentHp` unchanged when an obligation is added.
+- **F006-FR-034**: WHEN a player holds four obligations, THE SYSTEM SHALL replace the `Aleatorio` control with `Todas las obligaciones han sido añadidas al mazo del jugador`.
 
 ### Scenario data entry
 
-- **FR-035**: WHILE a scenario is `CURRENT` or `SUCCESSFUL`, THE SYSTEM SHALL enable its campaign-001 data fields; WHILE it is `PENDING` or `FAILED`, THE SYSTEM SHALL disable them.
-- **FR-036**: THE SYSTEM SHALL store `experimentalWeaponsAdded` as an array of at most four weapons from the static catalog, using `[]` when none are selected.
-- **FR-037**: THE SYSTEM SHALL store `delayCountersOnMainScheme` as a non-negative integer, forcing negative values to 0 and rounding decimals to the nearest integer.
-- **FR-038**: THE SYSTEM SHALL store `rescuedAlliesCount` as a non-negative integer.
-- **FR-039**: THE SYSTEM SHALL store `hydraPrisonDefeated` as a boolean with a default of `false`.
-- **FR-040**: THE SYSTEM SHALL store `playersEndedInHeroMode` and `playersEngagedWithEnemy` as arrays of active player numbers only, ignoring values outside 1..`playerCount`.
-- **FR-041**: THE SYSTEM SHALL label the Scenario 4 dynamic checkbox groups with the active players' hero names.
-- **FR-042**: IN `EXPERT`, THE SYSTEM SHALL show an informational notice at Scenario 5 setup for each player recorded in `playersEngagedWithEnemy`.
-- **FR-043**: THE SYSTEM SHALL allow editing of `SUCCESSFUL` Scenario 4 fields in a terminal run while keeping the basic-upgrade tier frozen.
+- **F006-FR-035**: WHILE a scenario is `CURRENT` or `SUCCESSFUL`, THE SYSTEM SHALL enable its campaign-001 data fields; WHILE it is `PENDING` or `FAILED`, THE SYSTEM SHALL disable them.
+- **F006-FR-036**: THE SYSTEM SHALL store `experimentalWeaponsAdded` as an array of at most four weapons from the static catalog, using `[]` when none are selected.
+- **F006-FR-037**: THE SYSTEM SHALL store `delayCountersOnMainScheme` as a non-negative integer, forcing negative values to 0 and rounding decimals to the nearest integer.
+- **F006-FR-038**: THE SYSTEM SHALL store `rescuedAlliesCount` as a non-negative integer.
+- **F006-FR-039**: THE SYSTEM SHALL store `hydraPrisonDefeated` as a boolean with a default of `false`.
+- **F006-FR-040**: THE SYSTEM SHALL store `playersEndedInHeroMode` and `playersEngagedWithEnemy` as arrays of active player numbers only, ignoring values outside 1..`playerCount`.
+- **F006-FR-041**: THE SYSTEM SHALL label the Scenario 4 dynamic checkbox groups with the active players' hero names.
+- **F006-FR-042**: IN `EXPERT`, THE SYSTEM SHALL show an informational notice at Scenario 5 setup for each player recorded in `playersEngagedWithEnemy`.
+- **F006-FR-043**: THE SYSTEM SHALL allow editing of `SUCCESSFUL` Scenario 4 fields in a terminal run while keeping the basic-upgrade tier frozen.
 
 ### End-of-campaign ally removal
 
-- **FR-044**: WHILE `scenario4` is `CURRENT` or `SUCCESSFUL` and `hydraPrisonDefeated` is `false`, THE SYSTEM SHALL allow up to four allies in `alliesRemovedFromCampaign`.
-- **FR-045**: WHEN `hydraPrisonDefeated` is `true`, THE SYSTEM SHALL disable `alliesRemovedFromCampaign`, keep it as `[]`, and warn if a stored value is encountered.
-- **FR-046**: WHEN a withdrawn ally is also present in any player's `rescuedAlly`, THE SYSTEM SHALL warn that the ally is removed for the rest of the campaign.
+- **F006-FR-044**: WHILE `scenario4` is `CURRENT` or `SUCCESSFUL` and `hydraPrisonDefeated` is `false`, THE SYSTEM SHALL allow up to four allies in `alliesRemovedFromCampaign`.
+- **F006-FR-045**: WHEN `hydraPrisonDefeated` is `true`, THE SYSTEM SHALL disable `alliesRemovedFromCampaign`, keep it as `[]`, and warn if a stored value is encountered.
+- **F006-FR-046**: WHEN a withdrawn ally is also present in any player's `rescuedAlly`, THE SYSTEM SHALL warn that the ally is removed for the rest of the campaign.
 
 ### Reversion
 
-- **FR-047**: WHEN a `SUCCESSFUL` scenario changes to `CURRENT`, THE SYSTEM SHALL preserve its data and assigned upgrades and re-enable editing.
-- **FR-048**: WHEN `scenario1` reverts to `PENDING`, THE SYSTEM SHALL reset `experimentalWeaponsAdded` to `[]`, each `techUpgrade` to undefined, and the tech draft to its initial unresolved state.
-- **FR-049**: WHEN `scenario2` reverts to `PENDING`, THE SYSTEM SHALL reset `delayCountersOnMainScheme` to 0, each `basicUpgrade` to undefined, and the basic draft to its initial unresolved state.
-- **FR-050**: WHEN `scenario3` reverts to `PENDING`, THE SYSTEM SHALL reset each `rescuedAlly` to `[]` and `rescuedAlliesCount` to 0.
-- **FR-051**: WHEN `scenario4` reverts, THE SYSTEM SHALL reset its scenario fields to defaults and re-evaluate each `basicUpgrade.tier` without clearing `basicUpgrade`.
-- **FR-052**: WHEN an earlier scenario reverts to `PENDING`, THE SYSTEM SHALL force each later `SUCCESSFUL` scenario to `PENDING` and revert its associated fields.
-- **FR-053**: THE SYSTEM SHALL preserve every player's `obligations` during any scenario reversion.
-- **FR-054**: AFTER any reversion, THE SYSTEM SHALL keep the invariant that scenarios before `CURRENT` are `SUCCESSFUL` and scenarios after it are `PENDING`.
-- **FR-055**: WHEN a terminal run is reverted to `IN_PROGRESS`, THE SYSTEM SHALL reuse Spec 005 and Spec 004 behaviour, preserve all campaign-001 per-player data, and re-evaluate `basicUpgrade.tier` only on later Scenario 4 changes.
+- **F006-FR-047**: WHEN a `SUCCESSFUL` scenario changes to `CURRENT`, THE SYSTEM SHALL preserve its data and assigned upgrades and re-enable editing.
+- **F006-FR-048**: WHEN `scenario1` reverts to `PENDING`, THE SYSTEM SHALL reset `experimentalWeaponsAdded` to `[]`, each `techUpgrade` to undefined, and the tech draft to its initial unresolved state.
+- **F006-FR-049**: WHEN `scenario2` reverts to `PENDING`, THE SYSTEM SHALL reset `delayCountersOnMainScheme` to 0, each `basicUpgrade` to undefined, and the basic draft to its initial unresolved state.
+- **F006-FR-050**: WHEN `scenario3` reverts to `PENDING`, THE SYSTEM SHALL reset each `rescuedAlly` to `[]` and `rescuedAlliesCount` to 0.
+- **F006-FR-051**: WHEN `scenario4` reverts, THE SYSTEM SHALL reset its scenario fields to defaults and re-evaluate each `basicUpgrade.tier` without clearing `basicUpgrade`.
+- **F006-FR-052**: WHEN an earlier scenario reverts to `PENDING`, THE SYSTEM SHALL force each later `SUCCESSFUL` scenario to `PENDING` and revert its associated fields.
+- **F006-FR-053**: THE SYSTEM SHALL preserve every player's `obligations` during any scenario reversion.
+- **F006-FR-054**: AFTER any reversion, THE SYSTEM SHALL keep the invariant that scenarios before `CURRENT` are `SUCCESSFUL` and scenarios after it are `PENDING`.
+- **F006-FR-055**: WHEN a terminal run is reverted to `IN_PROGRESS`, THE SYSTEM SHALL reuse Spec 005 and Spec 004 behaviour, preserve all campaign-001 per-player data, and re-evaluate `basicUpgrade.tier` only on later Scenario 4 changes.
 
 ### Presentation and validation
 
-- **FR-056**: WHILE the run status is terminal, THE SYSTEM SHALL disable all draft, ally, obligation and scenario-data controls introduced by this spec.
-- **FR-057**: THE SYSTEM SHALL present every new label, option and message in European Spanish, quoted verbatim from the campaign 001 artifacts where one exists.
-- **FR-058**: THE SYSTEM SHALL persist each accepted change immediately through the Spec 004 repository and retry path, and SHALL NOT report a failed change as saved.
-- **FR-059**: THE SYSTEM SHALL keep the detail layout responsive at 360, 640 and 1024 pixels and SHALL reuse the Spec 003 visual tokens.
-- **FR-060**: THE SYSTEM SHALL NOT introduce a router, URL deep link, runtime dependency, or campaign generalization.
+- **F006-FR-056**: WHILE the run status is terminal, THE SYSTEM SHALL disable all draft, ally, obligation and scenario-data controls introduced by this spec.
+- **F006-FR-057**: THE SYSTEM SHALL present every new label, option and message in European Spanish, quoted verbatim from the campaign 001 artifacts where one exists.
+- **F006-FR-058**: THE SYSTEM SHALL persist each accepted change immediately through the Spec 004 repository and retry path, and SHALL NOT report a failed change as saved.
+- **F006-FR-059**: THE SYSTEM SHALL keep the detail layout responsive at 360, 640 and 1024 pixels and SHALL reuse the Spec 003 visual tokens.
+- **F006-FR-060**: THE SYSTEM SHALL NOT introduce a router, URL deep link, runtime dependency, or campaign generalization.
 
 ## 5. Key entities
 
@@ -359,7 +381,7 @@ no write on load, and correct disabling in each terminal status.
 - **SC-002**: Upgrade drafts are verified for 1, 2, 3 and 4 players, including full skip and mid-draft reload cases.
 - **SC-003**: Tier transitions, terminal freeze and post-reversion re-evaluation are verified by tests.
 - **SC-004**: Obligation restoration is verified to happen before ending-HP capture in the same scenario.
-- **SC-005**: The full FR-34 cascade is verified for each of Scenarios 1–4 and for a terminal reversion.
+- **SC-005**: The full C001-FR-34 cascade is verified for each of Scenarios 1–4 and for a terminal reversion.
 - **SC-006**: New fields round-trip through persistence, duplication, export and import; invalid backup values are rejected before import.
 - **SC-007**: A legacy run opens with placeholders and no write on load.
 - **SC-008**: `npm run build`, `npm run lint`, `npm run test:ci`, and `npm run lint:lang` all pass, and no runtime dependency is added.
@@ -376,7 +398,7 @@ no write on load, and correct disabling in each terminal status.
 - Specs 001–005 for campaign identity, selection, theme, lifecycle and the common run detail view.
 - `specs/campaigns/README.md` for the canonical campaign folder and source-data mapping.
 - `specs/campaigns/data_spec.md` for common progression, HP, aspect, editability and read-mode rules.
-- `specs/campaigns/001-the-rise-of-red-skull/spec.md` for FR-6–FR-48.
+- `specs/campaigns/001-the-rise-of-red-skull/spec.md` for C001-FR-06–C001-FR-48.
 - `specs/campaigns/001-the-rise-of-red-skull/data_spec.md` for the field schema, UI mapping and business rules.
 - `specs/campaigns/001-the-rise-of-red-skull/visual_spec.md` for the player-card controls.
 - `.sources/data/campaigns/001-the-rise-of-red-skull/` for the typed catalog transcriptions.
@@ -394,5 +416,5 @@ no write on load, and correct disabling in each terminal status.
 - **D-24**: Cover all deferred campaign-001 mechanics in this feature, implemented in test-first slices.
 - **D-25**: Persist explicit upgrade draft state instead of deriving it from assigned fields, so a skip is distinguishable from a pending choice.
 - **D-26**: Apply Expert obligation HP restoration before ending-HP capture for the active scenario.
-- **D-27**: Implement the full FR-34 reversion cascade, including forced reversion of later completed scenarios.
+- **D-27**: Implement the full C001-FR-34 reversion cascade, including forced reversion of later completed scenarios.
 - **D-28**: Render legacy runs with placeholders and display defaults, without backfilling stored data.

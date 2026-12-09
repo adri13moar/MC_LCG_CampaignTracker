@@ -1,10 +1,14 @@
+<!-- spec-meta
+{"campaignId":"001","document":"data_spec"}
+-->
+
 # The Rise of Red Skull Campaign Data Specification
 
 > **Derived** template from `templates/common.md` (`data-spec-generator` skill)
 > for the **data model** of a campaign: schema, UI mapping, and business rules.
 > Extends `specs/campaigns/data_spec.md`. Functional specs go in
-> `specs/campaigns/spec.md` and aesthetics go in
-> `specs/campaigns/visual_spec.md`.
+> `./spec.md` and aesthetics go in
+> `./visual_spec.md`.
 
 ## 1. Context
 
@@ -23,6 +27,14 @@ All technical keys, code variables, and schema types are defined in **English**,
 - Player configuration, campaign difficulty, and scenario difficulty rules per `specs/campaigns/data_spec.md`.
 - Scenario status reversion follows the common rules in `specs/campaigns/data_spec.md`: SUCCESSFUL → PENDING = the reverted scenario's specific data reverts (per-player fields only when the granting scenario reverts: `rescuedAlly` to `[]` on Scenario 3 revert, `techUpgrade` to `undefined` on Scenario 1 revert, `basicUpgrade` to `undefined` on Scenario 2 revert; a Scenario 4 revert re-evaluates `basicUpgrade.tier`. `obligations` are a campaign-level record and are NOT reverted); SUCCESSFUL → CURRENT = data preserved, editing re-enabled; CURRENT → PENDING = all data reverts, fields locked.
 - When the campaign is reverted from `COMPLETED` or `LOST` to `IN_PROGRESS`, only the last scenario (scenario5) changes from `SUCCESSFUL` (from `COMPLETED`) or from `FAILED` (from `LOST`) to `CURRENT`. All other scenario statuses and per-player data (`techUpgrade`, `basicUpgrade`, `rescuedAlly`, `obligations`) are preserved unchanged. Reverting from `ABANDONED` to `IN_PROGRESS` follows the common rule: the first non-`SUCCESSFUL` scenario is set to `CURRENT`, `endDate` is cleared to `null`, and all per-player data is preserved. After reversion, `basicUpgrade.tier` is re-evaluated when Scenario 4 conditions change.
+
+### Common contract deviations
+
+| Common rule | Campaign behavior | Declaration |
+|---|---|---|
+| Scenario data editability | Scenario-specific fields remain editable while the scenario is `SUCCESSFUL`, for error correction (FR-32). | `[OVERRIDE, declared]` |
+| Scenario status reversion | Per-player fields revert only when the scenario that granted them reverts; `basicUpgrade.tier` is re-evaluated on Scenario 4 reversion. | `[BASE RULE, aligned]` |
+| Campaign status | `COMPLETED` when every scenario is `SUCCESSFUL`; `LOST` when Scenario 5 is `FAILED` in `EXPERT`. | `[BASE RULE, aligned]` |
 
 ## 2. Needs
 
@@ -122,7 +134,6 @@ export interface RedSkullCampaignState extends CommonCampaignState {
   scenario2: Scenario2Data;
   scenario3: Scenario3Data;
   scenario4: Scenario4Data;
-  notes?: string;                        // Free-form text. Max 2000 characters.
 }
 ```
 

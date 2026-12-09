@@ -1,10 +1,14 @@
+<!-- spec-meta
+{"campaignId":"003","document":"data_spec"}
+-->
+
 # The Mad Titan's Shadow Campaign Data Specification
 
 > **Derived** template from `templates/common.md` (`data-spec-generator` skill)
 > for the **data model** of a campaign: schema, UI mapping, and business rules.
 > Extends `specs/campaigns/data_spec.md`. Functional specs go in
-> `specs/campaigns/spec.md` and aesthetics go in
-> `specs/campaigns/visual_spec.md`.
+> `./spec.md` and aesthetics go in
+> `./visual_spec.md`.
 
 ## 1. Context
 
@@ -19,6 +23,12 @@ All technical keys, code variables, and schema types are defined in **English**,
 - Scenario status tracking (`SUCCESSFUL | CURRENT | PENDING`), progression, reversion, and auto-completion are defined in `specs/campaigns/data_spec.md` (common rules).
 - Each scenario has boolean checkboxes that track specific campaign log narrative states (except scenario 5, Loki, which has none). Checkboxes are independent — no interdependencies between them.
 - Player configuration, campaign difficulty, and scenario difficulty rules per `specs/campaigns/data_spec.md`.
+
+### Common contract deviations
+
+| Common rule | Campaign behavior | Declaration |
+|---|---|---|
+| Full common contract | No deviations. The six-gem Infinity Stones track is decorative and persists no per-stone fields. | `[BASE RULE, aligned]` |
 
 ## 2. Needs
 
@@ -79,7 +89,6 @@ export interface MadTitansShadowCampaignState extends CommonCampaignState {
   scenario3: Scenario3ThanosData;
   scenario4: Scenario4HelaData;
   scenario5: Scenario5LokiData;
-  notes?: string;                        // Free-form text. Max 2000 characters.
 }
 ```
 

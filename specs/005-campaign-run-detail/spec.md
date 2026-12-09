@@ -8,6 +8,10 @@
 
 **Input**: User description: "Prepare the campaign run view, starting with campaign 001, wire `onEnterRun`, and include Expert HP tracking."
 
+This feature owns the detail-view implementation. Campaign 001 rules are cited as
+`C001-FR-xx` (see `specs/campaigns/001-the-rise-of-red-skull/spec.md`); this feature’s own
+requirements use `F005-FR-xxx`.
+
 ## 1. Context and objective
 
 Spec 002 gives every run card an `Entrar` action, and Spec 004 defines that entering a run
@@ -131,53 +135,68 @@ disabled while `Volver` and the allowed status action remain available.
 
 ## 4. Functional requirements *(mandatory)*
 
+### Campaign rule references
+
+Campaign 001 (`specs/campaigns/001-the-rise-of-red-skull/spec.md`) and the common
+contracts (`specs/campaigns/data_spec.md`, `specs/campaigns/visual_spec.md`) own the rules.
+This feature owns the detail-view implementation. If a sentence below restates a rule,
+the campaign or common artifact wins.
+
+| Area | Authoritative reference | Delta owned by this feature |
+|---|---|---|
+| Scenario progression and outcomes | Campaign 001 C001-FR-01..C001-FR-05, C001-FR-42, C001-FR-43 | Detail-view actions and read-only/terminal rendering |
+| Scenario labels and order | Campaign 001 `data_spec.md` | UI labels and ordering |
+| Expert HP and notes | Common data contract; campaign 001 C001-FR-41 | Inputs, validation and persistence wiring |
+| Lifecycle and synchronization | Spec 004 F004-FR-006, F004-FR-033 | Detail-view reuse and read-only state |
+| Theme and layout | Spec 003 RV-8; common visual contract | Themed header and responsive layout |
+
 ### Entry and navigation
 
-- **FR-001**: WHEN the player activates `Entrar` on a run card, THE SYSTEM SHALL open the detail view for that run WITHOUT changing its status, end date, scenario data, or player data (Spec 004 FR-006).
-- **FR-002**: THE SYSTEM SHALL offer a `Volver` action that returns to the run selection for the same campaign.
-- **FR-003**: THE SYSTEM SHALL keep the selected campaign and open run in ephemeral application state only; no router, URL deep link, or browser history entry is introduced (D-20).
-- **FR-004**: WHEN the detail view opens, THE SYSTEM SHALL load the run by ID from the existing run repository and SHALL show skeleton placeholders while loading (D-03).
-- **FR-005**: IF loading fails, THEN THE SYSTEM SHALL show an error state with `Reintentar` that retries the same run ID.
-- **FR-006**: IF the run no longer exists, THEN THE SYSTEM SHALL show a not-found message and `Volver`, WITHOUT creating a replacement run.
+- **F005-FR-001**: WHEN the player activates `Entrar` on a run card, THE SYSTEM SHALL open the detail view for that run WITHOUT changing its status, end date, scenario data, or player data (Spec 004 F004-FR-006).
+- **F005-FR-002**: THE SYSTEM SHALL offer a `Volver` action that returns to the run selection for the same campaign.
+- **F005-FR-003**: THE SYSTEM SHALL keep the selected campaign and open run in ephemeral application state only; no router, URL deep link, or browser history entry is introduced (D-20).
+- **F005-FR-004**: WHEN the detail view opens, THE SYSTEM SHALL load the run by ID from the existing run repository and SHALL show skeleton placeholders while loading (D-03).
+- **F005-FR-005**: IF loading fails, THEN THE SYSTEM SHALL show an error state with `Reintentar` that retries the same run ID.
+- **F005-FR-006**: IF the run no longer exists, THEN THE SYSTEM SHALL show a not-found message and `Volver`, WITHOUT creating a replacement run.
 
 ### Header and progress
 
-- **FR-007**: THE SYSTEM SHALL render the themed campaign header defined by Spec 003 RV-8, including campaign name, cover or placeholder, and the run summary: start date, player count, campaign difficulty, and status.
-- **FR-008**: THE SYSTEM SHALL show run status in European Spanish: `En curso`, `Completada`, `Abandonada`, and `Derrotada`.
-- **FR-009**: THE SYSTEM SHALL display the five campaign-001 scenarios in this order and with these labels: `scenario1` as `Calavera`, `scenario2` as `Hombre Absorbente`, `scenario3` as `Supervisor`, `scenario4` as `Arnim Zola`, and `scenario5` as `Cráneo Rojo` (D-19).
-- **FR-010**: THE SYSTEM SHALL show each scenario status with the labels `Superado`, `Actual`, `Pendiente`, and `Fallido` for `SUCCESSFUL`, `CURRENT`, `PENDING`, and `FAILED` respectively.
-- **FR-011**: WHEN a `CURRENT` scenario is marked successful, THE SYSTEM SHALL set the next scenario to `CURRENT`; WHEN the last scenario is marked successful, THE SYSTEM SHALL set the run status to `COMPLETED` and `endDate` to the current date (001 FR-2 and FR-3).
-- **FR-012**: THE SYSTEM SHALL NOT offer a success action for a `PENDING` scenario.
-- **FR-013**: WHEN `scenario5` becomes `FAILED` in an `EXPERT` run, THE SYSTEM SHALL set the run status to `LOST` and `endDate` to the current date, leaving all other data unchanged (001 FR-42).
-- **FR-014**: WHEN the player reverts a `LOST` run to `IN_PROGRESS`, THE SYSTEM SHALL set `scenario5` back to `CURRENT` and clear `endDate` (001 FR-43), reusing the Spec 004 status action.
-- **FR-015**: WHILE the run status is `COMPLETED`, `ABANDONED`, or `LOST`, THE SYSTEM SHALL disable result, HP, aspect, and notes editing controls.
-- **FR-016**: IF persisting a result fails, THEN THE SYSTEM SHALL surface the error, SHALL NOT report the result as saved, SHALL keep the previous state, and SHALL allow retry (Spec 004 FR-033).
+- **F005-FR-007**: THE SYSTEM SHALL render the themed campaign header defined by Spec 003 RV-8, including campaign name, cover or placeholder, and the run summary: start date, player count, campaign difficulty, and status.
+- **F005-FR-008**: THE SYSTEM SHALL show run status in European Spanish: `En curso`, `Completada`, `Abandonada`, and `Derrotada`.
+- **F005-FR-009**: THE SYSTEM SHALL display the five campaign-001 scenarios in this order and with these labels: `scenario1` as `Calavera`, `scenario2` as `Hombre Absorbente`, `scenario3` as `Supervisor`, `scenario4` as `Arnim Zola`, and `scenario5` as `Cráneo Rojo` (D-19).
+- **F005-FR-010**: THE SYSTEM SHALL show each scenario status with the labels `Superado`, `Actual`, `Pendiente`, and `Fallido` for `SUCCESSFUL`, `CURRENT`, `PENDING`, and `FAILED` respectively.
+- **F005-FR-011**: WHEN a `CURRENT` scenario is marked successful, THE SYSTEM SHALL set the next scenario to `CURRENT`; WHEN the last scenario is marked successful, THE SYSTEM SHALL set the run status to `COMPLETED` and `endDate` to the current date (001 C001-FR-02 and C001-FR-03).
+- **F005-FR-012**: THE SYSTEM SHALL NOT offer a success action for a `PENDING` scenario.
+- **F005-FR-013**: WHEN `scenario5` becomes `FAILED` in an `EXPERT` run, THE SYSTEM SHALL set the run status to `LOST` and `endDate` to the current date, leaving all other data unchanged (001 C001-FR-42).
+- **F005-FR-014**: WHEN the player reverts a `LOST` run to `IN_PROGRESS`, THE SYSTEM SHALL set `scenario5` back to `CURRENT` and clear `endDate` (001 C001-FR-43), reusing the Spec 004 status action.
+- **F005-FR-015**: WHILE the run status is `COMPLETED`, `ABANDONED`, or `LOST`, THE SYSTEM SHALL disable result, HP, aspect, and notes editing controls.
+- **F005-FR-016**: IF persisting a result fails, THEN THE SYSTEM SHALL surface the error, SHALL NOT report the result as saved, SHALL keep the previous state, and SHALL allow retry (Spec 004 F004-FR-033).
 
 ### Expert hit points
 
-- **FR-017**: WHILE campaign difficulty is `EXPERT`, THE SYSTEM SHALL show a numeric `Vida actual` field for each player; WHILE it is `NORMAL`, THE SYSTEM SHALL hide that field and keep `currentHp` as `null`.
-- **FR-018**: THE SYSTEM SHALL read each player's printed HP live from the static hero catalog by `heroeId` and SHALL show it as read-only base HP (common data contract, catalog data preservation).
-- **FR-019**: WHEN current HP is set below 0, THE SYSTEM SHALL store 0; WHEN it exceeds the printed HP, THE SYSTEM SHALL store the printed HP.
-- **FR-020**: IF current HP is `null` or not an integer in an `EXPERT` run when a result is saved, THEN THE SYSTEM SHALL reject the save and show an error.
-- **FR-021**: WHEN a scenario becomes `SUCCESSFUL` in an `EXPERT` run, THE SYSTEM SHALL copy each player's current HP into `scenarios[key].endingHp[playerNumber]` (common data contract, ending HP capture).
-- **FR-022**: WHEN a scenario becomes `CURRENT` in an `EXPERT` run, THE SYSTEM SHALL initialize each player's current HP from the most recent earlier `SUCCESSFUL` scenario with stored `endingHp`, or from printed HP when none exists.
-- **FR-023**: THE SYSTEM SHALL show stored ending HP for completed scenarios in `EXPERT` runs and SHALL omit it in `NORMAL` runs.
+- **F005-FR-017**: WHILE campaign difficulty is `EXPERT`, THE SYSTEM SHALL show a numeric `Vida actual` field for each player; WHILE it is `NORMAL`, THE SYSTEM SHALL hide that field and keep `currentHp` as `null`.
+- **F005-FR-018**: THE SYSTEM SHALL read each player's printed HP live from the static hero catalog by `heroeId` and SHALL show it as read-only base HP (common data contract, catalog data preservation).
+- **F005-FR-019**: WHEN current HP is set below 0, THE SYSTEM SHALL store 0; WHEN it exceeds the printed HP, THE SYSTEM SHALL store the printed HP.
+- **F005-FR-020**: IF current HP is `null` or not an integer in an `EXPERT` run when a result is saved, THEN THE SYSTEM SHALL reject the save and show an error.
+- **F005-FR-021**: WHEN a scenario becomes `SUCCESSFUL` in an `EXPERT` run, THE SYSTEM SHALL copy each player's current HP into `scenarios[key].endingHp[playerNumber]` (common data contract, ending HP capture).
+- **F005-FR-022**: WHEN a scenario becomes `CURRENT` in an `EXPERT` run, THE SYSTEM SHALL initialize each player's current HP from the most recent earlier `SUCCESSFUL` scenario with stored `endingHp`, or from printed HP when none exists.
+- **F005-FR-023**: THE SYSTEM SHALL show stored ending HP for completed scenarios in `EXPERT` runs and SHALL omit it in `NORMAL` runs.
 
 ### Players, aspects, and notes
 
-- **FR-024**: THE SYSTEM SHALL show an aspect selector for each player with the labels `Liderazgo`, `Justicia`, `Agresión`, `Protección`, and `Pool`.
-- **FR-025**: THE SYSTEM SHALL allow aspect changes in both `NORMAL` and `EXPERT` runs between scenarios, SHALL persist them immediately, and SHALL NOT allow hero or player-count changes from this view (developer decision 2026-09-18).
-- **FR-026**: THE SYSTEM SHALL provide a `Notas de campaña` textarea accepting at most 2000 characters and SHALL persist its value as optional run data (001 FR-41, D-22).
-- **FR-027**: IF notes exceed 2000 characters, THEN THE SYSTEM SHALL reject the value, show an error, and keep the previous notes.
-- **FR-028**: THE SYSTEM SHALL include `notes` in duplicated runs and in backup export/import validation, without changing any other Spec 004 rule (D-22).
+- **F005-FR-024**: THE SYSTEM SHALL show an aspect selector for each player with the labels `Liderazgo`, `Justicia`, `Agresión`, `Protección`, and `Pool`.
+- **F005-FR-025**: THE SYSTEM SHALL allow aspect changes in both `NORMAL` and `EXPERT` runs between scenarios, SHALL persist them immediately, and SHALL NOT allow hero or player-count changes from this view (developer decision 2026-09-18).
+- **F005-FR-026**: THE SYSTEM SHALL provide a `Notas de campaña` textarea accepting at most 2000 characters and SHALL persist its value as optional run data (001 C001-FR-41, D-22).
+- **F005-FR-027**: IF notes exceed 2000 characters, THEN THE SYSTEM SHALL reject the value, show an error, and keep the previous notes.
+- **F005-FR-028**: THE SYSTEM SHALL include `notes` in duplicated runs and in backup export/import validation, without changing any other Spec 004 rule (D-22).
 
 ### Lifecycle, read mode, and synchronization
 
-- **FR-029**: THE SYSTEM SHALL offer `Abandonar` only for `IN_PROGRESS` runs and SHALL apply the Spec 004 confirmation and abandonment rules.
-- **FR-030**: THE SYSTEM SHALL offer `Reabrir` only for terminal runs and SHALL apply the Spec 004 reversion rules.
-- **FR-031**: THE SYSTEM SHALL reuse the Spec 004 lifecycle operations, persistence retries, and `BroadcastChannel` tab synchronization; no parallel mechanism is introduced.
-- **FR-032**: WHEN another tab changes the open run, THE SYSTEM SHALL reload the detail view and recompute its read-only state (Spec 004 tab synchronization).
-- **FR-033**: THE SYSTEM SHALL present all player-facing text in European Spanish, SHALL reuse the Spec 003 visual tokens and themed header, and SHALL keep the layout responsive at 360, 640, and 1024 pixels.
+- **F005-FR-029**: THE SYSTEM SHALL offer `Abandonar` only for `IN_PROGRESS` runs and SHALL apply the Spec 004 confirmation and abandonment rules.
+- **F005-FR-030**: THE SYSTEM SHALL offer `Reabrir` only for terminal runs and SHALL apply the Spec 004 reversion rules.
+- **F005-FR-031**: THE SYSTEM SHALL reuse the Spec 004 lifecycle operations, persistence retries, and `BroadcastChannel` tab synchronization; no parallel mechanism is introduced.
+- **F005-FR-032**: WHEN another tab changes the open run, THE SYSTEM SHALL reload the detail view and recompute its read-only state (Spec 004 tab synchronization).
+- **F005-FR-033**: THE SYSTEM SHALL present all player-facing text in European Spanish, SHALL reuse the Spec 003 visual tokens and themed header, and SHALL keep the layout responsive at 360, 640, and 1024 pixels.
 
 ## 5. Key entities
 
@@ -217,7 +236,7 @@ disabled while `Volver` and the allowed status action remain available.
 
 ## 9. Out of scope
 
-- Tech-upgrade, basic-upgrade, rescued-ally, obligation, experimental-weapon, delay-counter, and Arnim Zola data drafts (001 FR-6–FR-31 and FR-35–FR-40, FR-44–FR-48).
+- Tech-upgrade, basic-upgrade, rescued-ally, obligation, experimental-weapon, delay-counter, and Arnim Zola data drafts (001 C001-FR-06–C001-FR-31 and C001-FR-35–C001-FR-40, C001-FR-44–C001-FR-48).
 - Campaigns other than 001.
 - Run creation UI; `onCreateRun` remains a callback.
 - Browser routing, URL deep links, and a back-stack history entry.

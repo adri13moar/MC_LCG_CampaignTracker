@@ -1,3 +1,7 @@
+<!-- spec-meta
+{"campaignId":"006","document":"visual_spec"}
+-->
+
 # NEXT Evolution — Visual Specification
 
 > **Derived** template from `templates/common.md` (`visual-spec-generator` skill)
@@ -123,8 +127,8 @@ main sections, evoking the cybernetic nature of Cable and X-Force.
   --font-mono: 'JetBrains Mono', Consolas, monospace;
 
   /* === Box Shadows === */
-  --shadow-card: 0 2px 8px rgba(0, 0, 0, 0.5);
-  --shadow-card-hover: 0 4px 16px rgba(0, 0, 0, 0.6);
+  --shadow-md: 0 2px 8px rgba(0, 0, 0, 0.5);
+  --shadow-lg: 0 4px 16px rgba(0, 0, 0, 0.6);
   --shadow-glow-silver: 0 0 12px rgba(176, 176, 176, 0.4);
   --shadow-glow-gold: 0 0 12px rgba(218, 165, 32, 0.4);
 }

@@ -1,3 +1,7 @@
+<!-- spec-meta
+{"campaignId":"005","document":"spec"}
+-->
+
 # Mutant Genesis — Campaign Functional Specification
 
 > **Derived** template from `templates/common.md` (`functional-spec-generator`
@@ -89,3 +93,14 @@ Players (1 to 4), the group playing the Campaign Run, and the system that enforc
 ### Open Questions
 
 - None.
+
+## Implementation status
+
+<!-- BEGIN GENERATED: implementation-status -->
+| Field | Value |
+|---|---|
+| Implementation | Not implemented |
+| Implemented by | — |
+| Pending verification | — |
+| Last reviewed | 2026-12-04 |
+<!-- END GENERATED: implementation-status -->

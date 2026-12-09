@@ -1,3 +1,7 @@
+<!-- spec-meta
+{"campaignId":"010","document":"visual_spec"}
+-->
+
 # Fear No Evil — Visual Specification
 
 > **Derived** template from `templates/common.md` (`visual-spec-generator` skill)

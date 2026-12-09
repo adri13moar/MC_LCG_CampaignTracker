@@ -1,3 +1,7 @@
+<!-- spec-meta
+{"campaignId":"008","document":"visual_spec"}
+-->
+
 # Agents of S.H.I.E.L.D. — Visual Specification
 
 > **Derived** template from `templates/common.md` (`visual-spec-generator` skill)
@@ -127,8 +131,8 @@ header and as a subtle watermark.
   --font-mono: 'JetBrains Mono', Consolas, monospace;
 
   /* === Box Shadows === */
-  --shadow-card: 0 2px 8px rgba(0, 0, 0, 0.4);
-  --shadow-card-hover: 0 4px 16px rgba(0, 0, 0, 0.5);
+  --shadow-md: 0 2px 8px rgba(0, 0, 0, 0.4);
+  --shadow-lg: 0 4px 16px rgba(0, 0, 0, 0.5);
   --shadow-glow-blue: 0 0 12px rgba(30, 58, 138, 0.5);
   --shadow-glow-silver: 0 0 12px rgba(192, 192, 192, 0.4);
 }

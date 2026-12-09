@@ -1,3 +1,7 @@
+<!-- spec-meta
+{"campaignId":"009","document":"data_spec"}
+-->
+
 # Civil War Campaign Data Specification
 
 > **\u26a0\ufe0f OUT OF SCOPE** \u2014 This product **is not a campaign** (no campaign mode; 4
@@ -25,6 +29,16 @@ All technical keys, code variables, and schema types are defined in **English**,
 - Number of scenarios is defined by the physical product (pending validation).
 - Scenario status tracking (`SUCCESSFUL | CURRENT | PENDING`), progression, reversion, and auto-completion are defined in `specs/campaigns/data_spec.md` (common rules).
 - Player configuration, campaign difficulty, and scenario difficulty rules per `specs/campaigns/data_spec.md`.
+
+### Common contract deviations
+
+> Out of scope: the rows below describe the analysis-only state and are not an implementation contract.
+
+| Common rule | Campaign behavior | Declaration |
+|---|---|---|
+| Scenario status | `ScenarioStatus` omits `FAILED`. | `[OUT OF SCOPE, analysis only]` |
+| Reversion | Some fields are documented as reverting to defaults. | `[OUT OF SCOPE, analysis only]` |
+| Aspect mutability | Expert aspects are documented as immutable. | `[OUT OF SCOPE, analysis only]` |
 
 ## 2. Needs
 
@@ -70,7 +84,6 @@ export interface CivilWarCampaignState extends CommonCampaignState {
   chosenSide: CivilWarSide;             // Immutable after creation
   registration: CivilWarSideConfig;     // Static data from campaign JSON
   resistance: CivilWarSideConfig;       // Static data from campaign JSON
-  notes?: string;                       // Free-form text. Max 2000 characters.
 }
 ```
 

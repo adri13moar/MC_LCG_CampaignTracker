@@ -1,3 +1,7 @@
+<!-- spec-meta
+{"campaignId":"102","document":"spec"}
+-->
+
 # Synthezoid Smackdown — Campaign Functional Specification
 
 > **⚠️ OUT OF SCOPE** — This product is a **Scenario Pack** (competitive mode,
@@ -73,3 +77,14 @@ Players (1 to 4), the group playing the Campaign Run, and the system that enforc
 - [NEEDS CLARIFICATION] Scenario names: pending validation.
 - [NEEDS CLARIFICATION] Campaign-specific per-scenario data fields: pending validation.
 - [NEEDS CLARIFICATION] Campaign log narrative states: pending validation.
+
+## Implementation status
+
+<!-- BEGIN GENERATED: implementation-status -->
+| Field | Value |
+|---|---|
+| Implementation | Not implemented |
+| Implemented by | — |
+| Pending verification | — |
+| Last reviewed | 2026-12-04 |
+<!-- END GENERATED: implementation-status -->

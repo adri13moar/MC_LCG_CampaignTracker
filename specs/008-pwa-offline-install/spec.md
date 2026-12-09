@@ -6,6 +6,9 @@
 
 **Input**: Developer goal: make the front end an installable web application that works offline, without changing campaign rules or adding runtime dependencies.
 
+This feature’s requirements use the `F008-FR-xx` namespace. Older plans and tasks
+cite `FR-...` without a namespace; map them by numeric suffix.
+
 ## 1. Context and objective
 
 The application is a Vite-built single-page app with no backend. Campaign and scenario definitions are static JSON transcribed under `.sources/data/campaigns/`; all user data lives in Campaign Runs persisted through the dedicated IndexedDB data-access layer. The existing architecture keeps domain logic out of the UI and persists changes immediately with explicit failure handling and multi-tab synchronization.
@@ -73,36 +76,66 @@ A new version of the app replaces the cached assets without losing user data.
 
 ### Manifest and entry point
 
-- **FR-01**: The production build SHALL include a Web App Manifest with a name and short name in European Spanish, icons in the sizes required by modern browsers, `start_url`, `scope`, `display: standalone`, and `theme_color` and `background_color` values sourced from the existing CSS custom properties.
-- **FR-02**: The service worker SHALL be registered only by the production entry point. `preview.html` SHALL NOT register a service worker.
-- **FR-03**: No backend calls SHALL be introduced for core features.
+- **F008-FR-01**: The production build SHALL include a Web App Manifest with a name and short name in European Spanish, icons in the sizes required by modern browsers, `start_url`, `scope`, `display: standalone`, and `theme_color` and `background_color` values sourced from the existing CSS custom properties.
+- **F008-FR-02**: The service worker SHALL be registered only by the production entry point. `preview.html` SHALL NOT register a service worker.
+- **F008-FR-03**: No backend calls SHALL be introduced for core features.
 
 ### Service worker and caching
 
-- **FR-04**: On install, the service worker SHALL precache the production application shell, manifest, icons and built same-origin assets referenced by `index.html`. The build has no separate campaign JSON request: campaign catalogs are TypeScript constants compiled into the JavaScript bundle, so no standalone JSON precache step exists.
-- **FR-05**: Cache names SHALL be versioned. Activation SHALL delete caches that belong to older versions.
-- **FR-06**: For navigation requests, the service worker SHALL serve the cached application shell when the network is unavailable. For same-origin static assets, the caching strategy SHALL be decided before acceptance and recorded as a developer decision.
-- **FR-07**: The service worker SHALL NOT own, copy or transform Campaign Run user data. All reads and writes SHALL continue to go through the existing data-access layer.
+- **F008-FR-04**: On install, the service worker SHALL precache the production application shell, manifest, icons and built same-origin assets referenced by `index.html`. The build has no separate campaign JSON request: campaign catalogs are TypeScript constants compiled into the JavaScript bundle, so no standalone JSON precache step exists.
+- **F008-FR-05**: Cache names SHALL be versioned. Activation SHALL delete caches that belong to older versions.
+- **F008-FR-06**: For navigation requests, the service worker SHALL serve the cached application shell when the network is unavailable. For same-origin static assets, the caching strategy SHALL be decided before acceptance and recorded as a developer decision.
+- **F008-FR-07**: The service worker SHALL NOT own, copy or transform Campaign Run user data. All reads and writes SHALL continue to go through the existing data-access layer.
 
 ### Persistence and synchronization
 
-- **FR-08**: Immediate persistence, explicit failure reporting, automatic retry of transient failures and multi-tab synchronization SHALL behave offline exactly as they behave online.
-- **FR-09**: Schema evolution SHALL remain in versioned IndexedDB upgrade transactions; a service worker update SHALL NOT clear or replace user data stores.
+- **F008-FR-08**: Immediate persistence, explicit failure reporting, automatic retry of transient failures and multi-tab synchronization SHALL behave offline exactly as they behave online.
+- **F008-FR-09**: Schema evolution SHALL remain in versioned IndexedDB upgrade transactions; a service worker update SHALL NOT clear or replace user data stores.
 
 ### Constraints
 
-- **FR-10**: No runtime dependency SHALL be added. Any build-time PWA tooling MUST be justified against the constitution and approved by the developer before use.
-- **FR-11**: The installable UI SHALL remain responsive and optimized for mobile use, using native CSS with custom properties and no UI framework.
-- **FR-12**: Type checking, linting, language checks and tests SHALL keep passing with the same strictness as the current codebase.
+- **F008-FR-10**: No runtime dependency SHALL be added. Any build-time PWA tooling MUST be justified against the constitution and approved by the developer before use.
+- **F008-FR-11**: The installable UI SHALL remain responsive and optimized for mobile use, using native CSS with custom properties and no UI framework.
+- **F008-FR-12**: Type checking, linting, language checks and tests SHALL keep passing with the same strictness as the current codebase.
 
-## 5. Verification
+## 5. Key entities
+
+- **Web App Manifest**: Static metadata that makes the production build installable.
+- **Service Worker**: Versioned cache owner for the application shell and built assets; never touches Campaign Run data.
+- **Cache Version**: Identifier that groups precached assets so activation can remove obsolete caches.
+- **Update Notice**: The explicit, player-facing prompt that asks whether to activate a new version.
+
+## 6. Success criteria
 
 - Automated tests remain limited to domain logic and the data-access layer, co-located with their sources. Visual components are verified manually and are exempt from snapshot tests.
-- `npm run build`, `npm run lint`, `npm run test:ci` and `npm run lint:lang` SHALL pass before the feature is considered complete.
-- Manual and MCP-assisted verification SHALL use Chrome DevTools MCP against `npm run preview`: inspect the manifest and service worker registration, Cache Storage contents, offline mode, IndexedDB stores, and synchronization across two tabs.
-- Manual visual verification SHALL cover the install entry point, standalone launch, mobile viewport, offline startup and the update notice. Results SHALL be reported separately from automated test results.
+- `npm run build`, `npm run lint`, `npm run test:ci` and `npm run lint:lang` pass before the feature is considered complete.
+- Manual and MCP-assisted verification uses Chrome DevTools MCP against `npm run preview`: inspect the manifest and service worker registration, Cache Storage contents, offline mode, IndexedDB stores, and synchronization across two tabs.
+- Manual visual verification covers the install entry point, standalone launch, mobile viewport, offline startup and the update notice. Results are reported separately from automated test results.
+- A reload while offline renders the shell and the last persisted Campaign Run state.
+- Activating a new service worker removes only obsolete caches; Campaign Runs remain intact.
 
-## 6. Developer decisions
+## 7. Assumptions
+
+- The application is served from a secure origin, as required for service workers and installation.
+- Deployment lives at the root path (`/`); no Vite `base` change is planned.
+- Campaign definitions remain bundled TypeScript constants, so there is no runtime campaign JSON request to cache.
+- Players accept the native browser install prompt; no custom install button is required.
+
+## 8. Dependencies
+
+- Vite production build and the existing `index.html` / `preview.html` entry points.
+- The existing IndexedDB data-access layer, versioned upgrade transactions and tab synchronization.
+- Shared CSS custom properties for manifest colors.
+- Developer decisions D1–D8 below.
+
+## 9. Out of scope
+
+- Campaign rules, scenario behavior and campaign-specific data contracts.
+- Changes to the Campaign Run shape, import/export format or backup semantics.
+- New runtime dependencies or a UI framework.
+- Offline editing of campaign definitions; definitions remain static and immutable.
+
+## 10. Developer decisions applied
 
 The developer accepted the following decisions on 2026-12-03. They are normative for this spec and close the earlier open questions.
 
@@ -113,15 +146,8 @@ The developer accepted the following decisions on 2026-12-03. They are normative
 | D3 | Installation relies only on the native browser prompt. No custom install button is added in this iteration. |
 | D4 | Icons are local assets only: `icon-192.png`, `icon-512.png` and `icon-maskable-512.png`, using an `MC` monogram in the effective primary colour with white text. The developer approved this artwork direction as part of D1–D8. |
 | D5 | `preview.html` remains excluded from service worker registration. |
-| D6 | FR-04 is corrected as recorded in §4: the service worker precaches the production shell, manifest, icons and built assets; no standalone campaign JSON request exists. |
+| D6 | F008-FR-04 is corrected as recorded in §4: the service worker precaches the production shell, manifest, icons and built assets; no standalone campaign JSON request exists. |
 | D7 | `lang="en"` becomes `lang="es"` in `index.html` and `preview.html` as one small consistency fix. This is a metadata correction, not a change to player-visible wording. |
 | D8 | Deployment is assumed at the root: `start_url` is `/` and `scope` is `/`. Subpath hosting is out of scope unless the developer approves a Vite `base` change before implementation. |
 
 Manifest values are `Rastreador de Campañas de Marvel Champions` for `name` and `Rastreador MC` for `short_name`. `theme_color` copies the effective root token `--color-primary` (`#3B82F6`) and `background_color` copies `--surface-base` (`#FFFFFF`); webmanifest files cannot consume CSS variables, so the source tokens are recorded here instead of in a code comment.
-
-## 7. Out of scope
-
-- Campaign rules, scenario behavior and campaign-specific data contracts.
-- Changes to the Campaign Run shape, import/export format or backup semantics.
-- New runtime dependencies or a UI framework.
-- Offline editing of campaign definitions; definitions remain static and immutable.

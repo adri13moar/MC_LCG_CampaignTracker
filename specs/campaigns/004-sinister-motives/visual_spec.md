@@ -1,3 +1,7 @@
+<!-- spec-meta
+{"campaignId":"004","document":"visual_spec"}
+-->
+
 # Sinister Motives — Visual Specification
 
 > **Derived** template from `templates/common.md` (`visual-spec-generator` skill)
@@ -156,8 +160,8 @@ Organic shapes of symbiote tendrils that appear as subtle decoration on the bord
   --leading-relaxed: 1.4;
 
   /* === Box Shadows === */
-  --shadow-card: 0 2px 8px rgba(0, 0, 0, 0.5);
-  --shadow-card-hover: 0 4px 16px rgba(0, 0, 0, 0.6);
+  --shadow-md: 0 2px 8px rgba(0, 0, 0, 0.5);
+  --shadow-lg: 0 4px 16px rgba(0, 0, 0, 0.6);
   --shadow-elevated: 0 8px 24px rgba(0, 0, 0, 0.7);
   --shadow-glow-purple: 0 0 12px rgba(75, 0, 130, 0.5);
   --shadow-glow-red: 0 0 12px rgba(139, 0, 0, 0.4);
@@ -410,4 +414,4 @@ Organic shapes of symbiote tendrils that appear as subtle decoration on the bord
 | `--surface-card` | `background-color: var(--surface-card);` |
 | `--font-display` | `font-family: var(--font-display);` |
 | `--text-display` | `font-size: var(--text-display);` |
-| `--shadow-card` | `box-shadow: var(--shadow-card);` |
+| `--shadow-md` | `box-shadow: var(--shadow-md);` |

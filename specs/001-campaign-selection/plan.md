@@ -135,7 +135,7 @@ historical requirements above.
 - **Developer decision 2026-11-23 preserved**: IDs 006 and 010 use the exact JSON transcriptions
   `Próxima Evolución` and `No temeré ningún mal`. The divergent visual-spec strings were not used.
 - **Scope exclusions preserved**: `009-civil-war` + `102-synthezoid-smackdown` remain out of scope
-  and `101-mojo-mania` remains blocked; none appears in the static catalog. Run creation, run
+  and `101-mojomania` remains blocked; none appears in the static catalog. Run creation, run
   editing, campaign editing, search, filtering, deep links and routing are not implemented.
   `onSelectCampaign(campaignId)` is a callback boundary for later wiring, not a router.
 - **Visual ownership unchanged**: 001 provides semantic markup, state hooks and stable data

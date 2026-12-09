@@ -1,3 +1,7 @@
+<!-- spec-meta
+{"campaignId":"004","document":"data_spec"}
+-->
+
 # Sinister Motives Campaign Data Specification
 
 > **Derived** template from `templates/common.md` (`data-spec-generator` skill)
@@ -25,6 +29,14 @@ All technical keys, code variables, and schema types are defined in **English**,
 - Scenario data follows the common editability rules in `specs/campaigns/data_spec.md`: editable when `CURRENT`, locked when `SUCCESSFUL`, `PENDING`, or `FAILED`.
 - When the campaign transitions to `COMPLETED`, any `CURRENT` scenario automatically becomes `SUCCESSFUL` (its calculator contribution is computed and locked, and its community service card is locked). When the campaign transitions to `ABANDONED`, all non-`SUCCESSFUL` scenarios become `PENDING`.
 - Player configuration, campaign difficulty, and scenario difficulty rules per `specs/campaigns/data_spec.md`.
+
+### Common contract deviations
+
+| Common rule | Campaign behavior | Declaration |
+|---|---|---|
+| Scenario data editability | Follows the common rule: editable while `CURRENT`, locked when `SUCCESSFUL`, `PENDING` or `FAILED`. | `[BASE RULE, aligned]` |
+| Reversion | The reputation track is recalculated only on `CURRENT → SUCCESSFUL`; on `SUCCESSFUL → CURRENT` values are preserved and not recalculated. | `[BASE RULE, aligned]` |
+| Final reputation | `finalReputationScore` is a campaign-log record and never contributes back to the track. | `[BASE RULE, aligned]` |
 
 ## 2. Needs
 
@@ -133,7 +145,6 @@ export interface SinisterMotivesCampaignState extends CommonCampaignState {
   // NOTE: reputationTrackValue is NOT persisted. It is computed at runtime from SUCCESSFUL scenarios' calculator data.
   osbornTechAdded: OsbornTechCard[];      // Max 3. Right-side Handicap unlocks at reputation levels 1, 13, and 21. No duplicates. Chosen AT RANDOM. Array preserves insertion (threshold) order: level 1 first, 13, 21 last. Removed by unlock level order (highest level first) when track drops below threshold.
 
-  notes?: string; // Max 2000 characters
 }
 ```
 

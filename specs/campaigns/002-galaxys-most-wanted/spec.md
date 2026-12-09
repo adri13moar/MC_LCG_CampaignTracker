@@ -1,3 +1,7 @@
+<!-- spec-meta
+{"campaignId":"002","document":"spec"}
+-->
+
 # Galaxy's Most Wanted — Campaign Functional Specification
 
 > **Derived** template from `templates/common.md` (`functional-spec-generator`
@@ -142,3 +146,14 @@ Players (1 to 4), the group playing the Campaign Run, and the system that enforc
 ### Open Questions
 
 - [RESOLVED (2026-09-20)] The exact per-scenario unit reward values use the rulebook formulas as reference (S1–S4 = 1 base unit + victory values; S5 = no units). Specific fixed card values for all 28 market cards are defined in `marketCardsData.json` — confirmed by the developer as the source of truth (2026-09-20); no further manual verification required.
+
+## Implementation status
+
+<!-- BEGIN GENERATED: implementation-status -->
+| Field | Value |
+|---|---|
+| Implementation | Not implemented |
+| Implemented by | — |
+| Pending verification | — |
+| Last reviewed | 2026-12-04 |
+<!-- END GENERATED: implementation-status -->
