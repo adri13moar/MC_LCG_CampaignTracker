@@ -29,7 +29,15 @@ function createDeps(overrides: Partial<AppDeps> = {}): AppDeps {
   return {
     loadCatalog: vi.fn(async () => [...CATALOG]),
     repository: new InMemoryRunRepository([
-      makeValidRun({ scenarios: { scenario1: { status: 'CURRENT' } } }),
+      makeValidRun({
+        scenarios: {
+          scenario1: { status: 'CURRENT' },
+          scenario2: { status: 'PENDING' },
+          scenario3: { status: 'PENDING' },
+          scenario4: { status: 'PENDING' },
+          scenario5: { status: 'PENDING' },
+        },
+      }),
     ]),
     today: '2026-11-23',
     newRunId: 'new-run',

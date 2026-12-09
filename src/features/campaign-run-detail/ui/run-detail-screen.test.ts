@@ -18,6 +18,9 @@ function normalRun(): CampaignRun {
     scenarios: {
       scenario1: { status: 'CURRENT' },
       scenario2: { status: 'PENDING' },
+      scenario3: { status: 'PENDING' },
+      scenario4: { status: 'PENDING' },
+      scenario5: { status: 'PENDING' },
     },
   });
 }
@@ -31,6 +34,9 @@ function expertRun(): CampaignRun {
     scenarios: {
       scenario1: { status: 'CURRENT' },
       scenario2: { status: 'PENDING' },
+      scenario3: { status: 'PENDING' },
+      scenario4: { status: 'PENDING' },
+      scenario5: { status: 'PENDING' },
     },
   });
 }
@@ -248,7 +254,9 @@ describe('run detail screen', () => {
   });
 
   it('renders terminal runs read-only with a reopen action', async () => {
-    const completed = makeValidRun({ runId: RUN_ID, status: 'COMPLETED', endDate: TODAY });
+    const completed = normalRun();
+    completed.status = 'COMPLETED';
+    completed.endDate = TODAY;
     const screen = createRunDetailScreen(createDeps(completed));
     const element = mount(screen);
     await screen.load();

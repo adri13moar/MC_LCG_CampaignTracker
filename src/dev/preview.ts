@@ -24,7 +24,9 @@ type PreviewId =
   | 'empty'
   | 'error'
   | 'detail-one-player'
-  | 'detail-four-players';
+  | 'detail-four-players'
+  | 'detail-004-one-player'
+  | 'detail-004-four-players';
 
 interface PreviewOption {
   id: PreviewId;
@@ -39,6 +41,8 @@ const PREVIEW_OPTIONS: readonly PreviewOption[] = [
   { id: 'error', label: 'Run selection — load error' },
   { id: 'detail-one-player', label: 'Run detail — 1 player (Expert)' },
   { id: 'detail-four-players', label: 'Run detail — 4 players (Normal)' },
+  { id: 'detail-004-one-player', label: 'Run detail 004 — 1 player (Expert)' },
+  { id: 'detail-004-four-players', label: 'Run detail 004 — 4 players (Normal)' },
 ];
 
 const previewTabSync = createTabSync();
@@ -100,16 +104,33 @@ async function mount(option: PreviewId, campaignId: string, host: HTMLElement, s
   status.textContent = '';
   host.replaceChildren();
 
-  if (option === 'detail-one-player' || option === 'detail-four-players') {
-    const metadata = await campaignMetadata('001');
+  if (
+    option === 'detail-one-player' ||
+    option === 'detail-four-players' ||
+    option === 'detail-004-one-player' ||
+    option === 'detail-004-four-players'
+  ) {
+    const detailCampaignId = option.startsWith('detail-004') ? '004' : '001';
+    const metadata = await campaignMetadata(detailCampaignId);
+    const runId =
+      option === 'detail-one-player'
+        ? SEED_RUN_IDS.ONE_PLAYER
+        : option === 'detail-four-players'
+          ? SEED_RUN_IDS.FOUR_PLAYERS
+          : option === 'detail-004-one-player'
+            ? SEED_RUN_IDS.CAMPAIGN_004_ONE_PLAYER
+            : SEED_RUN_IDS.CAMPAIGN_004_FOUR_PLAYERS;
     const handle = mountSeededRunDetail({
       host,
       status,
       repository: persistedRepository,
       tabSync: previewTabSync,
-      runId: option === 'detail-one-player' ? SEED_RUN_IDS.ONE_PLAYER : SEED_RUN_IDS.FOUR_PLAYERS,
+      runId,
       today: new Date().toISOString().slice(0, 10),
-      onBack: () => show('themed'),
+      onBack: () => {
+        campaignSelect.value = detailCampaignId;
+        show('themed');
+      },
       ...metadata,
     });
     activeDetail = handle;

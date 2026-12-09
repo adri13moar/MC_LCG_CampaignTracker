@@ -1,11 +1,9 @@
 import type { CampaignRun, HeroAspect, PlayerData } from '../../run-lifecycle/domain/campaign-run';
 import { getHeroByHeroeId } from '../data/hero-catalog';
 import type { HeroCatalogEntry } from '../data/hero-catalog';
-import {
-  CAMPAIGN_001_SCENARIO_KEYS,
-  isCampaign001ScenarioKey,
-  nextCampaign001ScenarioKey,
-} from './campaign-001-scenarios';
+import { CAMPAIGN_001_SCENARIOS } from './campaign-001-scenarios';
+import type { CampaignScenarioDefinition } from './campaign-001-scenarios';
+import { getCampaignScenarioDefinitions } from './scenario-definitions';
 
 export type HeroLookup = (heroeId: string) => HeroCatalogEntry | undefined;
 
@@ -13,6 +11,7 @@ export type ProgressError =
   | 'RUN_NOT_IN_PROGRESS'
   | 'UNKNOWN_SCENARIO'
   | 'SCENARIO_NOT_CURRENT'
+  | 'SCENARIO_NOT_FAILED'
   | 'FAILED_NOT_ALLOWED'
   | 'INVALID_HP'
   | 'UNKNOWN_HERO'
@@ -113,43 +112,78 @@ function captureExpertHp(
   return { endingHp };
 }
 
-export function recordScenarioResult(
+function initializeExpertHp(
+  run: CampaignRun,
+  definitions: readonly CampaignScenarioDefinition[],
+  scenarioKey: string,
+  lookup: HeroLookup,
+): ProgressError | undefined {
+  if (run.campaignDifficulty !== 'EXPERT') return undefined;
+
+  const scenarioIndex = definitions.findIndex((scenario) => scenario.key === scenarioKey);
+  const previous = definitions
+    .slice(0, scenarioIndex)
+    .reverse()
+    .find((scenario) => {
+      const entry = run.scenarios[scenario.key];
+      return entry?.status === 'SUCCESSFUL' && entry.endingHp !== undefined;
+    });
+  const endingHp = previous === undefined ? undefined : run.scenarios[previous.key].endingHp;
+
+  for (const player of run.players) {
+    const hero = lookup(player.heroeId);
+    if (hero === undefined) return 'UNKNOWN_HERO';
+    player.currentHp = endingHp?.[player.playerNumber] ?? hero.heroePrintedHp;
+  }
+  return undefined;
+}
+
+function recordResult(
   run: CampaignRun,
   scenarioKey: string,
   result: ScenarioResultValue,
   today: string,
-  lookup: HeroLookup = getHeroByHeroeId,
+  lookup: HeroLookup,
+  definitions: readonly CampaignScenarioDefinition[],
+  allowNormalFinalDefeat: boolean,
 ): ProgressResult {
   if (run.status !== 'IN_PROGRESS') return failure('RUN_NOT_IN_PROGRESS');
-  if (!isCampaign001ScenarioKey(scenarioKey)) return failure('UNKNOWN_SCENARIO');
+  if (!definitions.some((scenario) => scenario.key === scenarioKey)) {
+    return failure('UNKNOWN_SCENARIO');
+  }
 
   const cloned = structuredClone(run);
   const entry = cloned.scenarios[scenarioKey];
   if (entry === undefined || entry.status !== 'CURRENT') return failure('SCENARIO_NOT_CURRENT');
 
   const isExpert = cloned.campaignDifficulty === 'EXPERT';
-  const isFinalScenario = scenarioKey === CAMPAIGN_001_SCENARIO_KEYS[CAMPAIGN_001_SCENARIO_KEYS.length - 1];
+  const isFinalScenario = scenarioKey === definitions[definitions.length - 1]?.key;
 
   if (result === 'FAILED') {
-    if (!isExpert || !isFinalScenario) return failure('FAILED_NOT_ALLOWED');
+    if (!isFinalScenario || (!isExpert && !allowNormalFinalDefeat)) {
+      return failure('FAILED_NOT_ALLOWED');
+    }
     entry.status = 'FAILED';
-    cloned.status = 'LOST';
-    cloned.endDate = today;
+    if (isExpert) {
+      cloned.status = 'LOST';
+      cloned.endDate = today;
+    } else {
+      cloned.endDate = null;
+    }
     return success(cloned);
   }
 
-  let endingHp: Record<number, number> | undefined;
   if (isExpert) {
     const captured = captureExpertHp(cloned, lookup);
     if ('error' in captured) return failure(captured.error);
-    endingHp = captured.endingHp;
-    entry.endingHp = endingHp;
+    entry.endingHp = captured.endingHp;
   } else {
     delete entry.endingHp;
   }
 
   entry.status = 'SUCCESSFUL';
-  const nextKey = nextCampaign001ScenarioKey(scenarioKey);
+  const scenarioIndex = definitions.findIndex((scenario) => scenario.key === scenarioKey);
+  const nextKey = definitions[scenarioIndex + 1]?.key;
 
   if (nextKey === undefined) {
     cloned.status = 'COMPLETED';
@@ -161,13 +195,60 @@ export function recordScenarioResult(
   if (nextEntry === undefined) return failure('UNKNOWN_SCENARIO');
   nextEntry.status = 'CURRENT';
 
-  if (isExpert && endingHp !== undefined) {
-    for (const player of cloned.players) {
-      const hero = lookup(player.heroeId);
-      if (hero === undefined) return failure('UNKNOWN_HERO');
-      player.currentHp = endingHp[player.playerNumber] ?? hero.heroePrintedHp;
-    }
-  }
+  const hpError = initializeExpertHp(cloned, definitions, nextKey, lookup);
+  if (hpError !== undefined) return failure(hpError);
+  return success(cloned);
+}
 
+/** Campaign 001 compatibility wrapper used by its existing decision controls. */
+export function recordScenarioResult(
+  run: CampaignRun,
+  scenarioKey: string,
+  result: ScenarioResultValue,
+  today: string,
+  lookup: HeroLookup = getHeroByHeroeId,
+): ProgressResult {
+  return recordResult(run, scenarioKey, result, today, lookup, CAMPAIGN_001_SCENARIOS, false);
+}
+
+export function recordCampaignScenarioResult(
+  run: CampaignRun,
+  scenarioKey: string,
+  result: ScenarioResultValue,
+  today: string,
+  lookup: HeroLookup = getHeroByHeroeId,
+): ProgressResult {
+  const definitions = getCampaignScenarioDefinitions(run.campaignId);
+  if (definitions === undefined) return failure('UNKNOWN_SCENARIO');
+  return recordResult(
+    run,
+    scenarioKey,
+    result,
+    today,
+    lookup,
+    definitions,
+    run.campaignId === '004',
+  );
+}
+
+export function retryFailedScenario(
+  run: CampaignRun,
+  scenarioKey: string,
+  lookup: HeroLookup = getHeroByHeroeId,
+): ProgressResult {
+  if (run.status !== 'IN_PROGRESS') return failure('RUN_NOT_IN_PROGRESS');
+  const definitions = getCampaignScenarioDefinitions(run.campaignId);
+  if (definitions === undefined || !definitions.some((scenario) => scenario.key === scenarioKey)) {
+    return failure('UNKNOWN_SCENARIO');
+  }
+  if (run.campaignId !== '004') return failure('FAILED_NOT_ALLOWED');
+
+  const cloned = structuredClone(run);
+  const entry = cloned.scenarios[scenarioKey];
+  if (entry === undefined || entry.status !== 'FAILED') return failure('SCENARIO_NOT_FAILED');
+
+  entry.status = 'CURRENT';
+  const hpError = initializeExpertHp(cloned, definitions, scenarioKey, lookup);
+  if (hpError !== undefined) return failure(hpError);
   return success(cloned);
 }

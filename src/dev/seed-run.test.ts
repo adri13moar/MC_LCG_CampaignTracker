@@ -15,10 +15,15 @@ import {
 const TODAY = '2026-11-23';
 
 describe('campaign 001 demo seed runs', () => {
-  it('builds exactly two valid runs at the start of the campaign', () => {
-    expect(seedRunIds()).toEqual([SEED_RUN_IDS.ONE_PLAYER, SEED_RUN_IDS.FOUR_PLAYERS]);
+  it('keeps two valid campaign 001 runs at the start of the campaign', () => {
+    expect(seedRunIds()).toEqual([
+      SEED_RUN_IDS.ONE_PLAYER,
+      SEED_RUN_IDS.FOUR_PLAYERS,
+      SEED_RUN_IDS.CAMPAIGN_004_ONE_PLAYER,
+      SEED_RUN_IDS.CAMPAIGN_004_FOUR_PLAYERS,
+    ]);
 
-    for (const runId of seedRunIds()) {
+    for (const runId of [SEED_RUN_IDS.ONE_PLAYER, SEED_RUN_IDS.FOUR_PLAYERS]) {
       const run = buildSeedRun(runId, TODAY);
       expect(run.runId).toBe(runId);
       expect(run.campaignId).toBe('001');

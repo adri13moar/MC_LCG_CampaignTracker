@@ -36,6 +36,9 @@ function seedRun() {
     scenarios: {
       scenario1: { status: 'CURRENT' },
       scenario2: { status: 'PENDING' },
+      scenario3: { status: 'PENDING' },
+      scenario4: { status: 'PENDING' },
+      scenario5: { status: 'PENDING' },
     },
   });
 }

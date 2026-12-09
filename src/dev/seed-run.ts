@@ -1,7 +1,7 @@
 /**
- * Development-only campaign-001 runs for functional review. Both demos start at
- * the beginning of the campaign so the complete run flow can be exercised.
- * Builders are pure; `ensureSeedRun` is the only function that touches a
+ * Development-only campaign-001 and campaign-004 runs for functional review.
+ * All demos start at the beginning of the campaign so the complete run flow can
+ * be exercised. Builders are pure; `ensureSeedRun` is the only function that touches a
  * repository and never overwrites an existing run ID.
  */
 import type { RunRepository } from '../features/run-lifecycle/data/run-repository';
@@ -15,6 +15,8 @@ import type {
 export const SEED_RUN_IDS = {
   ONE_PLAYER: '001-DEV-ONE-PLAYER',
   FOUR_PLAYERS: '001-DEV-FOUR-PLAYERS',
+  CAMPAIGN_004_ONE_PLAYER: '004-DEV-ONE-PLAYER',
+  CAMPAIGN_004_FOUR_PLAYERS: '004-DEV-FOUR-PLAYERS',
 } as const;
 
 export type SeedRunId = (typeof SEED_RUN_IDS)[keyof typeof SEED_RUN_IDS];
@@ -58,10 +60,11 @@ function makeBaseRun(
   campaignDifficulty: CampaignRun['campaignDifficulty'],
   scenarioDifficulty: CampaignRun['scenarioDifficulty'],
   players: PlayerData[],
+  campaignId = '001',
 ): CampaignRun {
   return {
     runId,
-    campaignId: '001',
+    campaignId,
     status: 'IN_PROGRESS',
     startDate: today,
     endDate: null,
@@ -89,12 +92,31 @@ function buildFourPlayerRun(runId: SeedRunId, today: string): CampaignRun {
   ]);
 }
 
+function buildCampaign004OnePlayerRun(runId: SeedRunId, today: string): CampaignRun {
+  return makeBaseRun(runId, today, 1, 'EXPERT', 'EXPERT', [
+    makePlayer(1, 'Ana', 'SMPP', 'Spiderman (Peter Parker)', 'PROTECTION', 10),
+  ], '004');
+}
+
+function buildCampaign004FourPlayerRun(runId: SeedRunId, today: string): CampaignRun {
+  return makeBaseRun(runId, today, 4, 'NORMAL', 'NORMAL', [
+    makePlayer(1, 'Ana', 'IRMN', 'Iron Man', 'PROTECTION', null),
+    makePlayer(2, 'Luis', 'SHHU', 'Hulka', 'AGGRESSION', null),
+    makePlayer(3, 'Marta', 'BPTC', "Pantera Negra (T'chala)", 'JUSTICE', null),
+    makePlayer(4, 'Javier', 'CAMA', 'Capitana Marvel', 'LEADERSHIP', null),
+  ], '004');
+}
+
 export function buildSeedRun(runId: SeedRunId, today: string): CampaignRun {
   switch (runId) {
     case SEED_RUN_IDS.ONE_PLAYER:
       return buildOnePlayerRun(runId, today);
     case SEED_RUN_IDS.FOUR_PLAYERS:
       return buildFourPlayerRun(runId, today);
+    case SEED_RUN_IDS.CAMPAIGN_004_ONE_PLAYER:
+      return buildCampaign004OnePlayerRun(runId, today);
+    case SEED_RUN_IDS.CAMPAIGN_004_FOUR_PLAYERS:
+      return buildCampaign004FourPlayerRun(runId, today);
     default:
       throw new Error('Unknown seed run ID.');
   }

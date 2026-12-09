@@ -1,0 +1,35 @@
+import { CAMPAIGN_004_SCENARIOS } from '../../campaign-004/domain/scenarios';
+import { CAMPAIGN_001_SCENARIOS } from './campaign-001-scenarios';
+import type { CampaignScenarioDefinition } from './campaign-001-scenarios';
+
+export type ScenarioKeyIssue = {
+  kind: 'MISSING_SCENARIO' | 'DUPLICATE_SCENARIO' | 'UNKNOWN_SCENARIO';
+  key: string;
+};
+
+export function getCampaignScenarioDefinitions(
+  campaignId: string,
+): readonly CampaignScenarioDefinition[] | undefined {
+  if (campaignId === '001') return CAMPAIGN_001_SCENARIOS;
+  if (campaignId === '004') return CAMPAIGN_004_SCENARIOS;
+  return undefined;
+}
+
+export function findScenarioKeyIssue(
+  campaignId: string,
+  storedKeys: readonly string[],
+): ScenarioKeyIssue | undefined {
+  const definitions = getCampaignScenarioDefinitions(campaignId);
+  if (definitions === undefined) return undefined;
+
+  const expectedKeys = new Set(definitions.map((scenario) => scenario.key));
+  const storedKeySet = new Set<string>();
+  for (const key of storedKeys) {
+    if (storedKeySet.has(key)) return { kind: 'DUPLICATE_SCENARIO', key };
+    storedKeySet.add(key);
+    if (!expectedKeys.has(key)) return { kind: 'UNKNOWN_SCENARIO', key };
+  }
+
+  const missing = definitions.find((scenario) => !storedKeySet.has(scenario.key));
+  return missing === undefined ? undefined : { kind: 'MISSING_SCENARIO', key: missing.key };
+}

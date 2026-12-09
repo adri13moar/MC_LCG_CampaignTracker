@@ -163,8 +163,8 @@ Players (1 to 4), the group playing the Campaign Run, and the system that enforc
 <!-- BEGIN GENERATED: implementation-status -->
 | Field | Value |
 |---|---|
-| Implementation | Not implemented |
-| Implemented by | — |
-| Pending verification | — |
+| Implementation | Partial (`010-campaign-004-run-detail`) |
+| Implemented by | `010-campaign-004-run-detail` |
+| Pending verification | 011 T042-T045 manual campaign 004 reputation checks |
 | Last reviewed | 2026-12-09 |
 <!-- END GENERATED: implementation-status -->

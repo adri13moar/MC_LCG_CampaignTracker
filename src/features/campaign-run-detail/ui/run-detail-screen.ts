@@ -5,10 +5,12 @@ import type { TabSync } from '../../run-lifecycle/data/tab-sync';
 import { abandonRun, changeStatus, enterRun } from '../../run-lifecycle/domain/lifecycle';
 import { applyCampaignTheme } from '../../shared-theme/theme/campaign-theme';
 import { getHeroByHeroeId } from '../data/hero-catalog';
-import { CAMPAIGN_001_SCENARIOS } from '../domain/campaign-001-scenarios';
+import { findScenarioKeyIssue, getCampaignScenarioDefinitions } from '../domain/scenario-definitions';
+import type { CampaignScenarioDefinition } from '../domain/campaign-001-scenarios';
 import type { ProgressError, ScenarioResultValue } from '../domain/scenario-progress';
 import {
-  recordScenarioResult,
+  recordCampaignScenarioResult,
+  retryFailedScenario,
   setCampaignNotes,
   setPlayerAspect,
   setPlayerHp,
@@ -47,9 +49,9 @@ const RUN_STATUS_LABELS: Readonly<Record<CampaignRun['status'], string>> = {
 
 const SCENARIO_STATUS_LABELS: Readonly<Record<ScenarioEntry['status'], string>> = {
   PENDING: 'Pendiente',
-  CURRENT: 'En curso',
+  CURRENT: 'Actual',
   SUCCESSFUL: 'Superado',
-  FAILED: 'Derrotado',
+  FAILED: 'Fallido',
 };
 
 const DIFFICULTY_LABELS: Readonly<Record<CampaignRun['campaignDifficulty'], string>> = {
@@ -60,7 +62,7 @@ const DIFFICULTY_LABELS: Readonly<Record<CampaignRun['campaignDifficulty'], stri
 const ASPECT_LABELS: Readonly<Record<HeroAspect, string>> = {
   LEADERSHIP: 'Liderazgo',
   JUSTICE: 'Justicia',
-  AGGRESSION: 'Agresividad',
+  AGGRESSION: 'Agresión',
   PROTECTION: 'Protección',
   POOL: 'Pool',
 };
@@ -75,6 +77,8 @@ const ASPECT_OPTIONS: readonly HeroAspect[] = [
 const LOAD_ERROR_MESSAGE = 'No se pudo cargar la partida.';
 const SAVE_ERROR_MESSAGE = 'No se pudo guardar el cambio. Inténtalo de nuevo.';
 const NOT_FOUND_MESSAGE = 'Esta partida ya no existe.';
+const UNSUPPORTED_MESSAGE = 'Esta campaña todavía no tiene una vista de detalle disponible.';
+const INCONSISTENT_MESSAGE = 'Los escenarios guardados no coinciden con la definición de la campaña.';
 const ABANDON_CONFIRMATION = '¿Abandonar esta partida? Solo podrás recuperarla desde una copia de seguridad.';
 const RETRY_LABEL = 'Reintentar';
 const BACK_LABEL = 'Volver';
@@ -87,6 +91,7 @@ const PROGRESS_ERROR_MESSAGES: Readonly<Record<ProgressError, string>> = {
   RUN_NOT_IN_PROGRESS: 'La partida no está en curso.',
   UNKNOWN_SCENARIO: 'Escenario desconocido.',
   SCENARIO_NOT_CURRENT: 'Ese escenario no está en curso.',
+  SCENARIO_NOT_FAILED: 'Ese escenario no está fallido.',
   FAILED_NOT_ALLOWED: 'La derrota solo se puede registrar en el último escenario en Experto.',
   INVALID_HP: 'Los puntos de vida no son válidos.',
   UNKNOWN_HERO: 'No se encontró el héroe en el catálogo.',
@@ -189,6 +194,24 @@ export function createRunDetailScreen(deps: RunDetailDeps): RunDetailScreen {
     element.append(container);
   }
 
+  function renderDefinitionState(
+    viewState: 'unsupported' | 'inconsistent',
+    message: string,
+  ): void {
+    element.dataset.state = viewState;
+    element.removeAttribute('data-error-kind');
+    element.replaceChildren();
+
+    const container = document.createElement('div');
+    container.dataset.role = `${viewState}-state`;
+    const text = document.createElement('p');
+    text.textContent = message;
+    const back = createActionButton('back', BACK_LABEL);
+    back.addEventListener('click', deps.onBack);
+    container.append(text, back);
+    element.append(container);
+  }
+
   function createPlayerPanel(run: CampaignRun, readOnly: boolean): HTMLElement {
     const panel = document.createElement('div');
     panel.dataset.role = 'player-panel';
@@ -258,14 +281,15 @@ export function createRunDetailScreen(deps: RunDetailDeps): RunDetailScreen {
     return panel;
   }
 
-  function createScenarioList(run: CampaignRun, readOnly: boolean): HTMLElement {
+  function createScenarioList(
+    run: CampaignRun,
+    readOnly: boolean,
+    definitions: readonly CampaignScenarioDefinition[],
+  ): HTMLElement {
     const list = document.createElement('ul');
     list.dataset.role = 'scenario-list';
 
-    const isFinalExpertFailure =
-      run.campaignDifficulty === 'EXPERT' && run.status === 'IN_PROGRESS';
-
-    for (const scenario of CAMPAIGN_001_SCENARIOS) {
+    for (const scenario of definitions) {
       const entry = run.scenarios[scenario.key] ?? { status: 'PENDING' as const };
       const row = document.createElement('li');
       row.dataset.role = 'scenario-row';
@@ -277,6 +301,17 @@ export function createRunDetailScreen(deps: RunDetailDeps): RunDetailScreen {
         createField('scenario-status', SCENARIO_STATUS_LABELS[entry.status]),
       );
 
+      if (run.campaignDifficulty === 'EXPERT' && entry.status === 'SUCCESSFUL' && entry.endingHp) {
+        const endingHp = createField(
+          'ending-hp',
+          `HP al final: ${Object.entries(entry.endingHp)
+            .map(([playerNumber, hp]) => `J${playerNumber} ${hp}`)
+            .join(', ')}`,
+        );
+        endingHp.dataset.role = 'ending-hp';
+        row.append(endingHp);
+      }
+
       if (!readOnly && entry.status === 'CURRENT') {
         const succeed = createActionButton('succeed', SUCCEED_LABEL);
         succeed.dataset.scenario = scenario.key;
@@ -285,7 +320,9 @@ export function createRunDetailScreen(deps: RunDetailDeps): RunDetailScreen {
         });
         row.append(succeed);
 
-        if (isFinalExpertFailure && scenario.key === 'scenario5') {
+        const isFinalScenario = scenario.key === definitions[definitions.length - 1]?.key;
+        const defeatAllowed = run.campaignId === '004' || run.campaignDifficulty === 'EXPERT';
+        if (isFinalScenario && defeatAllowed) {
           const fail = createActionButton('fail', FAIL_LABEL);
           fail.dataset.scenario = scenario.key;
           fail.addEventListener('click', () => {
@@ -293,6 +330,15 @@ export function createRunDetailScreen(deps: RunDetailDeps): RunDetailScreen {
           });
           row.append(fail);
         }
+      }
+
+      if (!readOnly && run.campaignId === '004' && entry.status === 'FAILED') {
+        const retry = createActionButton('retry-scenario', RETRY_LABEL);
+        retry.dataset.scenario = scenario.key;
+        retry.addEventListener('click', () => {
+          void retryScenario(scenario.key);
+        });
+        row.append(retry);
       }
 
       if (run.campaignId === '001') {
@@ -319,6 +365,16 @@ export function createRunDetailScreen(deps: RunDetailDeps): RunDetailScreen {
   function renderReady(): void {
     const run = state.run;
     if (run === undefined) return;
+
+    const definitions = getCampaignScenarioDefinitions(run.campaignId);
+    if (definitions === undefined) {
+      renderDefinitionState('unsupported', UNSUPPORTED_MESSAGE);
+      return;
+    }
+    if (findScenarioKeyIssue(run.campaignId, Object.keys(run.scenarios)) !== undefined) {
+      renderDefinitionState('inconsistent', INCONSISTENT_MESSAGE);
+      return;
+    }
 
     const { readOnly } = enterRun(run);
     element.dataset.state = 'ready';
@@ -371,14 +427,14 @@ export function createRunDetailScreen(deps: RunDetailDeps): RunDetailScreen {
       createCampaignHeader(),
       summary,
       createPlayerPanel(run, readOnly),
-      createScenarioList(run, readOnly),
+      createScenarioList(run, readOnly, definitions),
       notesLabel,
       actions,
     );
   }
 
   function applyChange(next: CampaignRun): void {
-    void persist(reevaluateBasicUpgradeTier(next));
+    void persist(next.campaignId === '001' ? reevaluateBasicUpgradeTier(next) : next);
   }
 
   async function persist(next: CampaignRun): Promise<void> {
@@ -414,13 +470,25 @@ export function createRunDetailScreen(deps: RunDetailDeps): RunDetailScreen {
     const run = state.run;
     if (run === undefined) return;
 
-    const outcome = recordScenarioResult(run, key, result, deps.today);
+    const outcome = recordCampaignScenarioResult(run, key, result, deps.today);
     if (!outcome.ok) {
       reportError(outcome.error);
       return;
     }
     const next = run.campaignId === '001' ? openDraftAfterSuccess(outcome.run, key) : outcome.run;
-    await persist(reevaluateBasicUpgradeTier(next));
+    await persist(next.campaignId === '001' ? reevaluateBasicUpgradeTier(next) : next);
+  }
+
+  async function retryScenario(key: string): Promise<void> {
+    const run = state.run;
+    if (run === undefined) return;
+
+    const outcome = retryFailedScenario(run, key);
+    if (!outcome.ok) {
+      reportError(outcome.error);
+      return;
+    }
+    await persist(outcome.run);
   }
 
   async function abandonCurrentRun(): Promise<void> {

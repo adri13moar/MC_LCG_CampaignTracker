@@ -1,23 +1,26 @@
 # Manual verification checklist — Campaign run detail
 
-Scope: features 005, 006 and 007 for `001-the-rise-of-red-skull`. Automated tests cover state
+Scope: features 005, 006, 007 and 010 for `001-the-rise-of-red-skull` and
+`004-sinister-motives`. Automated tests cover state
 transitions, progression, HP rules, campaign-001 decisions, persistence and tab
 synchronization; this checklist covers visual and interaction details that need a human judge.
 
-Open `http://localhost:5173/preview.html`. The toolbar now offers only campaign selection, the
-four run selection states (`themed`, `neutral fallback`, `empty`, `load error`), and the two
-campaign-001 run demos. The `themed` run selection also opens a detail view through `Entrar`, and
-`Volver` returns to the same run list.
+Open `http://localhost:5173/preview.html`. The toolbar offers campaign selection, the
+four run selection states (`themed`, `neutral fallback`, `empty`, `load error`), two campaign-001
+run demos and two campaign-004 run demos. The `themed` run selection also opens a detail view
+through `Entrar`, and `Volver` returns to the same run list.
 
-Feature 007 makes the two run demos the only way to review the run flow. They start at `scenario1`
-with no decisions prefilled and use real IndexedDB persistence, so edits, validation messages and
-reloads behave as in production. Use `Run detail — 1 player (Expert)` for `001-DEV-ONE-PLAYER` and
-`Run detail — 4 players (Normal)` for `001-DEV-FOUR-PLAYERS`.
+The seeded run demos are the way to review the run flow while run creation is deferred. They start
+at `scenario1` with no decisions prefilled and use real IndexedDB persistence, so edits, validation
+messages and reloads behave as in production. Use `Run detail — 1 player (Expert)` for
+`001-DEV-ONE-PLAYER`, `Run detail — 4 players (Normal)` for `001-DEV-FOUR-PLAYERS`,
+`Run detail 004 — 1 player (Expert)` for `004-DEV-ONE-PLAYER` and
+`Run detail 004 — 4 players (Normal)` for `004-DEV-FOUR-PLAYERS`.
 
 ## Automated verification already performed
 
-- [x] `npm run test:ci` — 253 tests passed, including the detail-screen suite, the
-      campaign-001 UI, domain and catalog suites, persistence integration tests, the two
+- [x] `npm run test:ci` — 309 tests passed, including the detail-screen suites for campaigns 001
+      and 004, the campaign-001 UI, domain and catalog suites, persistence integration tests, the
       development demos and app-navigation tests.
 - [x] `npm run build` — TypeScript project references and Vite production build passed.
 - [x] `npm run lint` and `npm run lint:lang` passed.
@@ -30,7 +33,7 @@ reloads behave as in production. Use `Run detail — 1 player (Expert)` for `001
 - [ ] The run summary fields wrap without clipping.
 - [ ] Player panels keep hero name, printed HP, current HP and aspect select readable.
 - [ ] Scenario rows show the Spanish name and status with distinct left accents for
-      `En curso`, `Superado` and `Derrotado`.
+      `Actual`, `Superado` and `Fallido`.
 - [ ] `Notas de campaña`, `Volver`, `Abandonar` and `Reabrir` keep separate touch targets of
       at least 44 × 44 px.
 
@@ -91,14 +94,14 @@ reloads behave as in production. Use `Run detail — 1 player (Expert)` for `001
 
 ## Development run demos (feature 007)
 
-Both demos start with `scenario1` as `En curso` and all later scenarios as `Pendientes`, with no
+Both demos start with `scenario1` as `Actual` and all later scenarios as `Pendientes`, with no
 drafts, obligations, upgrades or allies prefilled. Record successes in order to reach every
 campaign-001 decision without editing stored data by hand.
 
 - [ ] `Run detail — 1 player (Expert)`: one player, hero `Spiderman (Peter Parker)`, aspect
       `Protección`, `HP impreso: 10`, campaign and scenarios in Expert mode.
 - [ ] `Run detail — 4 players (Normal)`: no HP fields, four players in order `Iron Man`
-      (`Protección`), `Hulka` (`Agresividad`), `Pantera Negra (T'chala)` (`Justicia`) and
+      (`Protección`), `Hulka` (`Agresión`), `Pantera Negra (T'chala)` (`Justicia`) and
       `Capitana Marvel` (`Liderazgo`), campaign and scenarios in Normal mode.
 - [ ] Recording a success on `scenario1` moves the marker to `scenario2` and opens the tech-draft
       control; later successes expose obligations, rescued allies and the Scenario 4 decisions.
@@ -111,6 +114,24 @@ campaign-001 decision without editing stored data by hand.
       status region instead of a native dialog.
 - [ ] Switching toolbar options and returning to a demo after an edit shows the edited run, with
       no stale tab-sync listener from the previous option.
+
+## Campaign 004 run detail (feature 010)
+
+Verified in Chromium through the local development preview on 2026-12-09:
+
+- [x] Both 004 demos show `Hombre de Arena`, `Veneno`, `Mysterio`, `Los Seis Siniestros` and
+      `Duende Veneno` in source order, with `Actual` and `Fallido` status labels.
+- [x] The one-player Expert demo and the four-player Normal demo have no horizontal overflow at
+      360, 640 or 1024 px; their controls have touch targets of at least 44 px.
+- [x] Keyboard focus is visible, and Normal hides every current-HP control.
+- [x] An Expert success stores `HP al final`, carries current HP to the next scenario and restores
+      HP, notes and scenario statuses after a full page reload.
+- [x] A notes edit in a second browser tab appears in the first open detail without a refresh.
+- [x] A Normal final defeat stays `En curso`, offers `Reintentar`, returns to `Actual` and can then
+      complete the campaign.
+- [x] `Completada`, `Abandonada` and `Derrotada` disable notes and player controls, hide result
+      actions and retain `Reabrir`.
+- [x] `preview.html` is absent from the production build; no service-worker file changed.
 
 ## Accessibility and motion
 

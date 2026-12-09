@@ -39,9 +39,9 @@
       "specFolder": "004-sinister-motives",
       "sourceDataFolder": "004-sinister-motives",
       "status": "active",
-      "implementation": "none",
-      "implementedBy": [],
-      "pendingVerification": [],
+      "implementation": "partial",
+      "implementedBy": ["010-campaign-004-run-detail"],
+      "pendingVerification": ["011 T042-T045 manual campaign 004 reputation checks"],
       "decisions": ["D-33", "D-34", "D-35", "D-36", "D-37", "D-38", "D-39", "D-40", "D-41", "D-42", "D-43", "D-44", "D-45", "D-46", "D-47"],
       "lastReviewed": "2026-12-09"
     },

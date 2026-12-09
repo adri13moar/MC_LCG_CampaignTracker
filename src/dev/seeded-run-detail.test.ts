@@ -49,7 +49,7 @@ async function mountDetail(
     runId,
     today: TODAY,
     onBack: vi.fn(),
-    campaignName: 'La Tiranía de Cráneo Rojo',
+    campaignName: runId.includes('004') ? 'Motivos Siniestros' : 'La Tiranía de Cráneo Rojo',
   };
   const handle = mountSeededRunDetail(deps);
   await handle.load();
@@ -102,4 +102,25 @@ describe('seeded run detail preview helper', () => {
     handle.dispose();
     expect(unsubscribe).toHaveBeenCalled();
   });
+
+  it.each([SEED_RUN_IDS.CAMPAIGN_004_ONE_PLAYER, SEED_RUN_IDS.CAMPAIGN_004_FOUR_PLAYERS])(
+    'seeds and mounts the campaign 004 demo %s through the real detail screen',
+    async (runId) => {
+      const repository = new InMemoryRunRepository();
+      const { host } = await mountDetail(repository, runId);
+      const stored = await repository.get(runId);
+
+      expect(stored?.campaignId).toBe('004');
+      expect(required(host, '[data-role="run-detail"]').dataset.campaign).toBe('004');
+      expect(required(host, '[data-role="player-panel"]').dataset.player).toBe(String(stored?.playerCount));
+      expect(required(host, '[data-field="scenario-name"]').textContent).toBe('Hombre de Arena');
+      expect(
+        required(host, '[data-role="scenario-row"][data-scenario="scenario5"] [data-field="scenario-name"]')
+          .textContent,
+      ).toBe('Duende Veneno');
+      expect(stored?.campaignDifficulty).toBe(
+        runId === SEED_RUN_IDS.CAMPAIGN_004_ONE_PLAYER ? 'EXPERT' : 'NORMAL',
+      );
+    },
+  );
 });
