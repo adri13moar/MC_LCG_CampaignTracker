@@ -15,7 +15,10 @@ This directory contains two specification trees with different purposes. Some nu
 | `003-selection-visual/` | Visual appearance for the campaign and run selection screens. |
 | `004-run-lifecycle-and-backup/` | Campaign run lifecycle, persistence, backup/import. |
 | `005-campaign-run-detail/` | Campaign run detail view for campaign 001, driven by `onEnterRun`. |
+| `006-campaign-001-decisions/` | Additive campaign-001 rules: upgrade drafts, allies, obligations, scenario data and reversion. |
+| `007-run-dev-page/` | Single development preview page for the full run flow. |
 | `008-pwa-offline-install/` | Installable offline web app shell, service worker lifecycle and update flow. |
+| `009-campaign-004-shield-tech/` | Campaign 004 S.H.I.E.L.D. Tech assisted draft: shared pool, optional choice, reroll and reopening. |
 
 **Typical artifacts:** `spec.md` (WHAT/WHY, acceptance criteria), `clarification.md` (QA review; historical/non-normative unless promoted by a decision or spec update), and, when planned, `plan.md`, `tasks.md`, and evidence/analysis artifacts.
 
@@ -32,6 +35,7 @@ This directory contains two specification trees with different purposes. Some nu
 | `campaigns/data_spec.md` | Common campaign data contract: entities, validation, business rules, and UI field mapping. |
 | `campaigns/visual_spec.md` | Shared visual/theme contract extended by campaign visual specs. |
 | `campaigns/README.md` | Layer precedence and scope status for campaign specs. |
+| `campaigns/source-data.md` | The three validated `campaignData.json` source shapes. |
 | `campaigns/clarification.md` / `campaigns/clarification-campaigns.md` | QA review history and cross-campaign tracking. |
 
 **Per-campaign folders:** `specs/campaigns/NNN-<campaign>/`
@@ -49,8 +53,10 @@ This directory contains two specification trees with different purposes. Some nu
 
 - **Active:** `001`–`008`, `010`.
 - **Out of scope, grouped for later implementation:** `009-civil-war` + `102-synthezoid-smackdown`.
-- **Blocked by source availability:** `101-mojo-mania`.
+- **Blocked by source availability:** `101-mojomania`.
 
 ## Cross-cutting decisions
 
 - `specs/decisions-*.md` records approved developer decisions that resolve ambiguities or conflicts. Decisions should be incorporated into, or explicitly referenced by, the normative spec they affect.
+- [`decisions-2026-11-23.md`](./decisions-2026-11-23.md) — decisions D-19…D-32 for features 005–007, including the additive campaign-001 contract and the development preview page.
+- [`decisions-2026-12-09.md`](./decisions-2026-12-09.md) — decisions D-33…D-37 for feature 009, the campaign 004 S.H.I.E.L.D. Tech assistant.

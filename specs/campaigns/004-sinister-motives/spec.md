@@ -133,7 +133,7 @@ Players (1 to 4), the group playing the Campaign Run, and the system that enforc
 ### Out of Scope
 
 - Visual styling and aesthetics (defined in `visual_spec.md`).
-- SHIELD Tech selection helper function (pending feature definition).
+- SHIELD Tech selection helper function (defined by the feature spec `specs/009-campaign-004-shield-tech/spec.md`, not by this campaign spec).
 - Minion resolution during Scenario 5 setup (the "Last Ones Standing" names are informational; the player physically adds the minions to the encounter deck).
 
 ## 5. Closure

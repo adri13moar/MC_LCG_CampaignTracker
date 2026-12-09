@@ -42,7 +42,7 @@
       "implementation": "none",
       "implementedBy": [],
       "pendingVerification": [],
-      "decisions": [],
+      "decisions": ["D-33", "D-34", "D-35", "D-36", "D-37"],
       "lastReviewed": "2026-12-09"
     },
     {

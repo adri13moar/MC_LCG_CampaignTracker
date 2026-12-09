@@ -163,7 +163,7 @@ For each active player (1 to 4), the following fields are added to their player 
 
 | Technical Key | Type | Description | UI Label (ES) | UI Component |
 |---|---|---|---|---|
-| `shieldTech.cardId` + `shieldTech.isUpgraded` | Object (optional) | Selected S.H.I.E.L.D. Tech card and its upgraded state. Optional until added. If `reputationTrackValue` drops below 1, the entire `shieldTech` field is removed (set to `undefined`). `isUpgraded` is set automatically to `true` when `reputationTrackValue >= 13` for ALL players **that have a S.H.I.E.L.D. Tech card**, and reverted to `false` when `reputationTrackValue < 13`. If a player adds their card while the track is already `>= 13`, `isUpgraded` is set to `true` immediately at addition time. Shows persistent indicator (badge) until card is selected after level 1 unlock. | Tecnologías de S.H.I.E.L.D. | Dropdown (S.H.I.E.L.D. Tech Cards) + read-only indicator "MEJORADO" when upgraded. Dropdown is disabled until reputation level 1 is reached. Persistent badge indicator shown when level 1 is reached but no card selected. |
+| `shieldTech.cardId` + `shieldTech.isUpgraded` | Object (optional) | Selected S.H.I.E.L.D. Tech card and its upgraded state. Optional until added. If `reputationTrackValue` drops below 1, the entire `shieldTech` field is removed (set to `undefined`). `isUpgraded` is set automatically to `true` when `reputationTrackValue >= 13` for ALL players **that have a S.H.I.E.L.D. Tech card**, and reverted to `false` when `reputationTrackValue < 13`. If a player adds their card while the track is already `>= 13`, `isUpgraded` is set to `true` immediately at addition time. Shows persistent indicator (badge) until card is selected after level 1 unlock. | Tecnologías de S.H.I.E.L.D. | Assisted draft defined by `specs/009-campaign-004-shield-tech/spec.md`: 3 random offers per player from the shared pool, choose 1 or none, reroll with `Aleatorio`, reopen with recalculation. Read-only indicator "MEJORADO" when upgraded. Draft is disabled until reputation level 1 is reached. Persistent badge indicator shown when level 1 is reached but no card selected. |
 | `advantageAspectCard` | String (optional) | Free text entry for the Advantage aspect card. Max 50 characters. Cleared on milestone reversion. A warning is shown to the player to manually remove card copies from their deck. | Aspecto de ventaja | Free Text Input (max 50 chars). Disabled until reputation level 9 is reached. |
 | `planningAheadCard` | String (optional) | Free text entry for the Planning Ahead card. Max 50 characters. Cleared on milestone reversion. A warning is shown to the player to manually remove the card from their deck. | Planificación preventiva | Free Text Input (max 50 chars). Disabled until reputation level 17 is reached. |
 
@@ -292,6 +292,7 @@ As the `reputationTrackValue` crosses the following levels, the campaign unlocks
 #### S.H.I.E.L.D. Tech Lifecycle
 
 - `shieldTech` is optional until the player adds it (after reputation level 1).
+- The assisted S.H.I.E.L.D. Tech selection flow is defined by the feature spec `specs/009-campaign-004-shield-tech/spec.md`: 3 random offers per player from the shared pool, choose 1 or none, optional reroll and reopen with recalculation. This campaign contract keeps ownership of the unlock, removal and upgrade rules.
 - When `reputationTrackValue` drops below 1, the entire `shieldTech` field is removed (set to `undefined`) for all players.
 - When `reputationTrackValue >= 13`, `shieldTech.isUpgraded` is set to `true` automatically for ALL players with a SHIELD Tech card. If a player has not yet added a SHIELD Tech card, `isUpgraded` has no effect until the card is added; if the card is added while the track is already `>= 13`, `isUpgraded` is set to `true` immediately at addition time (retroactive evaluation).
 - When `reputationTrackValue` drops below 13, `shieldTech.isUpgraded` is reverted to `false` for ALL players.
@@ -409,7 +410,7 @@ When a `FAILED` scenario is retried and won (transitions from `FAILED` to `SUCCE
 
 ### Open Questions
 
-- [PENDING FEATURE] SHIELD Tech selection function — App feature to help players choose SHIELD Tech cards following campaign rules, replacing manual physical selection.
+- [RESOLVED] SHIELD Tech selection function — Defined by the feature spec `specs/009-campaign-004-shield-tech/spec.md` (assisted deal, shared pool, optional choice, reroll and reopening).
 - [RESOLVED] Osborn Tech dataset — `osbornTechData.json` created (6 attachments, setNumbers 1-6).
 - [RESOLVED] Sinister Assault villains — `sinisterAssaultData.json`.
 - [RESOLVED] Reputation milestones level-by-level — `reputationAdvantegesData.json` + `reputationDisadvantages.json` (track table above).
