@@ -46,6 +46,9 @@ Still manual: visual legibility, screen-reader announcement with an actual assis
 cross-player hero selection, resizing the player count, Expert HP display and a forced persistence
 failure in a real browser (several of these are covered by automated tests).
 
+Developer decision (2026-12-10): the current visual presentation is accepted for functional testing;
+visual refinement continues after the functional work is finalized.
+
 ## Mobile viewport (360 px wide)
 
 - [x] The creation screen stays in one column with no horizontal scrolling.

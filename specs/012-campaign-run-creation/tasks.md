@@ -86,9 +86,10 @@ Legend: `[R]` red test, `[G]` green implementation, `[V]` verification. All IDs 
 ## Block 7 — Verification and documentation (SC-001–SC-010)
 
 - [x] T034 `[V]` Run `npm run verify:docs`, `npm run build`, `npm run lint` and `npm run test:ci`.
-- [ ] T035 `[V]` Manually verify creation at 360, 640 and 1024 pixels, theme, keyboard order,
+- [x] T035 `[V]` Manually verify creation at 360, 640 and 1024 pixels, theme, keyboard order,
       focus, touch targets, cancel, retry and reload persistence; record the results in a manual
-      checklist.
+      checklist. The developer accepted the current visual presentation for functional testing on
+      2026-12-10; visual refinement is deferred until the functional work is finalized.
 - [x] T036 `[V]` Update `specs/README.md`, the decision log and `specs/campaigns/campaign-index.json`
       if the implementation changes campaign coverage, and run `npm run spec:index`.
 - [x] T037 `[V]` Confirm no runtime dependency, router, URL state or second persistence mechanism
