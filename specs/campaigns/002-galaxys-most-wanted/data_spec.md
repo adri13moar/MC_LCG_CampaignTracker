@@ -19,7 +19,7 @@ All technical keys, code variables, and schema types are defined in **English**,
 ### Campaign-specific notes
 
 - **Source document:** `.sources/campaigns/002-galaxys-most-wanted/` — English rulebook `mc16_galaxys_most_wanted_rules_website-compressed.pdf` and campaign log `mc16_galaxys_most_wanted_campaignlog_website-compressed.pdf`.
-- The campaign has 5 scenarios played in order.
+- The campaign has 5 scenarios played in order: Brotherhood of Badoon → Infiltrate the Museum → Escape the Museum → Nebula → Ronan the Accuser. The persisted scenario keys are `scenario1`…`scenario5`, one per scenario in that order; unknown or missing keys are rejected per the common contract.
 - The campaign features a Market Card system: players earn group-shared units and spend them individually on market cards. Unit fields are calculated at runtime and not persisted.
 - Headhunter encounter set cards accumulate based on the number of headhunters defeated across scenarios.
 - Galactic Artifacts are tracked in a global victory display.
@@ -29,7 +29,8 @@ All technical keys, code variables, and schema types are defined in **English**,
 
 | Common rule | Campaign behavior | Declaration |
 |---|---|---|
-| Scenario data editability | `earnedUnits`, `evasionCounters` and `eliminatedPlayers` remain editable while their scenario is `SUCCESSFUL`, for error correction. | `[OVERRIDE, declared]` |
+| Scenario data editability — `earnedUnits` | `earnedUnits` remains editable while its scenario is `CURRENT`, `SUCCESSFUL` or `FAILED`, for error correction (FR-6). | `[OVERRIDE, declared]` |
+| Scenario data editability — other fields | `headhunterDefeated`, `evasionCounters` and `eliminatedPlayers` follow the common lock: editable only while `CURRENT`; read-only when `SUCCESSFUL` or `FAILED`. | `[BASE RULE, aligned]` |
 | Campaign status | Scenario 5 `FAILED` in `EXPERT` makes the campaign `LOST` instead of offering a retry. | `[BASE RULE, aligned]` |
 | Market units | `earnedUnits` is persisted per scenario; campaign totals are derived at runtime. | `[BASE RULE, aligned]` |
 
@@ -63,7 +64,7 @@ export type HeadhunterSetCard =
 
 // Per-Player Specific Extensions
 interface GalaxysMostWantedPlayerSpecificData {
-  purchasedMarketCards: PurchasedMarketCard[]; // Dynamic list of bought market cards
+  purchasedMarketCards?: PurchasedMarketCard[]; // Optional; missing reads as []. Dynamic list of bought market cards.
 }
 
 // Full Player Interface combining common and specific data
@@ -71,10 +72,10 @@ export interface GalaxysMostWantedPlayerData extends CommonPlayerData, GalaxysMo
 
 // Scenario Progress & Rewards (extends common ScenarioEntry)
 export interface GalaxysMostWantedScenarioEntry extends ScenarioEntry {
-  earnedUnits?: number;         // Group units earned in this scenario (>= 0). Only present for scenarios 1-4.
-  headhunterDefeated: boolean; // Flag: was Headhunter defeated in this scenario (scenarios 1-4; informational only for scenario 5)
-  evasionCounters: number | null;    // null when scenario 4 is not yet SUCCESSFUL. Integer 0-3 recorded while scenario 4 is CURRENT and required to mark it SUCCESSFUL (hard block while null); out-of-range values are clamped to 0 or 3; locked once SUCCESSFUL (common FR-6). Consumed in scenario 5 setup (threat = 3 - value). Only scenario 4 holds a value; scenarios 1-3 and 5 keep it `null`.
-  eliminatedPlayers: number[];       // Player numbers (1-4) eliminated in this scenario (Expert only). Default: []. Eliminated players do not receive the scenario's earnedUnits. Visible only when campaignDifficulty === "EXPERT".
+  earnedUnits?: number;             // Optional; missing reads as 0. Group units earned in this scenario (>= 0). Only present for scenarios 1-4.
+  headhunterDefeated?: boolean;     // Optional; missing reads as false. Was Headhunter defeated in this scenario (scenarios 1-4; informational only for scenario 5).
+  evasionCounters?: number | null;  // Optional; missing reads as null. Integer 0-3 recorded while scenario 4 is CURRENT and required to mark it SUCCESSFUL (hard block while null); out-of-range values are clamped to 0 or 3; locked once SUCCESSFUL (common FR-6). Consumed in scenario 5 setup (threat = 3 - value). Only scenario 4 holds a value; scenarios 1-3 and 5 keep it `null`.
+  eliminatedPlayers?: number[];     // Optional; missing reads as []. Player numbers (1-4) eliminated in this scenario (Expert only). Eliminated players do not receive the scenario's earnedUnits. Visible only when campaignDifficulty === "EXPERT".
 }
 
 // Full Campaign State Schema
@@ -83,17 +84,17 @@ export interface GalaxysMostWantedCampaignState extends CommonCampaignState {
   players: GalaxysMostWantedPlayerData[];
   scenarios: Record<string, GalaxysMostWantedScenarioEntry>;
 
-  // Campaign Achievements & Assets
-  cardsInCollection: string[];    // Dynamic list of card names removed from player decks
-  galacticArtifacts: string[];    // Dynamic list of artifact setNumbers (6-9 only, victory: true side-schemes) in the global victory display
-  hasPowerGemControl: string | null; // Hero name controlling the Power Gem (null if none; editable only while scenario 4 is CURRENT)
+  // Campaign Achievements & Assets (all optional; missing reads as [] or null)
+  cardsInCollection?: string[];    // Optional; missing reads as []. Dynamic list of card names removed from player decks.
+  galacticArtifacts?: string[];    // Optional; missing reads as []. Dynamic list of artifact setNumbers (6-9 only, victory: true side-schemes) in the global victory display.
+  hasPowerGemControl?: string | null; // Optional; missing reads as null. Hero name controlling the Power Gem (editable only while scenario 4 is CURRENT).
 }
 ```
 
 > **TypeScript block conventions:**
 > - Type/identifier prefix: `GalaxysMostWanted` in CamelCase.
 > - Grouped enums with inline Spanish comments per option.
-> - Optional units marked with `?`.
+> - Optional units marked with `?`. Every campaign-specific field is optional on the persisted run; missing values read as defaults and are not written back (common additive-field policy; D-59).
 > - Group related fields with `// Section` comments inside the interface.
 > - Comments in English; UI labels and localization values in Spanish.
 
@@ -156,6 +157,10 @@ When clicking the "Añadir Artefacto" (+) button, a row is inserted containing:
 
 ### Business Logic & Campaign Rules
 
+#### Additive Field Defaults
+
+Campaign-specific fields are optional on the persisted run. Missing values read as: `earnedUnits` `0`, `headhunterDefeated` `false`, `evasionCounters` `null`, `eliminatedPlayers` `[]`, `purchasedMarketCards` `[]`, `cardsInCollection` `[]`, `galacticArtifacts` `[]` and `hasPowerGemControl` `null`. Reading a run never writes these defaults back; creation writes only common fields and scenario statuses (D-59).
+
 #### Unit Calculation Logic (Runtime)
 
 All unit fields are **calculated in runtime** and not persisted. The system derives them from base data each time the campaign run is loaded.
@@ -165,13 +170,18 @@ All unit fields are **calculated in runtime** and not persisted. The system deri
 - **Player `unitsSpent`** = Sum of `unitCost` for all cards in `player.purchasedMarketCards` (looked up from marketCardsData.json). **Individual per player**.
 - **Player `availableUnits`** = `totalUnitsEarned` - `unitsSpent`. **Individual per player**.
 - **Validation:** A player cannot add a market card if its `unitCost` exceeds their `availableUnits`. This validation is per-player since spending is individual.
-- **Unit consistency guard:** If a player manually reduces `earnedUnits` and that would leave any player's `availableUnits` negative, the system SHALL block the change. The automatic reversion cascade (FR-7) is exempt: on reversion `availableUnits` recalculates and a negative result must be corrected by removing market cards before any further purchase.
+- **Unit consistency guard:** If a player manually reduces `earnedUnits` and that would leave any player's `availableUnits` negative, the system SHALL block the change. The automatic reversion and reopen cascades (FR-7) are exempt: when a scenario is reverted to `PENDING` or reopened to `CURRENT`, `availableUnits` recalculates and a negative result must be corrected by removing market cards before any further purchase.
+- **Reopen (`SUCCESSFUL` → `CURRENT`):** `earnedUnits` is preserved but the scenario no longer counts toward `totalUnitsEarned` until it is `SUCCESSFUL` again. Later `CURRENT`/`FAILED` scenarios reset to `PENDING` lose their `earnedUnits`. Purchases stay blocked for any player whose `availableUnits` becomes negative until that player removes market cards; no card is removed automatically.
 - **Runtime recomputation guard:** Because unit fields are derived at runtime, any later correction of `unitCost` values in `marketCardsData.json` retroactively recomputes `unitsSpent`/`availableUnits` for existing runs. If a correction drives a run's `availableUnits` negative, the affected player must remove market cards to restore a non-negative value; no purchased card is mutated automatically.
 - **Reference formulas (rulebook):** S1–S4 = 1 base unit + victory values (from the scenario victory section). S5 = no units. Specific per-card values are defined in `marketCardsData.json` (source of truth; developer-confirmed 2026-09-20).
 
+#### Scenario Field Editability
+
+Only `earnedUnits` overrides the common scenario lock: it stays editable while its scenario is `CURRENT`, `SUCCESSFUL` or `FAILED`, so a mis-recorded reward can be corrected without reverting the scenario. Every other campaign 002 scenario field — `headhunterDefeated`, `evasionCounters` and `eliminatedPlayers` — follows the common contract: editable while `CURRENT`, read-only when `SUCCESSFUL` or `FAILED`, and reset per the common reversion rules.
+
 #### Global Market Card Uniqueness
 
-Across all active players, the set of selected `purchasedMarketCards` must be unique. When rendering the Market Card dropdown for a player, disable cards already selected by any player in the current campaign run.
+Across all active players, the set of selected `purchasedMarketCards` must be unique. When rendering the Market Card dropdown for a player, disable cards already selected by any player in the current campaign run. A run whose `purchasedMarketCards` contains a duplicated `cardId` is invalid for import (see "Import Validation").
 
 #### Cards in Collection Validation
 
@@ -189,7 +199,7 @@ Each `cardsInCollection` entry is trimmed of leading/trailing whitespace. Empty 
 
 #### Global Artifact Uniqueness
 
-The `galacticArtifacts` list is global (shared by all players). Each artifact (by `setNumber`) can appear only once in the global victory display. When rendering the Artifact dropdown, disable artifacts already present in the list.
+The `galacticArtifacts` list is global (shared by all players). Each artifact (by `setNumber`) can appear only once in the global victory display. When rendering the Artifact dropdown, disable artifacts already present in the list. A run whose `galacticArtifacts` contains a duplicated `setNumber` or an artifact outside the eligible victory side-schemes (setNumbers 6–9) is invalid for import (see "Import Validation").
 
 #### Headhunter Cumulative Encounter Cards (Runtime)
 
@@ -233,6 +243,10 @@ In `EXPERT` difficulty, the user marks which players were eliminated in each sce
 - The field is only visible when `campaignDifficulty === "EXPERT"`; hidden in Normal difficulty.
 - When a player is marked as eliminated, their `availableUnits` is recalculated excluding that scenario's `earnedUnits`.
 - The player marks eliminated players while the scenario is `CURRENT`, before marking it `SUCCESSFUL` (the field follows the common scenario record lock FR-6: locked once `SUCCESSFUL`, so correcting requires reverting the scenario). The system does NOT derive `eliminatedPlayers` from tracked HP values: marking is a manual, informational record. The equivalence with `currentHp === 0` is a guideline for the player, not a system invariant.
+
+#### Import Validation
+
+Per the common import contract (`F004-FR-024`–`F004-FR-031`), a 002 run is invalid when it violates a campaign invariant: a market card `cardId` appears more than once across the run's `purchasedMarketCards`, an artifact `setNumber` appears more than once in `galacticArtifacts`, or `galacticArtifacts` contains an artifact outside the eligible victory side-schemes (setNumbers 6–9). An invalid run is discarded with the discarded-run count while valid runs in the same backup are still imported; the system does not normalize, deduplicate or silently drop individual entries. Local runs are never modified by an invalid run.
 
 ### Out of Scope
 

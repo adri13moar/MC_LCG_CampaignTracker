@@ -24,8 +24,12 @@ function run002(overrides: Parameters<typeof makeValidRun>[0] = {}): CampaignRun
   });
 }
 
-function setup(_run: CampaignRun) {
-  const save = vi.fn(async (_next: CampaignRun) => true);
+function setup(run: CampaignRun) {
+  void run;
+  const save = vi.fn(async (next: CampaignRun) => {
+    void next;
+    return true;
+  });
   const notify = vi.fn();
   const confirm = vi.fn(() => true);
   const section = createCampaign002Section({ save, confirm, notify });

@@ -48,14 +48,23 @@ Adventurous and cosmic, with a star-map aesthetic and an intergalactic market. C
 | `--color-danger` | `#FF1744` | Defeat, critical alerts | — |
 | `--color-warning` | `#FFD700` | Warnings, units (same as star-gold) | — |
 | `--color-info` | `#00CED1` | Neutral information (same as cosmic-teal) | — |
+| `--color-primary` | `#4A1A6B` | Shared primary: buttons, links, focus rings | — |
+| `--color-primary-hover` | `#6A2A8B` | Shared primary hover | — |
+| `--color-danger-hover` | `#CC1236` | Shared danger hover | — |
+| `--color-warning-hover` | `#E6C200` | Shared warning hover | — |
+| `--text-on-primary` | `#FFFFFF` | Text over primary backgrounds | — |
 | `--surface-base` | `#060D18` | Page background (deep space) | — |
 | `--surface-card` | `#0F1A2E` | Cards, container sections | — |
 | `--surface-elevated` | `#1A2A4A` | Modals, dropdowns, overlays | — |
 | `--surface-border` | `#2A3A5A` | Section borders, dividers | — |
+| `--surface-input` | `#0B1424` | Shared input backgrounds | — |
+| `--surface-header` | `#121F35` | Shared table/column headers | — |
+| `--surface-hover` | `#1E2F4A` | Shared row/card hover | — |
 | `--text-primary` | `#E0E8F0` | Primary text, high contrast | — |
 | `--text-secondary` | `#8899AA` | Secondary text, labels | — |
 | `--text-muted` | `#556677` | Disabled text, hints | — |
 | `--text-on-accent` | `#FFFFFF` | Text on colored backgrounds | — |
+| `--icon-color` | `#8899AA` | Shared icons (select chevron, carets) | — |
 
 ### Typography
 
@@ -112,8 +121,12 @@ A subtle star field (white and gold dots of different sizes and opacities) that 
 ## 3. Design Tokens (CSS Custom Properties)
 
 ```css
-/* Campaign tokens — Galaxy's Most Wanted (CSS custom properties, native CSS only) */
-:root {
+/* Campaign tokens — Galaxy's Most Wanted (CSS custom properties, native CSS only)
+   Scoped per the shared contract (specs/campaigns/visual_spec.md §7): only this
+   campaign's theme is in effect while its view is mounted.
+   The shared semantic tokens are mapped onto the campaign palette so shared
+   components (buttons, inputs, tables, headers) inherit the 002 identity. */
+:root[data-campaign="002"] {
   /* === Color Palette === */
 
   /* Cosmic */
@@ -136,18 +149,29 @@ A subtle star field (white and gold dots of different sizes and opacities) that 
   --color-danger: #FF1744;
   --color-warning: #FFD700;
   --color-info: #00CED1;
+  --color-primary: #4A1A6B;
+  --color-primary-hover: #6A2A8B;
+  --color-danger-hover: #CC1236;
+  --color-warning-hover: #E6C200;
+  --text-on-primary: #FFFFFF;
 
   /* Surfaces */
   --surface-base: #060D18;
   --surface-card: #0F1A2E;
   --surface-elevated: #1A2A4A;
   --surface-border: #2A3A5A;
+  --surface-input: #0B1424;
+  --surface-header: #121F35;
+  --surface-hover: #1E2F4A;
 
   /* Text */
   --text-primary: #E0E8F0;
   --text-secondary: #8899AA;
   --text-muted: #556677;
   --text-on-accent: #FFFFFF;
+
+  /* Icons */
+  --icon-color: #8899AA;
 
   /* === Typography === */
 
@@ -479,6 +503,7 @@ Estilo: Badge pill con color semántico y icono ★
 - All data spec components have visual specification.
 - WCAG AA contrast verified for text over each background.
 - Key screen wireframes present.
+- Tokens are declared under `:root[data-campaign="002"]` and the shared semantic tokens (`--color-primary`, hovers, `--text-on-primary`, `--surface-input`, `--surface-header`, `--surface-hover`, `--icon-color`) are mapped, so shared components render the 002 identity and no other campaign inherits it.
 
 ### Open Questions
 
@@ -499,6 +524,15 @@ Estilo: Badge pill con color semántico y icono ★
 | `--surface-base` | `background-color: var(--surface-base);` |
 | `--surface-card` | `background-color: var(--surface-card);` |
 | `--surface-elevated` | `background-color: var(--surface-elevated);` |
+| `--surface-input` | `background-color: var(--surface-input);` |
+| `--surface-header` | `background-color: var(--surface-header);` |
+| `--surface-hover` | `background-color: var(--surface-hover);` |
+| `--color-primary` | `color: var(--color-primary); background-color: var(--color-primary); border-color: var(--color-primary);` |
+| `--color-primary-hover` | `background-color: var(--color-primary-hover);` |
+| `--color-danger-hover` | `background-color: var(--color-danger-hover);` |
+| `--color-warning-hover` | `background-color: var(--color-warning-hover);` |
+| `--text-on-primary` | `color: var(--text-on-primary);` |
+| `--icon-color` | `background-color: var(--icon-color);` |
 | `--text-primary` | `color: var(--text-primary);` |
 | `--text-secondary` | `color: var(--text-secondary);` |
 | `--font-display` | `font-family: var(--font-display);` |
