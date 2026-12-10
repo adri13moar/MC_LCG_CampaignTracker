@@ -26,6 +26,7 @@ This directory contains two specification trees with different purposes. Some nu
 | `014-campaign-003-run-detail/` | Campaign 003 run detail and narrative checkboxes: nine optional flags, no campaign defeat, reversion and playable creation. |
 | `015-campaign-005-run-detail/` | Campaign 005 run detail: roles, aspects, gated role upgrades, Future Past cards, Jubilee cascade, captured allies and playable creation. |
 | `016-campaign-006-run-detail/` | Campaign 006 run detail: three unique Marauders, randomizer, Morlocks, Hope Summers and six lockable side schemes. |
+| `017-campaign-008-run-detail/` | Campaign 008 run detail: evidence reveal, deduction grids, hidden mole truth, secrets matrix and playable creation. |
 
 **Typical artifacts:** `spec.md` (WHAT/WHY, acceptance criteria), `clarification.md` (QA review; historical/non-normative unless promoted by a decision or spec update), and, when planned, `plan.md`, `tasks.md`, and evidence/analysis artifacts.
 
