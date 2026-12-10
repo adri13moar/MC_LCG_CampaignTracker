@@ -4,26 +4,26 @@ Legend: `[R]` red test, `[G]` green implementation, `[V]` verification. All IDs 
 
 ## Block 1 — Campaign contract and import validation (F014-FR-007–F014-FR-010, F014-FR-026–F014-FR-029, F014-FR-040–F014-FR-042)
 
-- [ ] T001 `[R]` Test the five scenario keys, order and Spanish labels, the next-key and lookup
+- [x] T001 `[R]` Test the five scenario keys, order and Spanish labels, the next-key and lookup
       helpers, and the registry returning 003 definitions, in
       `src/features/campaign-003/domain/scenarios.test.ts`.
-- [ ] T002 `[G]` Implement `src/features/campaign-003/domain/scenarios.ts` and add the `003` entry to
+- [x] T002 `[G]` Implement `src/features/campaign-003/domain/scenarios.ts` and add the `003` entry to
       `src/features/campaign-run-detail/domain/scenario-definitions.ts`; move the unsupported
       fixtures in `scenario-definitions.test.ts`, `run-detail-screen-004.test.ts` and
       `run-detail-screen-002.test.ts` from `003` to campaign `005`.
-- [ ] T003 `[R]` Test the nine flag definitions (scenario, field, label and order), the
+- [x] T003 `[R]` Test the nine flag definitions (scenario, field, label and order), the
       missing-flag reads, explicit boolean toggles, independent flags, scenario lookup and the reset
       helper in `src/features/campaign-003/domain/flags.test.ts`.
-- [ ] T004 `[G]` Implement `src/features/campaign-003/domain/flags.ts`.
-- [ ] T005 `[R]` Test the validator accepting absent and boolean flags, rejecting non-booleans,
+- [x] T004 `[G]` Implement `src/features/campaign-003/domain/flags.ts`.
+- [x] T005 `[R]` Test the validator accepting absent and boolean flags, rejecting non-booleans,
       tolerating unknown fields and ignoring other campaigns in
       `src/features/campaign-003/domain/validation.test.ts`.
-- [ ] T006 `[G]` Implement `src/features/campaign-003/domain/validation.ts`.
-- [ ] T007 `[R]` Test the backup codec accepting valid 003 runs, discarding invalid flag shapes and
+- [x] T006 `[G]` Implement `src/features/campaign-003/domain/validation.ts`.
+- [x] T007 `[R]` Test the backup codec accepting valid 003 runs, discarding invalid flag shapes and
       preserving flags and extra fields through export/import in
       `src/features/run-lifecycle/data/backup-003.test.ts`.
-- [ ] T008 `[G]` Register the 003 validator in `src/features/run-lifecycle/data/backup-codec.ts`.
-- [ ] T009 `[V]` Run the scenario, flag, validation, registry and backup suites and confirm campaigns
+- [x] T008 `[G]` Register the 003 validator in `src/features/run-lifecycle/data/backup-codec.ts`.
+- [x] T009 `[V]` Run the scenario, flag, validation, registry and backup suites and confirm campaigns
       001, 002 and 004 remain green.
 
 ## Block 2 — Result policy without LOST (F014-FR-012–F014-FR-016, F014-FR-047)
