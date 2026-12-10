@@ -9,6 +9,14 @@ import { CAMPAIGN_003_SCENARIO_KEYS } from '../../campaign-003/domain/scenarios'
 import { readCampaign003Flag } from '../../campaign-003/domain/flags';
 import { CAMPAIGN_005_SCENARIO_KEYS } from '../../campaign-005/domain/scenarios';
 import { readScenarioDefeats, readRoleUpgradesForScenario } from '../../campaign-005/domain/run-fields';
+import { CAMPAIGN_006_SCENARIO_KEYS } from '../../campaign-006/domain/catalogs';
+import {
+  readDefeatedMarauders,
+  readHopeDamage,
+  readMarauderScenario2,
+  readPlayerSideSchemes,
+  readSavedMorlocks,
+} from '../../campaign-006/domain/run-fields';
 import {
   readCardsInCollection,
   readEarnedUnits,
@@ -265,6 +273,39 @@ describe('campaign 005 creation', () => {
     expect(readRoleUpgradesForScenario(created.players[0], 1)).toEqual([]);
     expect(readScenarioDefeats(created).scaredPoliceDefeated).toBe(false);
     expect(created.futurePastEncounterDeck).toBeUndefined();
+    await expect(repository.get(created.runId)).resolves.toEqual(created);
+  });
+});
+
+describe('campaign 006 creation', () => {
+  it('creates a run with five scenarios, a canonical identifier and empty 006 fields', async () => {
+    const repository = createRepository();
+    const input = makeValidCreateInput({
+      campaignId: '006',
+      scenarioKeys: [...CAMPAIGN_006_SCENARIO_KEYS],
+      players: [makeValidNormalPlayer()],
+    });
+
+    const created = await createRun(repository, input, {
+      today: TODAY,
+      counters: createCounters(),
+    });
+
+    expect(created.runId).toBe('006-SMPP-LEADERSHIP-001');
+    expect(Object.keys(created.scenarios)).toEqual([...CAMPAIGN_006_SCENARIO_KEYS]);
+    expect(CAMPAIGN_006_SCENARIO_KEYS.map((key) => created.scenarios[key].status)).toEqual([
+      'CURRENT',
+      'PENDING',
+      'PENDING',
+      'PENDING',
+      'PENDING',
+    ]);
+    expect(readDefeatedMarauders(created)).toEqual([]);
+    expect(readMarauderScenario2(created)).toBeNull();
+    expect(readSavedMorlocks(created)).toBeNull();
+    expect(readHopeDamage(created, 3)).toBe(0);
+    expect(readHopeDamage(created, 4)).toBe(0);
+    expect(readPlayerSideSchemes(created)).toHaveLength(6);
     await expect(repository.get(created.runId)).resolves.toEqual(created);
   });
 });

@@ -269,6 +269,46 @@ describe('App run creation navigation', () => {
     expect(Object.keys(created?.scenarios ?? {})).toHaveLength(5);
   });
 
+  it('creates a campaign 006 run and opens its detail', async () => {
+    const deps = createDeps({
+      loadCatalog: vi.fn(async () => [
+        {
+          campaignId: '006',
+          campaignSpanishName: 'Próxima Evolución',
+          coverUrl: '/campaigns/006/cover.webp',
+        },
+      ]),
+    });
+    const app = App(deps);
+    mounted = app;
+    document.body.append(app);
+
+    await vi.waitFor(() => expect(app.querySelector('[data-action="select-campaign"]')).not.toBeNull());
+    required(app, '[data-action="select-campaign"]').click();
+    await vi.waitFor(() => expect(app.querySelector('[data-action="new-run"]')).not.toBeNull());
+
+    const newRun = required(app, '[data-action="new-run"]') as HTMLButtonElement;
+    expect(newRun.disabled).toBe(false);
+    newRun.click();
+    await vi.waitFor(() =>
+      expect(app.querySelector('[data-role="creation-heading"]')).not.toBeNull(),
+    );
+
+    setControlValue(required(app, '[data-field="player-name"]'), 'Ana');
+    setControlValue(required(app, '[data-field="hero"]'), 'CAAM');
+    setControlValue(required(app, '[data-field="aspect"]'), 'JUSTICE');
+    required(app, '[data-action="create-run"]').click();
+
+    await vi.waitFor(() => expect(app.dataset.view).toBe('run-detail'));
+    await vi.waitFor(() =>
+      expect(app.querySelector('[data-role="campaign-006-section"]')).not.toBeNull(),
+    );
+
+    const created = (await deps.repository.getAll()).find((run) => run.campaignId === '006');
+    expect(created?.runId).toBe('006-CAAM-JUSTICE-001');
+    expect(Object.keys(created?.scenarios ?? {})).toHaveLength(5);
+  });
+
   it('returns to the run list when the creation is cancelled', async () => {
     const app = App(createDeps());
     mounted = app;

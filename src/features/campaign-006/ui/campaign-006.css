@@ -1,0 +1,59 @@
+/* Campaign 006 Marauders, Morlocks, Hope and player side schemes. */
+[data-role="campaign-006-section"] {
+  display: grid;
+  gap: var(--space-3);
+  padding: var(--space-3);
+  border: 1px solid var(--surface-border);
+  border-radius: var(--radius-md);
+  background-color: var(--surface-card);
+}
+
+[data-role="campaign-006-section"] h3 {
+  margin: 0;
+}
+
+[data-role="campaign-006-section"] > label {
+  display: flex;
+  gap: var(--space-2);
+  align-items: center;
+  min-height: 44px;
+}
+
+[data-role="side-scheme-row"] {
+  display: grid;
+  grid-template-columns: minmax(0, 2fr) minmax(0, 1fr) minmax(0, 1fr) auto auto auto;
+  gap: var(--space-2);
+  align-items: center;
+  padding: var(--space-2);
+  border: 1px solid var(--surface-border);
+  border-radius: var(--radius-sm);
+  background-color: var(--surface-elevated);
+}
+
+[data-role="side-scheme-row"] label {
+  display: flex;
+  gap: var(--space-2);
+  align-items: center;
+  min-height: 44px;
+}
+
+[data-role="campaign-006-scenario-controls"] {
+  display: grid;
+  gap: var(--space-2);
+  padding: var(--space-2);
+  border: 1px solid var(--surface-border);
+  border-radius: var(--radius-sm);
+  background-color: var(--surface-elevated);
+}
+
+[data-role="side-scheme-locked"],
+[data-role="success-blocked"] {
+  margin: 0;
+  color: var(--color-warning);
+}
+
+@media (max-width: 48rem) {
+  [data-role="side-scheme-row"] {
+    grid-template-columns: minmax(0, 1fr);
+  }
+}

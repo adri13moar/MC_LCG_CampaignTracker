@@ -159,6 +159,23 @@ describe('seeded run detail preview helper', () => {
     ).toBe(true);
   });
 
+  it('mounts the campaign 006 mid-campaign demo through the real detail screen', async () => {
+    const repository = new InMemoryRunRepository();
+    const { host } = await mountDetail(repository, SEED_RUN_IDS.CAMPAIGN_006_MID);
+
+    expect(required(host, '[data-role="run-detail"]').dataset.campaign).toBe('006');
+    expect(required(host, '[data-field="scenario-name"]').textContent).toBe('Asedio Morlock');
+    expect(
+      required(host, '[data-role="scenario-row"][data-scenario="scenario5"] [data-field="scenario-name"]')
+        .textContent,
+    ).toBe('Stryfe');
+    expect(required(host, '[data-role="side-scheme-row"][data-key="GATHER_THE_TEAM"]')).toBeTruthy();
+    expect(required(host, '[data-role="side-scheme-locked"]').textContent).toBe('Bloqueado');
+    expect(
+      (required(host, '[data-role="hope-damage"][data-scenario="3"]') as HTMLSelectElement).value,
+    ).toBe('2');
+  });
+
   it('disposes the tab-sync subscription', async () => {
     const repository = new InMemoryRunRepository();
     const { handle, unsubscribe } = await mountDetail(repository);

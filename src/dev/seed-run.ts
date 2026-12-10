@@ -27,6 +27,9 @@ export const SEED_RUN_IDS = {
   CAMPAIGN_005_EARLY: '005-DEV-EARLY',
   CAMPAIGN_005_MID: '005-DEV-MID',
   CAMPAIGN_005_TERMINAL: '005-DEV-TERMINAL',
+  CAMPAIGN_006_EARLY: '006-DEV-EARLY',
+  CAMPAIGN_006_MID: '006-DEV-MID',
+  CAMPAIGN_006_TERMINAL: '006-DEV-TERMINAL',
 } as const;
 
 export type SeedRunId = (typeof SEED_RUN_IDS)[keyof typeof SEED_RUN_IDS];
@@ -362,6 +365,86 @@ function buildCampaign005TerminalRun(runId: SeedRunId, today: string): CampaignR
   return run;
 }
 
+
+function buildCampaign006EarlyRun(runId: SeedRunId, today: string): CampaignRun {
+  const run = makeBaseRun(runId, today, 2, 'NORMAL', 'NORMAL', [
+    makePlayer(1, 'Ana', 'SMPP', 'Spiderman (Peter Parker)', 'PROTECTION', null),
+    makePlayer(2, 'Luis', 'IRMN', 'Iron Man', 'JUSTICE', null),
+  ], '006');
+  run.scenarios = {
+    scenario1: { status: 'CURRENT' },
+    scenario2: { status: 'PENDING' },
+    scenario3: { status: 'PENDING' },
+    scenario4: { status: 'PENDING' },
+    scenario5: { status: 'PENDING' },
+  };
+  run.defeatedMarauders = ['ARCLIGHT', 'BLOCKBUSTER', 'CHIMERA'];
+  run.savedMorlocks = 3;
+  run.playerSideSchemes = [
+    { schemeKey: 'GATHER_THE_TEAM', chosenScenario: 1, isAchieved: true, isLocked: false },
+    { schemeKey: 'ESTABLISH_SAFE_HAVEN', chosenScenario: null, isAchieved: false, isLocked: false },
+    { schemeKey: 'GEAR_UP', chosenScenario: null, isAchieved: false, isLocked: false },
+    { schemeKey: 'MISSION_PREP', chosenScenario: null, isAchieved: false, isLocked: false },
+    { schemeKey: 'PRACTICE_MANEUVERS', chosenScenario: null, isAchieved: false, isLocked: false },
+    { schemeKey: 'PREPARE_DEFENSES', chosenScenario: null, isAchieved: false, isLocked: false },
+  ];
+  run.notes = 'Partida de desarrollo con los merodeadores del escenario 1.';
+  return run;
+}
+
+function buildCampaign006MidRun(runId: SeedRunId, today: string): CampaignRun {
+  const run = makeBaseRun(runId, today, 2, 'EXPERT', 'EXPERT', [
+    makePlayer(1, 'Ana', 'SMPP', 'Spiderman (Peter Parker)', 'PROTECTION', 10),
+    makePlayer(2, 'Luis', 'IRMN', 'Iron Man', 'JUSTICE', 10),
+  ], '006');
+  run.scenarios = {
+    scenario1: { status: 'SUCCESSFUL' },
+    scenario2: { status: 'SUCCESSFUL' },
+    scenario3: { status: 'SUCCESSFUL' },
+    scenario4: { status: 'CURRENT' },
+    scenario5: { status: 'PENDING' },
+  };
+  run.defeatedMarauders = ['ARCLIGHT', 'BLOCKBUSTER', 'CHIMERA'];
+  run.marauderScenario2 = 'VERTIGO';
+  run.savedMorlocks = 4;
+  run.hopeSummersDamageScenario3 = 2;
+  run.hopeSummersDamageScenario4 = 0;
+  run.playerSideSchemes = [
+    { schemeKey: 'GATHER_THE_TEAM', chosenScenario: 1, isAchieved: true, isLocked: false },
+    { schemeKey: 'ESTABLISH_SAFE_HAVEN', chosenScenario: 3, isAchieved: false, isLocked: true },
+    { schemeKey: 'GEAR_UP', chosenScenario: 4, isAchieved: false, isLocked: false },
+    { schemeKey: 'MISSION_PREP', chosenScenario: null, isAchieved: false, isLocked: false },
+    { schemeKey: 'PRACTICE_MANEUVERS', chosenScenario: null, isAchieved: false, isLocked: false },
+    { schemeKey: 'PREPARE_DEFENSES', chosenScenario: null, isAchieved: false, isLocked: false },
+  ];
+  run.notes = 'Partida de desarrollo con planes secundarios y Hope Summers.';
+  return run;
+}
+
+function buildCampaign006TerminalRun(runId: SeedRunId, today: string): CampaignRun {
+  const run = buildCampaign006MidRun(runId, today);
+  run.status = 'COMPLETED';
+  run.endDate = today;
+  run.scenarios = {
+    scenario1: { status: 'SUCCESSFUL' },
+    scenario2: { status: 'SUCCESSFUL' },
+    scenario3: { status: 'SUCCESSFUL' },
+    scenario4: { status: 'SUCCESSFUL' },
+    scenario5: { status: 'SUCCESSFUL' },
+  };
+  run.hopeSummersDamageScenario4 = 1;
+  run.playerSideSchemes = [
+    { schemeKey: 'GATHER_THE_TEAM', chosenScenario: 1, isAchieved: true, isLocked: false },
+    { schemeKey: 'ESTABLISH_SAFE_HAVEN', chosenScenario: 2, isAchieved: true, isLocked: false },
+    { schemeKey: 'GEAR_UP', chosenScenario: 3, isAchieved: true, isLocked: false },
+    { schemeKey: 'MISSION_PREP', chosenScenario: 4, isAchieved: true, isLocked: false },
+    { schemeKey: 'PRACTICE_MANEUVERS', chosenScenario: 4, isAchieved: true, isLocked: false },
+    { schemeKey: 'PREPARE_DEFENSES', chosenScenario: 4, isAchieved: true, isLocked: false },
+  ];
+  run.notes = 'Partida de desarrollo completada.';
+  return run;
+}
+
 export function buildSeedRun(runId: SeedRunId, today: string): CampaignRun {
   switch (runId) {
     case SEED_RUN_IDS.ONE_PLAYER:
@@ -392,6 +475,12 @@ export function buildSeedRun(runId: SeedRunId, today: string): CampaignRun {
       return buildCampaign005MidRun(runId, today);
     case SEED_RUN_IDS.CAMPAIGN_005_TERMINAL:
       return buildCampaign005TerminalRun(runId, today);
+    case SEED_RUN_IDS.CAMPAIGN_006_EARLY:
+      return buildCampaign006EarlyRun(runId, today);
+    case SEED_RUN_IDS.CAMPAIGN_006_MID:
+      return buildCampaign006MidRun(runId, today);
+    case SEED_RUN_IDS.CAMPAIGN_006_TERMINAL:
+      return buildCampaign006TerminalRun(runId, today);
     default:
       throw new Error('Unknown seed run ID.');
   }

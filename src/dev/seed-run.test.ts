@@ -4,6 +4,7 @@ import { isValidAdditiveRunFields } from '../features/campaign-001/domain/run-fi
 import { isValidCampaign002Fields } from '../features/campaign-002/domain/validation';
 import { isValidCampaign003Fields } from '../features/campaign-003/domain/validation';
 import { isValidCampaign005Fields } from '../features/campaign-005/domain/validation';
+import { isValidCampaign006Fields } from '../features/campaign-006/domain/validation';
 import { computePlayerUnits } from '../features/campaign-002/domain/units';
 import { scenarioInvariantHolds } from '../features/campaign-001/domain/reversion';
 import { InMemoryRunRepository } from '../features/run-lifecycle/data/run-repository';
@@ -35,6 +36,9 @@ describe('campaign 001 demo seed runs', () => {
       SEED_RUN_IDS.CAMPAIGN_005_EARLY,
       SEED_RUN_IDS.CAMPAIGN_005_MID,
       SEED_RUN_IDS.CAMPAIGN_005_TERMINAL,
+      SEED_RUN_IDS.CAMPAIGN_006_EARLY,
+      SEED_RUN_IDS.CAMPAIGN_006_MID,
+      SEED_RUN_IDS.CAMPAIGN_006_TERMINAL,
     ]);
 
     for (const runId of [SEED_RUN_IDS.ONE_PLAYER, SEED_RUN_IDS.FOUR_PLAYERS]) {
@@ -227,6 +231,35 @@ describe('campaign 001 demo seed runs', () => {
     expect(run.scenarios.scenario5.status).toBe('SUCCESSFUL');
     expect(Object.keys(run.futurePastEncounterDeck ?? {})).toHaveLength(5);
     expect(run.jubileeState?.scenario3Removed).toBe(true);
+  });
+
+  it('builds the campaign 006 early run with the Scenario 1 Marauders', () => {
+    const run = buildSeedRun(SEED_RUN_IDS.CAMPAIGN_006_EARLY, TODAY);
+
+    expect(run.campaignId).toBe('006');
+    expect(isValidCampaign006Fields(run)).toBe(true);
+    expect(run.defeatedMarauders).toEqual(['ARCLIGHT', 'BLOCKBUSTER', 'CHIMERA']);
+    expect(run.savedMorlocks).toBe(3);
+    expect(run.playerSideSchemes?.[0]?.isAchieved).toBe(true);
+  });
+
+  it('builds the campaign 006 mid-campaign run with locked schemes and Hope damage', () => {
+    const run = buildSeedRun(SEED_RUN_IDS.CAMPAIGN_006_MID, TODAY);
+
+    expect(run.campaignId).toBe('006');
+    expect(run.scenarios.scenario4.status).toBe('CURRENT');
+    expect(run.marauderScenario2).toBe('VERTIGO');
+    expect(run.hopeSummersDamageScenario3).toBe(2);
+    expect(run.playerSideSchemes?.find((row) => row.schemeKey === 'ESTABLISH_SAFE_HAVEN')?.isLocked).toBe(true);
+  });
+
+  it('builds the terminal campaign 006 run as COMPLETED', () => {
+    const run = buildSeedRun(SEED_RUN_IDS.CAMPAIGN_006_TERMINAL, TODAY);
+
+    expect(run.status).toBe('COMPLETED');
+    expect(run.endDate).toBe(TODAY);
+    expect(run.scenarios.scenario5.status).toBe('SUCCESSFUL');
+    expect(run.playerSideSchemes?.filter((row) => row.isAchieved)).toHaveLength(6);
   });
 
   it('rejects an unknown seed ID', () => {

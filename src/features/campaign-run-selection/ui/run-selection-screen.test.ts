@@ -830,6 +830,22 @@ describe('createRunSelectionScreen creation availability', () => {
     expect(screen.element.querySelector('[data-role="creation-unavailable"]')).toBeNull();
   });
 
+  it('keeps Nueva partida enabled for campaign 006', async () => {
+    const repository = new InMemoryRunRepository();
+    const deps: RunSelectionDeps = { ...createDeps(repository), campaignId: '006' };
+    const screen = createRunSelectionScreen(deps);
+    mount(screen.element);
+
+    await screen.load();
+
+    const button = required(
+      screen.element,
+      '[data-role="empty-state"] [data-action="new-run"]',
+    ) as HTMLButtonElement;
+    expect(button.disabled).toBe(false);
+    expect(screen.element.querySelector('[data-role="creation-unavailable"]')).toBeNull();
+  });
+
   it('keeps Nueva partida enabled for campaign 005', async () => {
     const repository = new InMemoryRunRepository();
     const deps: RunSelectionDeps = { ...createDeps(repository), campaignId: '005' };

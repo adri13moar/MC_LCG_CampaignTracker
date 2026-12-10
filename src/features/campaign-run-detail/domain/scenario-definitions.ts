@@ -1,6 +1,7 @@
 import { CAMPAIGN_002_SCENARIOS } from '../../campaign-002/domain/scenarios';
 import { CAMPAIGN_003_SCENARIOS } from '../../campaign-003/domain/scenarios';
 import { CAMPAIGN_005_SCENARIOS } from '../../campaign-005/domain/scenarios';
+import { CAMPAIGN_006_SCENARIOS } from '../../campaign-006/domain/catalogs';
 import { CAMPAIGN_004_SCENARIOS } from '../../campaign-004/domain/scenarios';
 import { CAMPAIGN_001_SCENARIOS } from './campaign-001-scenarios';
 import type { CampaignScenarioDefinition } from './campaign-001-scenarios';
@@ -18,6 +19,7 @@ export function getCampaignScenarioDefinitions(
   if (campaignId === '003') return CAMPAIGN_003_SCENARIOS;
   if (campaignId === '004') return CAMPAIGN_004_SCENARIOS;
   if (campaignId === '005') return CAMPAIGN_005_SCENARIOS;
+  if (campaignId === '006') return CAMPAIGN_006_SCENARIOS;
   return undefined;
 }
 

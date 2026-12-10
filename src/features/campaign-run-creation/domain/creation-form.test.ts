@@ -250,12 +250,13 @@ describe('toCreateRunInput', () => {
 
 describe('playable campaigns', () => {
   it('offers creation for campaigns 001–005 only', () => {
-    expect(PLAYABLE_CAMPAIGN_IDS).toEqual(['001', '002', '003', '004', '005']);
+    expect(PLAYABLE_CAMPAIGN_IDS).toEqual(['001', '002', '003', '004', '005', '006']);
     expect(isPlayableCampaign('001')).toBe(true);
     expect(isPlayableCampaign('002')).toBe(true);
     expect(isPlayableCampaign('003')).toBe(true);
     expect(isPlayableCampaign('004')).toBe(true);
     expect(isPlayableCampaign('005')).toBe(true);
+    expect(isPlayableCampaign('006')).toBe(true);
     expect(isPlayableCampaign('007')).toBe(false);
     expect(isPlayableCampaign('010')).toBe(false);
     expect(isPlayableCampaign('101')).toBe(false);

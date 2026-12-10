@@ -1,0 +1,246 @@
+import { afterEach, describe, expect, it, vi } from 'vitest';
+
+import type { CampaignRun } from '../../run-lifecycle/domain/campaign-run';
+import { makeValidNormalPlayer, makeValidRun } from '../../run-lifecycle/domain/test-fixtures';
+import { createCampaign006Section } from './campaign-006-section';
+
+function run006(overrides: Parameters<typeof makeValidRun>[0] = {}): CampaignRun {
+  return makeValidRun({
+    campaignId: '006',
+    playerCount: 1,
+    players: [{ playerNumber: 1, ...makeValidNormalPlayer() }],
+    scenarios: {
+      scenario1: { status: 'CURRENT' },
+      scenario2: { status: 'PENDING' },
+      scenario3: { status: 'PENDING' },
+      scenario4: { status: 'PENDING' },
+      scenario5: { status: 'PENDING' },
+    },
+    ...overrides,
+  });
+}
+
+function setup(run: CampaignRun) {
+  void run;
+  const save = vi.fn(async (next: CampaignRun) => {
+    void next;
+    return true;
+  });
+  const notify = vi.fn();
+  const confirm = vi.fn(() => true);
+  const section = createCampaign006Section({ save, notify, confirm, random: () => 0.99 });
+  return { section, save, notify, confirm };
+}
+
+function mountScenario(
+  section: ReturnType<typeof setup>['section'],
+  run: CampaignRun,
+  key: string,
+  readOnly = false,
+) {
+  const row = document.createElement('li');
+  document.body.append(row);
+  section.appendScenarioControls(row, run, key, readOnly);
+  return row;
+}
+
+afterEach(() => {
+  document.body.replaceChildren();
+});
+
+describe('campaign 006 Marauder and resource controls', () => {
+  it('selects three unique Marauders, filters duplicates and resets the selection', async () => {
+    const run = run006();
+    const { section, save } = setup(run);
+    section.render(run, false);
+
+    const select = (slot: number) =>
+      section.element.querySelector<HTMLSelectElement>(
+        `[data-role="marauder-select"][data-slot="${slot}"]`,
+      );
+    expect(section.element.querySelectorAll('[data-role="marauder-select"]')).toHaveLength(3);
+
+    select(0)!.value = 'ARCLIGHT';
+    select(0)!.dispatchEvent(new Event('change'));
+    await vi.waitFor(() => expect(save).toHaveBeenCalledTimes(1));
+    let saved = save.mock.calls[0][0];
+    section.render(saved, false);
+
+    const secondOptions = [...select(1)!.options].map((option) => option.value);
+    expect(secondOptions).toContain('BLOCKBUSTER');
+    expect(secondOptions).not.toContain('ARCLIGHT');
+
+    select(1)!.value = 'BLOCKBUSTER';
+    select(1)!.dispatchEvent(new Event('change'));
+    await vi.waitFor(() => expect(save).toHaveBeenCalledTimes(2));
+    saved = save.mock.calls[1][0];
+    section.render(saved, false);
+
+    select(2)!.value = 'CHIMERA';
+    select(2)!.dispatchEvent(new Event('change'));
+    await vi.waitFor(() => expect(save).toHaveBeenCalledTimes(3));
+    saved = save.mock.calls[2][0];
+    expect(saved.defeatedMarauders).toEqual(['ARCLIGHT', 'BLOCKBUSTER', 'CHIMERA']);
+
+    section.render(saved, false);
+    section.element.querySelector<HTMLButtonElement>('[data-action="reset-marauders"]')?.click();
+    await vi.waitFor(() => expect(save).toHaveBeenCalledTimes(4));
+    expect(save.mock.calls[3][0].defeatedMarauders).toEqual([]);
+    expect(save.mock.calls[3][0].marauderScenario2).toBeNull();
+  });
+
+  it('blocks scenario 1 until Marauders and Morlocks are set', () => {
+    const run = run006();
+    const { section } = setup(run);
+    const row = mountScenario(section, run, 'scenario1');
+    expect(row.querySelector('[data-role="success-blocked"]')?.textContent).toContain(
+      'tres merodeadores únicos',
+    );
+
+    const complete = run006();
+    complete.defeatedMarauders = ['ARCLIGHT', 'BLOCKBUSTER', 'CHIMERA'];
+    complete.savedMorlocks = 3;
+    const completeRow = mountScenario(setup(complete).section, complete, 'scenario1');
+    expect(completeRow.querySelector('[data-role="success-blocked"]')).toBeNull();
+  });
+
+  it('draws the scenario 2 Marauder deterministically and disables a second draw', async () => {
+    const run = run006({
+      scenarios: {
+        scenario1: { status: 'SUCCESSFUL' },
+        scenario2: { status: 'CURRENT' },
+        scenario3: { status: 'PENDING' },
+        scenario4: { status: 'PENDING' },
+        scenario5: { status: 'PENDING' },
+      },
+    });
+    run.defeatedMarauders = ['ARCLIGHT', 'BLOCKBUSTER', 'CHIMERA'];
+    const { section, save } = setup(run);
+    section.render(run, false);
+
+    section.element.querySelector<HTMLButtonElement>('[data-action="marauder-random"]')?.click();
+    await vi.waitFor(() => expect(save).toHaveBeenCalledTimes(1));
+    expect(save.mock.calls[0][0].marauderScenario2).toBe('VERTIGO');
+
+    section.render(save.mock.calls[0][0], false);
+    expect(
+      section.element.querySelector<HTMLButtonElement>('[data-action="marauder-random"]')?.disabled,
+    ).toBe(true);
+  });
+
+  it('stores Morlocks and Hope damage', async () => {
+    const run = run006({
+      scenarios: {
+        scenario1: { status: 'CURRENT' },
+        scenario2: { status: 'PENDING' },
+        scenario3: { status: 'CURRENT' },
+        scenario4: { status: 'CURRENT' },
+        scenario5: { status: 'PENDING' },
+      },
+    });
+    const { section, save } = setup(run);
+    section.render(run, false);
+
+    const morlocks = section.element.querySelector<HTMLSelectElement>('[data-role="saved-morlocks"]');
+    morlocks!.value = '3';
+    morlocks!.dispatchEvent(new Event('change'));
+    await vi.waitFor(() => expect(save).toHaveBeenCalledTimes(1));
+    expect(save.mock.calls[0][0].savedMorlocks).toBe(3);
+
+    const hope = section.element.querySelector<HTMLSelectElement>(
+      '[data-role="hope-damage"][data-scenario="3"]',
+    );
+    hope!.value = '2';
+    hope!.dispatchEvent(new Event('change'));
+    await vi.waitFor(() => expect(save).toHaveBeenCalledTimes(2));
+    expect(save.mock.calls[1][0].hopeSummersDamageScenario3).toBe(2);
+  });
+});
+
+describe('campaign 006 side schemes and reversion', () => {
+  it('assigns and achieves a side scheme', async () => {
+    const run = run006({
+      scenarios: {
+        scenario1: { status: 'SUCCESSFUL' },
+        scenario2: { status: 'CURRENT' },
+        scenario3: { status: 'PENDING' },
+        scenario4: { status: 'PENDING' },
+        scenario5: { status: 'PENDING' },
+      },
+    });
+    const { section, save } = setup(run);
+    section.render(run, false);
+
+    expect(section.element.querySelectorAll('[data-role="side-scheme-row"]')).toHaveLength(6);
+    expect(section.element.textContent).toContain('Reunir al equipo');
+    expect(section.element.textContent).toContain('Malicia');
+
+    const scenario = section.element.querySelector<HTMLSelectElement>(
+      '[data-role="side-scheme-row"][data-key="GATHER_THE_TEAM"] [data-role="side-scheme-scenario"]',
+    );
+    scenario!.value = '2';
+    scenario!.dispatchEvent(new Event('change'));
+    await vi.waitFor(() => expect(save).toHaveBeenCalledTimes(1));
+    let saved = save.mock.calls[0][0];
+    expect(saved.playerSideSchemes?.[0]?.chosenScenario).toBe(2);
+
+    section.render(saved, false);
+    const achieved = section.element.querySelector<HTMLInputElement>(
+      '[data-role="side-scheme-row"][data-key="GATHER_THE_TEAM"] [data-role="side-scheme-achieved"]',
+    );
+    achieved!.checked = true;
+    achieved!.dispatchEvent(new Event('change'));
+    await vi.waitFor(() => expect(save).toHaveBeenCalledTimes(2));
+    saved = save.mock.calls[1][0];
+    expect(saved.playerSideSchemes?.[0]?.isAchieved).toBe(true);
+  });
+
+  it('shows locked schemes and confirms reversion', async () => {
+    const run = run006({
+      scenarios: {
+        scenario1: { status: 'SUCCESSFUL' },
+        scenario2: { status: 'CURRENT' },
+        scenario3: { status: 'PENDING' },
+        scenario4: { status: 'PENDING' },
+        scenario5: { status: 'PENDING' },
+      },
+    });
+    run.playerSideSchemes = [
+      { schemeKey: 'GATHER_THE_TEAM', chosenScenario: 1, isAchieved: false, isLocked: true },
+    ];
+    const { section, confirm, save } = setup(run);
+    section.render(run, false);
+
+    expect(
+      section.element.querySelector('[data-role="side-scheme-locked"]')?.textContent,
+    ).toBe('Bloqueado');
+    expect(
+      section.element.querySelector<HTMLSelectElement>('[data-role="side-scheme-scenario"]')
+        ?.disabled,
+    ).toBe(true);
+
+    const row = mountScenario(section, run, 'scenario1');
+    row.querySelector<HTMLButtonElement>('[data-action="revert-scenario"]')?.click();
+    expect(confirm).toHaveBeenCalledTimes(1);
+    await vi.waitFor(() => expect(save).toHaveBeenCalledTimes(1));
+    expect(save.mock.calls[0][0].scenarios.scenario1.status).toBe('CURRENT');
+  });
+
+  it('disables every 006 control in a terminal run', () => {
+    const run = run006({ status: 'COMPLETED', endDate: '2026-12-10' });
+    run.defeatedMarauders = ['ARCLIGHT', 'BLOCKBUSTER', 'CHIMERA'];
+    const { section } = setup(run);
+    section.render(run, true);
+
+    expect(
+      section.element.querySelector<HTMLSelectElement>('[data-role="marauder-select"]')?.disabled,
+    ).toBe(true);
+    expect(
+      section.element.querySelector<HTMLSelectElement>('[data-role="saved-morlocks"]')?.disabled,
+    ).toBe(true);
+    expect(
+      section.element.querySelector<HTMLSelectElement>('[data-role="side-scheme-scenario"]')
+        ?.disabled,
+    ).toBe(true);
+  });
+});
