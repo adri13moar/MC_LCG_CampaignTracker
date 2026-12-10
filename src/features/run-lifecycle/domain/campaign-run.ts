@@ -65,16 +65,10 @@ function currentDate(): string {
   return new Date().toISOString().slice(0, 10);
 }
 
-function defaultRunId(input: CreateRunInput): string {
-  const [firstPlayer] = input.players;
-  if (!firstPlayer) return '';
-  return `${input.campaignId}-${firstPlayer.heroeId}-${firstPlayer.aspect}-001`;
-}
-
-export function validateCreateRun(
+export function collectCreateRunErrors(
   input: CreateRunInput,
-  options: { today?: string; runId?: string } = {},
-): ValidationResult {
+  options: { today?: string } = {},
+): string[] {
   const errors: string[] = [];
   const today = options.today ?? currentDate();
 
@@ -135,6 +129,14 @@ export function validateCreateRun(
     errors.push('scenarioKeys must not contain duplicates.');
   }
 
+  return errors;
+}
+
+export function validateCreateRun(
+  input: CreateRunInput,
+  options: { today?: string; runId: string },
+): ValidationResult {
+  const errors = collectCreateRunErrors(input, options);
   if (errors.length > 0) {
     return { ok: false, errors };
   }
@@ -145,7 +147,7 @@ export function validateCreateRun(
   });
 
   const value: CampaignRun = {
-    runId: options.runId ?? defaultRunId(input),
+    runId: options.runId,
     campaignId: input.campaignId,
     status: 'IN_PROGRESS',
     startDate: input.startDate,

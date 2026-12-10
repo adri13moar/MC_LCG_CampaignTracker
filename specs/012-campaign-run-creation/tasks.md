@@ -93,3 +93,19 @@ Legend: `[R]` red test, `[G]` green implementation, `[V]` verification. All IDs 
       if the implementation changes campaign coverage, and run `npm run spec:index`.
 - [x] T037 `[V]` Confirm no runtime dependency, router, URL state or second persistence mechanism
       was introduced.
+
+## Post-implementation review
+
+An independent review of the implementation diff returned APPROVE WITH MINOR FIXES. The findings were
+addressed:
+
+- Cancelling during an in-flight write no longer opens the created run, so the navigation matches the
+  user's cancel even though the completed write keeps the run persisted.
+- `validateCreateRun` now requires the caller's `runId`; the internal fallback generator was removed,
+  and `createRun` passes the canonical id it reserved.
+- Each player name input carries a distinct label (`Nombre del jugador N`), the creation error
+  container is an alert region, and a dead helper was removed.
+
+The fixes were re-verified with `npm run test:ci` (57 files, 523 tests), `npm run build`,
+`npm run lint` and `npm run verify:docs`. The hero catalog source ids were checked against
+`^[A-Z0-9]{4}$` (71 ids, no violations). T035 remains a manual visual check.

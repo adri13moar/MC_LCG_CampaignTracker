@@ -60,14 +60,6 @@ describe('campaign-run domain contract', () => {
     expect(result.value.players.map((player) => player.playerNumber)).toEqual([1, 2]);
   });
 
-  it('defaults runId from campaign, first hero and aspect with 001 suffix', () => {
-    const result = validateCreateRun(makeValidCreateInput(), { today: TODAY });
-    expect(result.ok).toBe(true);
-    if (!result.ok) return;
-
-    expect(result.value.runId).toBe('001-SMPP-LEADERSHIP-001');
-  });
-
   it('rejects a future start date', () => {
     const result = validateCreateRun(makeValidCreateInput({ startDate: '2026-11-21' }), { today: TODAY, runId: RUN_ID });
 

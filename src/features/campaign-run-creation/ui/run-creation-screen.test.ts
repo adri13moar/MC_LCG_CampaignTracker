@@ -122,6 +122,18 @@ describe('createRunCreationScreen rendering', () => {
     );
   });
 
+  it('gives each player name field a label that identifies its player', () => {
+    const screen = createRunCreationScreen(createDeps());
+    mount(screen.element);
+    setValue(field(screen.element, 'player-count'), '2');
+
+    const firstLabel = field(screen.element, 'player-name', 1).closest('label');
+    const secondLabel = field(screen.element, 'player-name', 2).closest('label');
+
+    expect(firstLabel?.textContent).toBe('Nombre del jugador 1');
+    expect(secondLabel?.textContent).toBe('Nombre del jugador 2');
+  });
+
   it('lists the catalog heroes and the five aspects in each player section', () => {
     const screen = createRunCreationScreen(createDeps());
     mount(screen.element);
@@ -318,6 +330,9 @@ describe('createRunCreationScreen submission', () => {
         'No se pudo crear la partida. Inténtalo de nuevo.',
       );
     });
+    expect(required(screen.element, '[data-role="creation-error"]').getAttribute('role')).toBe(
+      'alert',
+    );
     expect(deps.onCreated).not.toHaveBeenCalled();
     expect((field(screen.element, 'player-name', 1) as HTMLInputElement).value).toBe('Ana');
 
@@ -338,6 +353,36 @@ describe('createRunCreationScreen submission', () => {
     required(screen.element, '[data-action="cancel"]').click();
 
     expect(deps.onCancel).toHaveBeenCalledTimes(1);
+    expect(deps.onCreated).not.toHaveBeenCalled();
+  });
+
+  it('does not open the run when the user cancels during the write', async () => {
+    let release: (() => void) | undefined;
+    const pending = new Promise<void>((resolve) => {
+      release = resolve;
+    });
+    const repository = new InMemoryRunRepository();
+    const originalPut = repository.put.bind(repository);
+    const put = vi.spyOn(repository, 'put');
+    put.mockImplementationOnce(async (run) => {
+      await pending;
+      await originalPut(run);
+    });
+    const deps = createDeps({ repository });
+    const screen = createRunCreationScreen(deps);
+    mount(screen.element);
+    fillPlayer(screen.element, 1);
+
+    required(screen.element, '[data-action="create-run"]').click();
+    await vi.waitFor(() => expect(put).toHaveBeenCalledTimes(1));
+
+    required(screen.element, '[data-action="cancel"]').click();
+    expect(deps.onCancel).toHaveBeenCalledTimes(1);
+
+    release?.();
+    await vi.waitFor(() =>
+      expect(required(screen.element, 'form').getAttribute('aria-busy')).toBe('false'),
+    );
     expect(deps.onCreated).not.toHaveBeenCalled();
   });
 

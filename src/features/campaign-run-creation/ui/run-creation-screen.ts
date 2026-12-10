@@ -42,7 +42,7 @@ const PLAYER_COUNT_LABEL = 'Número de jugadores';
 const CAMPAIGN_DIFFICULTY_LABEL = 'Dificultad de campaña';
 const SCENARIO_DIFFICULTY_LABEL = 'Dificultad de escenarios';
 const PLAYER_LABEL = 'Jugador';
-const PLAYER_NAME_LABEL = 'Jugador';
+const PLAYER_NAME_LABEL = 'Nombre del jugador';
 const HERO_LABEL = 'Superhéroe';
 const ASPECT_LABEL = 'Aspecto';
 const CREATE_LABEL = 'Crear partida';
@@ -87,10 +87,6 @@ function createElement<K extends keyof HTMLElementTagNameMap>(
   return element;
 }
 
-function fieldKeyAttribute(key: CreationFieldKey): string {
-  return key;
-}
-
 export function createRunCreationScreen(deps: RunCreationDeps): RunCreationScreen {
   const element = createElement('section', 'run-creation');
   applyCampaignTheme(element, { kind: 'run-creation', campaignId: deps.campaignId });
@@ -98,6 +94,7 @@ export function createRunCreationScreen(deps: RunCreationDeps): RunCreationScree
   let draft: CreationDraft = createInitialDraft(deps.campaignId, deps.today);
   let submitted = false;
   let saving = false;
+  let cancelled = false;
 
   const header = createElement('header', 'creation-header');
   const campaignName = createElement('p', 'creation-campaign');
@@ -121,6 +118,7 @@ export function createRunCreationScreen(deps: RunCreationDeps): RunCreationScree
   status.setAttribute('aria-live', 'polite');
 
   const creationError = createElement('div', 'creation-error');
+  creationError.setAttribute('role', 'alert');
   creationError.hidden = true;
 
   const actions = createElement('div', 'creation-actions');
@@ -146,13 +144,13 @@ export function createRunCreationScreen(deps: RunCreationDeps): RunCreationScree
     const label = createElement('label', 'creation-label');
     label.textContent = labelText;
     label.append(control);
-    if (key !== undefined) control.dataset.fieldKey = fieldKeyAttribute(key);
+    if (key !== undefined) control.dataset.fieldKey = key;
 
     wrapper.append(label);
 
     if (key !== undefined) {
       const error = createElement('p', 'field-error');
-      error.dataset.fieldKey = fieldKeyAttribute(key);
+      error.dataset.fieldKey = key;
       error.setAttribute('aria-live', 'polite');
       error.hidden = true;
       wrapper.append(error);
@@ -282,7 +280,7 @@ export function createRunCreationScreen(deps: RunCreationDeps): RunCreationScree
 
     fieldset.append(
       createField(
-        PLAYER_NAME_LABEL,
+        `${PLAYER_NAME_LABEL} ${playerNumber}`,
         nameInput,
         `player${playerNumber}.playerName`,
       ),
@@ -458,7 +456,7 @@ export function createRunCreationScreen(deps: RunCreationDeps): RunCreationScree
         today: deps.today,
         counters: deps.counters,
       });
-      deps.onCreated(run);
+      if (!cancelled) deps.onCreated(run);
     } catch (error) {
       showCreationError(
         error instanceof RunIdSequenceExhaustedError ? EXHAUSTED_MESSAGE : CREATE_ERROR_MESSAGE,
@@ -472,6 +470,7 @@ export function createRunCreationScreen(deps: RunCreationDeps): RunCreationScree
     void submit();
   });
   cancelButton.addEventListener('click', () => {
+    cancelled = true;
     deps.onCancel();
   });
   form.addEventListener('submit', (event) => {

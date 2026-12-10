@@ -1,5 +1,5 @@
 import type { CampaignRun, CampaignStatus, CreateRunInput } from './campaign-run';
-import { validateCreateRun } from './campaign-run';
+import { collectCreateRunErrors, validateCreateRun } from './campaign-run';
 import { formatRunId } from './run-id';
 import type { RunIdCounterStore } from '../data/run-id-counter';
 import type { RunRepository } from '../data/run-repository';
@@ -38,9 +38,9 @@ export async function createRun(
   input: CreateRunInput,
   context: RunContext,
 ): Promise<CampaignRun> {
-  const initial = validateCreateRun(input, { today: context.today });
-  if (!initial.ok) {
-    throw new Error(initial.errors.join(' '));
+  const initialErrors = collectCreateRunErrors(input, { today: context.today });
+  if (initialErrors.length > 0) {
+    throw new Error(initialErrors.join(' '));
   }
 
   const [firstPlayer] = input.players;
