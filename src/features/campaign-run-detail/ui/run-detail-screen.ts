@@ -23,6 +23,7 @@ import {
 import { openDraftAfterSuccess, reevaluateBasicUpgradeTier } from '../../campaign-001/domain/upgrades';
 import { createCampaign004ReputationSection } from '../../campaign-004/ui/campaign-004-reputation';
 import { createCampaign002Section } from '../../campaign-002/ui/campaign-002-section';
+import { createCampaign003Section } from '../../campaign-003/ui/campaign-003-section';
 import { campaign002ResultGuard } from '../../campaign-002/domain/scenario-data';
 import { normalizeCampaign002Run } from '../../campaign-002/domain/run-fields';
 import { campaignScenarioPolicy } from '../domain/scenario-policies';
@@ -142,6 +143,11 @@ export function createRunDetailScreen(deps: RunDetailDeps): RunDetailScreen {
     confirm: deps.confirm,
   });
   const campaign002 = createCampaign002Section({
+    save: (next) => persist(next),
+    confirm: deps.confirm,
+    notify: deps.notify,
+  });
+  const campaign003 = createCampaign003Section({
     save: (next) => persist(next),
     confirm: deps.confirm,
     notify: deps.notify,
@@ -383,6 +389,10 @@ export function createRunDetailScreen(deps: RunDetailDeps): RunDetailScreen {
         campaign002.appendScenarioControls(row, run, scenario.key, readOnly);
       }
 
+      if (run.campaignId === '003') {
+        campaign003.appendScenarioControls(row, run, scenario.key, readOnly);
+      }
+
       if (run.campaignId === '001') {
         // FR-043 is a narrow exception to FR-056: completed Scenario 4 bookkeeping
         // stays editable in a terminal run while the upgrade tier remains frozen.
@@ -439,7 +449,7 @@ export function createRunDetailScreen(deps: RunDetailDeps): RunDetailScreen {
     notes.dataset.role = 'notes';
     notes.maxLength = 2000;
     notes.value = run.notes ?? '';
-    notes.disabled = readOnly;
+    notes.disabled = readOnly && run.campaignId !== '003';
     notes.addEventListener('change', () => {
       void updateRun((current) => setCampaignNotes(current, notes.value));
     });
@@ -601,7 +611,7 @@ export function createRunDetailScreen(deps: RunDetailDeps): RunDetailScreen {
       await persist(transition.run, transition.events);
       return;
     }
-    if (run.campaignId === '002') {
+    if (run.campaignId === '002' || run.campaignId === '003') {
       await persist(outcome.run);
       return;
     }
@@ -676,6 +686,7 @@ export function createRunDetailScreen(deps: RunDetailDeps): RunDetailScreen {
       unsubscribeTabSync();
       campaign004.dispose();
       campaign002.dispose();
+      campaign003.dispose();
     },
   };
 }

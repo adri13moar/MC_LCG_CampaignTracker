@@ -65,14 +65,14 @@ Legend: `[R]` red test, `[G]` green implementation, `[V]` verification. All IDs 
 
 ## Block 5 — Detail screen integration (F014-FR-001–F014-FR-006, F014-FR-011–F014-FR-025, F014-FR-034)
 
-- [ ] T024 `[R]` Test entry/render/no mutation, the five labels, the unsupported state for campaign
+- [x] T024 `[R]` Test entry/render/no mutation, the five labels, the unsupported state for campaign
       005, and one-save persistence, failed writes and tab sync in
       `src/features/campaign-run-detail/ui/run-detail-screen-003.test.ts`.
-- [ ] T025 `[R]` Test Normal and Expert final defeats staying `IN_PROGRESS`, retry, reversion and the
+- [x] T025 `[R]` Test Normal and Expert final defeats staying `IN_PROGRESS`, retry, reversion and the
       terminal run: flags and notes editable, every other control disabled.
-- [ ] T026 `[G]` Integrate the 003 section, notes override, result/retry policy and error mapping in
+- [x] T026 `[G]` Integrate the 003 section, notes override, result/retry policy and error mapping in
       `src/features/campaign-run-detail/ui/run-detail-screen.ts`.
-- [ ] T027 `[V]` Run the 003, 001, 002 and 004 detail suites.
+- [x] T027 `[V]` Run the 003, 001, 002 and 004 detail suites.
 
 ## Block 6 — Playability, creation and import round trip (F014-FR-035–F014-FR-042)
 
