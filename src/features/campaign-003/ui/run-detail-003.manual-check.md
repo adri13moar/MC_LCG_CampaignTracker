@@ -17,7 +17,7 @@ The review also flagged a vacuous immutability assertion in the flag tests, now 
 
 ## Automated verification already performed
 
-- [x] `npm run test:ci` — 78 files and 696 tests passed, including the campaign 003 contract, flag,
+- [x] `npm run test:ci` — 78 files and 698 tests passed, including the campaign 003 contract, flag,
   reversion, policy, section, detail, creation and backup suites.
 - [x] `npx tsc -b` — TypeScript project references passed.
 - [x] `npm run lint`, `npm run lint:tokens` and `npm run verify:docs` passed.

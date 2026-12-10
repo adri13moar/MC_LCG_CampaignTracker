@@ -129,4 +129,4 @@ toggle followed by a reversion could lose the toggle. Both handlers now build fr
 run and a deferred-save regression test proves the ordering. A vacuous input-immutability assertion
 in the flag tests was also corrected.
 
-`npm run test:ci` passed with 78 files and 696 tests after the fix.
+`npm run test:ci` passed with 78 files and 698 tests after the fix.
