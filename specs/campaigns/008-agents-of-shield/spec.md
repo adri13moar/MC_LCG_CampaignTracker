@@ -21,9 +21,10 @@ is defined in `data_spec.md`.
 
 The campaign has 5 scenarios played in order. A dedicated "Evidencias
 acumuladas" section holds evidence cards: one reveal slot per scenario 1-4,
-revealed while the scenario is `CURRENT` (4 max) and required before the
-scenario can be marked `SUCCESSFUL`, plus a button in Scenario 5 to add the
-last 2 cards (up to 2 presses). The mole is revealed automatically when the
+revealed while the scenario is `CURRENT` or `SUCCESSFUL` (4 max), plus a button
+in Scenario 5 to add the last 2 cards (up to 2 presses). Evidence feeds the
+deduction grids and the final accusation but is not a gate for marking
+scenarios 1-4 `SUCCESSFUL`. The mole is revealed automatically when the
 deduction narrows to exactly one suspicion, or when the player records a
 failed accusation.
 
@@ -92,7 +93,7 @@ only in Expert campaign difficulty) is inherited from
 
 #### Scenario Completion Validation
 
-- FR-13: IF a scenario 1-4 is missing its revealed evidence card or any of its required specific fields when the user attempts to mark it `SUCCESSFUL`, THEN THE SYSTEM SHALL block the status change and display a Spanish error message listing the missing fields.
+- FR-13: IF a scenario 1-4 is missing any of its required specific fields when the user attempts to mark it `SUCCESSFUL`, THEN THE SYSTEM SHALL block the status change and display a Spanish error message listing the missing fields. A revealed evidence card is not required (approved resolution 2026-12-10).
 - FR-14: IF `scenario5.guessedMole` is `null`, or any scenario 1-4 is not `SUCCESSFUL`, when the user attempts to mark scenario 5 `SUCCESSFUL`, THEN THE SYSTEM SHALL block the status change and display a Spanish error message.
 - FR-15: THE SYSTEM SHALL allow marking scenario 5 `SUCCESSFUL` with any number of assigned evidence cards (0 to 2) as long as `scenario5.guessedMole` is set.
 
@@ -137,7 +138,7 @@ only in Expert campaign difficulty) is inherited from
 ### Edge Cases
 
 - **Empty accumulated section:** If no scenario 1-4 is `CURRENT` or `SUCCESSFUL`, the section is hidden and the grids show no eliminated suspicions.
-- **Evidence required before SUCCESSFUL:** A scenario 1-4 cannot be marked `SUCCESSFUL` until its evidence card has been revealed in the accumulated section. The reveal button is enabled when the scenario is `CURRENT`.
+- **Evidence timing:** A scenario 1-4 can be marked `SUCCESSFUL` without a revealed evidence card. The slot stays revealable while the scenario is `CURRENT` or `SUCCESSFUL`; revealing after success still feeds the grids and locks the slot.
 - **All evidence accumulated:** With 4 revealed cards (scenarios 1-4) plus up to 2 optional cards (Scenario 5 button), the grids show the final deduction state. If exactly one suspicion remains, the mole is revealed permanently (FR-11).
 - **More than one suspicion remaining after Scenario 5:** Allowed; scenario 5 completion is not gated by the grid. The player sets `guessedMole` explicitly (FR-15), with confirmation if marked correct while more than one suspicion remains (FR-10). If after all evidence is accumulated more than one suspicion remains, the system displays a message: "No se pudo identificar al topo de forma concluyente. Quedan múltiples sospechas posibles."
 - **Single director inconsistency:** FR-24.
@@ -164,7 +165,7 @@ only in Expert campaign difficulty) is inherited from
 - All FRs (FR-1 through FR-25) have passing unit tests.
 - Grid calculation logic is tested with various evidence accumulation combinations, including rows shared across director grids.
 - Scenario 5 validation (`guessedMole` required; 0-2 assigned cards accepted) is tested.
-- Scenario 1-4 evidence card required before marking SUCCESSFUL (tested).
+- Evidence is not a gate for marking scenarios 1-4 successful (tested).
 - Field locking after `SUCCESSFUL` is tested.
 - Mole reveal (deduction and failed accusation) and reveal permanence are tested.
 - Campaign creation initializes `moleTruth`, `moleRevealed`, and all scenario 5 fields correctly (tested).
