@@ -5,6 +5,8 @@ import { beforeEach, describe, expect, it, vi } from 'vitest';
 import { createRun } from '../domain/lifecycle';
 import { TODAY, makeValidCreateInput, makeValidNormalPlayer, makeValidRun } from '../domain/test-fixtures';
 import { CAMPAIGN_002_SCENARIO_KEYS } from '../../campaign-002/domain/scenarios';
+import { CAMPAIGN_003_SCENARIO_KEYS } from '../../campaign-003/domain/scenarios';
+import { readCampaign003Flag } from '../../campaign-003/domain/flags';
 import {
   readCardsInCollection,
   readEarnedUnits,
@@ -199,6 +201,36 @@ describe('campaign 002 creation', () => {
     expect(readCardsInCollection(created)).toEqual([]);
     expect(readGalacticArtifacts(created)).toEqual([]);
     expect(readPowerGemControl(created)).toBeNull();
+    await expect(repository.get(created.runId)).resolves.toEqual(created);
+  });
+});
+
+describe('campaign 003 creation', () => {
+  it('creates a run with five scenarios, a canonical identifier and absent flags', async () => {
+    const repository = createRepository();
+    const input = makeValidCreateInput({
+      campaignId: '003',
+      scenarioKeys: [...CAMPAIGN_003_SCENARIO_KEYS],
+      players: [makeValidNormalPlayer()],
+    });
+
+    const created = await createRun(repository, input, {
+      today: TODAY,
+      counters: createCounters(),
+    });
+
+    expect(created.runId).toBe('003-SMPP-LEADERSHIP-001');
+    expect(Object.keys(created.scenarios)).toEqual([...CAMPAIGN_003_SCENARIO_KEYS]);
+    expect(CAMPAIGN_003_SCENARIO_KEYS.map((key) => created.scenarios[key].status)).toEqual([
+      'CURRENT',
+      'PENDING',
+      'PENDING',
+      'PENDING',
+      'PENDING',
+    ]);
+    expect(created.scenarios.scenario1.hasCosmoBeenAdded).toBeUndefined();
+    expect(readCampaign003Flag(created.scenarios.scenario1, 'hasCosmoBeenAdded')).toBe(false);
+    expect(created.scenarios.scenario5.hasCosmoBeenAdded).toBeUndefined();
     await expect(repository.get(created.runId)).resolves.toEqual(created);
   });
 });

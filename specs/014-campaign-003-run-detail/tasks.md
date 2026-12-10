@@ -76,16 +76,16 @@ Legend: `[R]` red test, `[G]` green implementation, `[V]` verification. All IDs 
 
 ## Block 6 — Playability, creation and import round trip (F014-FR-035–F014-FR-042)
 
-- [ ] T028 `[R]` Test `isPlayableCampaign('003')`, the updated playable list and the run selection
+- [x] T028 `[R]` Test `isPlayableCampaign('003')`, the updated playable list and the run selection
       availability, in `src/features/campaign-run-creation/domain/creation-form.test.ts` and
       `src/features/campaign-run-selection/ui/run-selection-screen.test.ts`.
-- [ ] T029 `[G]` Add `003` to `src/features/campaign-run-creation/domain/playable-campaigns.ts`.
-- [ ] T030 `[R]` Test creating a 003 run: canonical identifier, five scenario keys, statuses, absent
+- [x] T029 `[G]` Add `003` to `src/features/campaign-run-creation/domain/playable-campaigns.ts`.
+- [x] T030 `[R]` Test creating a 003 run: canonical identifier, five scenario keys, statuses, absent
       flags and the readers exposing `false`, in
       `src/features/run-lifecycle/data/creation.integration.test.ts`.
-- [ ] T031 `[R]` Test the App creation flow opening the 003 detail and duplication preserving flags,
+- [x] T031 `[R]` Test the App creation flow opening the 003 detail and duplication preserving flags,
       in `src/App.test.ts` and `src/features/run-lifecycle/data/backup-003.test.ts`.
-- [ ] T032 `[V]` Run the creation, lifecycle, selection, App and backup suites.
+- [x] T032 `[V]` Run the creation, lifecycle, selection, App and backup suites.
 
 ## Block 7 — Preview, manual verification and documentation (F014-FR-043–F014-FR-046, SC-007)
 
