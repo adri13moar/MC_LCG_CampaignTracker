@@ -130,25 +130,25 @@ Legend: `[R]` red test, `[G]` green implementation, `[V]` verification. All IDs 
 
 ## Block 6 — Playability, creation and import round trip (F013-FR-064–F013-FR-069, F013-FR-071)
 
-- [ ] T044 `[R]` Test `isPlayableCampaign('002')`, the updated playable list, and that the run
+- [x] T044 `[R]` Test `isPlayableCampaign('002')`, the updated playable list, and that the run
       selection screen enables `Nueva partida` for 002 without the unavailable message while still
       disabling it for 003, in
       `src/features/campaign-run-creation/domain/playable-campaigns.test.ts`,
       `src/features/campaign-run-creation/domain/creation-form.test.ts` and
       `src/features/campaign-run-selection/ui/run-selection-screen.test.ts`.
-- [ ] T045 `[G]` Add `002` to
+- [x] T045 `[G]` Add `002` to
       `src/features/campaign-run-creation/domain/playable-campaigns.ts` and update the affected
       fixtures.
-- [ ] T046 `[R]` Test creating a 002 run in IndexedDB: canonical `002-{heroeId}-{aspect}-{NNN}`
+- [x] T046 `[R]` Test creating a 002 run in IndexedDB: canonical `002-{heroeId}-{aspect}-{NNN}`
       identifier, five scenario keys, scenario statuses, defaults exposed by the readers and the
       detail opening, in `src/features/run-lifecycle/data/creation.integration.test.ts`.
-- [ ] T047 `[G]` Adjust the creation test fixtures and any campaign-agnostic wiring required by the
+- [x] T047 `[G]` Adjust the creation test fixtures and any campaign-agnostic wiring required by the
       new scenario key set; do not change the creation form.
-- [ ] T048 `[R]` Test duplication preserving 002 fields and counters, and export/import preserving
+- [x] T048 `[R]` Test duplication preserving 002 fields and counters, and export/import preserving
       the fields, in `src/features/run-lifecycle/data/backup-002.test.ts`.
-- [ ] T049 `[G]` Fix any duplication, import or validation gaps found by T048 without changing the
+- [x] T049 `[G]` Fix any duplication, import or validation gaps found by T048 without changing the
       wire format or schema version.
-- [ ] T050 `[V]` Run the creation, lifecycle, selection and backup suites.
+- [x] T050 `[V]` Run the creation, lifecycle, selection and backup suites.
 
 ## Block 7 — Preview, manual verification and documentation (F013-FR-072–F013-FR-076, SC-012)
 

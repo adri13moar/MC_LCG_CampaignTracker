@@ -3,7 +3,18 @@ import 'fake-indexeddb/auto';
 import { beforeEach, describe, expect, it, vi } from 'vitest';
 
 import { createRun } from '../domain/lifecycle';
-import { TODAY, makeValidCreateInput, makeValidRun } from '../domain/test-fixtures';
+import { TODAY, makeValidCreateInput, makeValidNormalPlayer, makeValidRun } from '../domain/test-fixtures';
+import { CAMPAIGN_002_SCENARIO_KEYS } from '../../campaign-002/domain/scenarios';
+import {
+  readCardsInCollection,
+  readEarnedUnits,
+  readEliminatedPlayers,
+  readEvasionCounters,
+  readGalacticArtifacts,
+  readHeadhunterDefeated,
+  readPowerGemControl,
+  readPurchasedMarketCards,
+} from '../../campaign-002/domain/run-fields';
 import { IndexedDbRunRepository } from './indexeddb-run-repository';
 import { IndexedDbRunIdCounterStore } from './indexeddb-run-id-counter';
 import { CURRENT_STORAGE_VERSION, STORE_NAME, openDatabase } from './indexeddb-migrations';
@@ -154,5 +165,40 @@ describe('create -> immediate persistence (SC-009)', () => {
     ).rejects.toThrow('aborted');
     await expect(idbRepository.get(run.runId)).resolves.toBeUndefined();
     await expect(idbRepository.getAll()).resolves.toEqual([]);
+  });
+});
+
+describe('campaign 002 creation', () => {
+  it('creates a run with five scenarios, a canonical identifier and documented defaults', async () => {
+    const repository = createRepository();
+    const input = makeValidCreateInput({
+      campaignId: '002',
+      scenarioKeys: [...CAMPAIGN_002_SCENARIO_KEYS],
+      players: [makeValidNormalPlayer()],
+    });
+
+    const created = await createRun(repository, input, {
+      today: TODAY,
+      counters: createCounters(),
+    });
+
+    expect(created.runId).toBe('002-SMPP-LEADERSHIP-001');
+    expect(Object.keys(created.scenarios)).toEqual([...CAMPAIGN_002_SCENARIO_KEYS]);
+    expect(CAMPAIGN_002_SCENARIO_KEYS.map((key) => created.scenarios[key].status)).toEqual([
+      'CURRENT',
+      'PENDING',
+      'PENDING',
+      'PENDING',
+      'PENDING',
+    ]);
+    expect(readEarnedUnits(created.scenarios.scenario1)).toBe(0);
+    expect(readHeadhunterDefeated(created.scenarios.scenario1)).toBe(false);
+    expect(readEvasionCounters(created.scenarios.scenario4)).toBeNull();
+    expect(readEliminatedPlayers(created.scenarios.scenario1, created.playerCount)).toEqual([]);
+    expect(readPurchasedMarketCards(created.players[0])).toEqual([]);
+    expect(readCardsInCollection(created)).toEqual([]);
+    expect(readGalacticArtifacts(created)).toEqual([]);
+    expect(readPowerGemControl(created)).toBeNull();
+    await expect(repository.get(created.runId)).resolves.toEqual(created);
   });
 });

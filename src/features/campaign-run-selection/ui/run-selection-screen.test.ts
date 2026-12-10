@@ -796,9 +796,9 @@ describe('createRunSelectionScreen creation availability', () => {
 
   it('disables Nueva partida and explains why for campaigns without a run detail', async () => {
     const repository = new InMemoryRunRepository([
-      makeValidRun({ campaignId: '002', runId: '002-SMPP-LEADERSHIP-001' }),
+      makeValidRun({ campaignId: '003', runId: '003-SMPP-LEADERSHIP-001' }),
     ]);
-    const deps: RunSelectionDeps = { ...createDeps(repository), campaignId: '002' };
+    const deps: RunSelectionDeps = { ...createDeps(repository), campaignId: '003' };
     const screen = createRunSelectionScreen(deps);
     mount(screen.element);
 
@@ -825,6 +825,22 @@ describe('createRunSelectionScreen creation availability', () => {
     const button = required(
       screen.element,
       '[data-role="run-toolbar"] [data-action="new-run"]',
+    ) as HTMLButtonElement;
+    expect(button.disabled).toBe(false);
+    expect(screen.element.querySelector('[data-role="creation-unavailable"]')).toBeNull();
+  });
+
+  it('keeps Nueva partida enabled for campaign 002', async () => {
+    const repository = new InMemoryRunRepository();
+    const deps: RunSelectionDeps = { ...createDeps(repository), campaignId: '002' };
+    const screen = createRunSelectionScreen(deps);
+    mount(screen.element);
+
+    await screen.load();
+
+    const button = required(
+      screen.element,
+      '[data-role="empty-state"] [data-action="new-run"]',
     ) as HTMLButtonElement;
     expect(button.disabled).toBe(false);
     expect(screen.element.querySelector('[data-role="creation-unavailable"]')).toBeNull();

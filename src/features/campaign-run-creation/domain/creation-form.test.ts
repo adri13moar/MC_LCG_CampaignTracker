@@ -249,11 +249,12 @@ describe('toCreateRunInput', () => {
 });
 
 describe('playable campaigns', () => {
-  it('offers creation for campaigns 001 and 004 only', () => {
-    expect(PLAYABLE_CAMPAIGN_IDS).toEqual(['001', '004']);
+  it('offers creation for campaigns 001, 002 and 004 only', () => {
+    expect(PLAYABLE_CAMPAIGN_IDS).toEqual(['001', '002', '004']);
     expect(isPlayableCampaign('001')).toBe(true);
+    expect(isPlayableCampaign('002')).toBe(true);
     expect(isPlayableCampaign('004')).toBe(true);
-    expect(isPlayableCampaign('002')).toBe(false);
+    expect(isPlayableCampaign('003')).toBe(false);
     expect(isPlayableCampaign('010')).toBe(false);
     expect(isPlayableCampaign('101')).toBe(false);
   });
