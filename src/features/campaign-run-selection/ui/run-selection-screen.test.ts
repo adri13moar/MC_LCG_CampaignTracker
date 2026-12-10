@@ -796,9 +796,9 @@ describe('createRunSelectionScreen creation availability', () => {
 
   it('disables Nueva partida and explains why for campaigns without a run detail', async () => {
     const repository = new InMemoryRunRepository([
-      makeValidRun({ campaignId: '005', runId: '005-SMPP-LEADERSHIP-001' }),
+      makeValidRun({ campaignId: '007', runId: '007-SMPP-LEADERSHIP-001' }),
     ]);
-    const deps: RunSelectionDeps = { ...createDeps(repository), campaignId: '005' };
+    const deps: RunSelectionDeps = { ...createDeps(repository), campaignId: '007' };
     const screen = createRunSelectionScreen(deps);
     mount(screen.element);
 
@@ -864,7 +864,7 @@ describe('createRunSelectionScreen creation availability', () => {
 
   it('disables the empty-state action and explains why for unavailable campaigns', async () => {
     const repository = new InMemoryRunRepository();
-    const deps: RunSelectionDeps = { ...createDeps(repository), campaignId: '005' };
+    const deps: RunSelectionDeps = { ...createDeps(repository), campaignId: '007' };
     const screen = createRunSelectionScreen(deps);
     mount(screen.element);
 

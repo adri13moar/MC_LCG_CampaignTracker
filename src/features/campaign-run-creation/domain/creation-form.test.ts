@@ -255,7 +255,7 @@ describe('playable campaigns', () => {
     expect(isPlayableCampaign('002')).toBe(true);
     expect(isPlayableCampaign('003')).toBe(true);
     expect(isPlayableCampaign('004')).toBe(true);
-    expect(isPlayableCampaign('005')).toBe(false);
+    expect(isPlayableCampaign('007')).toBe(false);
     expect(isPlayableCampaign('010')).toBe(false);
     expect(isPlayableCampaign('101')).toBe(false);
   });

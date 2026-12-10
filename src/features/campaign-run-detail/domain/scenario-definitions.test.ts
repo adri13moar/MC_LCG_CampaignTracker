@@ -31,7 +31,7 @@ describe('campaign scenario definition registry', () => {
       'Nébula',
       'Ronan el Acusador',
     ]);
-    expect(getCampaignScenarioDefinitions('005')).toBeUndefined();
+    expect(getCampaignScenarioDefinitions('007')).toBeUndefined();
     expect(getCampaignScenarioDefinitions('unknown')).toBeUndefined();
   });
 
@@ -55,6 +55,6 @@ describe('campaign scenario definition registry', () => {
   });
 
   it('does not report key issues for an unsupported campaign', () => {
-    expect(findScenarioKeyIssue('005', [])).toBeUndefined();
+    expect(findScenarioKeyIssue('007', [])).toBeUndefined();
   });
 });

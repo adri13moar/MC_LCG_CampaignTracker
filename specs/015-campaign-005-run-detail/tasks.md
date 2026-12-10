@@ -4,16 +4,16 @@ Legend: `[R]` red test, `[G]` green implementation, `[V]` verification.
 
 ## Block 1 — Contract, roles and import validation (F015-FR-007, F015-FR-020–F015-FR-026, F015-FR-047–F015-FR-048)
 
-- [ ] T001 `[R]` Test the five scenario keys, order and labels, registry lookup and import typing in `src/features/campaign-005/domain/scenarios.test.ts`.
-- [ ] T002 `[G]` Implement `scenarios.ts` and the `005` registry entry; move unsupported fixtures to campaign `007`.
-- [ ] T003 `[R]` Test the role catalog (four roles, Spanish names, aspects, five cards each), role selection, aspect copying, uniqueness and upgrade reset in `src/features/campaign-005/domain/roles.test.ts`.
-- [ ] T004 `[G]` Implement `src/features/campaign-005/domain/roles.ts`.
-- [ ] T005 `[R]` Test optional field readers/defaults for roles, defeats, Future Past, Jubilee and allies in `src/features/campaign-005/domain/run-fields.test.ts`.
-- [ ] T006 `[G]` Implement `run-fields.ts` and extend the run/player types.
-- [ ] T007 `[R]` Test import validation for roles, upgrades, Future Past, Jubilee, allies and other-campaign no-op in `src/features/campaign-005/domain/validation.test.ts`.
-- [ ] T008 `[G]` Implement `validation.ts` and register it in `src/features/run-lifecycle/data/backup-codec.ts`.
-- [ ] T009 `[R]` Test the backup round trip, invalid-role discard, extra-field preservation and duplication in `src/features/run-lifecycle/data/backup-005.test.ts`.
-- [ ] T010 `[V]` Run the block suites and confirm 001–004 remain green.
+- [x] T001 `[R]` Test the five scenario keys, order and labels, registry lookup and import typing in `src/features/campaign-005/domain/scenarios.test.ts`.
+- [x] T002 `[G]` Implement `scenarios.ts` and the `005` registry entry; move unsupported fixtures to campaign `007`.
+- [x] T003 `[R]` Test the role catalog (four roles, Spanish names, aspects, five cards each), role selection, aspect copying, uniqueness and upgrade reset in `src/features/campaign-005/domain/roles.test.ts`.
+- [x] T004 `[G]` Implement `src/features/campaign-005/domain/roles.ts`.
+- [x] T005 `[R]` Test optional field readers/defaults for roles, defeats, Future Past, Jubilee and allies in `src/features/campaign-005/domain/run-fields.test.ts`.
+- [x] T006 `[G]` Implement `run-fields.ts` and extend the run/player types.
+- [x] T007 `[R]` Test import validation for roles, upgrades, Future Past, Jubilee, allies and other-campaign no-op in `src/features/campaign-005/domain/validation.test.ts`.
+- [x] T008 `[G]` Implement `validation.ts` and register it in `src/features/run-lifecycle/data/backup-codec.ts`.
+- [x] T009 `[R]` Test the backup round trip, invalid-role discard, extra-field preservation and duplication in `src/features/run-lifecycle/data/backup-005.test.ts`.
+- [x] T010 `[V]` Run the block suites and confirm 001–004 remain green.
 
 ## Block 2 — Upgrades, Future Past, Jubilee and allies (F015-FR-027–F015-FR-043)
 

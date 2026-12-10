@@ -1,6 +1,7 @@
 import type { Campaign001PlayerFields, Campaign001RunFields } from '../../campaign-001/domain/run-fields';
 import type { Campaign002PlayerFields, Campaign002RunFields } from '../../campaign-002/domain/run-fields';
 import type { Campaign004PlayerFields, Campaign004RunFields } from '../../campaign-004/domain/run-fields';
+import type { Campaign005PlayerFields, Campaign005RunFields } from '../../campaign-005/domain/run-fields';
 
 export const CAMPAIGN_STATUSES = ['IN_PROGRESS', 'COMPLETED', 'ABANDONED', 'LOST'] as const;
 export type CampaignStatus = (typeof CAMPAIGN_STATUSES)[number];
@@ -14,7 +15,8 @@ export type HeroAspect = 'LEADERSHIP' | 'JUSTICE' | 'AGGRESSION' | 'PROTECTION' 
 export interface PlayerData
   extends Campaign001PlayerFields,
     Campaign004PlayerFields,
-    Campaign002PlayerFields {
+    Campaign002PlayerFields,
+    Campaign005PlayerFields {
   playerNumber: number;
   playerName: string;
   heroeId: string;
@@ -32,7 +34,8 @@ export interface ScenarioEntry {
 export interface CampaignRun
   extends Campaign001RunFields,
     Campaign004RunFields,
-    Campaign002RunFields {
+    Campaign002RunFields,
+    Campaign005RunFields {
   runId: string;
   campaignId: string;
   status: CampaignStatus;
