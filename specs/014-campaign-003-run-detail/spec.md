@@ -4,7 +4,9 @@
 
 **Created**: 2026-12-10
 
-**Status**: Draft
+**Status**: Accepted
+
+**Approved**: 2026-12-10
 
 **Input**: User description: "Implement campaign 003 The Mad Titan's Shadow: run detail, narrative checkboxes and playable creation, so the fourth campaign can be played end to end."
 

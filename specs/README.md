@@ -23,6 +23,7 @@ This directory contains two specification trees with different purposes. Some nu
 | `011-campaign-004-reputation/` | Campaign 004 reputation: calculator, track and milestones, community service, Osborn Tech, S.H.I.E.L.D. Tech mount, reversion and final score. |
 | `012-campaign-run-creation/` | Campaign run creation: validated roster, difficulties, start date, canonical run identifiers and creation persistence. |
 | `013-campaign-002-run-detail/` | Campaign 002 run detail and campaign rules: units, market cards, Headhunter, artifacts, Power Gem, Expert defeat and playable creation. |
+| `014-campaign-003-run-detail/` | Campaign 003 run detail and narrative checkboxes: nine optional flags, no campaign defeat, reversion and playable creation. |
 
 **Typical artifacts:** `spec.md` (WHAT/WHY, acceptance criteria), `clarification.md` (QA review; historical/non-normative unless promoted by a decision or spec update), and, when planned, `plan.md`, `tasks.md`, and evidence/analysis artifacts.
 
