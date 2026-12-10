@@ -30,6 +30,9 @@ export const SEED_RUN_IDS = {
   CAMPAIGN_006_EARLY: '006-DEV-EARLY',
   CAMPAIGN_006_MID: '006-DEV-MID',
   CAMPAIGN_006_TERMINAL: '006-DEV-TERMINAL',
+  CAMPAIGN_008_EARLY: '008-DEV-EARLY',
+  CAMPAIGN_008_MID: '008-DEV-MID',
+  CAMPAIGN_008_TERMINAL: '008-DEV-TERMINAL',
 } as const;
 
 export type SeedRunId = (typeof SEED_RUN_IDS)[keyof typeof SEED_RUN_IDS];
@@ -445,6 +448,74 @@ function buildCampaign006TerminalRun(runId: SeedRunId, today: string): CampaignR
   return run;
 }
 
+
+function buildCampaign008EarlyRun(runId: SeedRunId, today: string): CampaignRun {
+  const run = makeBaseRun(runId, today, 2, 'NORMAL', 'NORMAL', [
+    makePlayer(1, 'Ana', 'SMPP', 'Spiderman (Peter Parker)', 'PROTECTION', null),
+    makePlayer(2, 'Luis', 'IRMN', 'Iron Man', 'JUSTICE', null),
+  ], '008');
+  run.scenarios = {
+    scenario1: { status: 'CURRENT' },
+    scenario2: { status: 'PENDING' },
+    scenario3: { status: 'PENDING' },
+    scenario4: { status: 'PENDING' },
+    scenario5: { status: 'PENDING', guessedMole: null, neededExtraAttempts: false, assignedEvidence: [] },
+  };
+  run.moleTruth = { means: 'EVD-001', motive: 'EVD-004', opportunity: 'EVD-007' };
+  run.moleRevealed = false;
+  run.revealedEvidenceScenarios1To4 = { 1: null, 2: null, 3: null, 4: null };
+  run.remainingSecrets = {
+    1: { medicalDirector: 2, surveillanceDirector: 2, operationsDirector: 2 },
+    2: { medicalDirector: 2, surveillanceDirector: 2, operationsDirector: 2 },
+    3: { medicalDirector: 2, surveillanceDirector: 2, operationsDirector: 2 },
+    4: { medicalDirector: 2, surveillanceDirector: 2, operationsDirector: 2 },
+  };
+  run.notes = 'Partida de desarrollo con la primera evidencia por revelar.';
+  return run;
+}
+
+function buildCampaign008MidRun(runId: SeedRunId, today: string): CampaignRun {
+  const run = makeBaseRun(runId, today, 2, 'EXPERT', 'EXPERT', [
+    makePlayer(1, 'Ana', 'SMPP', 'Spiderman (Peter Parker)', 'PROTECTION', 10),
+    makePlayer(2, 'Luis', 'IRMN', 'Iron Man', 'JUSTICE', 10),
+  ], '008');
+  run.scenarios = {
+    scenario1: { status: 'SUCCESSFUL', totalThreat: 3 },
+    scenario2: { status: 'SUCCESSFUL', rescuedCaptives: 2 },
+    scenario3: { status: 'SUCCESSFUL', adaptoidUpgrades: { flightUpgrade: true, sarahGarzaUpgrade: false, psionicUpgrade: false, strengthUpgrade: false } },
+    scenario4: { status: 'CURRENT', survivingThunderbolts: ['ATLAS'] },
+    scenario5: { status: 'PENDING', guessedMole: null, neededExtraAttempts: false, assignedEvidence: [] },
+  };
+  run.moleTruth = { means: 'EVD-001', motive: 'EVD-004', opportunity: 'EVD-007' };
+  run.moleRevealed = false;
+  run.revealedEvidenceScenarios1To4 = { 1: 'EVD-002', 2: 'EVD-005', 3: null, 4: null };
+  run.remainingSecrets = {
+    1: { medicalDirector: 2, surveillanceDirector: 2, operationsDirector: 2 },
+    2: { medicalDirector: 1, surveillanceDirector: 2, operationsDirector: 0 },
+    3: { medicalDirector: 0, surveillanceDirector: 1, operationsDirector: 1 },
+    4: { medicalDirector: 2, surveillanceDirector: 2, operationsDirector: 2 },
+  };
+  run.notes = 'Partida de desarrollo con evidencias y secretos restantes.';
+  return run;
+}
+
+function buildCampaign008TerminalRun(runId: SeedRunId, today: string): CampaignRun {
+  const run = buildCampaign008MidRun(runId, today);
+  run.status = 'COMPLETED';
+  run.endDate = today;
+  run.scenarios = {
+    scenario1: { status: 'SUCCESSFUL', totalThreat: 3 },
+    scenario2: { status: 'SUCCESSFUL', rescuedCaptives: 3 },
+    scenario3: { status: 'SUCCESSFUL', adaptoidUpgrades: { flightUpgrade: true, sarahGarzaUpgrade: true, psionicUpgrade: false, strengthUpgrade: false } },
+    scenario4: { status: 'SUCCESSFUL', survivingThunderbolts: ['ATLAS', 'MOONSTONE'] },
+    scenario5: { status: 'SUCCESSFUL', guessedMole: true, neededExtraAttempts: false, assignedEvidence: ['EVD-009', 'EVD-006'] },
+  };
+  run.revealedEvidenceScenarios1To4 = { 1: 'EVD-002', 2: 'EVD-003', 3: 'EVD-005', 4: 'EVD-008' };
+  run.moleRevealed = true;
+  run.notes = 'Partida de desarrollo completada con el topo revelado.';
+  return run;
+}
+
 export function buildSeedRun(runId: SeedRunId, today: string): CampaignRun {
   switch (runId) {
     case SEED_RUN_IDS.ONE_PLAYER:
@@ -481,6 +552,12 @@ export function buildSeedRun(runId: SeedRunId, today: string): CampaignRun {
       return buildCampaign006MidRun(runId, today);
     case SEED_RUN_IDS.CAMPAIGN_006_TERMINAL:
       return buildCampaign006TerminalRun(runId, today);
+    case SEED_RUN_IDS.CAMPAIGN_008_EARLY:
+      return buildCampaign008EarlyRun(runId, today);
+    case SEED_RUN_IDS.CAMPAIGN_008_MID:
+      return buildCampaign008MidRun(runId, today);
+    case SEED_RUN_IDS.CAMPAIGN_008_TERMINAL:
+      return buildCampaign008TerminalRun(runId, today);
     default:
       throw new Error('Unknown seed run ID.');
   }

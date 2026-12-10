@@ -1,12 +1,14 @@
 import type { CampaignRun, CampaignStatus, CreateRunInput } from './campaign-run';
 import { collectCreateRunErrors, validateCreateRun } from './campaign-run';
 import { formatRunId } from './run-id';
+import { initializeCampaign008Run } from '../../campaign-008/domain/creation';
 import type { RunIdCounterStore } from '../data/run-id-counter';
 import type { RunRepository } from '../data/run-repository';
 
 export interface RunContext {
   today: string;
   counters: RunIdCounterStore;
+  random?: () => number;
 }
 
 const TERMINAL_STATUSES: readonly CampaignStatus[] = ['COMPLETED', 'ABANDONED', 'LOST'];
@@ -72,8 +74,9 @@ export async function createRun(
     throw new Error(validation.errors.join(' '));
   }
 
-  await repository.put(validation.value);
-  return validation.value;
+  const initialized = initializeCampaign008Run(validation.value, context.random);
+  await repository.put(initialized);
+  return initialized;
 }
 
 export function cancelCreate(): null {

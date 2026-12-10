@@ -10,6 +10,8 @@ import { readCampaign003Flag } from '../../campaign-003/domain/flags';
 import { CAMPAIGN_005_SCENARIO_KEYS } from '../../campaign-005/domain/scenarios';
 import { readScenarioDefeats, readRoleUpgradesForScenario } from '../../campaign-005/domain/run-fields';
 import { CAMPAIGN_006_SCENARIO_KEYS } from '../../campaign-006/domain/catalogs';
+import { CAMPAIGN_008_SCENARIO_KEYS } from '../../campaign-008/domain/catalogs';
+import { readMoleTruth, readRemainingSecrets, readRevealedEvidence } from '../../campaign-008/domain/run-fields';
 import {
   readDefeatedMarauders,
   readHopeDamage,
@@ -306,6 +308,39 @@ describe('campaign 006 creation', () => {
     expect(readHopeDamage(created, 3)).toBe(0);
     expect(readHopeDamage(created, 4)).toBe(0);
     expect(readPlayerSideSchemes(created)).toHaveLength(6);
+    await expect(repository.get(created.runId)).resolves.toEqual(created);
+  });
+});
+
+describe('campaign 008 creation', () => {
+  it('creates a run with the hidden mole truth, initial evidence and secrets', async () => {
+    const repository = createRepository();
+    const input = makeValidCreateInput({
+      campaignId: '008',
+      scenarioKeys: [...CAMPAIGN_008_SCENARIO_KEYS],
+      players: [makeValidNormalPlayer()],
+    });
+
+    const created = await createRun(repository, input, {
+      today: TODAY,
+      counters: createCounters(),
+      random: () => 0,
+    });
+
+    expect(created.runId).toBe('008-SMPP-LEADERSHIP-001');
+    expect(readMoleTruth(created)).toEqual({
+      means: 'EVD-001',
+      motive: 'EVD-004',
+      opportunity: 'EVD-007',
+    });
+    expect(created.moleRevealed).toBe(false);
+    expect(readRevealedEvidence(created, 1)).toBeNull();
+    expect(readRemainingSecrets(created, 1)).toEqual({
+      medicalDirector: 2,
+      surveillanceDirector: 2,
+      operationsDirector: 2,
+    });
+    expect(created.scenarios.scenario5.guessedMole).toBeNull();
     await expect(repository.get(created.runId)).resolves.toEqual(created);
   });
 });

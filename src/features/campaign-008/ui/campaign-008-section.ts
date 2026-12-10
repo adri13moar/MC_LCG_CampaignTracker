@@ -1,0 +1,496 @@
+import type { CampaignRun } from '../../run-lifecycle/domain/campaign-run';
+import { THUNDERBOLTS, evidenceById } from '../domain/catalogs';
+import { deriveDeduction } from '../domain/mole';
+import { addScenario5Evidence, revealEvidence } from '../domain/evidence';
+import {
+  SECRET_DIRECTORS,
+  secretMaximum,
+  setSecret,
+} from '../domain/secrets';
+import {
+  scenarioSuccessBlocked,
+  setAdaptoidUpgrade,
+  setGuessedMole,
+  setNeededExtraAttempts,
+  setRescuedCaptives,
+  setSurvivingThunderbolts,
+  setTotalThreat,
+} from '../domain/scenario-fields';
+import {
+  isLastSuccessful008Scenario,
+  reopenCampaign008Scenario,
+  revertCampaign008Scenario,
+} from '../domain/reversion';
+import {
+  readAdaptoidUpgrades,
+  readAssignedEvidence,
+  readGuessedMole,
+  readNeededExtraAttempts,
+  readMoleRevealed,
+  readRevealedEvidence,
+  readRemainingSecrets,
+  readSurvivingThunderbolts,
+} from '../domain/run-fields';
+
+export interface Campaign008SectionDeps {
+  save(next: CampaignRun): Promise<boolean>;
+  notify(message: string): void;
+  confirm(message: string): boolean;
+  random?: () => number;
+}
+
+export interface Campaign008Section {
+  element: HTMLElement;
+  render(run: CampaignRun, readOnly: boolean): void;
+  appendScenarioControls(row: HTMLElement, run: CampaignRun, key: string, readOnly: boolean): void;
+  isSuccessBlocked(run: CampaignRun, key: string): string | undefined;
+  dispose(): void;
+}
+
+type SectionResult = { ok: true; run: CampaignRun } | { ok: false; error: string };
+
+const MESSAGES: Record<string, string> = {
+  RUN_NOT_IN_PROGRESS: 'La partida no está en curso.',
+  SCENARIO_NOT_EDITABLE: 'Ese dato no se puede editar en este momento.',
+  INVALID_VALUE: 'El valor no es válido.',
+  UNKNOWN_THUNDERBOLT: 'El Thunderbolt no es válido.',
+  SLOT_ALREADY_FILLED: 'Ese hueco de evidencia ya está revelado.',
+  POOL_EMPTY: 'No quedan cartas de evidencia disponibles.',
+  SCENARIO_FIVE_LOCKED: 'La evidencia del escenario 5 no está disponible.',
+  SCENARIO_FIVE_LIMIT: 'Ya se han añadido dos cartas al escenario 5.',
+  SCENARIO_NOT_SUCCESSFUL: 'El escenario no se puede revertir.',
+  NOT_LAST_SUCCESSFUL: 'Solo se puede reabrir el último escenario superado.',
+  UNKNOWN_SCENARIO: 'Escenario desconocido.',
+};
+
+const REOPEN_CONFIRMATION =
+  '¿Reabrir el escenario? Los escenarios posteriores en curso se reiniciarán.';
+const REVERT_CONFIRMATION =
+  '¿Revertir el escenario a pendiente? Se borrarán sus datos y los de los escenarios posteriores.';
+const GUESS_CONFIRMATION =
+  'Ha marcado que acertó el topo, pero aún hay más de una sospecha posible. ¿Confirma que acertó?';
+
+function action(name: string, label: string): HTMLButtonElement {
+  const button = document.createElement('button');
+  button.type = 'button';
+  button.dataset.action = name;
+  button.textContent = label;
+  return button;
+}
+
+function field(name: string, text: string): HTMLElement {
+  const span = document.createElement('span');
+  span.dataset.field = name;
+  span.textContent = text;
+  return span;
+}
+
+function heading(level: 2 | 3, text: string): HTMLElement {
+  const element = document.createElement(`h${level}`);
+  element.textContent = text;
+  return element;
+}
+
+function labelWith(labelText: string, control: HTMLElement): HTMLLabelElement {
+  const label = document.createElement('label');
+  label.append(labelText, control);
+  return label;
+}
+
+export function createCampaign008Section(deps: Campaign008SectionDeps): Campaign008Section {
+  const element = document.createElement('section');
+  element.dataset.role = 'campaign-008-section';
+
+  let currentRun: CampaignRun | undefined;
+  let pending: Promise<void> = Promise.resolve();
+
+  function commit(operation: (run: CampaignRun) => SectionResult): void {
+    pending = pending
+      .then(async () => {
+        const run = currentRun;
+        if (run === undefined) return;
+        const result = operation(run);
+        if (!result.ok) {
+          deps.notify(MESSAGES[result.error] ?? 'No se pudo aplicar el cambio de campaña.');
+          return;
+        }
+        let saved = false;
+        try {
+          saved = await deps.save(result.run);
+        } catch {
+          saved = false;
+        }
+        if (!saved) {
+          currentRun = undefined;
+          return;
+        }
+        currentRun = result.run;
+      })
+      .catch(() => undefined);
+  }
+
+  function renderEvidence(run: CampaignRun, readOnly: boolean): void {
+    const visible = ['scenario1', 'scenario2', 'scenario3', 'scenario4'].some((key) => {
+      const status = run.scenarios[key]?.status;
+      return status === 'CURRENT' || status === 'SUCCESSFUL';
+    });
+    if (!visible) return;
+
+    element.append(heading(3, 'Evidencias acumuladas'));
+    for (let scenarioNumber = 1; scenarioNumber <= 4; scenarioNumber += 1) {
+      const key = `scenario${scenarioNumber}`;
+      const status = run.scenarios[key]?.status;
+      if (status !== 'CURRENT' && status !== 'SUCCESSFUL') continue;
+
+      const row = document.createElement('div');
+      row.dataset.role = 'evidence-row';
+      row.dataset.scenario = String(scenarioNumber);
+      row.append(labelWith(`Escenario ${scenarioNumber}`, document.createElement('span')));
+      const cardId = readRevealedEvidence(run, scenarioNumber);
+      if (cardId !== null) {
+        row.append(field('evidence-card', evidenceById(cardId)?.nameEs ?? cardId));
+      } else {
+        const reveal = action('reveal-evidence', 'Revelar');
+        reveal.dataset.scenario = String(scenarioNumber);
+        reveal.disabled = readOnly || run.status !== 'IN_PROGRESS';
+        reveal.addEventListener('click', () => {
+          commit((current) => revealEvidence(current, scenarioNumber, deps.random));
+        });
+        row.append(reveal);
+      }
+      element.append(row);
+    }
+
+    const allSuccessful = ['1', '2', '3', '4'].every(
+      (number) => run.scenarios[`scenario${number}`]?.status === 'SUCCESSFUL',
+    );
+    if (allSuccessful && run.scenarios.scenario5?.status === 'CURRENT') {
+      const assigned = readAssignedEvidence(run);
+      const list = document.createElement('ul');
+      list.dataset.role = 'scenario5-evidence';
+      for (const id of assigned) {
+        const item = document.createElement('li');
+        item.textContent = evidenceById(id)?.nameEs ?? id;
+        list.append(item);
+      }
+      element.append(list);
+
+      const add = action('add-scenario5-evidence', 'Añadir carta de evidencia');
+      add.disabled = readOnly || assigned.length >= 2;
+      add.addEventListener('click', () => {
+        commit((current) => addScenario5Evidence(current, deps.random));
+      });
+      element.append(add);
+    }
+  }
+
+  const SECRET_LABELS: Record<(typeof SECRET_DIRECTORS)[number], string> = {
+    medicalDirector: 'Director médico',
+    surveillanceDirector: 'Director de vigilancia',
+    operationsDirector: 'Oficial táctico jefe',
+  };
+
+  function renderSecrets(run: CampaignRun, readOnly: boolean): void {
+    element.append(heading(3, 'Secretos restantes por escenario'));
+    const table = document.createElement('table');
+    table.dataset.role = 'secrets-matrix';
+    const head = document.createElement('tr');
+    head.append(document.createElement('th'));
+    for (let scenarioNumber = 1; scenarioNumber <= 4; scenarioNumber += 1) {
+      const th = document.createElement('th');
+      th.textContent = `Escenario #${scenarioNumber}`;
+      head.append(th);
+    }
+    table.append(head);
+
+    for (const director of SECRET_DIRECTORS) {
+      const tr = document.createElement('tr');
+      const th = document.createElement('th');
+      th.textContent = SECRET_LABELS[director];
+      tr.append(th);
+      for (let scenarioNumber = 1; scenarioNumber <= 4; scenarioNumber += 1) {
+        const td = document.createElement('td');
+        const input = document.createElement('input');
+        input.type = 'number';
+        input.min = '0';
+        input.max = String(secretMaximum(run));
+        input.dataset.role = 'secret';
+        input.dataset.director = director;
+        input.dataset.scenario = String(scenarioNumber);
+        input.value = String(readRemainingSecrets(run, scenarioNumber)[director]);
+        const status = run.scenarios[`scenario${scenarioNumber}`]?.status;
+        const editable = status === 'CURRENT' || status === 'SUCCESSFUL';
+        input.disabled = readOnly || run.status !== 'IN_PROGRESS' || !editable;
+        input.addEventListener('change', () => {
+          const value = Number(input.value);
+          commit((current) => {
+            const next = setSecret(current, scenarioNumber, director, value);
+            return next === current ? { ok: false, error: 'SCENARIO_NOT_EDITABLE' } : { ok: true, run: next };
+          });
+        });
+        td.append(input);
+        tr.append(td);
+      }
+      table.append(tr);
+    }
+    element.append(table);
+  }
+
+  function renderGrids(run: CampaignRun): void {
+    const state = deriveDeduction(run);
+    element.append(heading(3, 'Parrillas de deducción'));
+    for (const grid of state.grids) {
+      const fieldset = document.createElement('fieldset');
+      fieldset.dataset.role = 'deduction-grid';
+      fieldset.dataset.grid = grid.key;
+      const legend = document.createElement('legend');
+      legend.textContent = grid.nameEs;
+      fieldset.append(legend);
+      for (const entry of grid.rows) {
+        const row = document.createElement('div');
+        row.dataset.role = 'deduction-row';
+        row.dataset.row = entry.row.id;
+        row.dataset.eliminated = String(entry.eliminated);
+        row.textContent = `${entry.row.id} — ${evidenceById(entry.row.means)?.nameEs ?? entry.row.means} · ${
+          evidenceById(entry.row.motive)?.nameEs ?? entry.row.motive
+        } · ${evidenceById(entry.row.opportunity)?.nameEs ?? entry.row.opportunity}`;
+        fieldset.append(row);
+      }
+      element.append(fieldset);
+    }
+
+    const summary = field('deduction-summary', `Sospechas restantes: ${state.remaining.length}`);
+    element.append(summary);
+    for (const name of state.inconsistentGrids) {
+      element.append(field('deduction-inconsistency', `Inconsistencia detectada: todas las sospechas del ${name} han sido eliminadas.`));
+    }
+    if (state.completeInconsistency) {
+      element.append(
+        field(
+          'deduction-inconsistency',
+          'Inconsistencia completa: todas las sospechas han sido eliminadas. Revise sus selecciones de evidencia.',
+        ),
+      );
+    }
+
+    const mole = document.createElement('div');
+    mole.dataset.role = 'mole-status';
+    if (readMoleRevealed(run)) {
+      const single = state.single;
+      const truth = run.moleTruth;
+      mole.textContent = single
+        ? `Topo identificado: ${single.gridName} — ${single.row.id}. Evidencia: ${
+            truth ? [truth.means, truth.motive, truth.opportunity].map((id) => evidenceById(id)?.nameEs ?? id).join(', ') : ''
+          }`
+        : 'Topo identificado.';
+    } else {
+      mole.textContent = 'El topo permanece oculto.';
+    }
+    element.append(mole);
+  }
+
+  function render(run: CampaignRun, readOnly: boolean): void {
+    currentRun = run;
+    element.replaceChildren();
+    renderEvidence(run, readOnly);
+    renderSecrets(run, readOnly);
+    renderGrids(run);
+  }
+
+  function appendScenarioControls(
+    row: HTMLElement,
+    run: CampaignRun,
+    key: string,
+    readOnly: boolean,
+  ): void {
+    currentRun = run;
+    const entry = run.scenarios[key];
+    if (entry === undefined) return;
+
+    const container = document.createElement('div');
+    container.dataset.role = 'campaign-008-scenario-controls';
+    container.dataset.scenario = key;
+    const editable = entry.status === 'CURRENT' || entry.status === 'SUCCESSFUL';
+    const disabled = readOnly || !editable;
+
+    if (key === 'scenario1') {
+      const input = document.createElement('input');
+      input.type = 'number';
+      input.min = '0';
+      input.dataset.role = 'total-threat';
+      input.value = String(entry.totalThreat ?? 0);
+      input.disabled = disabled;
+      input.addEventListener('change', () => {
+        const value = Number(input.value);
+        commit((current) => setTotalThreat(current, value));
+      });
+      container.append(labelWith('Total de amenazas en juego', input));
+    }
+
+    if (key === 'scenario2') {
+      const select = document.createElement('select');
+      select.dataset.role = 'rescued-captives';
+      for (const value of [0, 1, 2, 3, 4]) select.append(new Option(String(value), String(value)));
+      select.value = String(entry.rescuedCaptives ?? 0);
+      select.disabled = disabled;
+      select.addEventListener('change', () => {
+        const value = Number(select.value);
+        commit((current) => setRescuedCaptives(current, value));
+      });
+      container.append(labelWith('Cautivos rescatados', select));
+    }
+
+    if (key === 'scenario3') {
+      const upgrades = readAdaptoidUpgrades(run);
+      const labels: Record<keyof typeof upgrades, string> = {
+        flightUpgrade: 'Mejora de vuelo',
+        sarahGarzaUpgrade: 'Mejora de Sarah Garza',
+        psionicUpgrade: 'Mejora de psiónica',
+        strengthUpgrade: 'Mejora de fuerza',
+      };
+      const fieldset = document.createElement('fieldset');
+      fieldset.dataset.role = 'adaptoid-upgrades';
+      const legend = document.createElement('legend');
+      legend.textContent = 'Entornos de Adaptoides';
+      fieldset.append(legend);
+      for (const upgrade of Object.keys(upgrades) as (keyof typeof upgrades)[]) {
+        const input = document.createElement('input');
+        input.type = 'checkbox';
+        input.dataset.role = 'adaptoid-upgrade';
+        input.dataset.field = upgrade;
+        input.checked = upgrades[upgrade];
+        input.disabled = disabled;
+        input.addEventListener('change', () => {
+          const checked = input.checked;
+          commit((current) => setAdaptoidUpgrade(current, upgrade, checked));
+        });
+        fieldset.append(labelWith(labels[upgrade], input));
+      }
+      container.append(fieldset);
+    }
+
+    if (key === 'scenario4') {
+      const selected = readSurvivingThunderbolts(run);
+      const fieldset = document.createElement('fieldset');
+      fieldset.dataset.role = 'surviving-thunderbolts';
+      const legend = document.createElement('legend');
+      legend.textContent = 'Thunderbolts supervivientes';
+      fieldset.append(legend);
+      for (const definition of THUNDERBOLTS) {
+        const input = document.createElement('input');
+        input.type = 'checkbox';
+        input.dataset.role = 'surviving-thunderbolt';
+        input.dataset.thunderbolt = definition.thunderbolt;
+        input.checked = selected.includes(definition.thunderbolt);
+        input.disabled = disabled;
+        input.addEventListener('change', () => {
+          const values = selected.includes(definition.thunderbolt)
+            ? selected.filter((value) => value !== definition.thunderbolt)
+            : [...selected, definition.thunderbolt];
+          commit((current) => setSurvivingThunderbolts(current, values));
+        });
+        fieldset.append(labelWith(definition.spanishName, input));
+      }
+      const none = document.createElement('input');
+      none.type = 'checkbox';
+      none.dataset.role = 'no-surviving-thunderbolts';
+      none.checked = Array.isArray(entry.survivingThunderbolts) && selected.length === 0;
+      none.disabled = disabled;
+      none.addEventListener('change', () => {
+        commit((current) => setSurvivingThunderbolts(current, []));
+      });
+      fieldset.append(labelWith('Ninguno sobrevivió', none));
+      container.append(fieldset);
+    }
+
+    if (key === 'scenario5') {
+      const choose = document.createElement('select');
+      choose.dataset.role = 'guessed-mole';
+      choose.append(new Option('Sin responder', ''));
+      choose.append(new Option('Sí', 'true'));
+      choose.append(new Option('No', 'false'));
+      const guessed = readGuessedMole(run);
+      choose.value = guessed === null ? '' : String(guessed);
+      choose.disabled = readOnly || entry.status !== 'CURRENT';
+      choose.addEventListener('change', () => {
+        const value = choose.value === '' ? null : choose.value === 'true';
+        if (value === true && deriveDeduction(run).remaining.length > 1) {
+          if (!deps.confirm(GUESS_CONFIRMATION)) {
+            choose.value = guessed === null ? '' : String(guessed);
+            return;
+          }
+        }
+        commit((current) => setGuessedMole(current, value));
+      });
+      container.append(labelWith('¿Acertó el topo?', choose));
+
+      const extra = document.createElement('input');
+      extra.type = 'checkbox';
+      extra.dataset.role = 'needed-extra-attempts';
+      extra.checked = readNeededExtraAttempts(run);
+      extra.disabled = readOnly || entry.status !== 'CURRENT';
+      extra.addEventListener('change', () => {
+        const checked = extra.checked;
+        commit((current) => setNeededExtraAttempts(current, checked));
+      });
+      container.append(labelWith('¿Se necesitó más de un intento?', extra));
+
+      const assigned = readAssignedEvidence(run);
+      if (assigned.length > 0) {
+        const list = document.createElement('ul');
+        list.dataset.role = 'scenario5-evidence';
+        for (const id of assigned) {
+          const item = document.createElement('li');
+          item.textContent = evidenceById(id)?.nameEs ?? id;
+          list.append(item);
+        }
+        container.append(list);
+      }
+    }
+
+    const blocked = isSuccessBlocked(run, key);
+    if (blocked !== undefined && !readOnly) {
+      const message = document.createElement('p');
+      message.dataset.role = 'success-blocked';
+      message.textContent = blocked;
+      container.append(message);
+    }
+
+    if (!readOnly && run.status === 'IN_PROGRESS' && entry.status === 'SUCCESSFUL') {
+      if (isLastSuccessful008Scenario(run, key)) {
+        const reopen = action('reopen-scenario', 'Reabrir escenario');
+        reopen.dataset.scenario = key;
+        reopen.addEventListener('click', () => {
+          if (!deps.confirm(REOPEN_CONFIRMATION)) return;
+          commit((current) => reopenCampaign008Scenario(current, key));
+        });
+        container.append(reopen);
+      }
+      const revert = action('revert-scenario', 'Revertir a pendiente');
+      revert.dataset.scenario = key;
+      revert.addEventListener('click', () => {
+        if (!deps.confirm(REVERT_CONFIRMATION)) return;
+        commit((current) => revertCampaign008Scenario(current, key));
+      });
+      container.append(revert);
+    }
+
+    row.append(container);
+  }
+
+  function isSuccessBlocked(run: CampaignRun, key: string): string | undefined {
+    return scenarioSuccessBlocked(run, key);
+  }
+
+  return {
+    element,
+    render,
+    appendScenarioControls,
+    isSuccessBlocked,
+    dispose() {
+      currentRun = undefined;
+      element.replaceChildren();
+    },
+  };
+}
+

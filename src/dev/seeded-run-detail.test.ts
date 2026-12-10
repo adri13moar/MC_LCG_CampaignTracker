@@ -176,6 +176,21 @@ describe('seeded run detail preview helper', () => {
     ).toBe('2');
   });
 
+  it('mounts the campaign 008 mid-campaign demo through the real detail screen', async () => {
+    const repository = new InMemoryRunRepository();
+    const { host } = await mountDetail(repository, SEED_RUN_IDS.CAMPAIGN_008_MID);
+
+    expect(required(host, '[data-role="run-detail"]').dataset.campaign).toBe('008');
+    expect(required(host, '[data-field="scenario-name"]').textContent).toBe('Viuda Negra');
+    expect(
+      required(host, '[data-role="scenario-row"][data-scenario="scenario5"] [data-field="scenario-name"]')
+        .textContent,
+    ).toBe('Barón Zemo');
+    expect(required(host, '[data-role="campaign-008-section"]')).toBeTruthy();
+    expect(host.querySelectorAll('[data-role="deduction-grid"]')).toHaveLength(3);
+    expect(host.textContent).toContain('Teléfono pinchado');
+  });
+
   it('disposes the tab-sync subscription', async () => {
     const repository = new InMemoryRunRepository();
     const { handle, unsubscribe } = await mountDetail(repository);

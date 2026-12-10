@@ -26,6 +26,7 @@ import { createCampaign002Section } from '../../campaign-002/ui/campaign-002-sec
 import { createCampaign003Section } from '../../campaign-003/ui/campaign-003-section';
 import { createCampaign005Section } from '../../campaign-005/ui/campaign-005-section';
 import { createCampaign006Section } from '../../campaign-006/ui/campaign-006-section';
+import { createCampaign008Section } from '../../campaign-008/ui/campaign-008-section';
 import { campaign002ResultGuard } from '../../campaign-002/domain/scenario-data';
 import { normalizeCampaign002Run } from '../../campaign-002/domain/run-fields';
 import { campaignScenarioPolicy } from '../domain/scenario-policies';
@@ -160,6 +161,12 @@ export function createRunDetailScreen(deps: RunDetailDeps): RunDetailScreen {
     random: Math.random,
   });
   const campaign006 = createCampaign006Section({
+    save: (next) => persist(next),
+    notify: deps.notify,
+    confirm: deps.confirm,
+    random: Math.random,
+  });
+  const campaign008 = createCampaign008Section({
     save: (next) => persist(next),
     notify: deps.notify,
     confirm: deps.confirm,
@@ -371,7 +378,9 @@ export function createRunDetailScreen(deps: RunDetailDeps): RunDetailScreen {
             ? campaign005.isSuccessBlocked(run, scenario.key)
             : run.campaignId === '006'
               ? campaign006.isSuccessBlocked(run, scenario.key)
-              : undefined;
+              : run.campaignId === '008'
+                ? campaign008.isSuccessBlocked(run, scenario.key)
+                : undefined;
         succeed.disabled = blocked !== undefined;
         if (blocked !== undefined) succeed.title = blocked;
         succeed.addEventListener('click', () => {
@@ -426,6 +435,10 @@ export function createRunDetailScreen(deps: RunDetailDeps): RunDetailScreen {
         campaign006.appendScenarioControls(row, run, scenario.key, readOnly);
       }
 
+      if (run.campaignId === '008') {
+        campaign008.appendScenarioControls(row, run, scenario.key, readOnly);
+      }
+
       if (run.campaignId === '001') {
         // FR-043 is a narrow exception to FR-056: completed Scenario 4 bookkeeping
         // stays editable in a terminal run while the upgrade tier remains frozen.
@@ -452,6 +465,7 @@ export function createRunDetailScreen(deps: RunDetailDeps): RunDetailScreen {
     if (run === undefined) return;
     if (run.campaignId !== '005') campaign005.dispose();
     if (run.campaignId !== '006') campaign006.dispose();
+    if (run.campaignId !== '008') campaign008.dispose();
 
     const definitions = getCampaignScenarioDefinitions(run.campaignId);
     if (definitions === undefined) {
@@ -533,6 +547,11 @@ export function createRunDetailScreen(deps: RunDetailDeps): RunDetailScreen {
     if (run.campaignId === '006') {
       campaign006.render(run, readOnly);
       content.push(campaign006.element);
+    }
+
+    if (run.campaignId === '008') {
+      campaign008.render(run, readOnly);
+      content.push(campaign008.element);
     }
     content.push(createScenarioList(run, readOnly, definitions), notesLabel, actions);
     element.append(...content);
@@ -660,7 +679,8 @@ export function createRunDetailScreen(deps: RunDetailDeps): RunDetailScreen {
       run.campaignId === '002' ||
       run.campaignId === '003' ||
       run.campaignId === '005' ||
-      run.campaignId === '006'
+      run.campaignId === '006' ||
+      run.campaignId === '008'
     ) {
       await persist(outcome.run);
       return;
@@ -739,6 +759,7 @@ export function createRunDetailScreen(deps: RunDetailDeps): RunDetailScreen {
       campaign003.dispose();
       campaign005.dispose();
       campaign006.dispose();
+      campaign008.dispose();
     },
   };
 }

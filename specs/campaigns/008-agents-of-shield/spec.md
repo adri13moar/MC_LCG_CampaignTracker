@@ -183,8 +183,8 @@ only in Expert campaign difficulty) is inherited from
 <!-- BEGIN GENERATED: implementation-status -->
 | Field | Value |
 |---|---|
-| Implementation | Not implemented |
-| Implemented by | — |
-| Pending verification | — |
-| Last reviewed | 2026-12-04 |
+| Implementation | Complete (`017-campaign-008-run-detail`) |
+| Implemented by | `017-campaign-008-run-detail` |
+| Pending verification | 017 T030 manual visual and accessibility checks |
+| Last reviewed | 2026-12-10 |
 <!-- END GENERATED: implementation-status -->

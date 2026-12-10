@@ -37,7 +37,7 @@ run `npm run spec:index` after editing the manifest.
 | `005` | [`005-mutant-genesis/`](./005-mutant-genesis/) | `.sources/data/campaigns/005-mutant-genesis/` | Active | Complete (`015-campaign-005-run-detail`) |
 | `006` | [`006-next-evolution/`](./006-next-evolution/) | `.sources/data/campaigns/006-next-evolution/` | Active | Complete (`016-campaign-006-run-detail`) |
 | `007` | [`007-age-of-apocalypse/`](./007-age-of-apocalypse/) | `.sources/data/campaigns/007-age-of-apocalypse/` | Active | Not implemented |
-| `008` | [`008-agents-of-shield/`](./008-agents-of-shield/) | `.sources/data/campaigns/008-agents-of-shield/` | Active | Not implemented |
+| `008` | [`008-agents-of-shield/`](./008-agents-of-shield/) | `.sources/data/campaigns/008-agents-of-shield/` | Active | Complete (`017-campaign-008-run-detail`) |
 | `009` | [`009-civil-war/`](./009-civil-war/) | `.sources/data/campaigns/009-civil-war/` | Out of scope, grouped with `102` | Not implemented |
 | `010` | [`010-fear-no-evil/`](./010-fear-no-evil/) | `.sources/data/campaigns/010-fear-no-evil/` | Active | Not implemented |
 | `101` | [`101-mojomania/`](./101-mojomania/) | `.sources/data/campaigns/101-mojomania/` | Blocked by source availability | Not implemented |
@@ -59,7 +59,7 @@ is implemented and what verification remains. It does not define campaign rules.
 | `005` | Complete (`015-campaign-005-run-detail`) | `015-campaign-005-run-detail` | 015 T039 manual visual and accessibility checks |
 | `006` | Complete (`016-campaign-006-run-detail`) | `016-campaign-006-run-detail` | 016 T030 manual visual and accessibility checks |
 | `007` | Not implemented | — | — |
-| `008` | Not implemented | — | — |
+| `008` | Complete (`017-campaign-008-run-detail`) | `017-campaign-008-run-detail` | 017 T030 manual visual and accessibility checks |
 | `009` | Not implemented | — | — |
 | `010` | Not implemented | — | — |
 | `101` | Not implemented | — | — |

@@ -5,6 +5,7 @@ import { isValidCampaign002Fields } from '../features/campaign-002/domain/valida
 import { isValidCampaign003Fields } from '../features/campaign-003/domain/validation';
 import { isValidCampaign005Fields } from '../features/campaign-005/domain/validation';
 import { isValidCampaign006Fields } from '../features/campaign-006/domain/validation';
+import { isValidCampaign008Fields } from '../features/campaign-008/domain/validation';
 import { computePlayerUnits } from '../features/campaign-002/domain/units';
 import { scenarioInvariantHolds } from '../features/campaign-001/domain/reversion';
 import { InMemoryRunRepository } from '../features/run-lifecycle/data/run-repository';
@@ -39,6 +40,9 @@ describe('campaign 001 demo seed runs', () => {
       SEED_RUN_IDS.CAMPAIGN_006_EARLY,
       SEED_RUN_IDS.CAMPAIGN_006_MID,
       SEED_RUN_IDS.CAMPAIGN_006_TERMINAL,
+      SEED_RUN_IDS.CAMPAIGN_008_EARLY,
+      SEED_RUN_IDS.CAMPAIGN_008_MID,
+      SEED_RUN_IDS.CAMPAIGN_008_TERMINAL,
     ]);
 
     for (const runId of [SEED_RUN_IDS.ONE_PLAYER, SEED_RUN_IDS.FOUR_PLAYERS]) {
@@ -260,6 +264,30 @@ describe('campaign 001 demo seed runs', () => {
     expect(run.endDate).toBe(TODAY);
     expect(run.scenarios.scenario5.status).toBe('SUCCESSFUL');
     expect(run.playerSideSchemes?.filter((row) => row.isAchieved)).toHaveLength(6);
+  });
+
+  it('builds the campaign 008 early run with a hidden truth and empty evidence', () => {
+    const run = buildSeedRun(SEED_RUN_IDS.CAMPAIGN_008_EARLY, TODAY);
+    expect(run.campaignId).toBe('008');
+    expect(isValidCampaign008Fields(run)).toBe(true);
+    expect(run.moleTruth).toEqual({ means: 'EVD-001', motive: 'EVD-004', opportunity: 'EVD-007' });
+    expect(run.moleRevealed).toBe(false);
+    expect(run.revealedEvidenceScenarios1To4).toEqual({ 1: null, 2: null, 3: null, 4: null });
+  });
+
+  it('builds the campaign 008 mid-campaign run with revealed evidence', () => {
+    const run = buildSeedRun(SEED_RUN_IDS.CAMPAIGN_008_MID, TODAY);
+    expect(run.campaignId).toBe('008');
+    expect(run.scenarios.scenario4.status).toBe('CURRENT');
+    expect(run.revealedEvidenceScenarios1To4?.[1]).toBe('EVD-002');
+    expect(run.remainingSecrets?.[2]?.medicalDirector).toBe(1);
+  });
+
+  it('builds the terminal campaign 008 run with the mole revealed', () => {
+    const run = buildSeedRun(SEED_RUN_IDS.CAMPAIGN_008_TERMINAL, TODAY);
+    expect(run.status).toBe('COMPLETED');
+    expect(run.moleRevealed).toBe(true);
+    expect(run.scenarios.scenario5.status).toBe('SUCCESSFUL');
   });
 
   it('rejects an unknown seed ID', () => {
