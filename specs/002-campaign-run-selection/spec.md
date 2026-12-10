@@ -120,7 +120,7 @@ The player changes the sort field and direction to find a run.
 
 ## 9. Out of scope
 
-- Run creation flow (specified in another spec).
+- Run creation flow (specified in `specs/012-campaign-run-creation/spec.md`).
 - Run detail/gameplay screen (specified in another spec).
 - Campaign selection (Spec 001).
 - Editing run data (players, heroes, aspects).

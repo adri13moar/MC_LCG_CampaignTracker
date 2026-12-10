@@ -293,8 +293,8 @@ second creation and verify the store is unchanged.
 
 ## 9. Out of scope
 
-- The run creation form/screen UI (defined in a separate future spec; this spec
-  defines its persistence contract).
+- The run creation form/screen UI (specified in
+  `specs/012-campaign-run-creation/spec.md`; this spec defines its persistence contract).
 - The gameplay/run detail screen layout (future spec); this spec defines the
   lifecycle actions that run inside it.
 - Editing static campaign/scenario definitions.

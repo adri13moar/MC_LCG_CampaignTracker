@@ -41,8 +41,7 @@ exists.
 - Player group using Normal or Expert campaign difficulty.
 - System that enforces the common scenario progression and the campaign 004 final-defeat rule
   without reinterpreting the campaign contract.
-- Developer reviewing the screen through the development preview while run creation is still a
-  future feature.
+- Developer reviewing the screen through the development preview with a seeded run.
 
 ## 3. User scenarios and testing *(mandatory)*
 
@@ -264,7 +263,7 @@ restates a rule, the campaign, common or referenced feature artifact wins.
 - The hero catalog is the existing static transcription and no new catalog is required.
 - The feature 004 repository, retry policy, lifecycle operations and tab sync are sufficient; this feature only calls them.
 - The shared detail layout, tokens and responsive rules come from features 003 and 005; no new visual spec is required for this slice.
-- Run creation is still a future common feature; 004 runs are supplied by the development seeds and the preview.
+- Run creation is specified by feature 012; the development seeds and the preview remain available for manual review.
 - The preview extension is additive and does not change the two campaign 001 demos introduced by feature 007.
 - The shared label alignment is a text-only correction of drift against the common data contract and feature 005; it stores no data and changes no rule.
 - Feature 011 owns the reputation calculator, track, milestones, campaign assets, S.H.I.E.L.D. Tech integration and scenario-status reversion; feature 009 remains the S.H.I.E.L.D. Tech assistant contract.

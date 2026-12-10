@@ -21,6 +21,7 @@ This directory contains two specification trees with different purposes. Some nu
 | `009-campaign-004-shield-tech/` | Campaign 004 S.H.I.E.L.D. Tech assisted draft: shared pool, optional choice, reroll and reopening. |
 | `010-campaign-004-run-detail/` | Campaign 004 run detail: five scenarios, results, Expert defeat, Normal retry, HP, aspects, notes and preview demos. |
 | `011-campaign-004-reputation/` | Campaign 004 reputation: calculator, track and milestones, community service, Osborn Tech, S.H.I.E.L.D. Tech mount, reversion and final score. |
+| `012-campaign-run-creation/` | Campaign run creation: validated roster, difficulties, start date, canonical run identifiers and creation persistence. |
 
 **Typical artifacts:** `spec.md` (WHAT/WHY, acceptance criteria), `clarification.md` (QA review; historical/non-normative unless promoted by a decision or spec update), and, when planned, `plan.md`, `tasks.md`, and evidence/analysis artifacts.
 
@@ -64,3 +65,4 @@ This directory contains two specification trees with different purposes. Some nu
 - [`decisions-2026-12-09.md`](./decisions-2026-12-09.md) — decisions D-33…D-37 for feature 009, the campaign 004 S.H.I.E.L.D. Tech assistant.
 - [`decisions-2026-12-09-campaign-004.md`](./decisions-2026-12-09-campaign-004.md) — decisions D-38…D-40 for feature 010, the campaign 004 run detail and preview scope.
 - [`decisions-2026-12-09-campaign-004-reputation.md`](./decisions-2026-12-09-campaign-004-reputation.md) — decisions D-41…D-47 for feature 011, the campaign 004 reputation, assets and reversion slice.
+- [`decisions-2026-12-10-campaign-run-creation.md`](./decisions-2026-12-10-campaign-run-creation.md) — decisions D-48…D-53 for feature 012, the campaign run creation flow.

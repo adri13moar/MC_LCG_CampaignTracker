@@ -250,7 +250,7 @@ per-campaign `visual_spec.md` or campaign CSS override.
 
 - The detail/game screen of a run (it opens when pressing "Entrar" and is
   specified in another spec).
-- The creation flow of a new run (specified in another spec).
+- The creation flow of a new run (specified in `specs/012-campaign-run-creation/spec.md`).
 - The editing of the data of an existing run.
 - The editing, creation or deletion of campaigns.
 - The content of the per-campaign `visual_spec.md` (they already exist).

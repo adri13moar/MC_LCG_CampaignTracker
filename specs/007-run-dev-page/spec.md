@@ -14,8 +14,8 @@ cite `FR-...` without a namespace; map them by numeric suffix.
 Feature 006 completed the campaign-001 decision controls inside `createRunDetailScreen`, but the
 only way to exercise them was the `preview.html` harness with in-memory data or the production
 flow that starts at campaign selection. The production flow deliberately keeps navigation in
-memory (D-20), so a refresh returns to campaign selection, and run creation is still a no-op
-boundary callback.
+memory (D-20), so a refresh returns to campaign selection. Run creation is specified by feature 012;
+the preview harness remains the fastest way to reach a partially played run.
 
 The old harness exposed many preconfigured run-detail states, which made functional review depend
 on picking a fixture instead of playing a run. This feature consolidates development review into a

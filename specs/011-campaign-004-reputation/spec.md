@@ -45,8 +45,7 @@ framework.
   consistent while the run advances, regresses or is retried.
 - Player who has to record a random Osborn Tech attachment and the shared S.H.I.E.L.D. Tech
   draft without the app deciding for them.
-- Developer reviewing the whole reputation experience through the development preview while
-  run creation is still a future feature.
+- Developer reviewing the whole reputation experience through the development preview.
 
 ## 3. User scenarios and testing *(mandatory)*
 
@@ -176,7 +175,7 @@ The developer exercises the full reputation slice through the preview and verifi
 states, persistence, synchronization and responsive layout.
 
 **Why this priority**: Manual review is the acceptance mechanism for visual and interaction
-behavior, and run creation still does not exist.
+behavior.
 
 **Independent Test**: Open the 004 reputation demo, complete a scenario, reload, open a second
 tab, revert a scenario and check the modal, then verify a terminal run.
@@ -361,7 +360,7 @@ below restates a rule, the referenced artifact wins.
 - The campaign 004 catalogs (community service, Osborn Tech, Sinister Assault and the two reputation tables) are fixed transcribed data; source values are never translated at runtime and the milestone texts are transcribed from the two reputation JSON files.
 - `reputationTrackValue` remains derived and unpersisted; reloading always produces the same value for the same stored scenario statuses.
 - Milestone side effects are applied when a mutation changes the track; loading an unchanged run does not rewrite milestone fields.
-- Run creation is still a future common feature; runs are supplied by seeds and the preview.
+- Run creation is specified by feature 012; seeded runs and the preview remain available for manual review.
 - Manual campaign completion remains out of scope; completion is automatic on the fifth success (D-45).
 - The preview extension is additive and does not alter the campaign 001 demos or the fresh feature 010 demos.
 
