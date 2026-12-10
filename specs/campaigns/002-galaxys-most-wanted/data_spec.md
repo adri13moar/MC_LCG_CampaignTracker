@@ -19,8 +19,8 @@ All technical keys, code variables, and schema types are defined in **English**,
 ### Campaign-specific notes
 
 - **Source document:** `.sources/campaigns/002-galaxys-most-wanted/` — English rulebook `mc16_galaxys_most_wanted_rules_website-compressed.pdf` and campaign log `mc16_galaxys_most_wanted_campaignlog_website-compressed.pdf`.
-- The campaign has 5 scenarios played in order: Brotherhood of Badoon → Infiltrate the Museum → Escape the Museum → Nebula → Ronan the Accuser. The persisted scenario keys are `scenario1`…`scenario5`, one per scenario in that order; unknown or missing keys are rejected per the common contract.
-- The campaign features a Market Card system: players earn group-shared units and spend them individually on market cards. Unit fields are calculated at runtime and not persisted.
+- The campaign has 5 scenarios played in order: Brotherhood of Badoon → Infiltrate the Museum → Escape the Museum → Nebula → Ronan the Accuser. The persisted scenario keys are `scenario1`…`scenario5`, one per scenario in that order. Unknown keys are rejected per the common contract; missing or duplicated keys are surfaced as an inconsistency rather than silently reinterpreted.
+- The campaign features a Market Card system: players earn group-shared units and spend them individually on market cards. Campaign totals and per-player balances (`totalUnitsEarned`, `unitsSpent`, `availableUnits`) are calculated at runtime and not persisted; the per-scenario `earnedUnits` is persisted.
 - Headhunter encounter set cards accumulate based on the number of headhunters defeated across scenarios.
 - Galactic Artifacts are tracked in a global victory display.
 - The Power Gem controller is editable only while scenario 4 is CURRENT.
@@ -102,7 +102,7 @@ export interface GalaxysMostWantedCampaignState extends CommonCampaignState {
 
 #### 1. Player Unit & Market Card Management (Player Data)
 
-For each active player (1 to 4), unit fields are displayed as Read-Only / Calculated values, alongside a dynamic Market Card purchasing list. **Note:** Unit fields are calculated in runtime (not persisted). All players earn the same units from scenarios (except eliminated players in Expert); each player spends individually.
+For each active player (1 to 4), unit fields are displayed as Read-Only / Calculated values, alongside a dynamic Market Card purchasing list. **Note:** The player unit totals (`totalUnitsEarned`, `unitsSpent`, `availableUnits`) are calculated at runtime and not persisted; `earnedUnits` is persisted on the scenario entries. All players earn the same units from scenarios (except eliminated players in Expert); each player spends individually.
 
 | Technical Key | Type | Description | UI Label (ES) | UI Component |
 |---|---|---|---|---|
