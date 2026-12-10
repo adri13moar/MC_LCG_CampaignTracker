@@ -10,9 +10,11 @@
   gap: var(--space-4);
   width: 100%;
   max-width: 960px;
+  min-height: 100vh;
   margin-inline: auto;
   padding: var(--space-4);
   color: var(--text-primary);
+  background-color: var(--surface-base);
 }
 
 /* --- Loading and message surfaces --- */

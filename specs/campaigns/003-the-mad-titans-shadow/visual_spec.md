@@ -67,10 +67,10 @@ Ominous and regal, with an aesthetic of cosmic power and inevitable fate. The In
 | `--surface-header` | `#12121C` | Shared table/column headers | — |
 | `--surface-hover` | `#1E1E2E` | Shared row/card hover | — |
 | `--text-primary` | `#E8E0F0` | Primary text, high contrast | — |
-| `--text-secondary` | `#9080A0` | Secondary text, labels | — |
+| `--text-secondary` | `#9585A5` | Secondary text, labels (WCAG AA on `#202030`) | — |
 | `--text-muted` | `#605070` | Disabled text, hints | — |
 | `--text-on-accent` | `#FFFFFF` | Text over coloured backgrounds | — |
-| `--icon-color` | `#9080A0` | Shared icons (select chevron, carets) | — |
+| `--icon-color` | `#9585A5` | Shared icons (select chevron, carets) | — |
 
 ### Typography
 
@@ -165,12 +165,12 @@ A stylised representation of the Infinity Gauntlet with the 6 gems, appearing as
 
   /* Text */
   --text-primary: #E8E0F0;
-  --text-secondary: #9080A0;
+  --text-secondary: #9585A5;
   --text-muted: #605070;
   --text-on-accent: #FFFFFF;
 
   /* Icons */
-  --icon-color: #9080A0;
+  --icon-color: #9585A5;
 
   /* === Typography === */
 

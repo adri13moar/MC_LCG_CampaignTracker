@@ -103,12 +103,12 @@ Legend: `[R]` red test, `[G]` green implementation, `[V]` verification. All IDs 
 - [x] T038 `[V]` Run `npm run build`, `npm run lint` and `npm run test:ci`, and confirm no router,
       runtime dependency, schema version change or second persistence mechanism was introduced.
 
-- [ ] T039 `[V]` Complete the manual visual and accessibility pass: visual legibility, keyboard
-      order and focus, screen-reader announcements with an actual assistive technology, the
-      reopen/revert dialogs, a forced save failure and multi-tab synchronization in a real browser;
-      record the developer's acceptance. The runtime pass (T035) covers creation, flags, progression,
-      final defeat/retry, completion, terminal flag and notes editing, persistence and the
-      360/640/1024 layouts; the deferred items are listed in
+- [ ] T039 `[V]` Complete the remaining manual acceptance: visual legibility with a human judge,
+      screen-reader announcements with an actual assistive technology, and the developer's final
+      acceptance. The automated browser pass (T043) covers the rest.
+- [x] T043 `[V]` Automated browser verification: Lighthouse accessibility 100, 360/640/1024 layout
+      metrics, keyboard focus, reopen/revert dialogs, flag editability/reset, multi-tab sync and a
+      forced persistence failure; recorded in
       `src/features/campaign-003/ui/run-detail-003.manual-check.md`.
 
 ## Post-analysis regression coverage (2026-12-10)
