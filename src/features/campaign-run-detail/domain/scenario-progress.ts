@@ -4,6 +4,7 @@ import type { HeroCatalogEntry } from '../data/hero-catalog';
 import { CAMPAIGN_001_SCENARIOS } from './campaign-001-scenarios';
 import type { CampaignScenarioDefinition } from './campaign-001-scenarios';
 import { getCampaignScenarioDefinitions } from './scenario-definitions';
+import { campaignScenarioPolicy } from './scenario-policies';
 
 export type HeroLookup = (heroeId: string) => HeroCatalogEntry | undefined;
 
@@ -227,7 +228,7 @@ export function recordCampaignScenarioResult(
     today,
     lookup,
     definitions,
-    run.campaignId === '004',
+    campaignScenarioPolicy(run.campaignId).allowNormalFinalDefeat,
   );
 }
 
@@ -256,7 +257,9 @@ export function retryFailedScenario(
   if (definitions === undefined || !definitions.some((scenario) => scenario.key === scenarioKey)) {
     return failure('UNKNOWN_SCENARIO');
   }
-  if (run.campaignId !== '004') return failure('FAILED_NOT_ALLOWED');
+  if (!campaignScenarioPolicy(run.campaignId).allowsRetry) {
+    return failure('FAILED_NOT_ALLOWED');
+  }
 
   const cloned = structuredClone(run);
   const entry = cloned.scenarios[scenarioKey];

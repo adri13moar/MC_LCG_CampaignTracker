@@ -2,6 +2,7 @@ import type { CampaignRun } from '../../run-lifecycle/domain/campaign-run';
 import { MARKET_CARDS } from '../data/catalogs';
 import type { MarketCard } from '../data/catalogs';
 import { readEarnedUnits, readEliminatedPlayers, readPurchasedMarketCards } from './run-fields';
+import type { Campaign002MutationResult } from './mutations';
 
 /** Derived per-player unit economy. Only scenario 1-4 rewards are counted. */
 export interface PlayerUnits {
@@ -59,4 +60,90 @@ export function availableMarketCards(run: CampaignRun): MarketCard[] {
     for (const card of readPurchasedMarketCards(player)) purchased.add(card.cardId);
   }
   return MARKET_CARDS.filter((card) => !purchased.has(card.cardId));
+}
+
+/** Edits the units earned in a non-pending scenario, honouring the reduction guard. */
+export function setEarnedUnits(
+  run: CampaignRun,
+  key: string,
+  value: number,
+): Campaign002MutationResult {
+  if (run.status !== 'IN_PROGRESS') return { ok: false, error: 'RUN_NOT_IN_PROGRESS' };
+  if (key === 'scenario5') return { ok: false, error: 'SCENARIO_UNITS_NOT_EDITABLE' };
+  if (!(UNIT_SCENARIO_KEYS as readonly string[]).includes(key)) {
+    return { ok: false, error: 'UNKNOWN_SCENARIO' };
+  }
+
+  const entry = run.scenarios[key];
+  if (entry === undefined) return { ok: false, error: 'UNKNOWN_SCENARIO' };
+  if (entry.status === 'PENDING') {
+    return { ok: false, error: 'SCENARIO_UNITS_NOT_EDITABLE' };
+  }
+  if (!Number.isInteger(value) || value < 0) {
+    return { ok: false, error: 'INVALID_UNITS' };
+  }
+
+  const next = structuredClone(run);
+  next.scenarios[key].earnedUnits = value;
+
+  if (value < readEarnedUnits(entry)) {
+    const blocked = computePlayerUnits(next).some((units) => units.availableUnits < 0);
+    if (blocked) return { ok: false, error: 'UNITS_REDUCTION_BLOCKED' };
+  }
+
+  return { ok: true, run: next };
+}
+
+/** Adds a catalog market card to one player's deck when it is affordable and unowned. */
+export function purchaseMarketCard(
+  run: CampaignRun,
+  playerNumber: number,
+  cardId: string,
+): Campaign002MutationResult {
+  if (run.status !== 'IN_PROGRESS') return { ok: false, error: 'RUN_NOT_IN_PROGRESS' };
+
+  const player = run.players.find((candidate) => candidate.playerNumber === playerNumber);
+  if (player === undefined) return { ok: false, error: 'UNKNOWN_PLAYER' };
+
+  const cost = marketCardCost(cardId);
+  if (cost === undefined) return { ok: false, error: 'UNKNOWN_MARKET_CARD' };
+
+  const owned = run.players.some((candidate) =>
+    readPurchasedMarketCards(candidate).some((card) => card.cardId === cardId),
+  );
+  if (owned) return { ok: false, error: 'MARKET_CARD_ALREADY_OWNED' };
+
+  const units = computePlayerUnits(run).find((entry) => entry.playerNumber === playerNumber);
+  if (units === undefined || cost > units.availableUnits) {
+    return { ok: false, error: 'INSUFFICIENT_UNITS' };
+  }
+
+  const next = structuredClone(run);
+  const target = next.players.find((candidate) => candidate.playerNumber === playerNumber);
+  if (target === undefined) return { ok: false, error: 'UNKNOWN_PLAYER' };
+  target.purchasedMarketCards = [...(target.purchasedMarketCards ?? []), { cardId }];
+  return { ok: true, run: next };
+}
+
+/** Returns a purchased market card to the global pool while the run is active. */
+export function removeMarketCard(
+  run: CampaignRun,
+  playerNumber: number,
+  cardId: string,
+): Campaign002MutationResult {
+  if (run.status !== 'IN_PROGRESS') return { ok: false, error: 'RUN_NOT_IN_PROGRESS' };
+
+  const player = run.players.find((candidate) => candidate.playerNumber === playerNumber);
+  if (player === undefined) return { ok: false, error: 'UNKNOWN_PLAYER' };
+
+  const owned = readPurchasedMarketCards(player).some((card) => card.cardId === cardId);
+  if (!owned) return { ok: false, error: 'MARKET_CARD_NOT_OWNED' };
+
+  const next = structuredClone(run);
+  const target = next.players.find((candidate) => candidate.playerNumber === playerNumber);
+  if (target === undefined) return { ok: false, error: 'UNKNOWN_PLAYER' };
+  target.purchasedMarketCards = (target.purchasedMarketCards ?? []).filter(
+    (card) => card.cardId !== cardId,
+  );
+  return { ok: true, run: next };
 }

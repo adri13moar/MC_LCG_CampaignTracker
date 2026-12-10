@@ -63,37 +63,37 @@ Legend: `[R]` red test, `[G]` green implementation, `[V]` verification. All IDs 
 
 ## Block 3 — Mutations, result policy and reversion (F013-FR-012–F013-FR-021, F013-FR-030–F013-FR-033, F013-FR-035, F013-FR-037–F013-FR-038, F013-FR-042, F013-FR-044, F013-FR-048–F013-FR-052, F013-FR-057–F013-FR-058)
 
-- [ ] T021 `[R]` Test earned-unit editing in `CURRENT`, `SUCCESSFUL` and `FAILED`, rejection in
+- [x] T021 `[R]` Test earned-unit editing in `CURRENT`, `SUCCESSFUL` and `FAILED`, rejection in
       `PENDING`, the reduction guard message, the automatic-reversion exemption and the blocked
       purchase while availability is negative in
       `src/features/campaign-002/domain/units.test.ts`.
-- [ ] T022 `[R]` Test market card purchase, insufficient units, global uniqueness, refund and the
+- [x] T022 `[R]` Test market card purchase, insufficient units, global uniqueness, refund and the
       empty-pool case in `src/features/campaign-002/domain/units.test.ts`.
-- [ ] T023 `[G]` Implement the earned-unit and market card mutations with typed errors in
+- [x] T023 `[G]` Implement the earned-unit and market card mutations with typed errors in
       `src/features/campaign-002/domain/units.ts`.
-- [ ] T024 `[R]` Test Headhunter, evasion and eliminated-player mutations, including status
+- [x] T024 `[R]` Test Headhunter, evasion and eliminated-player mutations, including status
       editability, terminal rejection and invalid player numbers, in
       `src/features/campaign-002/domain/scenario-data.test.ts`.
-- [ ] T025 `[G]` Implement those mutations in
+- [x] T025 `[G]` Implement those mutations in
       `src/features/campaign-002/domain/scenario-data.ts`.
-- [ ] T026 `[R]` Test artifact, collection and Power Gem mutations, including gating, uniqueness,
+- [x] T026 `[R]` Test artifact, collection and Power Gem mutations, including gating, uniqueness,
       terminal rejection and trim-on-save, in
       `src/features/campaign-002/domain/collection.test.ts`.
-- [ ] T027 `[G]` Implement those mutations in
+- [x] T027 `[G]` Implement those mutations in
       `src/features/campaign-002/domain/collection.ts`.
-- [ ] T028 `[R]` Test the result policy: Normal final defeat allowed and retryable for 002, Expert
+- [x] T028 `[R]` Test the result policy: Normal final defeat allowed and retryable for 002, Expert
       final defeat sets `LOST`, campaign 001 behavior unchanged and the strict default for unknown
       campaigns, in `src/features/campaign-run-detail/domain/scenario-policies.test.ts` and the
       affected `scenario-progress` cases.
-- [ ] T029 `[G]` Implement `src/features/campaign-run-detail/domain/scenario-policies.ts` and read
+- [x] T029 `[G]` Implement `src/features/campaign-run-detail/domain/scenario-policies.ts` and read
       it from `src/features/campaign-run-detail/domain/scenario-progress.ts` instead of the
       `'004'` literals.
-- [ ] T030 `[R]` Test reopen and reset: data preserved on reopen, later scenarios demoted and reset,
+- [x] T030 `[R]` Test reopen and reset: data preserved on reopen, later scenarios demoted and reset,
       the reset cascade with all 002 fields, `scenario4` evasion and Power Gem resets, the
       last-successful frontier rule and the one-active-scenario invariant in
       `src/features/campaign-002/domain/reversion.test.ts`.
-- [ ] T031 `[G]` Implement `src/features/campaign-002/domain/reversion.ts`.
-- [ ] T032 `[V]` Run the mutation, policy and reversion suites and confirm the campaign 001 and 004
+- [x] T031 `[G]` Implement `src/features/campaign-002/domain/reversion.ts`.
+- [x] T032 `[V]` Run the mutation, policy and reversion suites and confirm the campaign 001 and 004
       suites stay green.
 
 ## Block 4 — Campaign 002 section UI (F013-FR-023, F013-FR-029–F013-FR-036, F013-FR-039–F013-FR-041, F013-FR-043–F013-FR-049, F013-FR-054–F013-FR-062, F013-FR-072)

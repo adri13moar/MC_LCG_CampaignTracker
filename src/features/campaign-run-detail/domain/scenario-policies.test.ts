@@ -6,6 +6,7 @@ import {
   recordCampaignScenarioResult,
   retryFailedScenario,
 } from './scenario-progress';
+import { campaignScenarioPolicy } from './scenario-policies';
 
 const TODAY = '2026-12-09';
 
@@ -31,6 +32,37 @@ function finalRun(campaignId: '001' | '004', difficulty: Difficulty): CampaignRu
       scenario2: { status: 'SUCCESSFUL' },
       scenario3: { status: 'SUCCESSFUL' },
       scenario4: { status: 'SUCCESSFUL' },
+      scenario5: { status: 'CURRENT' },
+    },
+  });
+}
+
+function run002(scenarioKey = 'scenario1'): CampaignRun {
+  return makeValidRun({
+    campaignId: '002',
+    scenarios: {
+      scenario1: { status: scenarioKey === 'scenario1' ? 'CURRENT' : 'PENDING' },
+      scenario2: { status: scenarioKey === 'scenario2' ? 'CURRENT' : 'PENDING' },
+      scenario3: { status: scenarioKey === 'scenario3' ? 'CURRENT' : 'PENDING' },
+      scenario4: { status: scenarioKey === 'scenario4' ? 'CURRENT' : 'PENDING' },
+      scenario5: { status: scenarioKey === 'scenario5' ? 'CURRENT' : 'PENDING' },
+    },
+  });
+}
+
+function final002(difficulty: Difficulty): CampaignRun {
+  return makeValidRun({
+    campaignId: '002',
+    campaignDifficulty: difficulty,
+    scenarioDifficulty: difficulty,
+    players: [
+      { playerNumber: 1, ...makeValidExpertPlayer({ currentHp: difficulty === 'EXPERT' ? 10 : null }) },
+    ],
+    scenarios: {
+      scenario1: { status: 'SUCCESSFUL' },
+      scenario2: { status: 'SUCCESSFUL' },
+      scenario3: { status: 'SUCCESSFUL' },
+      scenario4: { status: 'SUCCESSFUL', evasionCounters: 0 },
       scenario5: { status: 'CURRENT' },
     },
   });
@@ -123,5 +155,59 @@ describe('policy-driven campaign scenario results', () => {
       ok: false,
       error: 'RUN_NOT_IN_PROGRESS',
     });
+  });
+});
+
+describe('campaign 002 result policy', () => {
+  it('declares the campaign policy explicitly', () => {
+    expect(campaignScenarioPolicy('002')).toEqual({ allowNormalFinalDefeat: true, allowsRetry: true });
+    expect(campaignScenarioPolicy('004')).toEqual({ allowNormalFinalDefeat: true, allowsRetry: true });
+    expect(campaignScenarioPolicy('001')).toEqual({ allowNormalFinalDefeat: false, allowsRetry: false });
+    expect(campaignScenarioPolicy('003')).toEqual({ allowNormalFinalDefeat: false, allowsRetry: false });
+  });
+
+  it('advances and completes a campaign 002 run', () => {
+    const advanced = recordCampaignScenarioResult(run002('scenario1'), 'scenario1', 'SUCCESSFUL', TODAY);
+    expect(advanced.ok).toBe(true);
+    if (advanced.ok) {
+      expect(advanced.run.scenarios.scenario1.status).toBe('SUCCESSFUL');
+      expect(advanced.run.scenarios.scenario2.status).toBe('CURRENT');
+    }
+
+    const completed = recordCampaignScenarioResult(final002('NORMAL'), 'scenario5', 'SUCCESSFUL', TODAY);
+    expect(completed.ok).toBe(true);
+    if (completed.ok) {
+      expect(completed.run.status).toBe('COMPLETED');
+      expect(completed.run.endDate).toBe(TODAY);
+    }
+  });
+
+  it('sets LOST for the Expert final defeat and keeps the Normal defeat retryable', () => {
+    const lost = recordCampaignScenarioResult(final002('EXPERT'), 'scenario5', 'FAILED', TODAY);
+    expect(lost.ok).toBe(true);
+    if (lost.ok) {
+      expect(lost.run.scenarios.scenario5.status).toBe('FAILED');
+      expect(lost.run.status).toBe('LOST');
+      expect(lost.run.endDate).toBe(TODAY);
+    }
+
+    const retryable = recordCampaignScenarioResult(final002('NORMAL'), 'scenario5', 'FAILED', TODAY);
+    expect(retryable.ok).toBe(true);
+    if (!retryable.ok) return;
+    expect(retryable.run.status).toBe('IN_PROGRESS');
+    expect(retryable.run.endDate).toBeNull();
+
+    const retried = retryFailedScenario(retryable.run, 'scenario5');
+    expect(retried.ok).toBe(true);
+    if (retried.ok) expect(retried.run.scenarios.scenario5.status).toBe('CURRENT');
+  });
+
+  it('rejects defeat on campaign 002 scenarios 1-4', () => {
+    for (const key of ['scenario1', 'scenario2', 'scenario3', 'scenario4']) {
+      expect(recordCampaignScenarioResult(run002(key), key, 'FAILED', TODAY)).toEqual({
+        ok: false,
+        error: 'FAILED_NOT_ALLOWED',
+      });
+    }
   });
 });
