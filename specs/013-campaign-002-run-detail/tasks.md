@@ -115,17 +115,17 @@ Legend: `[R]` red test, `[G]` green implementation, `[V]` verification. All IDs 
 
 ## Block 5 — Detail screen integration (F013-FR-001–F013-FR-006, F013-FR-011, F013-FR-021–F013-FR-025, F013-FR-045, F013-FR-052–F013-FR-053, F013-FR-073)
 
-- [ ] T039 `[R]` Test that entering a 002 run renders the header, summary, player panel, 002
+- [x] T039 `[R]` Test that entering a 002 run renders the header, summary, player panel, 002
       section and five scenario rows, leaves the stored run unchanged, and that campaign 003 still
       shows the unsupported state, in
       `src/features/campaign-run-detail/ui/run-detail-screen-002.test.ts`.
-- [ ] T040 `[R]` Test one-save-per-mutation persistence, the failed-write save state, retry and
+- [x] T040 `[R]` Test one-save-per-mutation persistence, the failed-write save state, retry and
       tab-sync reload with recomputed derived values.
-- [ ] T041 `[R]` Test the scenario 4 success block, Expert and Normal final defeat, retry,
+- [x] T041 `[R]` Test the scenario 4 success block, Expert and Normal final defeat, retry,
       reopen, reset and terminal read-only.
-- [ ] T042 `[G]` Integrate the 002 section, player hook, scenario hook, result guard, reversion and
+- [x] T042 `[G]` Integrate the 002 section, player hook, scenario hook, result guard, reversion and
       error mapping into `src/features/campaign-run-detail/ui/run-detail-screen.ts`.
-- [ ] T043 `[V]` Run the 002, 001 and 004 detail suites and confirm the shared lifecycle and
+- [x] T043 `[V]` Run the 002, 001 and 004 detail suites and confirm the shared lifecycle and
       read-mode behavior is unchanged.
 
 ## Block 6 — Playability, creation and import round trip (F013-FR-064–F013-FR-069, F013-FR-071)

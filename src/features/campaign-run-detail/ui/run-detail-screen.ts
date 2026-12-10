@@ -22,6 +22,9 @@ import {
 } from '../../campaign-001/ui/decision-controls';
 import { openDraftAfterSuccess, reevaluateBasicUpgradeTier } from '../../campaign-001/domain/upgrades';
 import { createCampaign004ReputationSection } from '../../campaign-004/ui/campaign-004-reputation';
+import { createCampaign002Section } from '../../campaign-002/ui/campaign-002-section';
+import { campaign002ResultGuard } from '../../campaign-002/domain/scenario-data';
+import { campaignScenarioPolicy } from '../domain/scenario-policies';
 import { applyReputationTransition } from '../../campaign-004/domain/reputation';
 import type {
   Campaign004MutationError,
@@ -136,6 +139,11 @@ export function createRunDetailScreen(deps: RunDetailDeps): RunDetailScreen {
     apply: applyCampaign004Change,
     transition: applyCampaign004Frontier,
     confirm: deps.confirm,
+  });
+  const campaign002 = createCampaign002Section({
+    save: (next) => persist(next),
+    confirm: deps.confirm,
+    notify: deps.notify,
   });
 
   const unsubscribeTabSync = deps.tabSync.subscribe(() => {
@@ -290,6 +298,10 @@ export function createRunDetailScreen(deps: RunDetailDeps): RunDetailScreen {
         });
       }
 
+      if (run.campaignId === '002') {
+        campaign002.appendPlayerControls(entry, run, player, readOnly);
+      }
+
       panel.append(entry);
     }
 
@@ -336,7 +348,9 @@ export function createRunDetailScreen(deps: RunDetailDeps): RunDetailScreen {
         row.append(succeed);
 
         const isFinalScenario = scenario.key === definitions[definitions.length - 1]?.key;
-        const defeatAllowed = run.campaignId === '004' || run.campaignDifficulty === 'EXPERT';
+        const defeatAllowed =
+          run.campaignDifficulty === 'EXPERT' ||
+          campaignScenarioPolicy(run.campaignId).allowNormalFinalDefeat;
         if (isFinalScenario && defeatAllowed) {
           const fail = createActionButton('fail', FAIL_LABEL);
           fail.dataset.scenario = scenario.key;
@@ -347,7 +361,11 @@ export function createRunDetailScreen(deps: RunDetailDeps): RunDetailScreen {
         }
       }
 
-      if (!readOnly && run.campaignId === '004' && entry.status === 'FAILED') {
+      if (
+        !readOnly &&
+        entry.status === 'FAILED' &&
+        campaignScenarioPolicy(run.campaignId).allowsRetry
+      ) {
         const retry = createActionButton('retry-scenario', RETRY_LABEL);
         retry.dataset.scenario = scenario.key;
         retry.addEventListener('click', () => {
@@ -358,6 +376,10 @@ export function createRunDetailScreen(deps: RunDetailDeps): RunDetailScreen {
 
       if (run.campaignId === '004') {
         campaign004.appendScenarioControls(row, run, scenario.key, readOnly);
+      }
+
+      if (run.campaignId === '002') {
+        campaign002.appendScenarioControls(row, run, scenario.key, readOnly);
       }
 
       if (run.campaignId === '001') {
@@ -450,6 +472,11 @@ export function createRunDetailScreen(deps: RunDetailDeps): RunDetailScreen {
     if (run.campaignId === '004') {
       campaign004.render(run, readOnly);
       content.push(campaign004.element);
+    }
+
+    if (run.campaignId === '002') {
+      campaign002.render(run, readOnly);
+      content.push(campaign002.element);
     }
     content.push(createScenarioList(run, readOnly, definitions), notesLabel, actions);
     element.append(...content);
@@ -551,6 +578,14 @@ export function createRunDetailScreen(deps: RunDetailDeps): RunDetailScreen {
     const run = state.run;
     if (run === undefined) return;
 
+    if (run.campaignId === '002') {
+      const guard = campaign002ResultGuard(run, key, result);
+      if (guard !== undefined) {
+        deps.notify('Registra los Contadores de Evasión antes de superar el escenario.');
+        return;
+      }
+    }
+
     const prepared = run.campaignId === '004' && key === 'scenario5' && result === 'SUCCESSFUL'
       ? storeFinalReputationScoreProposal(run)
       : run;
@@ -562,6 +597,10 @@ export function createRunDetailScreen(deps: RunDetailDeps): RunDetailScreen {
     if (run.campaignId === '004') {
       const transition = applyReputationTransition(run, outcome.run);
       await persist(transition.run, transition.events);
+      return;
+    }
+    if (run.campaignId === '002') {
+      await persist(outcome.run);
       return;
     }
 
@@ -634,6 +673,7 @@ export function createRunDetailScreen(deps: RunDetailDeps): RunDetailScreen {
     dispose(): void {
       unsubscribeTabSync();
       campaign004.dispose();
+      campaign002.dispose();
     },
   };
 }
