@@ -299,5 +299,11 @@ describe('campaign 003 run detail', () => {
       expect(stored?.endDate).toBe(TODAY);
       expect(stored?.scenarios.scenario1.hasCosmoBeenAdded).toBe(false);
     });
+
+    notes.value = 'Nota final de la campaña';
+    notes.dispatchEvent(new Event('change'));
+    await vi.waitFor(async () => {
+      expect((await repository.get(RUN_ID))?.notes).toBe('Nota final de la campaña');
+    });
   });
 });
