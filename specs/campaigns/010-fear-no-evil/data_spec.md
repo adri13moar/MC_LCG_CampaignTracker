@@ -59,6 +59,21 @@ while end-user UI labels, instructions, and localizations are provided in
 | Scenario data editability | `assignedVillain` is frozen on the first attempt; retries keep the same villain. | `[OVERRIDE, declared]` |
 | Expert aspect mutability | Aspects may change between scenarios at all difficulties. | `[BASE RULE, aligned]` |
 
+## Contract resolutions (2026-12-10)
+
+The following resolutions supersede conflicting sentences elsewhere in this document and in
+`spec.md`:
+
+- `Sortear Villano` is disabled while `attemptState === NONE`; the first attempt follows the villain
+  list order. Randomization is a retry tool.
+- The campaign overrides the common sequential progression: `scenarios[]` entries track
+  `isCompleted` and `attemptState`; inherited `status`/`endingHp` are unused. Completion is evaluated
+  from the five completed scenarios plus the Kingpin accusation.
+- Aspect changes are allowed in Expert for this campaign only.
+- `kingpin.isDefeated` resets whenever the lock condition fails, including on retry.
+- Removed card names are trimmed, non-empty, unique by `(type, name)` and at most 100 characters.
+- The missing-progress message uses the scenario's Spanish display name.
+
 ## 2. Needs
 
 ### Actors

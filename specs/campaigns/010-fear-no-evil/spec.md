@@ -15,6 +15,24 @@
 
 This document defines the **functional requirements** of "Fear No Evil" campaign tracking experience: how the system manages the non-linear scenario randomizer, villain assignment pool with unique selection, attempt state tracking (NONE, ATTEMPT_1, ATTEMPT_2, FAILED), Kingpin lock/unlock conditions, campaign card removals, and the exclusive Mary outcome selection. The campaign has 5 fixed scenarios (all 5 must be resolved before Kingpin) plus a final Kingpin scenario; a randomizer selects which scenarios advance during setup rather than a sequential order. The data persisted to support this behaviour is defined in `data_spec.md`.
 
+## Clarifications
+
+### Session 2026-12-10 (developer-approved resolutions)
+
+- **Randomizer:** `Sortear Villano` is enabled only for retries (`attemptState ≠ NONE`); the first
+  attempt uses the first unregistered villain in list order.
+- **Non-linear model:** this campaign declares an override of the common sequential scenario status
+  progression. The authoritative progress lives in `scenarios[]` as `isCompleted` and `attemptState`;
+  inherited `status` fields are unused. Completion requires all five scenarios completed and Kingpin
+  defeated with the correct mole guess.
+- **Expert aspects:** aspects remain changeable in Expert difficulty for this campaign only; the
+  common immutability rule does not apply here.
+- **Kingpin re-lock:** `kingpin.isDefeated` resets whenever the lock condition stops holding,
+  including after a retry, not only after an `isCompleted` revert.
+- **Removed cards:** names are trimmed, non-empty, unique by `(type, name)` and limited to 100
+  characters.
+- **Progress message:** the missing-progress message interpolates the Spanish scenario name.
+
 ## 2. Needs
 
 ### Users / Actors

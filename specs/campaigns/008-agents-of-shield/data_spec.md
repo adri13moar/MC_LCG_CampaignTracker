@@ -40,6 +40,22 @@ All technical keys, code variables, and schema types are defined in **English**,
 | Reversion | Any reversion of a scenario 1-4 returns its evidence card to the pool; reverting Scenario 5 clears `assignedEvidence` and resets the add button. `remainingSecrets` is preserved on `SUCCESSFUL → CURRENT`. | `[OVERRIDE, declared]` |
 | Campaign status | `COMPLETED` is derived when all scenarios are `SUCCESSFUL`; `ABANDONED` always wins over the derived status. | `[BASE RULE, aligned]` |
 
+## Contract resolutions (2026-12-10)
+
+The following resolutions supersede conflicting sentences elsewhere in this document and in
+`spec.md`:
+
+- The persisted scenario shape is `scenarios: Record<string, ScenarioEntry>`. The typed
+  `scenario1`…`scenario5` interfaces are views, never a second copy; the map entry status is
+  authoritative.
+- On a full reset (`SUCCESSFUL`/`CURRENT` → `PENDING`), the scenario's evidence assignment is cleared
+  and `Revelar` becomes available again.
+- Abandonment follows `specs/campaigns/data_spec.md`: non-successful scenarios become `PENDING`.
+- `SUCCESSFUL` → `CURRENT` preserves fields and unlocks them; it does not reset them.
+- Scenario reversion is offered only while the run is `IN_PROGRESS`.
+- Evidence cards are not required to mark scenarios 1–4 successful; they feed the final accusation.
+- No JOLT entry exists; the survival list equals the ten Thunderbolt names.
+
 ## 2. Needs
 
 ### Actors

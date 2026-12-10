@@ -29,6 +29,26 @@ failed accusation.
 
 All user-facing messages are in **Spanish (Spain)**.
 
+## Clarifications
+
+### Session 2026-12-10 (developer-approved resolutions)
+
+- **Scenario storage:** `scenarios` is the only persisted scenario map. `scenario1`…`scenario5` are
+  compile-time typed views of the same entries; the map status is authoritative.
+- **Evidence reveal after reset:** a full reversion clears the scenario's evidence assignment and the
+  `Revelar` button reappears; no hidden slot state is preserved.
+- **Campaign abandonment:** the common rule wins. Non-successful scenarios become `PENDING`; no
+  `CURRENT` scenario is converted to `SUCCESSFUL`.
+- **`SUCCESSFUL` → `CURRENT`:** the common reversion rule wins. Scenario fields are preserved and
+  unlocked, not reset.
+- **Reversion while `ABANDONED`:** scenario reversion actions exist only while the campaign is
+  `IN_PROGRESS`; terminal runs stay read-only.
+- **JOLT and evidence timing:** there is no JOLT entry in the model, so the exclusion note is removed.
+  Evidence is recorded for the final accusation but is not a gate for marking scenarios 1–4
+  successful.
+- **Thunderbolt lists:** `Thunderbolt` and `SurvivableThunderbolt` intentionally contain the same ten
+  names; no separate JOLT entry exists.
+
 ## 2. Needs
 
 ### Users / Actors
