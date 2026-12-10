@@ -445,7 +445,8 @@ wins.
   preserve the stored hero name; a retry to `CURRENT` SHALL re-enable it with the preserved value
   (campaign 002 data contract).
 - **F013-FR-053**: WHEN the detail loads and `hasPowerGemControl` names a hero absent from the
-  current players, THE SYSTEM SHALL reset it to `null` (campaign 002 edge case).
+  current players, THE SYSTEM SHALL treat it as `null` and SHALL persist the normalized value with
+  the next campaign 002 mutation, so opening a run never triggers a write on its own (D-60).
 
 ### Galactic artifacts and collection
 
@@ -486,10 +487,12 @@ wins.
 - **F013-FR-065**: THE SYSTEM SHALL reuse the feature 012 creation form unchanged, with the five 002
   scenario keys and no campaign-specific form field (D-51).
 - **F013-FR-066**: WHEN a 002 run is created, THE SYSTEM SHALL initialize `scenario1` as `CURRENT`
-  and scenarios 2–5 as `PENDING` (`002 FR-1`), SHALL set `earnedUnits` to `0` for scenarios 1–4,
-  `headhunterDefeated` to `false`, `evasionCounters` to `null`, `eliminatedPlayers` to `[]`,
-  `purchasedMarketCards` to `[]`, `cardsInCollection` to `[]`, `galacticArtifacts` to `[]` and
-  `hasPowerGemControl` to `null`.
+  and scenarios 2–5 as `PENDING` (`002 FR-1`) and SHALL expose the campaign 002 defaults through the
+  domain readers — `earnedUnits` `0`, `headhunterDefeated` `false`, `evasionCounters` `null`,
+  `eliminatedPlayers` `[]`, `purchasedMarketCards` `[]`, `cardsInCollection` `[]`,
+  `galacticArtifacts` `[]` and `hasPowerGemControl` `null` — without writing campaign-specific
+  fields, so a created run and an imported run that omits them behave identically
+  (`F013-FR-070`, D-59).
 - **F013-FR-067**: WHEN a 002 run is created, THE SYSTEM SHALL allocate the canonical identifier
   `002-{heroeId}-{aspect}-{NNN}` from the first player's combination, using the persistent counter
   (D-48, D-52).
