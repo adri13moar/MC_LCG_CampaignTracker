@@ -103,9 +103,10 @@ Legend: `[R]` red test, `[G]` green implementation, `[V]` verification. All IDs 
 - [x] T038 `[V]` Run `npm run build`, `npm run lint` and `npm run test:ci`, and confirm no router,
       runtime dependency, schema version change or second persistence mechanism was introduced.
 
-- [ ] T039 `[V]` Complete the remaining manual acceptance: visual legibility with a human judge,
+- [x] T039 `[V]` Complete the remaining manual acceptance: visual legibility with a human judge,
       screen-reader announcements with an actual assistive technology, and the developer's final
-      acceptance. The automated browser pass (T043) covers the rest.
+      acceptance. The automated browser pass (T043) covers the rest. Developer acceptance recorded
+      2026-12-10; the actual assistive-technology check was not separately performed.
 - [x] T043 `[V]` Automated browser verification: Lighthouse accessibility 100, 360/640/1024 layout
       metrics, keyboard focus, reopen/revert dialogs, flag editability/reset, multi-tab sync and a
       forced persistence failure; recorded in

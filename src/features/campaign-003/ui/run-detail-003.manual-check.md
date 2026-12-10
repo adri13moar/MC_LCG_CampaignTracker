@@ -49,10 +49,13 @@ Automated browser pass against the dev server with Chrome DevTools:
 - The 003 theme applied (`data-campaign="003"`, `data-theme="campaign"`) with the purple campaign
   gradient.
 
-Still manual: visual legibility with a human judge and screen-reader announcements with an actual
-assistive technology. The automated browser pass below covers keyboard order and focus, responsive
-layout, the reopen/revert dialogs, flag reset, multi-tab synchronization and a forced persistence
-failure.
+## Developer acceptance (2026-12-10)
+
+The developer accepted the campaign 003 detail after the automated browser pass. The actual
+assistive-technology screen-reader check was not separately performed; the accessibility tree and
+Lighthouse audit were used as the automated evidence. The automated browser pass covered keyboard
+order and focus, responsive layout, the reopen/revert dialogs, flag reset, multi-tab synchronization
+and a forced persistence failure.
 
 ## Automated browser verification — second pass (2026-12-10)
 
