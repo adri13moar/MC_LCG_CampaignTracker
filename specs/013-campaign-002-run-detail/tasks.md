@@ -184,3 +184,11 @@ read-only gap. All were fixed with red tests:
   action and the section use it; the duplicated scenario-key lists were consolidated.
 
 `npm run test:ci` passed with 71 files and 637 tests after the fixes.
+
+- [ ] T057 `[V]` Complete the manual visual and accessibility pass: artifact and collection entry
+      through the browser, the reopen and revert confirmation dialogs, a forced save failure,
+      multi-tab synchronization, keyboard order and focus, screen-reader announcements and visual
+      legibility, and record the developer's acceptance. The runtime browser pass (T053) covers
+      creation, units, purchases, evasion, Power Gem, defeat/retry/completion, persistence,
+      reload, terminal read-only, duplication and the 360/640/1024 layouts; the deferred items are
+      listed in `src/features/campaign-002/ui/run-detail-002.manual-check.md`.
