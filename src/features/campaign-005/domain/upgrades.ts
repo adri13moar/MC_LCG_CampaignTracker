@@ -30,7 +30,7 @@ const PREVIOUS_DEFEAT: Readonly<Record<number, keyof ScenarioDefeatTrack>> = {
 
 /** Scenario 1 is unconditional; later scenarios need the previous defeat flag. */
 export function isUpgradeUnlocked(run: CampaignRun, scenarioNumber: number): boolean {
-  if (scenarioNumber <= 1) return true;
+  if (scenarioNumber === 1) return true;
   const field = PREVIOUS_DEFEAT[scenarioNumber];
   if (field === undefined) return false;
   return readScenarioDefeats(run)[field];

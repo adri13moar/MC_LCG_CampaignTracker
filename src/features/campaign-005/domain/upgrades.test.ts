@@ -32,6 +32,7 @@ function run005(overrides: Parameters<typeof makeValidRun>[0] = {}): CampaignRun
 describe('campaign 005 role upgrades', () => {
   it('unlocks scenario 1 unconditionally and later scenarios by the previous defeat', () => {
     const run = run005();
+    expect(isUpgradeUnlocked(run, 0)).toBe(false);
     expect(isUpgradeUnlocked(run, 1)).toBe(true);
     expect(isUpgradeUnlocked(run, 2)).toBe(false);
 

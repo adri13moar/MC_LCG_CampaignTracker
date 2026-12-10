@@ -450,6 +450,8 @@ export function createRunDetailScreen(deps: RunDetailDeps): RunDetailScreen {
   function renderReady(): void {
     const run = state.run;
     if (run === undefined) return;
+    if (run.campaignId !== '005') campaign005.dispose();
+    if (run.campaignId !== '006') campaign006.dispose();
 
     const definitions = getCampaignScenarioDefinitions(run.campaignId);
     if (definitions === undefined) {

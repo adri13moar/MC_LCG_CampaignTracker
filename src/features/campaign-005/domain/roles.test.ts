@@ -139,5 +139,10 @@ describe('campaign 005 roles', () => {
     duplicate.players[0].role = 'BRAWLER';
     duplicate.players[1].role = 'BRAWLER';
     expect(roleRequirementMessage(duplicate)).toContain('Asigna un rol único');
+
+    const successful = run005({
+      scenarios: { ...run005().scenarios, scenario1: { status: 'SUCCESSFUL' } },
+    });
+    expect(roleRequirementMessage(successful)).toBeUndefined();
   });
 });

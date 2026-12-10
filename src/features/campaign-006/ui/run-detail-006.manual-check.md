@@ -6,9 +6,18 @@ browser behaviour and the visual details that still need a human judge.
 
 Open `http://localhost:5173/`, choose campaign `006` and use `Nueva partida` or `Entrar`.
 
+## Post-implementation review (2026-12-10)
+
+The focused review found one medium defect: `Reabrir escenario`/`Revertir a pendiente` precomputed
+their mutation at click time, so an in-flight Hope or side-scheme edit could be overwritten by a
+stale snapshot. Both actions now compute from the queue's latest saved run, with a deferred-save
+regression test. A side-scheme row assigned to a non-current scenario now renders its scenario
+select disabled instead of offering an action that always errors, and extra tests cover scenario 2
+full reversion and the terminal state.
+
 ## Automated verification already performed
 
-- [x] `npm run test:ci` — 82 files and 811 tests passed, including the 006 catalog, Marauder, side
+- [x] `npm run test:ci` — 82 files and 814 tests passed, including the 006 catalog, Marauder, side
   scheme, Morlock, Hope, reversion, section, detail, creation and backup suites.
 - [x] `npx tsc -b` — TypeScript project references passed.
 - [x] `npm run lint`, `npm run lint:tokens` and `npm run verify:docs` passed.

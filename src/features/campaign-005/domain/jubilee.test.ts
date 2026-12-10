@@ -35,6 +35,12 @@ describe('campaign 005 Jubilee cascade', () => {
     });
   });
 
+  it('locks in-play changes while Jubilee is removed', () => {
+    const run = run005();
+    run.jubileeState = { scenario3Removed: true };
+    expect(setJubileeInPlay(run, 3, true)).toEqual({ ok: false, error: 'JUBILEE_LOCKED' });
+  });
+
   it('keeps scenario 2 independent from the cascade', () => {
     const run = run005();
     const inPlay = setJubileeInPlay(run, 2, true);

@@ -64,3 +64,9 @@ Legend: `[R]` red test, `[G]` green implementation, `[V]` verification.
       failure and multi-tab synchronization; record the developer's acceptance. The runtime pass
       (T036) covers creation, the role block, role/aspects, locking, an upgrade, Future Past,
       victory flags, the Jubilee cascade and the 360 px layout.
+
+## Post-implementation review (2026-12-10)
+
+The focused review found no rule defect. Low-severity hardening was applied: the upgrade unlock
+predicate no longer treats scenario 0 as unconditional, and tests cover the role requirement after
+scenario 1, the Jubilee in-play lock and the side-scheme state.

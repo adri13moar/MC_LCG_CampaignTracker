@@ -102,6 +102,19 @@ describe('campaign 006 reversion', () => {
     }
   });
 
+  it('clears the draw when scenario 2 is fully reverted', () => {
+    const run = progressed();
+    run.scenarios.scenario3 = { status: 'CURRENT' };
+    run.scenarios.scenario4 = { status: 'PENDING' };
+
+    const result = revertCampaign006Scenario(run, 'scenario2');
+    expect(result.ok).toBe(true);
+    if (result.ok) {
+      expect(result.run.scenarios.scenario2.status).toBe('CURRENT');
+      expect(result.run.marauderScenario2).toBeNull();
+    }
+  });
+
   it('rejects invalid targets and terminal runs', () => {
     expect(reopenCampaign006Scenario(progressed(), 'scenario1')).toEqual({
       ok: false,

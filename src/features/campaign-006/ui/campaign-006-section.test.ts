@@ -32,6 +32,24 @@ function setup(run: CampaignRun) {
   return { section, save, notify, confirm };
 }
 
+function deferredSetup() {
+  const saves: CampaignRun[] = [];
+  const resolvers: Array<(saved: boolean) => void> = [];
+  const save = vi.fn((next: CampaignRun) => {
+    saves.push(next);
+    return new Promise<boolean>((resolve) => {
+      resolvers.push(resolve);
+    });
+  });
+  const section = createCampaign006Section({
+    save,
+    notify: vi.fn(),
+    confirm: () => true,
+    random: () => 0.99,
+  });
+  return { section, save, saves, resolvers };
+}
+
 function mountScenario(
   section: ReturnType<typeof setup>['section'],
   run: CampaignRun,
@@ -226,6 +244,35 @@ describe('campaign 006 side schemes and reversion', () => {
     expect(save.mock.calls[0][0].scenarios.scenario1.status).toBe('CURRENT');
   });
 
+  it('builds a queued reversion from the latest saved edit', async () => {
+    const run = run006({
+      scenarios: {
+        scenario1: { status: 'SUCCESSFUL' },
+        scenario2: { status: 'SUCCESSFUL' },
+        scenario3: { status: 'SUCCESSFUL' },
+        scenario4: { status: 'PENDING' },
+        scenario5: { status: 'PENDING' },
+      },
+    });
+    const { section, saves, resolvers } = deferredSetup();
+    section.render(run, false);
+
+    const hope = section.element.querySelector<HTMLSelectElement>(
+      '[data-role="hope-damage"][data-scenario="3"]',
+    );
+    hope!.value = '2';
+    hope!.dispatchEvent(new Event('change'));
+
+    const row = mountScenario(section, run, 'scenario3');
+    row.querySelector<HTMLButtonElement>('[data-action="reopen-scenario"]')?.click();
+
+    await vi.waitFor(() => expect(saves).toHaveLength(1));
+    resolvers[0](true);
+    await vi.waitFor(() => expect(saves).toHaveLength(2));
+    expect(saves[1].hopeSummersDamageScenario3).toBe(2);
+    expect(saves[1].scenarios.scenario3.status).toBe('CURRENT');
+  });
+
   it('disables every 006 control in a terminal run', () => {
     const run = run006({ status: 'COMPLETED', endDate: '2026-12-10' });
     run.defeatedMarauders = ['ARCLIGHT', 'BLOCKBUSTER', 'CHIMERA'];
@@ -241,6 +288,25 @@ describe('campaign 006 side schemes and reversion', () => {
     expect(
       section.element.querySelector<HTMLSelectElement>('[data-role="side-scheme-scenario"]')
         ?.disabled,
+    ).toBe(true);
+
+    const assigned = run006({
+      scenarios: {
+        scenario1: { status: 'SUCCESSFUL' },
+        scenario2: { status: 'SUCCESSFUL' },
+        scenario3: { status: 'CURRENT' },
+        scenario4: { status: 'PENDING' },
+        scenario5: { status: 'PENDING' },
+      },
+    });
+    assigned.playerSideSchemes = [
+      { schemeKey: 'GATHER_THE_TEAM', chosenScenario: 2, isAchieved: false, isLocked: false },
+    ];
+    const assignedSection = setup(assigned).section;
+    assignedSection.render(assigned, false);
+    expect(
+      (assignedSection.element.querySelector('[data-role="side-scheme-scenario"]') as HTMLSelectElement)
+        .disabled,
     ).toBe(true);
   });
 });

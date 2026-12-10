@@ -6,9 +6,15 @@ behaviour and the visual details that still need a human judge.
 
 Open `http://localhost:5173/`, choose campaign `005` and use `Nueva partida` or `Entrar`.
 
+## Post-implementation review (2026-12-10)
+
+The focused review found no 005 rule defect. Two low-severity hardening items were applied: the
+upgrade unlock predicate no longer treats scenario 0 as unconditional, and extra tests cover the
+role requirement after scenario 1, the Jubilee in-play lock and the side-scheme state.
+
 ## Automated verification already performed
 
-- [x] `npm run test:ci` — 79 files and 764 tests passed, including the 005 role, upgrade, Future
+- [x] `npm run test:ci` — 82 files and 814 tests passed, including the 005 role, upgrade, Future
   Past, Jubilee, ally, section, detail, creation and backup suites.
 - [x] `npx tsc -b` — TypeScript project references passed.
 - [x] `npm run lint`, `npm run lint:tokens` and `npm run verify:docs` passed.

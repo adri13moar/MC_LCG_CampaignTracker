@@ -260,7 +260,15 @@ export function createCampaign006Section(deps: Campaign006SectionDeps): Campaign
         select.append(new Option(String(scenarioNumber), String(scenarioNumber)));
       }
       select.value = row.chosenScenario === null ? '' : String(row.chosenScenario);
-      select.disabled = readOnly || run.status !== 'IN_PROGRESS' || row.isLocked;
+      const assignedStatus =
+        row.chosenScenario === null
+          ? undefined
+          : run.scenarios[`scenario${row.chosenScenario}`]?.status;
+      select.disabled =
+        readOnly ||
+        run.status !== 'IN_PROGRESS' ||
+        row.isLocked ||
+        (row.chosenScenario !== null && assignedStatus !== 'CURRENT');
       select.addEventListener('change', () => {
         const value = select.value === '' ? null : Number(select.value);
         commit((current) => setSideSchemeScenario(current, index, value));
@@ -302,13 +310,11 @@ export function createCampaign006Section(deps: Campaign006SectionDeps): Campaign
   }
 
   function commitReversion(
-    result: { ok: true; run: CampaignRun } | { ok: false; error: ReversionError },
+    operation: (run: CampaignRun) =>
+      | { ok: true; run: CampaignRun }
+      | { ok: false; error: ReversionError },
   ): void {
-    if (!result.ok) {
-      deps.notify(MESSAGES[result.error]);
-      return;
-    }
-    commit(() => result);
+    commit((current) => operation(current));
   }
 
   function appendScenarioControls(
@@ -339,7 +345,7 @@ export function createCampaign006Section(deps: Campaign006SectionDeps): Campaign
         reopen.dataset.scenario = key;
         reopen.addEventListener('click', () => {
           if (!deps.confirm(REOPEN_CONFIRMATION)) return;
-          commitReversion(reopenCampaign006Scenario(run, key));
+          commitReversion((current) => reopenCampaign006Scenario(current, key));
         });
         container.append(reopen);
       }
@@ -347,7 +353,7 @@ export function createCampaign006Section(deps: Campaign006SectionDeps): Campaign
       revert.dataset.scenario = key;
       revert.addEventListener('click', () => {
         if (!deps.confirm(REVERT_CONFIRMATION)) return;
-        commitReversion(revertCampaign006Scenario(run, key));
+        commitReversion((current) => revertCampaign006Scenario(current, key));
       });
       container.append(revert);
     }

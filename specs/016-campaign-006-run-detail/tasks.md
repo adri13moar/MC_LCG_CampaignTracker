@@ -48,3 +48,10 @@
       developer's acceptance. The runtime pass (T027) covers creation, the hard block, Marauders,
       Morlocks, the randomizer, side-scheme assignment/achievement, the preview lock, Hope damage
       and the 360/1024 layouts.
+
+## Post-implementation review (2026-12-10)
+
+The focused review found one medium defect: the reversion handlers precomputed their mutation from
+the render-time run instead of the queue's latest saved run. Both now build from `currentRun`, with
+a deferred-save regression test. A side-scheme select assigned to a non-current scenario is now
+disabled, and tests cover scenario 2 full reversion and the terminal state.
