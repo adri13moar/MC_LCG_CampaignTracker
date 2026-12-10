@@ -1,6 +1,8 @@
 import { describe, expect, it } from 'vitest';
 
 import { isValidAdditiveRunFields } from '../features/campaign-001/domain/run-fields';
+import { isValidCampaign002Fields } from '../features/campaign-002/domain/validation';
+import { computePlayerUnits } from '../features/campaign-002/domain/units';
 import { scenarioInvariantHolds } from '../features/campaign-001/domain/reversion';
 import { InMemoryRunRepository } from '../features/run-lifecycle/data/run-repository';
 import {
@@ -22,6 +24,9 @@ describe('campaign 001 demo seed runs', () => {
       SEED_RUN_IDS.CAMPAIGN_004_ONE_PLAYER,
       SEED_RUN_IDS.CAMPAIGN_004_FOUR_PLAYERS,
       SEED_RUN_IDS.CAMPAIGN_004_REPUTATION,
+      SEED_RUN_IDS.CAMPAIGN_002_EARLY,
+      SEED_RUN_IDS.CAMPAIGN_002_EXPERT,
+      SEED_RUN_IDS.CAMPAIGN_002_TERMINAL,
     ]);
 
     for (const runId of [SEED_RUN_IDS.ONE_PLAYER, SEED_RUN_IDS.FOUR_PLAYERS]) {
@@ -115,6 +120,41 @@ describe('campaign 001 demo seed runs', () => {
     expect(run.players[0].advantageAspectCard).toBeDefined();
     expect(run.players[0].planningAheadCard).toBeDefined();
     expect(run.players[1].shieldTech).toBeUndefined();
+  });
+
+  it('builds the campaign 002 early run with units, a purchase and an artifact', () => {
+    const run = buildSeedRun(SEED_RUN_IDS.CAMPAIGN_002_EARLY, TODAY);
+
+    expect(run.campaignId).toBe('002');
+    expect(isValidCampaign002Fields(run)).toBe(true);
+    expect(run.scenarios.scenario1.status).toBe('SUCCESSFUL');
+    expect(run.scenarios.scenario1.earnedUnits).toBe(2);
+    expect(run.scenarios.scenario2.status).toBe('CURRENT');
+    expect(run.players[0].purchasedMarketCards).toEqual([{ cardId: '1' }]);
+    expect(run.galacticArtifacts).toEqual(['6']);
+    expect(run.cardsInCollection).toEqual(['Carta de ejemplo']);
+  });
+
+  it('builds the campaign 002 Expert run with elimination, purchases and the Power Gem', () => {
+    const run = buildSeedRun(SEED_RUN_IDS.CAMPAIGN_002_EXPERT, TODAY);
+
+    expect(run.campaignId).toBe('002');
+    expect(run.campaignDifficulty).toBe('EXPERT');
+    expect(run.scenarios.scenario4.status).toBe('CURRENT');
+    expect(run.scenarios.scenario4.evasionCounters).toBe(2);
+    expect(run.scenarios.scenario1.eliminatedPlayers).toEqual([1]);
+    expect(run.hasPowerGemControl).toBe('Iron Man');
+    expect(computePlayerUnits(run).every((units) => units.availableUnits >= 0)).toBe(true);
+  });
+
+  it('builds the terminal campaign 002 run as LOST', () => {
+    const run = buildSeedRun(SEED_RUN_IDS.CAMPAIGN_002_TERMINAL, TODAY);
+
+    expect(run.campaignId).toBe('002');
+    expect(run.status).toBe('LOST');
+    expect(run.endDate).toBe(TODAY);
+    expect(run.scenarios.scenario5.status).toBe('FAILED');
+    expect(run.galacticArtifacts).toEqual(['6', '9']);
   });
 
   it('rejects an unknown seed ID', () => {

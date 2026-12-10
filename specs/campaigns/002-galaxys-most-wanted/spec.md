@@ -22,6 +22,15 @@ This document defines the **functional requirements** of "Galaxy's Most Wanted" 
 
 The data persisted to support this behaviour is defined in `data_spec.md`. The Milano (ship HP/repairs) is **out of scope** per the campaign sheet.
 
+## Clarifications
+
+### Session 2026-12-10
+
+- Q: Which campaign 002 fields should remain editable after a scenario is marked `SUCCESSFUL`, overriding the common read-only rule? → A: Only `earnedUnits` keeps the override (editable in `CURRENT`, `SUCCESSFUL` and `FAILED`); `evasionCounters` and `eliminatedPlayers` follow the common lock.
+- Q: When a successful scenario is reopened to `CURRENT`, should its earned units stop counting immediately, even if that leaves a player with negative available units? → A: Stop counting immediately; `earnedUnits` is preserved, and purchases stay blocked until the player removes cards.
+- Q: Should campaign 002's theme be scoped to its own campaign view and mapped onto the shared semantic tokens? → A: Scope the tokens to `:root[data-campaign="002"]` and map the palette onto the shared semantic tokens (primary, hovers, surfaces, text, icon).
+- Q: What should happen when an imported or legacy 002 run contains campaign data that violates the 002 invariants, such as duplicate market cards or artifacts? → A: Treat the affected run as invalid and discard it with the existing discarded-run count, importing the valid runs; no normalization or silent rewrite.
+
 ## 2. Needs
 
 ### Users / Actors
@@ -50,8 +59,8 @@ Players (1 to 4), the group playing the Campaign Run, and the system that enforc
 
 - FR-4: EACH player (1–4) SHALL have a per-player read-only `availableUnits` derived at runtime: `totalUnitsEarned` − `unitsSpent`.
 - FR-5: `totalUnitsEarned` SHALL be calculated at runtime as the sum of `earnedUnits` for all scenarios (1–4) in `SUCCESSFUL` status. In `NORMAL` difficulty `totalUnitsEarned` is equal for all players; in `EXPERT` a player eliminated in a scenario does not receive that scenario's units (FR-12).
-- FR-6: WHILE a scenario (1–4) is in `SUCCESSFUL`, `CURRENT`, or `FAILED` status, THE SYSTEM SHALL allow editing its `earnedUnits` field (≥ 0, integer), subject to the guard rule (FR-11). **Note:** This overrides the common Scenario Data Editability rule, which locks fields in `SUCCESSFUL` and `FAILED` status.
-- FR-7: WHEN a scenario (1–4) transitions from `SUCCESSFUL` to `PENDING`, THEN THE SYSTEM SHALL revert its `earnedUnits` to the default value (0) and recalculate `availableUnits` for all players. This automatic reversion is NOT subject to the FR-11 guard; if a player's `availableUnits` becomes negative as a result, they must remove market cards (delete button) until the value is non-negative before any further purchase can be made.
+- FR-6: WHILE a scenario (1–4) is in `SUCCESSFUL`, `CURRENT`, or `FAILED` status, THE SYSTEM SHALL allow editing its `earnedUnits` field (≥ 0, integer), subject to the guard rule (FR-11). **Note:** Only `earnedUnits` receives this override; `headhunterDefeated`, `evasionCounters` and `eliminatedPlayers` follow the common Scenario Data Editability rule, which locks fields in `SUCCESSFUL` and `FAILED` status.
+- FR-7: WHEN a scenario (1–4) transitions from `SUCCESSFUL` to `PENDING`, THEN THE SYSTEM SHALL revert its `earnedUnits` to the default value (0) and recalculate `availableUnits` for all players. WHEN a `SUCCESSFUL` scenario is reopened to `CURRENT`, THEN THE SYSTEM SHALL preserve its `earnedUnits` but stop counting it toward `totalUnitsEarned` until the scenario is `SUCCESSFUL` again, and any later `CURRENT`/`FAILED` scenario reset to `PENDING` SHALL lose its `earnedUnits`. This automatic reversion and reopen recovery is NOT subject to the FR-11 guard; if a player's `availableUnits` becomes negative as a result, they must remove market cards (delete button) until the value is non-negative before any further purchase can be made. No purchased card is removed automatically.
 - FR-8: Scenario 5 SHALL NOT have an `earnedUnits` field; it records only status (`SUCCESSFUL` or `FAILED`).
 - FR-9: `unitsSpent` SHALL be calculated at runtime per player as the sum of `unitCost` (from `marketCardsData.json`) of each card in `purchasedMarketCards`.
 - FR-10: WHEN a player attempts to add a market card whose `unitCost` exceeds their `availableUnits`, THEN THE SYSTEM SHALL block the purchase and not insert the card in `purchasedMarketCards`.
@@ -115,11 +124,13 @@ Players (1 to 4), the group playing the Campaign Run, and the system that enforc
 
 - **Unit correction guard (FR-11):** If a user attempts to lower `earnedUnits` below the threshold where any player's `availableUnits` would go negative, the system blocks the change and displays a clear error message.
 - **Scenario 5 reversion:** Reverting scenario 5 from `SUCCESSFUL` to `PENDING` does not affect `earnedUnits` (scenario 5 has no unit field).
+- **Reopening a successful scenario:** Reopening from `SUCCESSFUL` to `CURRENT` preserves the scenario's `earnedUnits` but removes it from `totalUnitsEarned` while the scenario is not `SUCCESSFUL`; later `CURRENT`/`FAILED` scenarios reset to `PENDING` lose their `earnedUnits`. If any player's `availableUnits` becomes negative, purchases stay blocked until that player removes market cards; no card is removed automatically.
 - **Expert eliminated players (FR-12):** In Expert, the user marks eliminated players via `eliminatedPlayers` checkboxes. Eliminated players do not receive that scenario's `earnedUnits`; their `availableUnits` reflects only non-eliminated scenarios. The field is hidden in Normal difficulty.
 - **Evasion Counters unset:** If scenario 4 is not `SUCCESSFUL`, `evasionCounters` has no value and scenario 5 shows no derived threat.
 - **Power Gem hero not found on load:** If `hasPowerGemControl` references a hero not present in the current players array, the system SHALL reset it to `null`.
 - **Empty market card pool:** If the "Añadir Carta" button is pressed when all market cards are already owned (all disabled in dropdown), the system SHALL display a message: "El Mercado está vacío: todas las cartas del Mercado ya están en los mazos de los jugadores".
 - **Market card refund:** Removing a purchased card is allowed at any time while the campaign is not terminal; the card returns to the availability pool (it may be selected by any player again) and `availableUnits` is restored. The refund does not alter `earnedUnits`.
+- **Imported duplicate market cards or artifacts:** A 002 run with a duplicate market card, a duplicate artifact or an ineligible artifact is invalid on import; it is discarded with the discarded-run count, valid runs are still imported, and local data is untouched.
 - **Power Gem control and retry:** When scenario 4 is `FAILED` (retryable), the `hasPowerGemControl` dropdown remains disabled and its value is preserved; on retry (`FAILED` → `CURRENT`) the dropdown re-enables.
 - **Evasion counters out of range:** Values outside 0–3 are clamped to the nearest bound (`0` or `3`).
 - **Headhunter reversion:** On scenario reversion, `headhunterDefeated` reverts to `false` (default). Scenario 5's informational checkbox is excluded from `headhunterDefeatCount` in any case.
@@ -137,11 +148,14 @@ Players (1 to 4), the group playing the Campaign Run, and the system that enforc
 
 - All FRs have passing unit tests.
 - Campaign-specific unit flow tested: earn → spend → reversion guard.
+- Only `earnedUnits` is editable in `SUCCESSFUL`/`FAILED`; `evasionCounters` and `eliminatedPlayers` lock with the scenario record.
+- Reopening (`SUCCESSFUL → CURRENT`) and destructive reversion (`SUCCESSFUL → PENDING`) both recompute totals, and any negative `availableUnits` recovers through market-card refunds.
 - Headhunter cumulative card thresholds verified (HEADHUNTER always; ≥1/≥2/≥3/≥4 cumulative).
 - Expert eliminated-player unit rule verified.
 - Evasion Counters → scenario 5 derived threat verified.
 - Expert scenario 5 defeat → campaign `LOST` verified.
 - Power Gem gating and reversion behaviour verified.
+- Import validation discards a 002 run with duplicate market cards, duplicate artifacts or an ineligible artifact, while valid runs import and local data stays untouched.
 
 ### Open Questions
 
@@ -152,8 +166,8 @@ Players (1 to 4), the group playing the Campaign Run, and the system that enforc
 <!-- BEGIN GENERATED: implementation-status -->
 | Field | Value |
 |---|---|
-| Implementation | Not implemented |
-| Implemented by | — |
-| Pending verification | — |
-| Last reviewed | 2026-12-04 |
+| Implementation | Complete (`013-campaign-002-run-detail`) |
+| Implemented by | `013-campaign-002-run-detail` |
+| Pending verification | 013 T053 manual visual checks |
+| Last reviewed | 2026-12-10 |
 <!-- END GENERATED: implementation-status -->

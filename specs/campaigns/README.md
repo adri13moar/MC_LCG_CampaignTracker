@@ -31,7 +31,7 @@ run `npm run spec:index` after editing the manifest.
 | Campaign ID | Spec folder | Source data folder | Status | Implementation |
 |---|---|---|---|---|
 | `001` | [`001-the-rise-of-red-skull/`](./001-the-rise-of-red-skull/) | `.sources/data/campaigns/001-the-rise-of-red-skull/` | Active | Complete (`005-campaign-run-detail`, `006-campaign-001-decisions`) |
-| `002` | [`002-galaxys-most-wanted/`](./002-galaxys-most-wanted/) | `.sources/data/campaigns/002-galaxys-most-wanted/` | Active | Not implemented |
+| `002` | [`002-galaxys-most-wanted/`](./002-galaxys-most-wanted/) | `.sources/data/campaigns/002-galaxys-most-wanted/` | Active | Complete (`013-campaign-002-run-detail`) |
 | `003` | [`003-the-mad-titans-shadow/`](./003-the-mad-titans-shadow/) | `.sources/data/campaigns/003-the-mad-titans-shadow/` | Active | Not implemented |
 | `004` | [`004-sinister-motives/`](./004-sinister-motives/) | `.sources/data/campaigns/004-sinister-motives/` | Active | Complete (`009-campaign-004-shield-tech`, `010-campaign-004-run-detail`, `011-campaign-004-reputation`) |
 | `005` | [`005-mutant-genesis/`](./005-mutant-genesis/) | `.sources/data/campaigns/005-mutant-genesis/` | Active | Not implemented |
@@ -53,7 +53,7 @@ is implemented and what verification remains. It does not define campaign rules.
 | Campaign | Implementation | Implemented by | Pending verification |
 |---|---|---|---|
 | `001` | Complete (`005-campaign-run-detail`, `006-campaign-001-decisions`) | `005-campaign-run-detail`, `006-campaign-001-decisions` | 005 T015/T025 manual visual checks; 006 T036/T038 manual visual checks |
-| `002` | Not implemented | — | — |
+| `002` | Complete (`013-campaign-002-run-detail`) | `013-campaign-002-run-detail` | 013 T053 manual visual checks |
 | `003` | Not implemented | — | — |
 | `004` | Complete (`009-campaign-004-shield-tech`, `010-campaign-004-run-detail`, `011-campaign-004-reputation`) | `009-campaign-004-shield-tech`, `010-campaign-004-run-detail`, `011-campaign-004-reputation` | — |
 | `005` | Not implemented | — | — |

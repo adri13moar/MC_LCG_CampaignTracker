@@ -18,6 +18,9 @@ export const SEED_RUN_IDS = {
   CAMPAIGN_004_ONE_PLAYER: '004-DEV-ONE-PLAYER',
   CAMPAIGN_004_FOUR_PLAYERS: '004-DEV-FOUR-PLAYERS',
   CAMPAIGN_004_REPUTATION: '004-DEV-REPUTATION',
+  CAMPAIGN_002_EARLY: '002-DEV-EARLY',
+  CAMPAIGN_002_EXPERT: '002-DEV-EXPERT',
+  CAMPAIGN_002_TERMINAL: '002-DEV-TERMINAL',
 } as const;
 
 export type SeedRunId = (typeof SEED_RUN_IDS)[keyof typeof SEED_RUN_IDS];
@@ -141,6 +144,72 @@ function buildCampaign004ReputationRun(runId: SeedRunId, today: string): Campaig
   return run;
 }
 
+
+function buildCampaign002EarlyRun(runId: SeedRunId, today: string): CampaignRun {
+  const run = makeBaseRun(runId, today, 2, 'NORMAL', 'NORMAL', [
+    makePlayer(1, 'Ana', 'SMPP', 'Spiderman (Peter Parker)', 'PROTECTION', null),
+    makePlayer(2, 'Luis', 'IRMN', 'Iron Man', 'JUSTICE', null),
+  ], '002');
+  run.scenarios = {
+    scenario1: { status: 'SUCCESSFUL', earnedUnits: 2, headhunterDefeated: true, eliminatedPlayers: [] },
+    scenario2: { status: 'CURRENT', earnedUnits: 1, headhunterDefeated: false, eliminatedPlayers: [] },
+    scenario3: { status: 'PENDING' },
+    scenario4: { status: 'PENDING' },
+    scenario5: { status: 'PENDING' },
+  };
+  run.cardsInCollection = ['Carta de ejemplo'];
+  run.galacticArtifacts = ['6'];
+  run.players[0].purchasedMarketCards = [{ cardId: '1' }];
+  run.notes = 'Partida de desarrollo con unidades, Mercado y artefactos.';
+  return run;
+}
+
+function buildCampaign002ExpertRun(runId: SeedRunId, today: string): CampaignRun {
+  const run = makeBaseRun(runId, today, 2, 'EXPERT', 'EXPERT', [
+    makePlayer(1, 'Ana', 'SMPP', 'Spiderman (Peter Parker)', 'PROTECTION', 10),
+    makePlayer(2, 'Luis', 'IRMN', 'Iron Man', 'JUSTICE', 10),
+  ], '002');
+  run.scenarios = {
+    scenario1: {
+      status: 'SUCCESSFUL',
+      earnedUnits: 3,
+      headhunterDefeated: true,
+      eliminatedPlayers: [1],
+    },
+    scenario2: { status: 'SUCCESSFUL', earnedUnits: 2, headhunterDefeated: true },
+    scenario3: { status: 'SUCCESSFUL', earnedUnits: 1, eliminatedPlayers: [] },
+    scenario4: { status: 'CURRENT', earnedUnits: 0, evasionCounters: 2, eliminatedPlayers: [] },
+    scenario5: { status: 'PENDING' },
+  };
+  run.players[0].purchasedMarketCards = [{ cardId: '5' }];
+  run.players[1].purchasedMarketCards = [{ cardId: '10' }];
+  run.galacticArtifacts = ['6', '7'];
+  run.hasPowerGemControl = 'Iron Man';
+  run.notes = 'Partida de desarrollo Experto con eliminación, unidades y Gema del Poder.';
+  return run;
+}
+
+function buildCampaign002TerminalRun(runId: SeedRunId, today: string): CampaignRun {
+  const run = makeBaseRun(runId, today, 2, 'EXPERT', 'EXPERT', [
+    makePlayer(1, 'Ana', 'SMPP', 'Spiderman (Peter Parker)', 'PROTECTION', 10),
+    makePlayer(2, 'Luis', 'IRMN', 'Iron Man', 'JUSTICE', 10),
+  ], '002');
+  run.status = 'LOST';
+  run.endDate = today;
+  run.scenarios = {
+    scenario1: { status: 'SUCCESSFUL', earnedUnits: 2 },
+    scenario2: { status: 'SUCCESSFUL', earnedUnits: 2 },
+    scenario3: { status: 'SUCCESSFUL', earnedUnits: 1 },
+    scenario4: { status: 'SUCCESSFUL', earnedUnits: 1, evasionCounters: 1 },
+    scenario5: { status: 'FAILED' },
+  };
+  run.galacticArtifacts = ['6', '9'];
+  run.cardsInCollection = ['Carta final'];
+  run.hasPowerGemControl = 'Spiderman (Peter Parker)';
+  run.notes = 'Partida de desarrollo derrotada en el escenario final.';
+  return run;
+}
+
 export function buildSeedRun(runId: SeedRunId, today: string): CampaignRun {
   switch (runId) {
     case SEED_RUN_IDS.ONE_PLAYER:
@@ -153,6 +222,12 @@ export function buildSeedRun(runId: SeedRunId, today: string): CampaignRun {
       return buildCampaign004FourPlayerRun(runId, today);
     case SEED_RUN_IDS.CAMPAIGN_004_REPUTATION:
       return buildCampaign004ReputationRun(runId, today);
+    case SEED_RUN_IDS.CAMPAIGN_002_EARLY:
+      return buildCampaign002EarlyRun(runId, today);
+    case SEED_RUN_IDS.CAMPAIGN_002_EXPERT:
+      return buildCampaign002ExpertRun(runId, today);
+    case SEED_RUN_IDS.CAMPAIGN_002_TERMINAL:
+      return buildCampaign002TerminalRun(runId, today);
     default:
       throw new Error('Unknown seed run ID.');
   }

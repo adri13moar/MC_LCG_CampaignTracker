@@ -106,6 +106,25 @@ describe('seeded run detail preview helper', () => {
     expect(host.querySelectorAll('[data-action="shield-choose"][data-player="2"]')).toHaveLength(3);
   });
 
+  it('mounts the campaign 002 Expert demo through the real detail screen', async () => {
+    const repository = new InMemoryRunRepository();
+    const { host } = await mountDetail(repository, SEED_RUN_IDS.CAMPAIGN_002_EXPERT);
+
+    expect(required(host, '[data-role="run-detail"]').dataset.campaign).toBe('002');
+    expect(required(host, '[data-role="campaign-002-section"]')).toBeTruthy();
+    expect(required(host, '[data-field="scenario-name"]').textContent).toBe(
+      'Hermandad de los Badoon',
+    );
+    expect(
+      required(host, '[data-role="scenario-row"][data-scenario="scenario5"] [data-field="scenario-name"]')
+        .textContent,
+    ).toBe('Ronan el Acusador');
+    expect(required(host, '[data-role="player-units"][data-player="1"]').textContent).toContain(
+      'Unidades disponibles: 1',
+    );
+    expect(required(host, '[data-field="headhunter-count"]').textContent).toContain('2');
+  });
+
   it('disposes the tab-sync subscription', async () => {
     const repository = new InMemoryRunRepository();
     const { handle, unsubscribe } = await mountDetail(repository);

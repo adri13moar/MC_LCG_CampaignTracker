@@ -17,6 +17,7 @@ import { createTabSync } from '../features/run-lifecycle/data/tab-sync';
 import type { CampaignRun } from '../features/run-lifecycle/domain/campaign-run';
 import { mountSeededRunDetail } from './seeded-run-detail';
 import { SEED_RUN_IDS } from './seed-run';
+import type { SeedRunId } from './seed-run';
 
 type PreviewId =
   | 'campaigns'
@@ -28,7 +29,10 @@ type PreviewId =
   | 'detail-four-players'
   | 'detail-004-one-player'
   | 'detail-004-four-players'
-  | 'detail-004-reputation';
+  | 'detail-004-reputation'
+  | 'detail-002-early'
+  | 'detail-002-expert'
+  | 'detail-002-terminal';
 
 interface PreviewOption {
   id: PreviewId;
@@ -46,7 +50,21 @@ const PREVIEW_OPTIONS: readonly PreviewOption[] = [
   { id: 'detail-004-one-player', label: 'Run detail 004 — 1 player (Expert)' },
   { id: 'detail-004-four-players', label: 'Run detail 004 — 4 players (Normal)' },
   { id: 'detail-004-reputation', label: 'Run detail 004 — Reputation' },
+  { id: 'detail-002-early', label: 'Run detail 002 — Early run' },
+  { id: 'detail-002-expert', label: 'Run detail 002 — Expert economy' },
+  { id: 'detail-002-terminal', label: 'Run detail 002 — Terminal (LOST)' },
 ];
+
+const DETAIL_SEEDS: Partial<Record<PreviewId, { campaignId: string; runId: SeedRunId }>> = {
+  'detail-one-player': { campaignId: '001', runId: SEED_RUN_IDS.ONE_PLAYER },
+  'detail-four-players': { campaignId: '001', runId: SEED_RUN_IDS.FOUR_PLAYERS },
+  'detail-004-one-player': { campaignId: '004', runId: SEED_RUN_IDS.CAMPAIGN_004_ONE_PLAYER },
+  'detail-004-four-players': { campaignId: '004', runId: SEED_RUN_IDS.CAMPAIGN_004_FOUR_PLAYERS },
+  'detail-004-reputation': { campaignId: '004', runId: SEED_RUN_IDS.CAMPAIGN_004_REPUTATION },
+  'detail-002-early': { campaignId: '002', runId: SEED_RUN_IDS.CAMPAIGN_002_EARLY },
+  'detail-002-expert': { campaignId: '002', runId: SEED_RUN_IDS.CAMPAIGN_002_EXPERT },
+  'detail-002-terminal': { campaignId: '002', runId: SEED_RUN_IDS.CAMPAIGN_002_TERMINAL },
+};
 
 const previewTabSync = createTabSync();
 const persistedRepository = notifyingRunRepository(new IndexedDbRunRepository(), previewTabSync);
@@ -107,25 +125,11 @@ async function mount(option: PreviewId, campaignId: string, host: HTMLElement, s
   status.textContent = '';
   host.replaceChildren();
 
-  if (
-    option === 'detail-one-player' ||
-    option === 'detail-four-players' ||
-    option === 'detail-004-one-player' ||
-    option === 'detail-004-four-players' ||
-    option === 'detail-004-reputation'
-  ) {
-    const detailCampaignId = option.startsWith('detail-004') ? '004' : '001';
+  const detailSeed = DETAIL_SEEDS[option];
+  if (detailSeed !== undefined) {
+    const detailCampaignId = detailSeed.campaignId;
     const metadata = await campaignMetadata(detailCampaignId);
-    const runId =
-      option === 'detail-one-player'
-        ? SEED_RUN_IDS.ONE_PLAYER
-        : option === 'detail-four-players'
-          ? SEED_RUN_IDS.FOUR_PLAYERS
-          : option === 'detail-004-one-player'
-            ? SEED_RUN_IDS.CAMPAIGN_004_ONE_PLAYER
-            : option === 'detail-004-four-players'
-              ? SEED_RUN_IDS.CAMPAIGN_004_FOUR_PLAYERS
-              : SEED_RUN_IDS.CAMPAIGN_004_REPUTATION;
+    const runId = detailSeed.runId;
     const handle = mountSeededRunDetail({
       host,
       status,

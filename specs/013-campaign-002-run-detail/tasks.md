@@ -152,18 +152,18 @@ Legend: `[R]` red test, `[G]` green implementation, `[V]` verification. All IDs 
 
 ## Block 7 — Preview, manual verification and documentation (F013-FR-072–F013-FR-076, SC-012)
 
-- [ ] T051 `[R]` Test the three 002 seed builders (early run, Expert run with units and purchases,
+- [x] T051 `[R]` Test the three 002 seed builders (early run, Expert run with units and purchases,
       terminal `LOST`) and the preview option mapping with in-memory doubles in
       `src/dev/seed-run.test.ts` and `src/dev/seeded-run-detail.test.ts`.
-- [ ] T052 `[G]` Add the 002 seeds and preview options in `src/dev/seed-run.ts` and
+- [x] T052 `[G]` Add the 002 seeds and preview options in `src/dev/seed-run.ts` and
       `src/dev/preview.ts`, keeping production entry untouched.
-- [ ] T053 `[V]` Create
+- [x] T053 `[V]` Create
       `src/features/campaign-002/ui/run-detail-002.manual-check.md` and record the browser checks:
       creation, units, purchases, refund, reversion, Expert defeat, terminal read-only, reload,
       tab sync, 360/640/1024 pixels, theme, keyboard order, focus and touch targets.
-- [ ] T054 `[V]` Update `specs/README.md`, the decision log and the campaign index for campaign
+- [x] T054 `[V]` Update `specs/README.md`, the decision log and the campaign index for campaign
       002's implementation status, then run `npm run spec:index`.
-- [ ] T055 `[V]` Run `npm run verify:docs`.
-- [ ] T056 `[V]` Run `npm run build`, `npm run lint` and `npm run test:ci`, and confirm no router,
+- [x] T055 `[V]` Run `npm run verify:docs`.
+- [x] T056 `[V]` Run `npm run build`, `npm run lint` and `npm run test:ci`, and confirm no router,
       URL state, runtime dependency, schema version change or second persistence mechanism was
       introduced.
