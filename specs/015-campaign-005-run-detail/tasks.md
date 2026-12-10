@@ -54,6 +54,13 @@ Legend: `[R]` red test, `[G]` green implementation, `[V]` verification.
 
 - [x] T034 `[R]` Test the three 005 seeds and the seeded detail mount.
 - [x] T035 `[G]` Add the seeds and preview options.
-- [ ] T036 `[V]` Record the browser checklist in `src/features/campaign-005/ui/run-detail-005.manual-check.md`.
-- [ ] T037 `[V]` Update `specs/README.md`, the decision log and the campaign index; run `spec:index`.
-- [ ] T038 `[V]` Run `verify:docs`, `build`, `lint` and `test:ci`, and confirm no router/dependency/schema change.
+- [x] T036 `[V]` Record the browser checklist in `src/features/campaign-005/ui/run-detail-005.manual-check.md`.
+- [x] T037 `[V]` Update `specs/README.md`, the decision log and the campaign index; run `spec:index`.
+- [x] T038 `[V]` Run `verify:docs`, `build`, `lint` and `test:ci`, and confirm no router/dependency/schema change.
+
+- [ ] T039 `[V]` Complete the manual visual and accessibility pass: role uniqueness filtering,
+      upgrade gating and random selection, Future Past completeness, Jubilee restoration, captured
+      allies, the Expert defeat in a real browser, keyboard focus, screen reader, a forced save
+      failure and multi-tab synchronization; record the developer's acceptance. The runtime pass
+      (T036) covers creation, the role block, role/aspects, locking, an upgrade, Future Past,
+      victory flags, the Jubilee cascade and the 360 px layout.

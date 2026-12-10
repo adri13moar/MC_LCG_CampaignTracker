@@ -109,11 +109,22 @@
       "specFolder": "005-mutant-genesis",
       "sourceDataFolder": "005-mutant-genesis",
       "status": "active",
-      "implementation": "none",
-      "implementedBy": [],
-      "pendingVerification": [],
-      "decisions": [],
-      "lastReviewed": "2026-12-04"
+      "implementation": "complete",
+      "implementedBy": [
+        "015-campaign-005-run-detail"
+      ],
+      "pendingVerification": [
+        "015 T039 manual visual and accessibility checks"
+      ],
+      "decisions": [
+        "D-66",
+        "D-67",
+        "D-68",
+        "D-69",
+        "D-70",
+        "D-71"
+      ],
+      "lastReviewed": "2026-12-10"
     },
     {
       "campaignId": "006",
