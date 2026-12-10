@@ -20,7 +20,7 @@ All technical keys, code variables, and schema types are defined in **English**,
 
 - **Source document:** `.sources/campaigns/003-the-mad-titans-shadow/` — English rulebook `mad-titans-shadow-insert.pdf` and campaign log `mts-campaign-log.pdf` (image-only PDFs; require OCR/manual review). Spanish sheet `Hoja-Campana-La-sombra-del-titan-loco.pdf` used for cross-checking.
 - The campaign has 5 scenarios played in order: Ebony Maw → Tower Defense → Thanos → Hela → Loki.
-- Scenario status tracking (`SUCCESSFUL | CURRENT | PENDING`), progression, reversion, and auto-completion are defined in `specs/campaigns/data_spec.md` (common rules).
+- Scenario status tracking (`SUCCESSFUL | CURRENT | PENDING | FAILED`), progression, reversion, and auto-completion are defined in `specs/campaigns/data_spec.md` (common rules).
 - Each scenario has boolean checkboxes that track specific campaign log narrative states (except scenario 5, Loki, which has none). Checkboxes are independent — no interdependencies between them.
 - Player configuration, campaign difficulty, and scenario difficulty rules per `specs/campaigns/data_spec.md`.
 
@@ -28,7 +28,9 @@ All technical keys, code variables, and schema types are defined in **English**,
 
 | Common rule | Campaign behavior | Declaration |
 |---|---|---|
-| Full common contract | No deviations. The six-gem Infinity Stones track is decorative and persists no per-stone fields. | `[BASE RULE, aligned]` |
+| Scenario data editability | The boolean narrative fields remain editable while their scenario is `SUCCESSFUL`, for error correction (FR-4, FR-6, FR-7). | `[OVERRIDE, declared]` |
+| Infinity Stones track | The six-gem track is decorative and persists no per-stone fields. | `[BASE RULE, aligned]` |
+| Campaign defeat | No campaign-defeat rule: a `FAILED` scenario, including scenario 5, is retried (`FAILED` → `CURRENT`); the run never becomes `LOST`. | `[BASE RULE, aligned]` |
 
 ## 2. Needs
 
@@ -50,27 +52,27 @@ import { CommonCampaignState, CommonPlayerData, ScenarioEntry } from '../data_sp
 
 // Scenario 1: Ebony Maw
 export interface Scenario1EbonyMawData extends ScenarioEntry {
-  hasCosmoBeenAdded: boolean;            // Default: false
-  hasSecurityBreachBeenAdded: boolean;   // Default: false
+  hasCosmoBeenAdded?: boolean;            // Optional: missing = not recorded yet (renders unchecked)
+  hasSecurityBreachBeenAdded?: boolean;   // Optional: missing = not recorded yet (renders unchecked)
 }
 
 // Scenario 2: Tower Defense
 export interface Scenario2TowerDefenseData extends ScenarioEntry {
-  hasShawarmaBeenAdded: boolean;         // Default: false
-  hasBlackSwanBeenAdded: boolean;        // Default: false
-  isAvengersTowerDamaged: boolean;       // Default: false
+  hasShawarmaBeenAdded?: boolean;         // Optional: missing = not recorded yet (renders unchecked)
+  hasBlackSwanBeenAdded?: boolean;        // Optional: missing = not recorded yet (renders unchecked)
+  isAvengersTowerDamaged?: boolean;       // Optional: missing = not recorded yet (renders unchecked)
 }
 
 // Scenario 3: Thanos
 export interface Scenario3ThanosData extends ScenarioEntry {
-  hasZapBeenAdded: boolean;              // Default: false
-  isInfinityGauntlet1BCompleted: boolean; // Default: false
+  hasZapBeenAdded?: boolean;              // Optional: missing = not recorded yet (renders unchecked)
+  isInfinityGauntlet1BCompleted?: boolean; // Optional: missing = not recorded yet (renders unchecked)
 }
 
 // Scenario 4: Hela
 export interface Scenario4HelaData extends ScenarioEntry {
-  hasNornStoneBeenAdded: boolean;        // Default: false
-  hasOdinBeenAdded: boolean;             // Default: false
+  hasNornStoneBeenAdded?: boolean;        // Optional: missing = not recorded yet (renders unchecked)
+  hasOdinBeenAdded?: boolean;             // Optional: missing = not recorded yet (renders unchecked)
 }
 
 // Scenario 5: Loki
@@ -83,12 +85,12 @@ export interface Scenario5LokiData extends ScenarioEntry {
 export interface MadTitansShadowCampaignState extends CommonCampaignState {
   campaignName: "The Mad Titan's Shadow";
   players: CommonPlayerData[];           // Array length must match playerCount
-  scenarios: Record<string, ScenarioEntry>;
-  scenario1: Scenario1EbonyMawData;
-  scenario2: Scenario2TowerDefenseData;
-  scenario3: Scenario3ThanosData;
-  scenario4: Scenario4HelaData;
-  scenario5: Scenario5LokiData;
+  scenarios: Record<string, ScenarioEntry>; // Persisted storage: key → entry. This is the only stored copy.
+  scenario1: Scenario1EbonyMawData;      // Typed view of scenarios["scenario1"] (same object; never stored twice)
+  scenario2: Scenario2TowerDefenseData;  // Typed view of scenarios["scenario2"] (same object; never stored twice)
+  scenario3: Scenario3ThanosData;        // Typed view of scenarios["scenario3"] (same object; never stored twice)
+  scenario4: Scenario4HelaData;          // Typed view of scenarios["scenario4"] (same object; never stored twice)
+  scenario5: Scenario5LokiData;          // Typed view of scenarios["scenario5"] (same object; never stored twice)
 }
 ```
 
@@ -105,30 +107,30 @@ export interface MadTitansShadowCampaignState extends CommonCampaignState {
 
 | Technical Key | Type | Description | UI Label (ES) | UI Component |
 |---|---|---|---|---|
-| `scenario1.hasCosmoBeenAdded` | Boolean | Whether Cosmo has been added to the campaign reserve. Default: `false`. Editable when scenario 1 is `CURRENT` or `SUCCESSFUL`. Disabled when `PENDING` or `FAILED`. | Cosmo añadido a la reserva | Checkbox |
-| `scenario1.hasSecurityBreachBeenAdded` | Boolean | Whether Security Breach has been added to the campaign reserve. Default: `false`. Editable when scenario 1 is `CURRENT` or `SUCCESSFUL`. Disabled when `PENDING` or `FAILED`. | "Violación de seguridad añadida a la reserva" | Checkbox |
+| `scenario1.hasCosmoBeenAdded` | Boolean \| undefined | Whether Cosmo has been added to the campaign reserve. Optional; a missing flag means not yet recorded and renders unchecked. Editable when scenario 1 is `CURRENT` or `SUCCESSFUL`. Disabled when `PENDING` or `FAILED`. | Cosmo añadido a la reserva | Checkbox |
+| `scenario1.hasSecurityBreachBeenAdded` | Boolean \| undefined | Whether Security Breach has been added to the campaign reserve. Optional; a missing flag means not yet recorded and renders unchecked. Editable when scenario 1 is `CURRENT` or `SUCCESSFUL`. Disabled when `PENDING` or `FAILED`. | "Violación de seguridad añadida a la reserva" | Checkbox |
 
 #### 2. Scenario 2: Tower Defense ("Escenario 2: Defender la Torre")
 
 | Technical Key | Type | Description | UI Label (ES) | UI Component |
 |---|---|---|---|---|
-| `scenario2.hasShawarmaBeenAdded` | Boolean | Whether Shawarma has been added to the campaign reserve. Default: `false`. Editable when scenario 2 is `CURRENT` or `SUCCESSFUL`. Disabled when `PENDING` or `FAILED`. | Shawarma añadido a la reserva | Checkbox |
-| `scenario2.hasBlackSwanBeenAdded` | Boolean | Whether Black Swan has been added to the campaign reserve. Default: `false`. Editable when scenario 2 is `CURRENT` or `SUCCESSFUL`. Disabled when `PENDING` or `FAILED`. | Cisne Negro añadido a la reserva | Checkbox |
-| `scenario2.isAvengersTowerDamaged` | Boolean | Whether Avengers Tower has the Damaged trait. Default: `false`. Editable when scenario 2 is `CURRENT` or `SUCCESSFUL`. Disabled when `PENDING` or `FAILED`. | "Torre de los Vengadores dañada" | Checkbox |
+| `scenario2.hasShawarmaBeenAdded` | Boolean \| undefined | Whether Shawarma has been added to the campaign reserve. Optional; a missing flag means not yet recorded and renders unchecked. Editable when scenario 2 is `CURRENT` or `SUCCESSFUL`. Disabled when `PENDING` or `FAILED`. | Shawarma añadido a la reserva | Checkbox |
+| `scenario2.hasBlackSwanBeenAdded` | Boolean \| undefined | Whether Black Swan has been added to the campaign reserve. Optional; a missing flag means not yet recorded and renders unchecked. Editable when scenario 2 is `CURRENT` or `SUCCESSFUL`. Disabled when `PENDING` or `FAILED`. | Cisne Negro añadido a la reserva | Checkbox |
+| `scenario2.isAvengersTowerDamaged` | Boolean \| undefined | Whether Avengers Tower has the Damaged trait. Optional; a missing flag means not yet recorded and renders unchecked. Editable when scenario 2 is `CURRENT` or `SUCCESSFUL`. Disabled when `PENDING` or `FAILED`. | "Torre de los Vengadores dañada" | Checkbox |
 
 #### 3. Scenario 3: Thanos (Escenario 3: Thanos)
 
 | Technical Key | Type | Description | UI Label (ES) | UI Component |
 |---|---|---|---|---|
-| `scenario3.hasZapBeenAdded` | Boolean | Whether Zap has been added to the campaign reserve. Default: `false`. Editable when scenario 3 is `CURRENT` or `SUCCESSFUL`. Disabled when `PENDING` or `FAILED`. | Calambrazo añadido a la reserva | Checkbox |
-| `scenario3.isInfinityGauntlet1BCompleted` | Boolean | Whether The Infinity Gauntlet 1B has been completed. Default: `false`. Editable when scenario 3 is `CURRENT` or `SUCCESSFUL`. Disabled when `PENDING` or `FAILED`. | "Las Gemas del Infinito 1B completado" | Checkbox |
+| `scenario3.hasZapBeenAdded` | Boolean \| undefined | Whether Zap has been added to the campaign reserve. Optional; a missing flag means not yet recorded and renders unchecked. Editable when scenario 3 is `CURRENT` or `SUCCESSFUL`. Disabled when `PENDING` or `FAILED`. | Calambrazo añadido a la reserva | Checkbox |
+| `scenario3.isInfinityGauntlet1BCompleted` | Boolean \| undefined | Whether The Infinity Gauntlet 1B has been completed. Optional; a missing flag means not yet recorded and renders unchecked. Editable when scenario 3 is `CURRENT` or `SUCCESSFUL`. Disabled when `PENDING` or `FAILED`. | "Las Gemas del Infinito 1B completado" | Checkbox |
 
 #### 4. Scenario 4: Hela (Escenario 4: Hela)
 
 | Technical Key | Type | Description | UI Label (ES) | UI Component |
 |---|---|---|---|---|
-| `scenario4.hasNornStoneBeenAdded` | Boolean | Whether Norn Stone has been added to the campaign reserve. Default: `false`. Editable when scenario 4 is `CURRENT` or `SUCCESSFUL`. Disabled when `PENDING` or `FAILED`. | "Piedra de las nornas añadida a la reserva" | Checkbox |
-| `scenario4.hasOdinBeenAdded` | Boolean | Whether Odin has been added to the campaign reserve. Default: `false`. Editable when scenario 4 is `CURRENT` or `SUCCESSFUL`. Disabled when `PENDING` or `FAILED`. | Odín añadido a la reserva | Checkbox |
+| `scenario4.hasNornStoneBeenAdded` | Boolean \| undefined | Whether Norn Stone has been added to the campaign reserve. Optional; a missing flag means not yet recorded and renders unchecked. Editable when scenario 4 is `CURRENT` or `SUCCESSFUL`. Disabled when `PENDING` or `FAILED`. | "Piedra de las nornas añadida a la reserva" | Checkbox |
+| `scenario4.hasOdinBeenAdded` | Boolean \| undefined | Whether Odin has been added to the campaign reserve. Optional; a missing flag means not yet recorded and renders unchecked. Editable when scenario 4 is `CURRENT` or `SUCCESSFUL`. Disabled when `PENDING` or `FAILED`. | Odín añadido a la reserva | Checkbox |
 
 #### 5. Scenario 5: Loki (Escenario 5: Loki)
 
@@ -155,9 +157,15 @@ Loki has no campaign log narrative checkboxes. Only base `ScenarioEntry` data (s
 
 ### Business Logic & Campaign Rules
 
+#### Scenario Storage Shape
+
+`scenarios` is the only persisted shape: each campaign scenario is stored once, under its own key (`scenario1`…`scenario5`). The typed interfaces (`Scenario1EbonyMawData` … `Scenario5LokiData`) are compile-time views of `scenarios["scenario1"]`…`scenarios["scenario5"]` — the same objects, never a second stored copy. A change written through either name is the same write, and export/import serializes the map only.
+
 #### Independent Checkboxes
 
 All scenario checkboxes are independent boolean fields. They have no mathematical interdependencies and can be toggled freely by the user when the scenario is editable (`CURRENT` or `SUCCESSFUL`).
+
+Each flag is optional on the persisted run, per the common additive-field policy: a missing flag means "not recorded yet" and renders as an unchecked box; the field is stored only once the user toggles it, and reading a run that omits it never writes a default back. A reverted scenario stores an explicit `false` (see "Scenario Data Reversion").
 
 #### Scenario Data Reversion
 

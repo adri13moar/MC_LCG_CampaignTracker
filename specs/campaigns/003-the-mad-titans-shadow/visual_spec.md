@@ -54,14 +54,23 @@ Ominous and regal, with an aesthetic of cosmic power and inevitable fate. The In
 | `--color-danger` | `#DC143C` | Defeat, critical alerts | — |
 | `--color-warning` | `#FFD700` | Warnings, "En curso" state | — |
 | `--color-info` | `#00BFFF` | Neutral information | — |
+| `--color-primary` | `#6B2D8B` | Shared primary: buttons, links, focus rings | — |
+| `--color-primary-hover` | `#8B3DAB` | Shared primary hover | — |
+| `--color-danger-hover` | `#B01030` | Shared danger hover | — |
+| `--color-warning-hover` | `#E6C200` | Shared warning hover | — |
+| `--text-on-primary` | `#FFFFFF` | Text over primary backgrounds | — |
 | `--surface-base` | `#0A0A0F` | Page background (cosmic void) | — |
 | `--surface-card` | `#151520` | Cards, content sections | — |
 | `--surface-elevated` | `#202030` | Modals, dropdowns, overlays | — |
 | `--surface-border` | `#303040` | Section borders, dividers | — |
+| `--surface-input` | `#1B1B28` | Shared input backgrounds | — |
+| `--surface-header` | `#12121C` | Shared table/column headers | — |
+| `--surface-hover` | `#1E1E2E` | Shared row/card hover | — |
 | `--text-primary` | `#E8E0F0` | Primary text, high contrast | — |
 | `--text-secondary` | `#9080A0` | Secondary text, labels | — |
 | `--text-muted` | `#605070` | Disabled text, hints | — |
 | `--text-on-accent` | `#FFFFFF` | Text over coloured backgrounds | — |
+| `--icon-color` | `#9080A0` | Shared icons (select chevron, carets) | — |
 
 ### Typography
 
@@ -106,8 +115,12 @@ A stylised representation of the Infinity Gauntlet with the 6 gems, appearing as
 ## 3. Design Tokens (CSS Custom Properties)
 
 ```css
-/* Campaign tokens — The Mad Titan's Shadow (CSS custom properties, native CSS only) */
-:root {
+/* Campaign tokens — The Mad Titan's Shadow (CSS custom properties, native CSS only)
+   Scoped per the shared contract (specs/campaigns/visual_spec.md §7): only this
+   campaign's theme is in effect while its view is mounted.
+   The semantic tokens below are mapped onto the campaign palette so shared
+   components (buttons, inputs, tables, headers) inherit the 003 identity. */
+:root[data-campaign="003"] {
   /* === Color Palette === */
 
   /* Titan */
@@ -131,6 +144,11 @@ A stylised representation of the Infinity Gauntlet with the 6 gems, appearing as
   --reality-orange: #FF8C00;
 
   /* Semantic */
+  --color-primary: #6B2D8B;
+  --color-primary-hover: #8B3DAB;
+  --color-danger-hover: #B01030;
+  --color-warning-hover: #E6C200;
+  --text-on-primary: #FFFFFF;
   --color-success: #2D5A27;
   --color-danger: #DC143C;
   --color-warning: #FFD700;
@@ -141,12 +159,18 @@ A stylised representation of the Infinity Gauntlet with the 6 gems, appearing as
   --surface-card: #151520;
   --surface-elevated: #202030;
   --surface-border: #303040;
+  --surface-input: #1B1B28;
+  --surface-header: #12121C;
+  --surface-hover: #1E1E2E;
 
   /* Text */
   --text-primary: #E8E0F0;
   --text-secondary: #9080A0;
   --text-muted: #605070;
   --text-on-accent: #FFFFFF;
+
+  /* Icons */
+  --icon-color: #9080A0;
 
   /* === Typography === */
 
@@ -328,6 +352,7 @@ Static row, no interaction: gem colours defined in the Design Tokens
 - All data spec components have visual specification.
 - WCAG AA contrast verified for text over each background.
 - Key screen wireframes present.
+- Tokens are declared under `:root[data-campaign="003"]` and the shared semantic tokens (`--color-primary`, `--surface-input`, `--surface-header`, `--surface-hover`, `--text-on-primary`, `--icon-color`) are mapped, so shared components render the 003 identity and no other campaign inherits it.
 
 ### Open Questions
 
@@ -351,4 +376,13 @@ Static row, no interaction: gem colours defined in the Design Tokens
 | `--time-green` | `color: var(--time-green); background-color: var(--time-green); border-color: var(--time-green);` |
 | `--surface-base` | `background-color: var(--surface-base);` |
 | `--surface-card` | `background-color: var(--surface-card);` |
+| `--surface-input` | `background-color: var(--surface-input);` |
+| `--surface-header` | `background-color: var(--surface-header);` |
+| `--surface-hover` | `background-color: var(--surface-hover);` |
+| `--color-primary` | `color: var(--color-primary); background-color: var(--color-primary); border-color: var(--color-primary);` |
+| `--color-primary-hover` | `background-color: var(--color-primary-hover);` |
+| `--color-danger-hover` | `background-color: var(--color-danger-hover);` |
+| `--color-warning-hover` | `background-color: var(--color-warning-hover);` |
+| `--text-on-primary` | `color: var(--text-on-primary);` |
+| `--icon-color` | `background-color: var(--icon-color);` |
 | `--font-display` | `font-family: var(--font-display);` |

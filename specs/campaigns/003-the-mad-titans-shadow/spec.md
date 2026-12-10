@@ -14,6 +14,16 @@
 
 This document defines the **functional requirements** of "The Mad Titan's Shadow" campaign tracking experience: how the system manages independent boolean checkboxes that track specific campaign log narrative states across 5 scenarios played in order: Ebony Maw, Tower Defense, Thanos, Hela, and Loki. Each scenario has checkboxes that record whether certain cards have been added to the campaign reserve or whether specific conditions were met. Scenario 5 (Loki) has no campaign log checkboxes. The data persisted to support this behaviour is defined in `data_spec.md`.
 
+## Clarifications
+
+### Session 2026-12-10
+
+- Q: When a scenario is marked `SUCCESSFUL`, should the 003 narrative checkboxes stay editable for correcting mistakes, or become read-only until the scenario is reverted? → A: Declare an `[OVERRIDE, declared]` deviation — the boolean narrative fields stay editable while their scenario is `SUCCESSFUL`, and are reverted or preserved per FR-6/FR-7.
+- Q: Should campaign 003 define a campaign-defeat rule (the run can become `LOST`), or explicitly remain a campaign where a failed final scenario is only ever retried? → A: No campaign-defeat rule — a failed scenario, including scenario 5, is retried in both difficulties; `LOST` is unreachable and documented as such.
+- Q: How should the five scenario records be stored: only inside the shared scenario map, or also as the five separate typed scenario fields the 003 schema currently declares alongside it? → A: The `scenarios` map is the single persisted shape; `scenario1`…`scenario5` are typed views of the same entries, never a second copy.
+- Q: How should the 003 theme apply its colours so the campaign look reaches shared components and does not leak into other campaigns? → A: Scope the tokens to `:root[data-campaign="003"]` and map the palette onto the shared semantic tokens (primary, surfaces, text, icon), keeping decorative gems/accents as extra tokens.
+- Q: Should the eight narrative flags be stored as optional booleans where "missing" means not recorded yet, or as required booleans that always default to `false`? → A: Store them as optional booleans (`boolean | undefined`): a missing flag means "not recorded yet" and renders unchecked; the field is persisted only when the user toggles it. (The fields number nine: two in scenario 1, three in scenario 2, two in scenario 3, two in scenario 4.)
+
 ## 2. Needs
 
 ### Users / Actors
@@ -57,11 +67,13 @@ Players (1 to 4), the group playing the Campaign Run, and the system that enforc
 - Scenario status changed from `SUCCESSFUL` to `CURRENT`: narrative fields of that scenario remain editable and keep their values (per FR-7).
 - Scenario status `FAILED` (retryable): narrative checkboxes are locked and their current values are preserved; on retry (`FAILED` → `CURRENT`) they unlock and keep those values (per FR-5).
 - Last-scenario reversal after `COMPLETED`: changing the last scenario's status directly does not auto-revert the campaign `status`; the user must manually set it back to `IN_PROGRESS` (which sets the last scenario to `CURRENT` per the common rule). Since scenario 5 has no narrative fields, this reversal has no checkbox fallout.
+- No campaign-defeat rule: a `FAILED` scenario, including scenario 5, is retried via `FAILED` → `CURRENT` in both difficulties. The campaign `status` never becomes `LOST`.
 
 ### Out of Scope
 
 - Visual styling and aesthetics (defined in `visual_spec.md`).
 - Scenario 5 (Loki) has no campaign log narrative checkboxes; no narrative fields are modelled for it.
+- Campaign defeat (`LOST`) and any campaign-level win/loss condition: this campaign defines none, so `LOST` is unreachable.
 
 ## 5. Closure
 
@@ -71,6 +83,9 @@ Players (1 to 4), the group playing the Campaign Run, and the system that enforc
 - The 4 scenarios with narrative checkboxes (`scenario1`–`scenario4`) render their checkboxes gated by scenario status per FR-4/FR-5.
 - Scenario 5 (Loki) renders with no narrative checkboxes.
 - Empty-log edge case and reversion edge cases verified (see Edge Cases).
+- A failed scenario, including scenario 5, is retryable in both difficulties and no `LOST` transition occurs.
+- `scenario1`…`scenario5` and `scenarios["scenario1"]`…`scenarios["scenario5"]` resolve to the same entries, and a run round-trips through export/import with a single stored copy per scenario.
+- A run whose narrative flags were never toggled keeps them absent on disk and renders them unchecked; toggling stores an explicit boolean and reading never writes defaults back.
 
 ### Open Questions
 
