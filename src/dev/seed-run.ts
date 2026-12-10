@@ -21,6 +21,9 @@ export const SEED_RUN_IDS = {
   CAMPAIGN_002_EARLY: '002-DEV-EARLY',
   CAMPAIGN_002_EXPERT: '002-DEV-EXPERT',
   CAMPAIGN_002_TERMINAL: '002-DEV-TERMINAL',
+  CAMPAIGN_003_EARLY: '003-DEV-EARLY',
+  CAMPAIGN_003_MID: '003-DEV-MID',
+  CAMPAIGN_003_TERMINAL: '003-DEV-TERMINAL',
 } as const;
 
 export type SeedRunId = (typeof SEED_RUN_IDS)[keyof typeof SEED_RUN_IDS];
@@ -210,6 +213,66 @@ function buildCampaign002TerminalRun(runId: SeedRunId, today: string): CampaignR
   return run;
 }
 
+
+function buildCampaign003EarlyRun(runId: SeedRunId, today: string): CampaignRun {
+  const run = makeBaseRun(runId, today, 2, 'NORMAL', 'NORMAL', [
+    makePlayer(1, 'Ana', 'SMPP', 'Spiderman (Peter Parker)', 'PROTECTION', null),
+    makePlayer(2, 'Luis', 'IRMN', 'Iron Man', 'JUSTICE', null),
+  ], '003');
+  run.scenarios = {
+    scenario1: { status: 'SUCCESSFUL', hasCosmoBeenAdded: true },
+    scenario2: { status: 'CURRENT', hasShawarmaBeenAdded: true },
+    scenario3: { status: 'PENDING' },
+    scenario4: { status: 'PENDING' },
+    scenario5: { status: 'PENDING' },
+  };
+  run.notes = 'Partida de desarrollo con los primeros registros de campaña.';
+  return run;
+}
+
+function buildCampaign003MidRun(runId: SeedRunId, today: string): CampaignRun {
+  const run = makeBaseRun(runId, today, 2, 'EXPERT', 'EXPERT', [
+    makePlayer(1, 'Ana', 'SMPP', 'Spiderman (Peter Parker)', 'PROTECTION', 10),
+    makePlayer(2, 'Luis', 'IRMN', 'Iron Man', 'JUSTICE', 10),
+  ], '003');
+  run.scenarios = {
+    scenario1: {
+      status: 'SUCCESSFUL',
+      hasCosmoBeenAdded: true,
+      hasSecurityBreachBeenAdded: true,
+    },
+    scenario2: {
+      status: 'SUCCESSFUL',
+      hasShawarmaBeenAdded: true,
+      hasBlackSwanBeenAdded: false,
+      isAvengersTowerDamaged: true,
+    },
+    scenario3: { status: 'SUCCESSFUL', hasZapBeenAdded: true, isInfinityGauntlet1BCompleted: false },
+    scenario4: { status: 'CURRENT', hasNornStoneBeenAdded: true, hasOdinBeenAdded: false },
+    scenario5: { status: 'PENDING' },
+  };
+  run.notes = 'Partida de desarrollo con registros de campaña en varios escenarios.';
+  return run;
+}
+
+function buildCampaign003TerminalRun(runId: SeedRunId, today: string): CampaignRun {
+  const run = makeBaseRun(runId, today, 2, 'NORMAL', 'NORMAL', [
+    makePlayer(1, 'Ana', 'SMPP', 'Spiderman (Peter Parker)', 'PROTECTION', null),
+    makePlayer(2, 'Luis', 'IRMN', 'Iron Man', 'JUSTICE', null),
+  ], '003');
+  run.status = 'COMPLETED';
+  run.endDate = today;
+  run.scenarios = {
+    scenario1: { status: 'SUCCESSFUL', hasCosmoBeenAdded: true },
+    scenario2: { status: 'SUCCESSFUL', hasShawarmaBeenAdded: true, isAvengersTowerDamaged: true },
+    scenario3: { status: 'SUCCESSFUL', hasZapBeenAdded: true },
+    scenario4: { status: 'SUCCESSFUL', hasNornStoneBeenAdded: true, hasOdinBeenAdded: true },
+    scenario5: { status: 'SUCCESSFUL' },
+  };
+  run.notes = 'Partida de desarrollo completada; los registros siguen editables.';
+  return run;
+}
+
 export function buildSeedRun(runId: SeedRunId, today: string): CampaignRun {
   switch (runId) {
     case SEED_RUN_IDS.ONE_PLAYER:
@@ -228,6 +291,12 @@ export function buildSeedRun(runId: SeedRunId, today: string): CampaignRun {
       return buildCampaign002ExpertRun(runId, today);
     case SEED_RUN_IDS.CAMPAIGN_002_TERMINAL:
       return buildCampaign002TerminalRun(runId, today);
+    case SEED_RUN_IDS.CAMPAIGN_003_EARLY:
+      return buildCampaign003EarlyRun(runId, today);
+    case SEED_RUN_IDS.CAMPAIGN_003_MID:
+      return buildCampaign003MidRun(runId, today);
+    case SEED_RUN_IDS.CAMPAIGN_003_TERMINAL:
+      return buildCampaign003TerminalRun(runId, today);
     default:
       throw new Error('Unknown seed run ID.');
   }

@@ -2,6 +2,7 @@ import { describe, expect, it } from 'vitest';
 
 import { isValidAdditiveRunFields } from '../features/campaign-001/domain/run-fields';
 import { isValidCampaign002Fields } from '../features/campaign-002/domain/validation';
+import { isValidCampaign003Fields } from '../features/campaign-003/domain/validation';
 import { computePlayerUnits } from '../features/campaign-002/domain/units';
 import { scenarioInvariantHolds } from '../features/campaign-001/domain/reversion';
 import { InMemoryRunRepository } from '../features/run-lifecycle/data/run-repository';
@@ -27,6 +28,9 @@ describe('campaign 001 demo seed runs', () => {
       SEED_RUN_IDS.CAMPAIGN_002_EARLY,
       SEED_RUN_IDS.CAMPAIGN_002_EXPERT,
       SEED_RUN_IDS.CAMPAIGN_002_TERMINAL,
+      SEED_RUN_IDS.CAMPAIGN_003_EARLY,
+      SEED_RUN_IDS.CAMPAIGN_003_MID,
+      SEED_RUN_IDS.CAMPAIGN_003_TERMINAL,
     ]);
 
     for (const runId of [SEED_RUN_IDS.ONE_PLAYER, SEED_RUN_IDS.FOUR_PLAYERS]) {
@@ -155,6 +159,38 @@ describe('campaign 001 demo seed runs', () => {
     expect(run.endDate).toBe(TODAY);
     expect(run.scenarios.scenario5.status).toBe('FAILED');
     expect(run.galacticArtifacts).toEqual(['6', '9']);
+  });
+
+  it('builds the campaign 003 early run with the first narrative flags', () => {
+    const run = buildSeedRun(SEED_RUN_IDS.CAMPAIGN_003_EARLY, TODAY);
+
+    expect(run.campaignId).toBe('003');
+    expect(isValidCampaign003Fields(run)).toBe(true);
+    expect(run.scenarios.scenario1.status).toBe('SUCCESSFUL');
+    expect(run.scenarios.scenario1.hasCosmoBeenAdded).toBe(true);
+    expect(run.scenarios.scenario2.status).toBe('CURRENT');
+    expect(run.scenarios.scenario2.hasShawarmaBeenAdded).toBe(true);
+  });
+
+  it('builds the campaign 003 mid-campaign run with flags across scenarios', () => {
+    const run = buildSeedRun(SEED_RUN_IDS.CAMPAIGN_003_MID, TODAY);
+
+    expect(run.campaignId).toBe('003');
+    expect(run.campaignDifficulty).toBe('EXPERT');
+    expect(run.scenarios.scenario3.status).toBe('SUCCESSFUL');
+    expect(run.scenarios.scenario3.hasZapBeenAdded).toBe(true);
+    expect(run.scenarios.scenario4.status).toBe('CURRENT');
+    expect(run.scenarios.scenario4.hasNornStoneBeenAdded).toBe(true);
+  });
+
+  it('builds the terminal campaign 003 run as COMPLETED with editable flags on disk', () => {
+    const run = buildSeedRun(SEED_RUN_IDS.CAMPAIGN_003_TERMINAL, TODAY);
+
+    expect(run.campaignId).toBe('003');
+    expect(run.status).toBe('COMPLETED');
+    expect(run.endDate).toBe(TODAY);
+    expect(run.scenarios.scenario5.status).toBe('SUCCESSFUL');
+    expect(run.scenarios.scenario4.hasOdinBeenAdded).toBe(true);
   });
 
   it('rejects an unknown seed ID', () => {

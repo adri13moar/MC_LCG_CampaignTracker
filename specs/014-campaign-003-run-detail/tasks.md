@@ -89,10 +89,10 @@ Legend: `[R]` red test, `[G]` green implementation, `[V]` verification. All IDs 
 
 ## Block 7 — Preview, manual verification and documentation (F014-FR-043–F014-FR-046, SC-007)
 
-- [ ] T033 `[R]` Test the three 003 seeds (early with flags, mid-campaign, terminal `COMPLETED`) and
+- [x] T033 `[R]` Test the three 003 seeds (early with flags, mid-campaign, terminal `COMPLETED`) and
       the seeded detail mount in `src/dev/seed-run.test.ts` and
       `src/dev/seeded-run-detail.test.ts`.
-- [ ] T034 `[G]` Add the 003 seeds and preview options in `src/dev/seed-run.ts` and
+- [x] T034 `[G]` Add the 003 seeds and preview options in `src/dev/seed-run.ts` and
       `src/dev/preview.ts`.
 - [ ] T035 `[V]` Create `src/features/campaign-003/ui/run-detail-003.manual-check.md` and record the
       browser checks: creation, flags by status, terminal editing, retry, reversion, completion,

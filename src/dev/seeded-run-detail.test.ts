@@ -125,6 +125,23 @@ describe('seeded run detail preview helper', () => {
     expect(required(host, '[data-field="headhunter-count"]').textContent).toContain('2');
   });
 
+  it('mounts the campaign 003 mid-campaign demo through the real detail screen', async () => {
+    const repository = new InMemoryRunRepository();
+    const { host } = await mountDetail(repository, SEED_RUN_IDS.CAMPAIGN_003_MID);
+
+    expect(required(host, '[data-role="run-detail"]').dataset.campaign).toBe('003');
+    expect(required(host, '[data-role="campaign-003-flags"]')).toBeTruthy();
+    expect(required(host, '[data-field="scenario-name"]').textContent).toBe('Fauces Negras');
+    expect(
+      required(host, '[data-role="scenario-row"][data-scenario="scenario5"] [data-field="scenario-name"]')
+        .textContent,
+    ).toBe('Loki');
+    expect(
+      (required(host, '[data-role="campaign-003-flag"][data-field="hasCosmoBeenAdded"]') as HTMLInputElement)
+        .checked,
+    ).toBe(true);
+  });
+
   it('disposes the tab-sync subscription', async () => {
     const repository = new InMemoryRunRepository();
     const { handle, unsubscribe } = await mountDetail(repository);
