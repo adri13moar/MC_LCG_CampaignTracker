@@ -145,7 +145,7 @@ implementation. Tasks are tracked in `tasks.md`.
   progress suites.
 - **Terminal editability divergence.** 003 deliberately keeps flags and notes editable after
   completion, unlike 001/002/004. Mitigation: scope the exception to `campaignId === '003'` in the
-  notes input and to the 003 section for flags; test 001/004 remain disabled.
+  notes input and to the 003 section for flags; test 001, 002 and 004 remain disabled.
 - **Stale toggle race.** Two rapid toggles could write from the same run. Mitigation: serialize
   mutations and compute each from the latest saved run, as in feature 013.
 - **Explicit `false` vs absent.** The contract distinguishes "not recorded" from "recorded false".

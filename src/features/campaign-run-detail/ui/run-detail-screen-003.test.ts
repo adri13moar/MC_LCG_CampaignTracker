@@ -141,6 +141,31 @@ describe('campaign 003 run detail', () => {
     expect(element.querySelector('[data-role="campaign-003-flags"]')).toBeNull();
   });
 
+  it('shows the inconsistent state for a missing or unknown scenario key', async () => {
+    const mutations = [
+      (run: CampaignRun) => {
+        delete run.scenarios.scenario5;
+      },
+      (run: CampaignRun) => {
+        run.scenarios.scenario6 = { status: 'PENDING' };
+      },
+    ];
+
+    for (const mutate of mutations) {
+      const run = run003();
+      mutate(run);
+      const { element } = await mountRun(run);
+
+      expect(element.dataset.state).toBe('inconsistent');
+      expect(element.textContent).toContain(
+        'Los escenarios guardados no coinciden con la definición de la campaña.',
+      );
+      expect(required(element, '[data-action="back"]')).toBeTruthy();
+      expect(element.querySelector('[data-role="notes"]')).toBeNull();
+      expect(element.querySelector('[data-action="succeed"]')).toBeNull();
+    }
+  });
+
   it('persists a checkbox toggle', async () => {
     const run = run003();
     const repository = new InMemoryRunRepository([run]);
@@ -290,6 +315,11 @@ describe('campaign 003 run detail', () => {
     expect(element.querySelector('[data-action="revert-scenario"]')).toBeNull();
     expect(element.querySelector('[data-action="succeed"]')).toBeNull();
     expect(required(element, '[data-action="reopen"]')).toBeTruthy();
+
+    const aspect = required(element, '[data-role="aspect"]') as HTMLSelectElement;
+    expect(aspect.disabled).toBe(true);
+    expect(element.querySelector('[data-action="complete-campaign"]')).toBeNull();
+    expect(element.querySelector('[data-action="lose-campaign"]')).toBeNull();
 
     checkbox.checked = false;
     checkbox.dispatchEvent(new Event('change'));

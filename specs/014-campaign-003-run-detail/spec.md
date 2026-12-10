@@ -80,6 +80,9 @@ value is opening the correct campaign without mutating it.
 5. **Given** a terminal 003 run, **When** the detail view opens, **Then** result, retry and
    reversion controls are disabled while the narrative checkboxes of successful scenarios remain
    editable (US4).
+6. **Given** a stored 003 run whose scenario map is missing a key or contains an unknown key,
+   **When** the detail opens, **Then** an explicit inconsistent state appears with `Volver` and no
+   003 editing controls.
 
 ### User Story 2 — Record results, complete and retry (Priority: P1)
 
@@ -114,6 +117,9 @@ then repeat with a Normal and an Expert final defeat and with a scenario reversi
    `Revertir a pendiente` and confirms, **Then** that scenario and every later scenario return to
    `PENDING` with their flags set to `false`, and the reverted scenario becomes `CURRENT`
    (`003 FR-6`, `003 FR-7`).
+8. **Given** `scenario5` is `CURRENT`, **When** the detail renders, **Then** the scenario 5 result
+   control is the only defeat action; no campaign-level defeat or manual completion control exists,
+   and recording the defeat keeps the run `IN_PROGRESS`.
 
 ### User Story 3 — Record the narrative checkboxes (Priority: P1)
 
@@ -162,6 +168,9 @@ boolean without changing the run status or `endDate`.
    successful scenarios are enabled and the reset scenarios stay disabled.
 4. **Given** a `COMPLETED` run, **When** the player edits `Notas de campaña`, **Then** the notes are
    stored (the common and 003 rule that notes remain editable in every status).
+5. **Given** a `COMPLETED` 003 run, **When** the detail opens, **Then** the successful scenarios'
+   flags and the notes are enabled, while result, retry, reversion, HP, aspects and every other
+   gameplay control are disabled.
 
 ### User Story 5 — Create a campaign 003 run and review the preview (Priority: P1)
 
@@ -232,8 +241,10 @@ wins.
 - **F014-FR-009**: IF a stored run belongs to a campaign without a scenario definition, THEN THE
   SYSTEM SHALL show an explicit unsupported state with `Volver` and SHALL NOT render another
   campaign's scenario labels or editing controls.
-- **F014-FR-010**: IF a stored 003 run contains a missing, duplicated or unknown scenario key, THEN
-  THE SYSTEM SHALL report the inconsistency and SHALL NOT reinterpret or silently drop stored data.
+- **F014-FR-010**: IF a stored 003 run's `scenarios` map contains a missing, duplicated or unknown
+  scenario key, THEN THE SYSTEM SHALL show an explicit inconsistent-run state with `Volver`, SHALL
+  NOT render 003 editing controls, and SHALL NOT reinterpret, rewrite or silently drop stored data.
+  The duplicate check applies to the stored key list before it is converted to a map.
 - **F014-FR-011**: THE SYSTEM SHALL NOT offer a success action for a `PENDING` or `FAILED` scenario;
   a `FAILED` scenario must be retried first.
 
@@ -266,9 +277,10 @@ wins.
   `CURRENT`, `endDate` cleared) and SHALL NOT reset the flags of scenarios that stay `SUCCESSFUL`.
 - **F014-FR-022**: THE SYSTEM SHALL offer `Abandonar` only for `IN_PROGRESS` runs and `Reabrir` only
   for terminal runs, reusing the feature 004 lifecycle rules.
-- **F014-FR-023**: WHILE the run is `COMPLETED`, `ABANDONED` or `LOST`, THE SYSTEM SHALL disable the
-  result, retry and reversion controls while keeping `Volver` and the allowed status action
-  available.
+- **F014-FR-023**: WHILE the run is terminal, THE SYSTEM SHALL disable result, retry, reversion,
+  HP/aspect editing and every other gameplay control, EXCEPT the narrative flags of scenarios that
+  remain `SUCCESSFUL` (`F014-FR-030`), `Notas de campaña` (`F014-FR-034`), `Volver` and the allowed
+  lifecycle action (`Reabrir`).
 - **F014-FR-024**: WHEN another tab changes the open run, THE SYSTEM SHALL reload the detail view and
   recompute its read-only and derived state (feature 004 tab synchronization).
 - **F014-FR-025**: IF persisting a result, retry, reset or flag change fails, THEN THE SYSTEM SHALL
@@ -296,8 +308,9 @@ wins.
   boolean (`003 FR-4`, 003 data contract).
 - **F014-FR-030**: WHILE a scenario is `CURRENT` or `SUCCESSFUL`, THE SYSTEM SHALL allow toggling its
   flags, including after the run becomes `COMPLETED` or `ABANDONED`; WHILE it is `PENDING` or
-  `FAILED`, THE SYSTEM SHALL disable the flags while preserving stored values (`003 FR-4`,
-  `003 FR-5`, 003 UI behavior rules; D-63).
+  `FAILED`, THE SYSTEM SHALL disable the flags while preserving stored values, except when the
+  transition is the reset cascade in `F014-FR-031`, which stores `false` (`003 FR-4`, `003 FR-5`,
+  003 UI behavior rules; D-63).
 - **F014-FR-031**: WHEN a scenario becomes `PENDING` through the reset cascade, THE SYSTEM SHALL set
   each of its flags to `false` (`003 FR-6`).
 - **F014-FR-032**: WHEN a scenario is reopened from `SUCCESSFUL` to `CURRENT` or retried from
@@ -344,8 +357,9 @@ wins.
   persistence mechanism or campaign plugin framework, and SHALL NOT change the backup wire format,
   IndexedDB schema version or PWA behavior.
 - **F014-FR-047**: THE SYSTEM SHALL complete the campaign only on the fifth success and SHALL never
-  transition it to `LOST`; no manual completion or defeat action beyond the final-scenario retry is
-  offered (D-45, campaign no-defeat rule).
+  transition it to `LOST`. No manual campaign-completion action and no campaign-level defeat action
+  are offered; the scenario 5 result control (`F014-FR-014`) is the only defeat action and always
+  leaves the run `IN_PROGRESS` (D-45, campaign no-defeat rule).
 
 ## 5. Key entities
 
@@ -426,8 +440,8 @@ wins.
 | D-51 | Creation collects only the common run data; 003 flags start absent. |
 | D-53 | Creation validation is unchanged. |
 
-The following decisions are proposed by this specification and require developer approval before
-planning:
+The following decisions are recorded in `specs/decisions-2026-12-10-campaign-003-run-detail.md` and
+are applied by this specification and its plan:
 
 | ID | Proposal |
 |---|---|
