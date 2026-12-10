@@ -17,15 +17,15 @@ Legend: `[R]` red test, `[G]` green implementation, `[V]` verification.
 
 ## Block 2 — Upgrades, Future Past, Jubilee and allies (F015-FR-027–F015-FR-043)
 
-- [ ] T011 `[R]` Test upgrade gating (previous defeat, scenario 1 unconditional), editability by status, per-scenario persistence, uniqueness and random selection with a deterministic RNG in `src/features/campaign-005/domain/upgrades.test.ts`.
-- [ ] T012 `[G]` Implement `upgrades.ts`.
-- [ ] T013 `[R]` Test Future Past availability, uniqueness, assignment, victory flags and the completeness summary in `src/features/campaign-005/domain/future-past.test.ts`.
-- [ ] T014 `[G]` Implement `future-past.ts`.
-- [ ] T015 `[R]` Test Jubilee independence, 3→4 cascade, locks, stored-value preservation and restoration in `src/features/campaign-005/domain/jubilee.test.ts`.
-- [ ] T016 `[G]` Implement `jubilee.ts`.
-- [ ] T017 `[R]` Test captured-ally selection, the trimmed note and scenario defeat gating in `src/features/campaign-005/domain/captured-allies.test.ts`.
-- [ ] T018 `[G]` Implement `captured-allies.ts` and the defeat-flag helpers.
-- [ ] T019 `[V]` Run the block suites.
+- [x] T011 `[R]` Test upgrade gating (previous defeat, scenario 1 unconditional), editability by status, per-scenario persistence, uniqueness and random selection with a deterministic RNG in `src/features/campaign-005/domain/upgrades.test.ts`.
+- [x] T012 `[G]` Implement `upgrades.ts`.
+- [x] T013 `[R]` Test Future Past availability, uniqueness, assignment, victory flags and the completeness summary in `src/features/campaign-005/domain/future-past.test.ts`.
+- [x] T014 `[G]` Implement `future-past.ts`.
+- [x] T015 `[R]` Test Jubilee independence, 3→4 cascade, locks, stored-value preservation and restoration in `src/features/campaign-005/domain/jubilee.test.ts`.
+- [x] T016 `[G]` Implement `jubilee.ts`.
+- [x] T017 `[R]` Test captured-ally selection, the trimmed note and scenario defeat gating in `src/features/campaign-005/domain/captured-allies.test.ts`.
+- [x] T018 `[G]` Implement `captured-allies.ts` and the defeat-flag helpers.
+- [x] T019 `[V]` Run the block suites.
 
 ## Block 3 — Section UI (F015-FR-020–F015-FR-043, F015-FR-049)
 
