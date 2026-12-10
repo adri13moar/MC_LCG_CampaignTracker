@@ -52,16 +52,16 @@ Legend: `[R]` red test, `[G]` green implementation, `[V]` verification. All IDs 
 
 ## Block 4 — Campaign 003 section UI (F014-FR-026–F014-FR-034, F014-FR-043)
 
-- [ ] T019 `[R]` Test the checkbox groups, exact labels, scenario grouping, no flags on scenario 5,
+- [x] T019 `[R]` Test the checkbox groups, exact labels, scenario grouping, no flags on scenario 5,
       absent reads as unchecked and toggle persistence in
       `src/features/campaign-003/ui/campaign-003-section.test.ts`.
-- [ ] T020 `[R]` Test disabled states in `PENDING`/`FAILED`, terminal editability for successful
+- [x] T020 `[R]` Test disabled states in `PENDING`/`FAILED`, terminal editability for successful
       scenarios, one save per toggle and the serialized queue.
-- [ ] T021 `[R]` Test the reversion buttons, last-successful frontier, confirmation and declined
+- [x] T021 `[R]` Test the reversion buttons, last-successful frontier, confirmation and declined
       confirmation.
-- [ ] T022 `[G]` Implement `src/features/campaign-003/ui/campaign-003-section.ts`,
+- [x] T022 `[G]` Implement `src/features/campaign-003/ui/campaign-003-section.ts`,
       `src/features/campaign-003/ui/campaign-003.css` and the stylesheet import in `src/main.ts`.
-- [ ] T023 `[V]` Run the section suite and confirm European Spanish labels and declared tokens only.
+- [x] T023 `[V]` Run the section suite and confirm European Spanish labels and declared tokens only.
 
 ## Block 5 — Detail screen integration (F014-FR-001–F014-FR-006, F014-FR-011–F014-FR-025, F014-FR-034)
 

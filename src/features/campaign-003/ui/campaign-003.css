@@ -1,0 +1,32 @@
+/* Campaign 003 narrative checkbox groups and scenario reversion. */
+[data-role="campaign-003-scenario-controls"] {
+  display: grid;
+  gap: var(--space-2);
+  padding: var(--space-2);
+  border: 1px solid var(--surface-border);
+  border-radius: var(--radius-sm);
+  background-color: var(--surface-elevated);
+}
+
+[data-role="campaign-003-flags"] {
+  display: grid;
+  gap: var(--space-2);
+  margin: 0;
+  padding: var(--space-2);
+  border: 1px solid var(--surface-border);
+  border-radius: var(--radius-sm);
+  background-color: var(--surface-input);
+}
+
+[data-role="campaign-003-flags"] label {
+  display: flex;
+  gap: var(--space-2);
+  align-items: center;
+  color: var(--text-primary);
+}
+
+@media (max-width: 30rem) {
+  [data-role="campaign-003-flags"] label {
+    align-items: flex-start;
+  }
+}

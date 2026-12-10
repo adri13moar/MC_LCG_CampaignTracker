@@ -14,6 +14,7 @@ import './features/campaign-run-selection/ui/campaign-run-selection.css'
 import './features/campaign-run-detail/ui/run-detail.css'
 import './features/campaign-004/ui/campaign-004.css'
 import './features/campaign-002/ui/campaign-002.css'
+import './features/campaign-003/ui/campaign-003.css'
 import './features/campaign-run-creation/ui/run-creation.css'
 
 import { App } from './App.ts'
