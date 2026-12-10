@@ -4,38 +4,38 @@ Legend: `[R]` red test, `[G]` green implementation, `[V]` verification. All IDs 
 
 ## Block 1 — Campaign contract, catalogs and import validation (F013-FR-007–F013-FR-010, F013-FR-054, F013-FR-057, F013-FR-069–F013-FR-071)
 
-- [ ] T001 `[R]` Test the optional campaign 002 run, player and scenario readers with missing and
+- [x] T001 `[R]` Test the optional campaign 002 run, player and scenario readers with missing and
       complete data, their documented defaults, the unknown-hero Power Gem normalization and the
       additive typing on runs and players in
       `src/features/campaign-002/domain/run-fields.test.ts`.
-- [ ] T002 `[G]` Implement `src/features/campaign-002/domain/run-fields.ts` and merge the optional
+- [x] T002 `[G]` Implement `src/features/campaign-002/domain/run-fields.ts` and merge the optional
       campaign 002 run and player fields in
       `src/features/run-lifecycle/domain/campaign-run.ts`.
-- [ ] T003 `[R]` Test the five scenario keys, order, `nextCampaign002ScenarioKey` and Spanish labels
+- [x] T003 `[R]` Test the five scenario keys, order, `nextCampaign002ScenarioKey` and Spanish labels
       from `campaignData.json`, and test that the registry returns 002 definitions while campaign
       003 stays unsupported, updating the stale `002` expectations in
       `src/features/campaign-run-detail/domain/scenario-definitions.test.ts` and
       `src/features/campaign-run-detail/ui/run-detail-screen-004.test.ts` in
       `src/features/campaign-002/domain/scenarios.test.ts`.
-- [ ] T004 `[G]` Implement `src/features/campaign-002/domain/scenarios.ts` and add the `002` entry
+- [x] T004 `[G]` Implement `src/features/campaign-002/domain/scenarios.ts` and add the `002` entry
       to `src/features/campaign-run-detail/domain/scenario-definitions.ts`; move the unsupported
       fixtures to campaign `003`.
-- [ ] T005 `[R]` Test the transcription: 28 unique market cards with Spanish names, `unitCost` and
+- [x] T005 `[R]` Test the transcription: 28 unique market cards with Spanish names, `unitCost` and
       `type`, representative costs, 9 artifacts with exactly setNumbers 6–9 eligible, and the five
       Headhunter encounter labels with their thresholds in
       `src/features/campaign-002/data/catalogs.test.ts`.
-- [ ] T006 `[G]` Implement `src/features/campaign-002/data/catalogs.ts` from the source JSON.
-- [ ] T007 `[R]` Test valid and invalid campaign 002 shapes: negative or fractional units,
+- [x] T006 `[G]` Implement `src/features/campaign-002/data/catalogs.ts` from the source JSON.
+- [x] T007 `[R]` Test valid and invalid campaign 002 shapes: negative or fractional units,
       out-of-range evasion, duplicate artifacts, cross-player duplicate market cards, unknown
       catalog ids, unknown player numbers and the no-op for other campaigns in
       `src/features/campaign-002/domain/validation.test.ts`.
-- [ ] T008 `[G]` Implement `src/features/campaign-002/domain/validation.ts`.
-- [ ] T009 `[R]` Test the backup codec accepting valid 002 runs, rejecting invalid ones and
+- [x] T008 `[G]` Implement `src/features/campaign-002/domain/validation.ts`.
+- [x] T009 `[R]` Test the backup codec accepting valid 002 runs, rejecting invalid ones and
       preserving extra fields through export and import in
       `src/features/run-lifecycle/data/backup-002.test.ts`.
-- [ ] T010 `[G]` Register the 002 validator in
+- [x] T010 `[G]` Register the 002 validator in
       `src/features/run-lifecycle/data/backup-codec.ts` without changing the envelope or version.
-- [ ] T011 `[V]` Run the field, scenario, catalog, validation, registry and backup suites and
+- [x] T011 `[V]` Run the field, scenario, catalog, validation, registry and backup suites and
       confirm campaigns 001 and 004 tests remain green.
 
 ## Block 2 — Derived units, Headhunter, evasion, artifacts and Power Gem (F013-FR-026–F013-FR-029, F013-FR-036, F013-FR-039–F013-FR-047, F013-FR-053–F013-FR-056, F013-FR-060–F013-FR-063)

@@ -23,7 +23,15 @@ describe('campaign scenario definition registry', () => {
       'Los Seis Siniestros',
       'Duende Veneno',
     ]);
-    expect(getCampaignScenarioDefinitions('002')).toBeUndefined();
+    expect(getCampaignScenarioDefinitions('002')?.map((scenario) => scenario.key)).toEqual(KEYS);
+    expect(getCampaignScenarioDefinitions('002')?.map((scenario) => scenario.name)).toEqual([
+      'Hermandad de los Badoon',
+      'Infiltrados en el museo',
+      'Huida del museo',
+      'Nébula',
+      'Ronan el Acusador',
+    ]);
+    expect(getCampaignScenarioDefinitions('003')).toBeUndefined();
     expect(getCampaignScenarioDefinitions('unknown')).toBeUndefined();
   });
 
@@ -47,6 +55,6 @@ describe('campaign scenario definition registry', () => {
   });
 
   it('does not report key issues for an unsupported campaign', () => {
-    expect(findScenarioKeyIssue('002', [])).toBeUndefined();
+    expect(findScenarioKeyIssue('003', [])).toBeUndefined();
   });
 });
