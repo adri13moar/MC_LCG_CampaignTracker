@@ -40,25 +40,25 @@ Legend: `[R]` red test, `[G]` green implementation, `[V]` verification. All IDs 
 
 ## Block 2 — Derived units, Headhunter, evasion, artifacts and Power Gem (F013-FR-026–F013-FR-029, F013-FR-036, F013-FR-039–F013-FR-047, F013-FR-053–F013-FR-056, F013-FR-060–F013-FR-063)
 
-- [ ] T012 `[R]` Test per-player total, spent and available units for 1–4 players in Normal and
+- [x] T012 `[R]` Test per-player total, spent and available units for 1–4 players in Normal and
       Expert, the elimination exclusion, catalog-driven costs, a negative availability after
       reversion and the read-as-default behavior in
       `src/features/campaign-002/domain/units.test.ts`.
-- [ ] T013 `[G]` Implement the derived unit totals in `src/features/campaign-002/domain/units.ts`.
-- [ ] T014 `[R]` Test the Headhunter count over scenarios 1–4, the informational scenario 5 value
+- [x] T013 `[G]` Implement the derived unit totals in `src/features/campaign-002/domain/units.ts`.
+- [x] T014 `[R]` Test the Headhunter count over scenarios 1–4, the informational scenario 5 value
       and the five cumulative encounter thresholds in
       `src/features/campaign-002/domain/scenario-data.test.ts`.
-- [ ] T015 `[G]` Implement the Headhunter count and encounter set in
+- [x] T015 `[G]` Implement the Headhunter count and encounter set in
       `src/features/campaign-002/domain/scenario-data.ts`.
-- [ ] T016 `[R]` Test evasion clamping to 0–3, the required-before-success predicate and the
+- [x] T016 `[R]` Test evasion clamping to 0–3, the required-before-success predicate and the
       `3 - counters` threat with its `—` case in
       `src/features/campaign-002/domain/scenario-data.test.ts`.
-- [ ] T017 `[G]` Implement evasion clamping, the success predicate and the derived threat.
-- [ ] T018 `[R]` Test artifact eligibility and unique availability, collection trimming and empty
+- [x] T017 `[G]` Implement evasion clamping, the success predicate and the derived threat.
+- [x] T018 `[R]` Test artifact eligibility and unique availability, collection trimming and empty
       rejection, Power Gem gating, preservation, reset and unknown-hero display in
       `src/features/campaign-002/domain/collection.test.ts`.
-- [ ] T019 `[G]` Implement `src/features/campaign-002/domain/collection.ts`.
-- [ ] T020 `[V]` Run the units, scenario-data and collection suites and confirm no persistence was
+- [x] T019 `[G]` Implement `src/features/campaign-002/domain/collection.ts`.
+- [x] T020 `[V]` Run the units, scenario-data and collection suites and confirm no persistence was
       added in this block.
 
 ## Block 3 — Mutations, result policy and reversion (F013-FR-012–F013-FR-021, F013-FR-030–F013-FR-033, F013-FR-035, F013-FR-037–F013-FR-038, F013-FR-042, F013-FR-044, F013-FR-048–F013-FR-052, F013-FR-057–F013-FR-058)

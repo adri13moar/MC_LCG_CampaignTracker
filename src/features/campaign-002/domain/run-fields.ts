@@ -14,6 +14,7 @@ export interface Campaign002RunFields {
 }
 
 export interface Campaign002ScenarioFields {
+  status?: string;
   earnedUnits?: number;
   headhunterDefeated?: boolean;
   evasionCounters?: number | null;
