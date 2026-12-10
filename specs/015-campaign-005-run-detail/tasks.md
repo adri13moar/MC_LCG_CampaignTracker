@@ -45,15 +45,15 @@ Legend: `[R]` red test, `[G]` green implementation, `[V]` verification.
 
 ## Block 5 — Playability, creation and import (F015-FR-044–F015-FR-048)
 
-- [ ] T030 `[R]` Test the playable set, availability, canonical creation, five scenarios, empty defaults and App navigation.
-- [ ] T031 `[G]` Add `005` to the playable set and update fixtures.
-- [ ] T032 `[R]` Test duplication and backup preservation in the integration suites.
-- [ ] T033 `[V]` Run creation, selection, App and backup suites.
+- [x] T030 `[R]` Test the playable set, availability, canonical creation, five scenarios, empty defaults and App navigation.
+- [x] T031 `[G]` Add `005` to the playable set and update fixtures.
+- [x] T032 `[R]` Test duplication and backup preservation in the integration suites.
+- [x] T033 `[V]` Run creation, selection, App and backup suites.
 
 ## Block 6 — Preview, manual verification and docs (F015-FR-049–F015-FR-050)
 
-- [ ] T034 `[R]` Test the three 005 seeds and the seeded detail mount.
-- [ ] T035 `[G]` Add the seeds and preview options.
+- [x] T034 `[R]` Test the three 005 seeds and the seeded detail mount.
+- [x] T035 `[G]` Add the seeds and preview options.
 - [ ] T036 `[V]` Record the browser checklist in `src/features/campaign-005/ui/run-detail-005.manual-check.md`.
 - [ ] T037 `[V]` Update `specs/README.md`, the decision log and the campaign index; run `spec:index`.
 - [ ] T038 `[V]` Run `verify:docs`, `build`, `lint` and `test:ci`, and confirm no router/dependency/schema change.

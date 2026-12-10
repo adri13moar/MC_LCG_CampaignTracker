@@ -142,6 +142,23 @@ describe('seeded run detail preview helper', () => {
     ).toBe(true);
   });
 
+  it('mounts the campaign 005 mid-campaign demo through the real detail screen', async () => {
+    const repository = new InMemoryRunRepository();
+    const { host } = await mountDetail(repository, SEED_RUN_IDS.CAMPAIGN_005_MID);
+
+    expect(required(host, '[data-role="run-detail"]').dataset.campaign).toBe('005');
+    expect(required(host, '[data-role="role-select"][data-player="1"]')).toBeTruthy();
+    expect(required(host, '[data-field="scenario-name"]').textContent).toBe('Dientes de Sable');
+    expect(
+      required(host, '[data-role="scenario-row"][data-scenario="scenario5"] [data-field="scenario-name"]')
+        .textContent,
+    ).toBe('Magneto');
+    expect(required(host, '[data-field="future-past-completeness"]').textContent).toContain('3/5');
+    expect(
+      (required(host, '[data-role="jubilee-in-play"]') as HTMLInputElement).checked,
+    ).toBe(true);
+  });
+
   it('disposes the tab-sync subscription', async () => {
     const repository = new InMemoryRunRepository();
     const { handle, unsubscribe } = await mountDetail(repository);

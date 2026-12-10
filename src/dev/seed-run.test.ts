@@ -3,6 +3,7 @@ import { describe, expect, it } from 'vitest';
 import { isValidAdditiveRunFields } from '../features/campaign-001/domain/run-fields';
 import { isValidCampaign002Fields } from '../features/campaign-002/domain/validation';
 import { isValidCampaign003Fields } from '../features/campaign-003/domain/validation';
+import { isValidCampaign005Fields } from '../features/campaign-005/domain/validation';
 import { computePlayerUnits } from '../features/campaign-002/domain/units';
 import { scenarioInvariantHolds } from '../features/campaign-001/domain/reversion';
 import { InMemoryRunRepository } from '../features/run-lifecycle/data/run-repository';
@@ -31,6 +32,9 @@ describe('campaign 001 demo seed runs', () => {
       SEED_RUN_IDS.CAMPAIGN_003_EARLY,
       SEED_RUN_IDS.CAMPAIGN_003_MID,
       SEED_RUN_IDS.CAMPAIGN_003_TERMINAL,
+      SEED_RUN_IDS.CAMPAIGN_005_EARLY,
+      SEED_RUN_IDS.CAMPAIGN_005_MID,
+      SEED_RUN_IDS.CAMPAIGN_005_TERMINAL,
     ]);
 
     for (const runId of [SEED_RUN_IDS.ONE_PLAYER, SEED_RUN_IDS.FOUR_PLAYERS]) {
@@ -191,6 +195,38 @@ describe('campaign 001 demo seed runs', () => {
     expect(run.endDate).toBe(TODAY);
     expect(run.scenarios.scenario5.status).toBe('SUCCESSFUL');
     expect(run.scenarios.scenario4.hasOdinBeenAdded).toBe(true);
+  });
+
+  it('builds the campaign 005 early run with roles and Future Past', () => {
+    const run = buildSeedRun(SEED_RUN_IDS.CAMPAIGN_005_EARLY, TODAY);
+
+    expect(run.campaignId).toBe('005');
+    expect(isValidCampaign005Fields(run)).toBe(true);
+    expect(run.players.map((player) => player.role)).toEqual(['BRAWLER', 'DEFENDER']);
+    expect(run.scenarioDefeats?.scaredPoliceDefeated).toBe(true);
+    expect(run.futurePastEncounterDeck?.[1]).toBe('NIMROD');
+    expect(run.capturedAllies?.scenario2CapturedAllies).toEqual(['RICTOR']);
+  });
+
+  it('builds the campaign 005 mid-campaign run with upgrades and Jubilee', () => {
+    const run = buildSeedRun(SEED_RUN_IDS.CAMPAIGN_005_MID, TODAY);
+
+    expect(run.campaignId).toBe('005');
+    expect(run.campaignDifficulty).toBe('EXPERT');
+    expect(run.scenarios.scenario4.status).toBe('CURRENT');
+    expect(run.players[0].roleUpgradesUsed?.[3]).toEqual([183]);
+    expect(run.futurePastEncounterDeck).toEqual({ 1: 'NIMROD', 2: 'BASTION', 3: 'NIMROD_GATE' });
+    expect(run.jubileeState?.scenario2InPlay).toBe(true);
+  });
+
+  it('builds the terminal campaign 005 run as COMPLETED with all cards', () => {
+    const run = buildSeedRun(SEED_RUN_IDS.CAMPAIGN_005_TERMINAL, TODAY);
+
+    expect(run.status).toBe('COMPLETED');
+    expect(run.endDate).toBe(TODAY);
+    expect(run.scenarios.scenario5.status).toBe('SUCCESSFUL');
+    expect(Object.keys(run.futurePastEncounterDeck ?? {})).toHaveLength(5);
+    expect(run.jubileeState?.scenario3Removed).toBe(true);
   });
 
   it('rejects an unknown seed ID', () => {

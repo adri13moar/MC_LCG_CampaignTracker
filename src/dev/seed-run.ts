@@ -24,6 +24,9 @@ export const SEED_RUN_IDS = {
   CAMPAIGN_003_EARLY: '003-DEV-EARLY',
   CAMPAIGN_003_MID: '003-DEV-MID',
   CAMPAIGN_003_TERMINAL: '003-DEV-TERMINAL',
+  CAMPAIGN_005_EARLY: '005-DEV-EARLY',
+  CAMPAIGN_005_MID: '005-DEV-MID',
+  CAMPAIGN_005_TERMINAL: '005-DEV-TERMINAL',
 } as const;
 
 export type SeedRunId = (typeof SEED_RUN_IDS)[keyof typeof SEED_RUN_IDS];
@@ -273,6 +276,92 @@ function buildCampaign003TerminalRun(runId: SeedRunId, today: string): CampaignR
   return run;
 }
 
+
+function buildCampaign005EarlyRun(runId: SeedRunId, today: string): CampaignRun {
+  const run = makeBaseRun(runId, today, 2, 'NORMAL', 'NORMAL', [
+    makePlayer(1, 'Ana', 'SMPP', 'Spiderman (Peter Parker)', 'PROTECTION', null),
+    makePlayer(2, 'Luis', 'IRMN', 'Iron Man', 'JUSTICE', null),
+  ], '005');
+  run.scenarios = {
+    scenario1: { status: 'SUCCESSFUL' },
+    scenario2: { status: 'CURRENT' },
+    scenario3: { status: 'PENDING' },
+    scenario4: { status: 'PENDING' },
+    scenario5: { status: 'PENDING' },
+  };
+  run.players[0].role = 'BRAWLER';
+  run.players[0].roleAspects = ['Aggression', 'Protection'];
+  run.players[0].roleUpgradesUsed = { 1: [176] };
+  run.players[1].role = 'DEFENDER';
+  run.players[1].roleAspects = ['Justice', 'Protection'];
+  run.scenarioDefeats = { scaredPoliceDefeated: true };
+  run.futurePastEncounterDeck = { 1: 'NIMROD' };
+  run.capturedAllies = { scenario2CapturedAllies: ['RICTOR'] };
+  run.notes = 'Partida de desarrollo con roles y las primeras cartas de Futuro Pasado.';
+  return run;
+}
+
+function buildCampaign005MidRun(runId: SeedRunId, today: string): CampaignRun {
+  const run = makeBaseRun(runId, today, 2, 'EXPERT', 'EXPERT', [
+    makePlayer(1, 'Ana', 'SMPP', 'Spiderman (Peter Parker)', 'PROTECTION', 10),
+    makePlayer(2, 'Luis', 'IRMN', 'Iron Man', 'JUSTICE', 10),
+  ], '005');
+  run.scenarios = {
+    scenario1: { status: 'SUCCESSFUL' },
+    scenario2: { status: 'SUCCESSFUL' },
+    scenario3: { status: 'SUCCESSFUL' },
+    scenario4: { status: 'CURRENT' },
+    scenario5: { status: 'PENDING' },
+  };
+  run.players[0].role = 'COMMANDER';
+  run.players[0].roleAspects = ['Aggression', 'Leadership'];
+  run.players[0].roleUpgradesUsed = { 1: [181], 2: [182], 3: [183] };
+  run.players[1].role = 'PEACEKEEPER';
+  run.players[1].roleAspects = ['Justice', 'Leadership'];
+  run.scenarioDefeats = {
+    scaredPoliceDefeated: true,
+    enemyOfMyEnemyDefeated: true,
+    locatePrisonersDefeated: true,
+  };
+  run.futurePastEncounterDeck = { 1: 'NIMROD', 2: 'BASTION', 3: 'NIMROD_GATE' };
+  run.futurePastVictoryDisplay = { nimrodInVictoryDisplay: true };
+  run.jubileeState = { scenario2InPlay: true, scenario3InPlay: true, scenario3Removed: false };
+  run.capturedAllies = {
+    scenario2CapturedAllies: ['CANNONBALL', 'RICTOR'],
+    scenario3RemovedAllies: 'Bala de cañón',
+  };
+  run.notes = 'Partida de desarrollo con mejoras, Futuro Pasado y Júbilo.';
+  return run;
+}
+
+function buildCampaign005TerminalRun(runId: SeedRunId, today: string): CampaignRun {
+  const run = buildCampaign005MidRun(runId, today);
+  run.status = 'COMPLETED';
+  run.endDate = today;
+  run.scenarios = {
+    scenario1: { status: 'SUCCESSFUL' },
+    scenario2: { status: 'SUCCESSFUL' },
+    scenario3: { status: 'SUCCESSFUL' },
+    scenario4: { status: 'SUCCESSFUL' },
+    scenario5: { status: 'SUCCESSFUL' },
+  };
+  run.futurePastEncounterDeck = {
+    1: 'NIMROD',
+    2: 'BASTION',
+    3: 'NIMROD_GATE',
+    4: 'BASTIONS_MACHINATIONS',
+    5: 'NANOSENTINEL_TECH',
+  };
+  run.futurePastVictoryDisplay = {
+    nimrodInVictoryDisplay: true,
+    bastionInVictoryDisplay: true,
+    nanosentinelTechInVictoryDisplay: true,
+  };
+  run.jubileeState = { scenario2InPlay: true, scenario3Removed: true };
+  run.notes = 'Partida de desarrollo completada.';
+  return run;
+}
+
 export function buildSeedRun(runId: SeedRunId, today: string): CampaignRun {
   switch (runId) {
     case SEED_RUN_IDS.ONE_PLAYER:
@@ -297,6 +386,12 @@ export function buildSeedRun(runId: SeedRunId, today: string): CampaignRun {
       return buildCampaign003MidRun(runId, today);
     case SEED_RUN_IDS.CAMPAIGN_003_TERMINAL:
       return buildCampaign003TerminalRun(runId, today);
+    case SEED_RUN_IDS.CAMPAIGN_005_EARLY:
+      return buildCampaign005EarlyRun(runId, today);
+    case SEED_RUN_IDS.CAMPAIGN_005_MID:
+      return buildCampaign005MidRun(runId, today);
+    case SEED_RUN_IDS.CAMPAIGN_005_TERMINAL:
+      return buildCampaign005TerminalRun(runId, today);
     default:
       throw new Error('Unknown seed run ID.');
   }

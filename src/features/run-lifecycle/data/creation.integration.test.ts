@@ -7,6 +7,8 @@ import { TODAY, makeValidCreateInput, makeValidNormalPlayer, makeValidRun } from
 import { CAMPAIGN_002_SCENARIO_KEYS } from '../../campaign-002/domain/scenarios';
 import { CAMPAIGN_003_SCENARIO_KEYS } from '../../campaign-003/domain/scenarios';
 import { readCampaign003Flag } from '../../campaign-003/domain/flags';
+import { CAMPAIGN_005_SCENARIO_KEYS } from '../../campaign-005/domain/scenarios';
+import { readScenarioDefeats, readRoleUpgradesForScenario } from '../../campaign-005/domain/run-fields';
 import {
   readCardsInCollection,
   readEarnedUnits,
@@ -231,6 +233,38 @@ describe('campaign 003 creation', () => {
     expect(created.scenarios.scenario1.hasCosmoBeenAdded).toBeUndefined();
     expect(readCampaign003Flag(created.scenarios.scenario1, 'hasCosmoBeenAdded')).toBe(false);
     expect(created.scenarios.scenario5.hasCosmoBeenAdded).toBeUndefined();
+    await expect(repository.get(created.runId)).resolves.toEqual(created);
+  });
+});
+
+describe('campaign 005 creation', () => {
+  it('creates a run with five scenarios, a canonical identifier and empty role fields', async () => {
+    const repository = createRepository();
+    const input = makeValidCreateInput({
+      campaignId: '005',
+      scenarioKeys: [...CAMPAIGN_005_SCENARIO_KEYS],
+      players: [makeValidNormalPlayer()],
+    });
+
+    const created = await createRun(repository, input, {
+      today: TODAY,
+      counters: createCounters(),
+    });
+
+    expect(created.runId).toBe('005-SMPP-LEADERSHIP-001');
+    expect(Object.keys(created.scenarios)).toEqual([...CAMPAIGN_005_SCENARIO_KEYS]);
+    expect(CAMPAIGN_005_SCENARIO_KEYS.map((key) => created.scenarios[key].status)).toEqual([
+      'CURRENT',
+      'PENDING',
+      'PENDING',
+      'PENDING',
+      'PENDING',
+    ]);
+    expect(created.players[0].role).toBeUndefined();
+    expect(created.players[0].roleUpgradesUsed).toBeUndefined();
+    expect(readRoleUpgradesForScenario(created.players[0], 1)).toEqual([]);
+    expect(readScenarioDefeats(created).scaredPoliceDefeated).toBe(false);
+    expect(created.futurePastEncounterDeck).toBeUndefined();
     await expect(repository.get(created.runId)).resolves.toEqual(created);
   });
 });
