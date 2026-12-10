@@ -94,11 +94,19 @@ Legend: `[R]` red test, `[G]` green implementation, `[V]` verification. All IDs 
       `src/dev/seeded-run-detail.test.ts`.
 - [x] T034 `[G]` Add the 003 seeds and preview options in `src/dev/seed-run.ts` and
       `src/dev/preview.ts`.
-- [ ] T035 `[V]` Create `src/features/campaign-003/ui/run-detail-003.manual-check.md` and record the
+- [x] T035 `[V]` Create `src/features/campaign-003/ui/run-detail-003.manual-check.md` and record the
       browser checks: creation, flags by status, terminal editing, retry, reversion, completion,
       reload, 360/640/1024, theme, keyboard and touch targets.
-- [ ] T036 `[V]` Update `specs/README.md`, the decision log and the campaign index, then run
+- [x] T036 `[V]` Update `specs/README.md`, the decision log and the campaign index, then run
       `npm run spec:index`.
-- [ ] T037 `[V]` Run `npm run verify:docs`.
-- [ ] T038 `[V]` Run `npm run build`, `npm run lint` and `npm run test:ci`, and confirm no router,
+- [x] T037 `[V]` Run `npm run verify:docs`.
+- [x] T038 `[V]` Run `npm run build`, `npm run lint` and `npm run test:ci`, and confirm no router,
       runtime dependency, schema version change or second persistence mechanism was introduced.
+
+- [ ] T039 `[V]` Complete the manual visual and accessibility pass: visual legibility, keyboard
+      order and focus, screen-reader announcements with an actual assistive technology, the
+      reopen/revert dialogs, a forced save failure and multi-tab synchronization in a real browser;
+      record the developer's acceptance. The runtime pass (T035) covers creation, flags, progression,
+      final defeat/retry, completion, terminal flag and notes editing, persistence and the
+      360/640/1024 layouts; the deferred items are listed in
+      `src/features/campaign-003/ui/run-detail-003.manual-check.md`.
