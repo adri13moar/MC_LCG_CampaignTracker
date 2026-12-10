@@ -336,4 +336,16 @@ describe('campaign 003 run detail', () => {
       expect((await repository.get(RUN_ID))?.notes).toBe('Nota final de la campaña');
     });
   });
+
+  it('disables HP editing in a completed Expert run', async () => {
+    const run = final003('EXPERT');
+    run.status = 'COMPLETED';
+    run.endDate = TODAY;
+    const { element } = await mountRun(run);
+
+    const hp = required(element, '[data-role="current-hp"]') as HTMLInputElement;
+    expect(hp.disabled).toBe(true);
+    expect(element.querySelector('[data-action="complete-campaign"]')).toBeNull();
+    expect(element.querySelector('[data-action="lose-campaign"]')).toBeNull();
+  });
 });
