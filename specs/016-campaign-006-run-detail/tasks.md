@@ -38,6 +38,13 @@
 
 - [x] T025 `[R]` Test the three 006 seeds and the seeded detail mount.
 - [x] T026 `[G]` Add the seeds and preview options.
-- [ ] T027 `[V]` Record the browser checklist in `src/features/campaign-006/ui/run-detail-006.manual-check.md`.
-- [ ] T028 `[V]` Update the index, decision log and docs; run `spec:index`.
-- [ ] T029 `[V]` Run `verify:docs`, `build`, `lint` and `test:ci`.
+- [x] T027 `[V]` Record the browser checklist in `src/features/campaign-006/ui/run-detail-006.manual-check.md`.
+- [x] T028 `[V]` Update the index, decision log and docs; run `spec:index`.
+- [x] T029 `[V]` Run `verify:docs`, `build`, `lint` and `test:ci`.
+
+- [ ] T030 `[V]` Complete the manual visual and accessibility pass: the full side-scheme lock/reset
+      flow, the Expert defeat in a real browser, randomizer determinism, visual legibility,
+      keyboard focus, screen reader, a forced save failure and multi-tab synchronization; record the
+      developer's acceptance. The runtime pass (T027) covers creation, the hard block, Marauders,
+      Morlocks, the randomizer, side-scheme assignment/achievement, the preview lock, Hope damage
+      and the 360/1024 layouts.

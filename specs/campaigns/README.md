@@ -35,7 +35,7 @@ run `npm run spec:index` after editing the manifest.
 | `003` | [`003-the-mad-titans-shadow/`](./003-the-mad-titans-shadow/) | `.sources/data/campaigns/003-the-mad-titans-shadow/` | Active | Complete (`014-campaign-003-run-detail`) |
 | `004` | [`004-sinister-motives/`](./004-sinister-motives/) | `.sources/data/campaigns/004-sinister-motives/` | Active | Complete (`009-campaign-004-shield-tech`, `010-campaign-004-run-detail`, `011-campaign-004-reputation`) |
 | `005` | [`005-mutant-genesis/`](./005-mutant-genesis/) | `.sources/data/campaigns/005-mutant-genesis/` | Active | Complete (`015-campaign-005-run-detail`) |
-| `006` | [`006-next-evolution/`](./006-next-evolution/) | `.sources/data/campaigns/006-next-evolution/` | Active | Not implemented |
+| `006` | [`006-next-evolution/`](./006-next-evolution/) | `.sources/data/campaigns/006-next-evolution/` | Active | Complete (`016-campaign-006-run-detail`) |
 | `007` | [`007-age-of-apocalypse/`](./007-age-of-apocalypse/) | `.sources/data/campaigns/007-age-of-apocalypse/` | Active | Not implemented |
 | `008` | [`008-agents-of-shield/`](./008-agents-of-shield/) | `.sources/data/campaigns/008-agents-of-shield/` | Active | Not implemented |
 | `009` | [`009-civil-war/`](./009-civil-war/) | `.sources/data/campaigns/009-civil-war/` | Out of scope, grouped with `102` | Not implemented |
@@ -57,7 +57,7 @@ is implemented and what verification remains. It does not define campaign rules.
 | `003` | Complete (`014-campaign-003-run-detail`) | `014-campaign-003-run-detail` | 014 T039 manual visual and accessibility checks |
 | `004` | Complete (`009-campaign-004-shield-tech`, `010-campaign-004-run-detail`, `011-campaign-004-reputation`) | `009-campaign-004-shield-tech`, `010-campaign-004-run-detail`, `011-campaign-004-reputation` | — |
 | `005` | Complete (`015-campaign-005-run-detail`) | `015-campaign-005-run-detail` | 015 T039 manual visual and accessibility checks |
-| `006` | Not implemented | — | — |
+| `006` | Complete (`016-campaign-006-run-detail`) | `016-campaign-006-run-detail` | 016 T030 manual visual and accessibility checks |
 | `007` | Not implemented | — | — |
 | `008` | Not implemented | — | — |
 | `009` | Not implemented | — | — |
