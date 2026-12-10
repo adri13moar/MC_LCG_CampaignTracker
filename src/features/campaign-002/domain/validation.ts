@@ -1,6 +1,6 @@
 import { MARKET_CARDS, VICTORY_ARTIFACT_SET_NUMBERS } from '../data/catalogs';
+import { CAMPAIGN_002_SCENARIO_KEYS } from './scenarios';
 
-const SCENARIO_KEYS = ['scenario1', 'scenario2', 'scenario3', 'scenario4', 'scenario5'] as const;
 
 function isRecord(value: unknown): value is Record<string, unknown> {
   return typeof value === 'object' && value !== null && !Array.isArray(value);
@@ -63,7 +63,7 @@ function hasValidScenarios(scenarios: unknown): boolean {
   if (scenarios === undefined) return true;
   if (!isRecord(scenarios)) return false;
 
-  return SCENARIO_KEYS.every((key) => {
+  return CAMPAIGN_002_SCENARIO_KEYS.every((key) => {
     const scenario = scenarios[key];
     return scenario === undefined || (isRecord(scenario) && hasValidScenarioFields(scenario));
   });

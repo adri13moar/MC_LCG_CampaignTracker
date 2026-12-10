@@ -293,14 +293,19 @@ describe('campaign 002 run detail', () => {
     await vi.waitFor(() => expectedAvailable(element, '1', 5));
   });
 
-  it('renders a terminal 002 run read-only', async () => {
+  it('renders a terminal 002 run read-only with its stored scenario data visible', async () => {
     const run = final002('EXPERT');
     run.status = 'LOST';
     run.endDate = TODAY;
     const { element } = await mountRun(run);
 
-    expect(element.querySelector('[data-role="earned-units"]')).toBeNull();
-    expect(element.querySelector('[data-role="headhunter-defeated"]')).toBeNull();
+    const earned = required(element, '[data-role="earned-units"]') as HTMLInputElement;
+    expect(earned.disabled).toBe(true);
+    const headhunter = required(element, '[data-role="headhunter-defeated"]') as HTMLInputElement;
+    expect(headhunter.disabled).toBe(true);
+    const evasion = required(element, '[data-role="evasion-counters"]') as HTMLInputElement;
+    expect(evasion.disabled).toBe(true);
+    expect(evasion.value).toBe('2');
     expect(element.querySelector('[data-action="revert-scenario"]')).toBeNull();
     expect(
       (required(element, '[data-action="add-market-card"]') as HTMLButtonElement).disabled,
@@ -308,6 +313,23 @@ describe('campaign 002 run detail', () => {
     expect(
       (required(element, '[data-role="power-gem-select"]') as HTMLSelectElement).disabled,
     ).toBe(true);
+  });
+
+  it('persists the normalized Power Gem value with the next mutation', async () => {
+    const run = withEarnedUnits();
+    run.hasPowerGemControl = 'Nadie';
+    const repository = new InMemoryRunRepository([run]);
+    const { element } = await mountRun(run, repository);
+
+    const input = required(element, '[data-role="earned-units"]') as HTMLInputElement;
+    input.value = '4';
+    input.dispatchEvent(new Event('change'));
+
+    await vi.waitFor(async () => {
+      const stored = await repository.get(RUN_ID);
+      expect(stored?.scenarios.scenario1.earnedUnits).toBe(4);
+      expect(stored?.hasPowerGemControl).toBeNull();
+    });
   });
 });
 

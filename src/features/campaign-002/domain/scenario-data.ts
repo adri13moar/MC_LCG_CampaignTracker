@@ -2,10 +2,10 @@ import type { CampaignRun } from '../../run-lifecycle/domain/campaign-run';
 import { HEADHUNTER_ENCOUNTER_CARDS } from '../data/catalogs';
 import type { HeadhunterEncounterCard } from '../data/catalogs';
 import { readEvasionCounters, readHeadhunterDefeated } from './run-fields';
+import { CAMPAIGN_002_SCENARIO_KEYS } from './scenarios';
 import type { Campaign002MutationResult } from './mutations';
 
-const SCENARIO_KEYS = ['scenario1', 'scenario2', 'scenario3', 'scenario4', 'scenario5'] as const;
-const HEADHUNTER_SCENARIO_KEYS = ['scenario1', 'scenario2', 'scenario3', 'scenario4'] as const;
+const HEADHUNTER_SCENARIO_KEYS = CAMPAIGN_002_SCENARIO_KEYS.slice(0, 4);
 
 /** Defeats over scenarios 1-4; the scenario 5 value is informational only. */
 export function headhunterDefeatCount(run: CampaignRun): number {
@@ -49,7 +49,7 @@ export function setHeadhunterDefeated(
   if (run.status !== 'IN_PROGRESS') return { ok: false, error: 'RUN_NOT_IN_PROGRESS' };
 
   const entry = run.scenarios[key];
-  if (!(SCENARIO_KEYS as readonly string[]).includes(key) || entry === undefined) {
+  if (!(CAMPAIGN_002_SCENARIO_KEYS as readonly string[]).includes(key) || entry === undefined) {
     return { ok: false, error: 'UNKNOWN_SCENARIO' };
   }
   if (entry.status !== 'CURRENT') return { ok: false, error: 'SCENARIO_NOT_CURRENT' };
@@ -88,7 +88,7 @@ export function setEliminatedPlayers(
   players: readonly number[],
 ): Campaign002MutationResult {
   if (run.status !== 'IN_PROGRESS') return { ok: false, error: 'RUN_NOT_IN_PROGRESS' };
-  if (key === 'scenario5' || !(SCENARIO_KEYS as readonly string[]).includes(key)) {
+  if (key === 'scenario5' || !(CAMPAIGN_002_SCENARIO_KEYS as readonly string[]).includes(key)) {
     return { ok: false, error: 'SCENARIO_NOT_EDITABLE' };
   }
   if (run.campaignDifficulty !== 'EXPERT') {

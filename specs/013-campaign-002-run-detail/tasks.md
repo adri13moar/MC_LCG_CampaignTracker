@@ -167,3 +167,20 @@ Legend: `[R]` red test, `[G]` green implementation, `[V]` verification. All IDs 
 - [x] T056 `[V]` Run `npm run build`, `npm run lint` and `npm run test:ci`, and confirm no router,
       URL state, runtime dependency, schema version change or second persistence mechanism was
       introduced.
+
+## Post-implementation review (2026-12-10)
+
+An independent review of the integration and UI surfaces found two persistence defects and one
+read-only gap. All were fixed with red tests:
+
+- **D-60 normalization.** `normalizeCampaign002Run` is now applied by the screen's save path, so an
+  unknown Power Gem hero is persisted as `null` with the next campaign 002 mutation.
+- **Stale-write race.** The section serializes mutations and computes each one from the latest
+  saved run, preventing a rapid second edit from overwriting the first.
+- **Terminal read-only.** Earned units, Headhunter, evasion and eliminated-player controls are
+  rendered disabled instead of removed, so a terminal run still shows its stored log data.
+- **Reopen confirmation.** `Reabrir escenario` now confirms like `Revertir a pendiente`.
+- **Shared frontier rule.** The last-successful check lives in `reversion.ts` and both the domain
+  action and the section use it; the duplicated scenario-key lists were consolidated.
+
+`npm run test:ci` passed with 71 files and 636 tests after the fixes.

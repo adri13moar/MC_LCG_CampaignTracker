@@ -10,10 +10,14 @@ import {
   removeCollectionCard,
   setPowerGemControl,
 } from '../domain/collection';
-import type { Campaign002MutationResult } from '../domain/mutations';
-import { CAMPAIGN_002_SCENARIO_KEYS } from '../domain/scenarios';
-import { reopenCampaign002Scenario, revertCampaign002Scenario } from '../domain/reversion';
+import type { Campaign002MutationError, Campaign002MutationResult } from '../domain/mutations';
 import {
+  isLastSuccessfulCampaign002Scenario,
+  reopenCampaign002Scenario,
+  revertCampaign002Scenario,
+} from '../domain/reversion';
+import {
+  normalizeCampaign002Run,
   readCardsInCollection,
   readEarnedUnits,
   readEliminatedPlayers,
@@ -60,7 +64,7 @@ export interface Campaign002Section {
   dispose(): void;
 }
 
-const MESSAGES: Record<string, string> = {
+const MESSAGES: Record<Campaign002MutationError, string> = {
   RUN_NOT_IN_PROGRESS: 'La partida no está en curso.',
   UNKNOWN_SCENARIO: 'Escenario desconocido.',
   UNKNOWN_PLAYER: 'No se encontró al jugador.',
@@ -92,6 +96,10 @@ const MESSAGES: Record<string, string> = {
 
 const EMPTY_MARKET_MESSAGE =
   'El Mercado está vacío: todas las cartas del Mercado ya están en los mazos de los jugadores';
+const REOPEN_CONFIRMATION =
+  '¿Reabrir el escenario? Los escenarios posteriores en curso se reiniciarán.';
+const REVERT_CONFIRMATION =
+  '¿Revertir el escenario a pendiente? Se borrarán sus datos y los de los escenarios posteriores.';
 
 function action(name: string, label: string): HTMLButtonElement {
   const button = document.createElement('button');
@@ -125,14 +133,41 @@ export function createCampaign002Section(deps: Campaign002SectionDeps): Campaign
   const element = document.createElement('section');
   element.dataset.role = 'campaign-002-section';
 
-  function commit(result: Campaign002MutationResult, draft?: HTMLElement): void {
-    if (!result.ok) {
-      deps.notify(MESSAGES[result.error] ?? 'No se pudo aplicar el cambio de campaña.');
-      return;
-    }
-    void deps.save(result.run).then((saved) => {
-      if (saved) draft?.remove();
-    });
+  let currentRun: CampaignRun | undefined;
+  let pending: Promise<void> = Promise.resolve();
+
+  /**
+   * Serializes mutations so each one starts from the latest saved run. Without
+   * this, two rapid edits on the pre-render DOM can lose the first write.
+   */
+  function commit(
+    operation: (run: CampaignRun) => Campaign002MutationResult,
+    draft?: HTMLElement,
+  ): void {
+    pending = pending
+      .then(async () => {
+        const run = currentRun;
+        if (run === undefined) return;
+
+        const result = operation(run);
+        if (!result.ok) {
+          deps.notify(MESSAGES[result.error]);
+          return;
+        }
+
+        const next = normalizeCampaign002Run(result.run);
+        let saved = false;
+        try {
+          saved = await deps.save(next);
+        } catch {
+          saved = false;
+        }
+        if (!saved) return;
+
+        currentRun = next;
+        draft?.remove();
+      })
+      .catch(() => undefined);
   }
 
   function appendHeadhunterSummary(run: CampaignRun): void {
@@ -171,7 +206,9 @@ export function createCampaign002Section(deps: Campaign002SectionDeps): Campaign
       if (!readOnly) {
         const remove = action('remove-artifact', 'Eliminar');
         remove.dataset.artifact = setNumber;
-        remove.addEventListener('click', () => commit(removeArtifact(run, setNumber)));
+        remove.addEventListener('click', () =>
+          commit((current) => removeArtifact(current, setNumber)),
+        );
         item.append(remove);
       }
       list.append(item);
@@ -192,7 +229,8 @@ export function createCampaign002Section(deps: Campaign002SectionDeps): Campaign
       }
       select.addEventListener('change', () => {
         if (select.value === '') return;
-        commit(addArtifact(run, select.value), draft);
+        const setNumber = select.value;
+        commit((current) => addArtifact(current, setNumber), draft);
       });
       const cancel = action('cancel-artifact', 'Cancelar');
       cancel.addEventListener('click', () => draft.remove());
@@ -218,7 +256,9 @@ export function createCampaign002Section(deps: Campaign002SectionDeps): Campaign
       if (!readOnly) {
         const remove = action('remove-collection-card', 'Eliminar');
         remove.dataset.index = String(index);
-        remove.addEventListener('click', () => commit(removeCollectionCard(run, index)));
+        remove.addEventListener('click', () =>
+          commit((current) => removeCollectionCard(current, index)),
+        );
         item.append(remove);
       }
       list.append(item);
@@ -234,7 +274,10 @@ export function createCampaign002Section(deps: Campaign002SectionDeps): Campaign
       input.type = 'text';
       input.dataset.role = 'collection-input';
       const save = action('save-collection-card', 'Añadir');
-      save.addEventListener('click', () => commit(addCollectionCard(run, input.value), draft));
+      save.addEventListener('click', () => {
+        const value = input.value;
+        commit((current) => addCollectionCard(current, value), draft);
+      });
       const cancel = action('cancel-collection-card', 'Cancelar');
       cancel.addEventListener('click', () => draft.remove());
       draft.append(input, save, cancel);
@@ -256,13 +299,15 @@ export function createCampaign002Section(deps: Campaign002SectionDeps): Campaign
     select.value = readPowerGemControl(run) ?? '';
     select.disabled = readOnly || !isPowerGemEditable(run);
     select.addEventListener('change', () => {
-      commit(setPowerGemControl(run, select.value === '' ? null : select.value));
+      const heroeName = select.value === '' ? null : select.value;
+      commit((current) => setPowerGemControl(current, heroeName));
     });
     label.append(select);
     element.append(label);
   }
 
   function render(run: CampaignRun, readOnly: boolean): void {
+    currentRun = run;
     element.replaceChildren();
     appendHeadhunterSummary(run);
     appendArtifacts(run, readOnly);
@@ -276,6 +321,7 @@ export function createCampaign002Section(deps: Campaign002SectionDeps): Campaign
     player: PlayerData,
     readOnly: boolean,
   ): void {
+    currentRun = run;
     const units = computePlayerUnits(run).find(
       (entry) => entry.playerNumber === player.playerNumber,
     );
@@ -309,7 +355,7 @@ export function createCampaign002Section(deps: Campaign002SectionDeps): Campaign
         const remove = action('remove-market-card', 'Eliminar');
         remove.dataset.card = card.cardId;
         remove.addEventListener('click', () =>
-          commit(removeMarketCard(run, player.playerNumber, card.cardId)),
+          commit((current) => removeMarketCard(current, player.playerNumber, card.cardId)),
         );
         item.append(remove);
       }
@@ -339,8 +385,9 @@ export function createCampaign002Section(deps: Campaign002SectionDeps): Campaign
       const cost = field('market-card-draft-cost', '—');
       select.addEventListener('change', () => {
         if (select.value === '') return;
-        cost.textContent = `Coste: ${marketCardCost(select.value) ?? 0} unidades`;
-        commit(purchaseMarketCard(run, player.playerNumber, select.value), draft);
+        const cardId = select.value;
+        cost.textContent = `Coste: ${marketCardCost(cardId) ?? 0} unidades`;
+        commit((current) => purchaseMarketCard(current, player.playerNumber, cardId), draft);
       });
       const cancel = action('cancel-market-card', 'Eliminar');
       cancel.addEventListener('click', () => draft.remove());
@@ -367,7 +414,7 @@ export function createCampaign002Section(deps: Campaign002SectionDeps): Campaign
     checkbox.checked = readHeadhunterDefeated(entry);
     checkbox.disabled = readOnly || entry.status !== 'CURRENT';
     checkbox.addEventListener('change', () =>
-      commit(setHeadhunterDefeated(run, key, checkbox.checked)),
+      commit((current) => setHeadhunterDefeated(current, key, checkbox.checked)),
     );
     label.append(checkbox);
     container.append(label);
@@ -379,6 +426,7 @@ export function createCampaign002Section(deps: Campaign002SectionDeps): Campaign
     key: string,
     readOnly: boolean,
   ): void {
+    currentRun = run;
     const entry = run.scenarios[key];
     if (entry === undefined) return;
 
@@ -387,7 +435,7 @@ export function createCampaign002Section(deps: Campaign002SectionDeps): Campaign
     container.dataset.scenario = key;
 
     const isUnitScenario = key !== 'scenario5';
-    if (isUnitScenario && !readOnly) {
+    if (isUnitScenario) {
       const label = document.createElement('label');
       label.append('Unidades conseguidas');
       const input = document.createElement('input');
@@ -395,19 +443,17 @@ export function createCampaign002Section(deps: Campaign002SectionDeps): Campaign
       input.min = '0';
       input.dataset.role = 'earned-units';
       input.value = String(readEarnedUnits(entry));
-      input.disabled = entry.status === 'PENDING';
+      input.disabled = readOnly || entry.status === 'PENDING';
       input.addEventListener('change', () =>
-        commit(setEarnedUnits(run, key, Number(input.value))),
+        commit((current) => setEarnedUnits(current, key, Number(input.value))),
       );
       label.append(input);
       container.append(label);
     }
 
-    if (!readOnly) {
-      appendHeadhunterControl(container, run, key, readOnly);
-    }
+    appendHeadhunterControl(container, run, key, readOnly);
 
-    if (key === 'scenario4' && !readOnly) {
+    if (key === 'scenario4') {
       const label = document.createElement('label');
       label.append('Contadores de Evasión');
       const input = document.createElement('input');
@@ -417,16 +463,16 @@ export function createCampaign002Section(deps: Campaign002SectionDeps): Campaign
       input.dataset.role = 'evasion-counters';
       const stored = readEvasionCounters(entry);
       input.value = stored === null ? '' : String(stored);
-      input.disabled = entry.status !== 'CURRENT';
+      input.disabled = readOnly || entry.status !== 'CURRENT';
       input.addEventListener('change', () =>
-        commit(setEvasionCounters(run, Number(input.value))),
+        commit((current) => setEvasionCounters(current, Number(input.value))),
       );
       label.append(input);
       container.append(label);
     }
 
     const isExpert = run.campaignDifficulty === 'EXPERT';
-    if (isUnitScenario && isExpert && !readOnly) {
+    if (isUnitScenario && isExpert) {
       const fieldset = document.createElement('fieldset');
       fieldset.dataset.role = 'eliminated-players';
       const legend = document.createElement('legend');
@@ -441,14 +487,14 @@ export function createCampaign002Section(deps: Campaign002SectionDeps): Campaign
         checkbox.dataset.role = 'eliminated-player';
         checkbox.dataset.player = String(player.playerNumber);
         checkbox.checked = eliminated.includes(player.playerNumber);
-        checkbox.disabled = entry.status !== 'CURRENT';
+        checkbox.disabled = readOnly || entry.status !== 'CURRENT';
         checkbox.addEventListener('change', () => {
           const selected = [...fieldset.querySelectorAll<HTMLInputElement>(
             '[data-role="eliminated-player"]',
           )]
             .filter((input) => input.checked)
             .map((input) => Number(input.dataset.player));
-          commit(setEliminatedPlayers(run, key, selected));
+          commit((current) => setEliminatedPlayers(current, key, selected));
         });
         label.append(checkbox);
         fieldset.append(label);
@@ -465,23 +511,20 @@ export function createCampaign002Section(deps: Campaign002SectionDeps): Campaign
     }
 
     if (!readOnly && entry.status === 'SUCCESSFUL') {
-      const scenarioIndex = CAMPAIGN_002_SCENARIO_KEYS.indexOf(key);
-      const isLastSuccessful = CAMPAIGN_002_SCENARIO_KEYS.slice(scenarioIndex + 1).every(
-        (laterKey) => run.scenarios[laterKey]?.status !== 'SUCCESSFUL',
-      );
-      if (isLastSuccessful) {
+      if (isLastSuccessfulCampaign002Scenario(run, key)) {
         const reopen = action('reopen-scenario', 'Reabrir escenario');
         reopen.dataset.scenario = key;
-        reopen.addEventListener('click', () => commit(reopenCampaign002Scenario(run, key)));
+        reopen.addEventListener('click', () => {
+          if (!deps.confirm(REOPEN_CONFIRMATION)) return;
+          commit((current) => reopenCampaign002Scenario(current, key));
+        });
         container.append(reopen);
       }
       const revert = action('revert-scenario', 'Revertir a pendiente');
       revert.dataset.scenario = key;
       revert.addEventListener('click', () => {
-        if (!deps.confirm('¿Revertir el escenario a pendiente? Se borrarán sus datos y los de los escenarios posteriores.')) {
-          return;
-        }
-        commit(revertCampaign002Scenario(run, key));
+        if (!deps.confirm(REVERT_CONFIRMATION)) return;
+        commit((current) => revertCampaign002Scenario(current, key));
       });
       container.append(revert);
     }
@@ -495,7 +538,9 @@ export function createCampaign002Section(deps: Campaign002SectionDeps): Campaign
     appendPlayerControls,
     appendScenarioControls,
     dispose() {
+      currentRun = undefined;
       element.replaceChildren();
     },
   };
 }
+

@@ -46,6 +46,21 @@ export function readPowerGemControl(run: {
   return run.players.some((player) => player.heroeName === heroeName) ? heroeName : null;
 }
 
+/**
+ * Returns a run whose Power Gem value is normalized against the current players.
+ * The next campaign 002 save persists this value (D-60).
+ */
+export function normalizeCampaign002Run<T extends Campaign002RunFields & {
+  players: ReadonlyArray<{ heroeName: string }>;
+}>(run: T): T {
+  const hasPowerGemControl = run.hasPowerGemControl ?? null;
+  if (readPowerGemControl(run) === hasPowerGemControl) return run;
+
+  const next = structuredClone(run);
+  next.hasPowerGemControl = null;
+  return next;
+}
+
 /** Missing earned units default to zero. */
 export function readEarnedUnits(scenario: Campaign002ScenarioFields): number {
   return scenario.earnedUnits ?? 0;

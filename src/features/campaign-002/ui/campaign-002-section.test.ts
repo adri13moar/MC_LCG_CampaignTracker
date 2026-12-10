@@ -36,6 +36,21 @@ function setup(run: CampaignRun) {
   return { section, save, notify, confirm };
 }
 
+function deferredSetup() {
+  const saves: CampaignRun[] = [];
+  const resolvers: Array<() => void> = [];
+  const save = vi.fn((next: CampaignRun) => {
+    saves.push(next);
+    return new Promise<boolean>((resolve) => {
+      resolvers.push(() => resolve(true));
+    });
+  });
+  const notify = vi.fn();
+  const confirm = vi.fn(() => true);
+  const section = createCampaign002Section({ save, confirm, notify });
+  return { section, save, notify, confirm, saves, resolvers };
+}
+
 function mountPlayer(section: ReturnType<typeof setup>['section'], run: CampaignRun): HTMLElement {
   const panel = document.createElement('div');
   document.body.append(panel);
@@ -426,31 +441,105 @@ describe('campaign 002 scenario controls', () => {
     expect(pendingRow.textContent).toContain('Amenaza en Pincer Maneuver: —');
   });
 
-  it('offers reopen only for the last successful scenario and confirms resets', async () => {
+  it('offers reopen only for the last successful scenario and confirms it', async () => {
     const run = run002();
     const { section, confirm, save } = setup(run);
 
     const lastRow = mountScenario(section, run, 'scenario2');
     expect(lastRow.querySelector('[data-action="reopen-scenario"]')).not.toBeNull();
+    lastRow.querySelector<HTMLButtonElement>('[data-action="reopen-scenario"]')?.click();
+    expect(confirm).toHaveBeenCalledTimes(1);
+    await vi.waitFor(() => expect(save).toHaveBeenCalledTimes(1));
+    expect(save.mock.calls[0][0].scenarios.scenario2.status).toBe('CURRENT');
 
     const earlierRow = mountScenario(section, run, 'scenario1');
     expect(earlierRow.querySelector('[data-action="reopen-scenario"]')).toBeNull();
     expect(earlierRow.querySelector('[data-action="revert-scenario"]')).not.toBeNull();
+  });
 
-    earlierRow.querySelector<HTMLButtonElement>('[data-action="revert-scenario"]')?.click();
+  it('confirms the destructive revert before resetting', async () => {
+    const run = run002();
+    const { section, confirm, save } = setup(run);
+    const row = mountScenario(section, run, 'scenario1');
+
+    row.querySelector<HTMLButtonElement>('[data-action="revert-scenario"]')?.click();
     expect(confirm).toHaveBeenCalledTimes(1);
     await vi.waitFor(() => expect(save).toHaveBeenCalledTimes(1));
     expect(save.mock.calls[0][0].scenarios.scenario1.status).toBe('CURRENT');
   });
 
-  it('omits result controls in terminal runs', () => {
-    const run = run002({ status: 'COMPLETED' });
-    const { section } = setup(run);
-    const row = mountScenario(section, run, 'scenario1', true);
+  it('does not reopen or revert when the confirmation is declined', async () => {
+    const run = run002();
+    const { section, save, confirm } = setup(run);
+    confirm.mockReturnValue(false);
 
-    expect(row.querySelector('[data-role="earned-units"]')).toBeNull();
-    expect(row.querySelector('[data-role="headhunter-defeated"]')).toBeNull();
+    const row = mountScenario(section, run, 'scenario2');
+    row.querySelector<HTMLButtonElement>('[data-action="reopen-scenario"]')?.click();
+    row.querySelector<HTMLButtonElement>('[data-action="revert-scenario"]')?.click();
+
+    await Promise.resolve();
+    expect(save).not.toHaveBeenCalled();
+  });
+
+  it('serializes rapid mutations and builds each from the latest saved run', async () => {
+    const run = run002();
+    const { section, saves, resolvers } = deferredSetup();
+    const row = mountScenario(section, run, 'scenario3');
+
+    const checkbox = row.querySelector<HTMLInputElement>('[data-role="headhunter-defeated"]');
+    if (checkbox) {
+      checkbox.checked = true;
+      checkbox.dispatchEvent(new Event('change'));
+    }
+    const input = row.querySelector<HTMLInputElement>('[data-role="earned-units"]');
+    if (input) {
+      input.value = '4';
+      input.dispatchEvent(new Event('change'));
+    }
+
+    await vi.waitFor(() => expect(saves).toHaveLength(1));
+    resolvers[0]();
+    await vi.waitFor(() => expect(saves).toHaveLength(2));
+    expect(saves[1].scenarios.scenario3.headhunterDefeated).toBe(true);
+    expect(saves[1].scenarios.scenario3.earnedUnits).toBe(4);
+    resolvers[1]();
+  });
+
+  it('shows the stored 002 scenario data disabled in terminal runs', () => {
+    const run = run002({
+      status: 'COMPLETED',
+      campaignDifficulty: 'EXPERT',
+      scenarioDifficulty: 'EXPERT',
+      players: [
+        { playerNumber: 1, ...makeValidNormalPlayer({ heroeName: 'Spider-Man' }), currentHp: 10 },
+        { playerNumber: 2, ...makeValidNormalPlayer({ heroeName: 'Iron Man' }), currentHp: 9 },
+      ],
+      scenarios: {
+        scenario1: { status: 'SUCCESSFUL', earnedUnits: 3, headhunterDefeated: true },
+        scenario2: { status: 'SUCCESSFUL', earnedUnits: 1 },
+        scenario3: { status: 'SUCCESSFUL', earnedUnits: 1 },
+        scenario4: { status: 'SUCCESSFUL', earnedUnits: 1, evasionCounters: 2 },
+        scenario5: { status: 'SUCCESSFUL' },
+      },
+    });
+    const { section } = setup(run);
+
+    const row = mountScenario(section, run, 'scenario1', true);
+    const earned = row.querySelector<HTMLInputElement>('[data-role="earned-units"]');
+    const headhunter = row.querySelector<HTMLInputElement>('[data-role="headhunter-defeated"]');
+    expect(earned?.disabled).toBe(true);
+    expect(earned?.value).toBe('3');
+    expect(headhunter?.disabled).toBe(true);
+    expect(headhunter?.checked).toBe(true);
+    expect(
+      row.querySelectorAll<HTMLInputElement>('[data-role="eliminated-player"]')[0]?.disabled,
+    ).toBe(true);
     expect(row.querySelector('[data-action="reopen-scenario"]')).toBeNull();
     expect(row.querySelector('[data-action="revert-scenario"]')).toBeNull();
+
+    const evasionRow = mountScenario(section, run, 'scenario4', true);
+    const evasion = evasionRow.querySelector<HTMLInputElement>('[data-role="evasion-counters"]');
+    expect(evasion?.disabled).toBe(true);
+    expect(evasion?.value).toBe('2');
   });
 });

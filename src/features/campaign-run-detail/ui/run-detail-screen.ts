@@ -24,6 +24,7 @@ import { openDraftAfterSuccess, reevaluateBasicUpgradeTier } from '../../campaig
 import { createCampaign004ReputationSection } from '../../campaign-004/ui/campaign-004-reputation';
 import { createCampaign002Section } from '../../campaign-002/ui/campaign-002-section';
 import { campaign002ResultGuard } from '../../campaign-002/domain/scenario-data';
+import { normalizeCampaign002Run } from '../../campaign-002/domain/run-fields';
 import { campaignScenarioPolicy } from '../domain/scenario-policies';
 import { applyReputationTransition } from '../../campaign-004/domain/reputation';
 import type {
@@ -490,9 +491,10 @@ export function createRunDetailScreen(deps: RunDetailDeps): RunDetailScreen {
     next: CampaignRun,
     milestoneEvents: readonly ReputationMilestoneEvent[] = [],
   ): Promise<boolean> {
+    const normalized = next.campaignId === '002' ? normalizeCampaign002Run(next) : next;
     try {
-      await withRetry(() => deps.repository.put(next));
-      state.run = next;
+      await withRetry(() => deps.repository.put(normalized));
+      state.run = normalized;
       renderReady();
       campaign004.showMilestones(milestoneEvents);
       return true;

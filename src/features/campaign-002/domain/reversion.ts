@@ -24,6 +24,15 @@ function resetScenario(run: CampaignRun, key: string): void {
   }
 }
 
+/** True when no later scenario is successful, so this one is the frontier. */
+export function isLastSuccessfulCampaign002Scenario(run: CampaignRun, key: string): boolean {
+  const index = CAMPAIGN_002_SCENARIO_KEYS.indexOf(key);
+  if (index < 0) return false;
+  return CAMPAIGN_002_SCENARIO_KEYS.slice(index + 1).every(
+    (laterKey) => run.scenarios[laterKey]?.status !== 'SUCCESSFUL',
+  );
+}
+
 /** Reopens the last successful scenario, resetting any later in-progress attempt. */
 export function reopenCampaign002Scenario(
   run: CampaignRun,
@@ -36,10 +45,8 @@ export function reopenCampaign002Scenario(
   if (run.scenarios[key]?.status !== 'SUCCESSFUL') {
     return { ok: false, error: 'SCENARIO_NOT_SUCCESSFUL' };
   }
-  for (let later = index + 1; later < CAMPAIGN_002_SCENARIO_KEYS.length; later += 1) {
-    if (run.scenarios[CAMPAIGN_002_SCENARIO_KEYS[later]]?.status === 'SUCCESSFUL') {
-      return { ok: false, error: 'NOT_LAST_SUCCESSFUL' };
-    }
+  if (!isLastSuccessfulCampaign002Scenario(run, key)) {
+    return { ok: false, error: 'NOT_LAST_SUCCESSFUL' };
   }
 
   const next = structuredClone(run);
