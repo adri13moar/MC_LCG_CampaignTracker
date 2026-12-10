@@ -98,19 +98,19 @@ Legend: `[R]` red test, `[G]` green implementation, `[V]` verification. All IDs 
 
 ## Block 4 — Campaign 002 section UI (F013-FR-023, F013-FR-029–F013-FR-036, F013-FR-039–F013-FR-041, F013-FR-043–F013-FR-049, F013-FR-054–F013-FR-062, F013-FR-072)
 
-- [ ] T033 `[R]` Test the player controls: three read-only unit values, the market card dropdown
+- [x] T033 `[R]` Test the player controls: three read-only unit values, the market card dropdown
       with global disabling, cost display, add, remove and the empty-pool message in
       `src/features/campaign-002/ui/campaign-002-section.test.ts`.
-- [ ] T034 `[R]` Test the run-level section: Headhunter count and encounter labels, artifact
+- [x] T034 `[R]` Test the run-level section: Headhunter count and encounter labels, artifact
       dropdown and list, collection entries, Power Gem gating and unknown-hero display.
-- [ ] T035 `[R]` Test scenario controls: earned units by status, Headhunter checkbox in all five
+- [x] T035 `[R]` Test scenario controls: earned units by status, Headhunter checkbox in all five
       rows, evasion on scenario 4 only, eliminated players only in Expert, the derived threat on
       scenario 5 and the reversion buttons by status.
-- [ ] T036 `[R]` Test read-only and terminal behavior for every 002 control, the typed error
+- [x] T036 `[R]` Test read-only and terminal behavior for every 002 control, the typed error
       messages and focus behavior.
-- [ ] T037 `[G]` Implement `src/features/campaign-002/ui/campaign-002-section.ts`,
+- [x] T037 `[G]` Implement `src/features/campaign-002/ui/campaign-002-section.ts`,
       `src/features/campaign-002/ui/campaign-002.css` and the stylesheet import in `src/main.ts`.
-- [ ] T038 `[V]` Run the section suite and confirm all labels are in European Spanish and the CSS
+- [x] T038 `[V]` Run the section suite and confirm all labels are in European Spanish and the CSS
       uses declared tokens.
 
 ## Block 5 — Detail screen integration (F013-FR-001–F013-FR-006, F013-FR-011, F013-FR-021–F013-FR-025, F013-FR-045, F013-FR-052–F013-FR-053, F013-FR-073)
