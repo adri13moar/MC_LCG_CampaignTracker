@@ -39,15 +39,15 @@ Legend: `[R]` red test, `[G]` green implementation, `[V]` verification. All IDs 
 
 ## Block 3 — Flag mutation and reversion (F014-FR-016–F014-FR-021, F014-FR-029–F014-FR-033)
 
-- [ ] T014 `[R]` Test toggling flags while `CURRENT` or `SUCCESSFUL` (including `COMPLETED` and
+- [x] T014 `[R]` Test toggling flags while `CURRENT` or `SUCCESSFUL` (including `COMPLETED` and
       `ABANDONED` runs), rejection in `PENDING`/`FAILED`, unknown flags and scenario 5, in
       `src/features/campaign-003/domain/flags.test.ts`.
-- [ ] T015 `[G]` Implement the flag toggle mutation with an explicit boolean and no run-status guard.
-- [ ] T016 `[R]` Test reopen and reset: flags preserved on reopen/retry, later scenarios demoted and
+- [x] T015 `[G]` Implement the flag toggle mutation with an explicit boolean and no run-status guard.
+- [x] T016 `[R]` Test reopen and reset: flags preserved on reopen/retry, later scenarios demoted and
       reset, the cascade storing `false`, the last-successful frontier and the one-active-scenario
       invariant in `src/features/campaign-003/domain/reversion.test.ts`.
-- [ ] T017 `[G]` Implement `src/features/campaign-003/domain/reversion.ts`.
-- [ ] T018 `[V]` Run the flag and reversion suites and confirm campaigns 001, 002 and 004 remain
+- [x] T017 `[G]` Implement `src/features/campaign-003/domain/reversion.ts`.
+- [x] T018 `[V]` Run the flag and reversion suites and confirm campaigns 001, 002 and 004 remain
       green.
 
 ## Block 4 — Campaign 003 section UI (F014-FR-026–F014-FR-034, F014-FR-043)
