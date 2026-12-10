@@ -1,6 +1,7 @@
 export const DATABASE_NAME = 'mc-lcg-campaigntracker';
 export const STORE_NAME = 'runs';
-export const CURRENT_STORAGE_VERSION = 2;
+export const COUNTER_STORE_NAME = 'run-id-counters';
+export const CURRENT_STORAGE_VERSION = 3;
 
 function createVersionOneSchema(database: IDBDatabase): void {
   const store = database.createObjectStore(STORE_NAME, { keyPath: 'runId' });
@@ -11,14 +12,23 @@ function addStatusIndex(transaction: IDBTransaction): void {
   transaction.objectStore(STORE_NAME).createIndex('status', 'status');
 }
 
+export function createCounterStore(database: IDBDatabase): void {
+  database.createObjectStore(COUNTER_STORE_NAME, { keyPath: 'combination' });
+}
+
 function upgradeSchema(database: IDBDatabase, transaction: IDBTransaction, oldVersion: number): void {
   switch (oldVersion) {
     case 0:
       createVersionOneSchema(database);
       addStatusIndex(transaction);
+      createCounterStore(database);
       break;
     case 1:
       addStatusIndex(transaction);
+      createCounterStore(database);
+      break;
+    case 2:
+      createCounterStore(database);
       break;
     default:
       break;

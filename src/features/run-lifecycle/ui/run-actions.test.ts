@@ -1,6 +1,7 @@
 import { describe, expect, it, vi } from 'vitest';
 
 import { InMemoryRunRepository } from '../data/run-repository';
+import { InMemoryRunIdCounterStore } from '../data/run-id-counter';
 import { abandonRunAction, deleteRunAction, duplicateRunAction } from './run-actions';
 import { DUPLICATE_RUN_ID, TODAY, makeAbandonedRun, makeValidRun } from '../domain/test-fixtures';
 
@@ -8,7 +9,7 @@ function createDeps(repository: InMemoryRunRepository) {
   return {
     repository,
     today: TODAY,
-    newRunId: DUPLICATE_RUN_ID,
+    counters: new InMemoryRunIdCounterStore(),
     confirm: vi.fn(() => true),
     notify: vi.fn(),
   };
@@ -48,7 +49,7 @@ describe('run actions UI contract', () => {
 
     deps.notify.mockClear();
     const retried = await duplicateRunAction(deps, source);
-    expect(retried?.runId).toBe(DUPLICATE_RUN_ID);
+    expect(retried?.runId).toBe('001-SMPP-LEADERSHIP-003');
   });
 
   it('abandonRunAction explains consequences in Spanish before abandoning', async () => {

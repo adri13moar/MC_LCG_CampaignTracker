@@ -10,7 +10,7 @@ four run selection states (`themed`, `neutral fallback`, `empty`, `load error`),
 run demos and three campaign-004 run demos. The `themed` run selection also opens a detail view
 through `Entrar`, and `Volver` returns to the same run list.
 
-The seeded run demos are the way to review the run flow while run creation is deferred. They start
+The seeded run demos remain a way to review the run flow without creating a run first. They start
 at `scenario1` with no decisions prefilled and use real IndexedDB persistence, so edits, validation
 messages and reloads behave as in production. Use `Run detail — 1 player (Expert)` for
 `001-DEV-ONE-PLAYER`, `Run detail — 4 players (Normal)` for `001-DEV-FOUR-PLAYERS`,

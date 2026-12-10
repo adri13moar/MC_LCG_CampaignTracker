@@ -4,7 +4,12 @@ import { createCampaignSelectionScreen } from './features/campaign-selection/ui/
 import { createRunDetailScreen } from './features/campaign-run-detail/ui/run-detail-screen';
 import type { RunDetailScreen } from './features/campaign-run-detail/ui/run-detail-screen';
 import { createRunSelectionScreen } from './features/campaign-run-selection/ui/run-selection-screen';
+import { createRunCreationScreen } from './features/campaign-run-creation/ui/run-creation-screen';
+import { HERO_CATALOG } from './features/campaign-run-detail/data/hero-catalog';
+import { getCampaignScenarioDefinitions } from './features/campaign-run-detail/domain/scenario-definitions';
 import { IndexedDbRunRepository } from './features/run-lifecycle/data/indexeddb-run-repository';
+import { IndexedDbRunIdCounterStore } from './features/run-lifecycle/data/indexeddb-run-id-counter';
+import type { RunIdCounterStore } from './features/run-lifecycle/data/run-id-counter';
 import { notifyingRunRepository } from './features/run-lifecycle/data/notifying-run-repository';
 import type { RunRepository } from './features/run-lifecycle/data/run-repository';
 import { createTabSync } from './features/run-lifecycle/data/tab-sync';
@@ -14,14 +19,14 @@ import type { CampaignRun } from './features/run-lifecycle/domain/campaign-run';
 export interface AppDeps {
   loadCatalog: () => Promise<CampaignCatalogEntry[]>;
   repository: RunRepository;
+  counters: RunIdCounterStore;
   today: string;
-  newRunId: string;
   confirm: (message: string) => boolean;
   notify: (message: string) => void;
   tabSync: TabSync;
 }
 
-type AppView = 'campaign-selection' | 'run-selection' | 'run-detail';
+type AppView = 'campaign-selection' | 'run-selection' | 'run-creation' | 'run-detail';
 
 function resolveDeps(overrides: Partial<AppDeps>): AppDeps {
   const tabSync = overrides.tabSync ?? createTabSync();
@@ -29,8 +34,8 @@ function resolveDeps(overrides: Partial<AppDeps>): AppDeps {
     loadCatalog: overrides.loadCatalog ?? loadCatalog,
     repository:
       overrides.repository ?? notifyingRunRepository(new IndexedDbRunRepository(), tabSync),
+    counters: overrides.counters ?? new IndexedDbRunIdCounterStore(),
     today: overrides.today ?? new Date().toISOString().slice(0, 10),
-    newRunId: overrides.newRunId ?? crypto.randomUUID(),
     confirm: overrides.confirm ?? ((message) => window.confirm(message)),
     notify: overrides.notify ?? ((message) => window.alert(message)),
     tabSync,
@@ -91,12 +96,47 @@ export function App(overrides: Partial<AppDeps> = {}): HTMLElement {
       campaignId: id,
       repository: deps.repository,
       today: deps.today,
-      newRunId: deps.newRunId,
-      onCreateRun: () => undefined,
+      counters: deps.counters,
+      onCreateRun: (id) => {
+        void showRunCreation(id);
+      },
       onEnterRun: (run: CampaignRun) => showRunDetail(run),
       confirm: deps.confirm,
       notify: deps.notify,
       ...metadata,
+    });
+    root.replaceChildren(screen.element);
+    void screen.load();
+  }
+
+  async function showRunCreation(id: string): Promise<void> {
+    clearActiveDetail();
+    campaignId = id;
+    root.replaceChildren();
+    setView('run-creation');
+
+    let campaignName: string | undefined;
+    try {
+      const catalog = await deps.loadCatalog();
+      campaignName = catalog.find((entry) => entry.campaignId === id)?.campaignSpanishName;
+    } catch {
+      campaignName = undefined;
+    }
+    if (view !== 'run-creation' || campaignId !== id) return;
+
+    const definitions = getCampaignScenarioDefinitions(id);
+    const screen = createRunCreationScreen({
+      campaignId: id,
+      campaignName,
+      today: deps.today,
+      heroCatalog: HERO_CATALOG,
+      scenarioKeys: definitions?.map((scenario) => scenario.key) ?? [],
+      repository: deps.repository,
+      counters: deps.counters,
+      onCreated: (run) => showRunDetail(run),
+      onCancel: () => {
+        void showCampaignRuns(id);
+      },
     });
     root.replaceChildren(screen.element);
     void screen.load();

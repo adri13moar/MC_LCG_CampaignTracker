@@ -1,11 +1,13 @@
 import type { ImportOutcome } from '../domain/backup';
 import { exportBackup, importBackup } from '../domain/backup';
 import type { DecodeFailure } from '../data/backup-codec';
+import type { RunIdCounterStore } from '../data/run-id-counter';
 import type { RunRepository } from '../data/run-repository';
 
 export interface BackupActionDeps {
   repository: RunRepository;
   knownCampaignIds: readonly string[];
+  counters: RunIdCounterStore;
   notify: (message: string) => void;
 }
 
@@ -41,6 +43,9 @@ export async function importBackupAction(
       await deps.repository.put(run);
     }
   }
+
+  const merged = await deps.repository.getAll();
+  await deps.counters.observe(merged.map((run) => run.runId));
 
   const { imported, ignored, discarded } = outcome.result;
   deps.notify(`Importación completada: ${imported} importadas, ${ignored} ignoradas y ${discarded} descartadas.`);

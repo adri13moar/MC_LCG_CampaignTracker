@@ -14,6 +14,7 @@ import {
   makeValidRun,
 } from '../domain/test-fixtures';
 import { InMemoryRunRepository } from './run-repository';
+import { InMemoryRunIdCounterStore } from './run-id-counter';
 import { notifyingRunRepository } from './notifying-run-repository';
 import { createTabSync } from './tab-sync';
 import { encodeBackup } from './backup-codec';
@@ -125,12 +126,14 @@ describe('tab synchronization (SC-006)', () => {
     const inner = new InMemoryRunRepository();
     const repository = notifyingRunRepository(inner, tabSync);
     const run = makeValidCreateInput();
+    const counters = new InMemoryRunIdCounterStore();
 
     await repository.get('missing');
     await repository.getAll();
     expect(publishSpy).not.toHaveBeenCalled();
 
-    const created = await createRun(repository, run, { today: TODAY, newRunId: NEW_RUN_ID });
+    const created = await createRun(repository, run, { today: TODAY, counters });
+    expect(created.runId).toBe(NEW_RUN_ID);
     expect(publishSpy).toHaveBeenCalledTimes(1);
     await repository.delete(created.runId);
     expect(publishSpy).toHaveBeenCalledTimes(2);
@@ -157,11 +160,14 @@ describe('tab synchronization (SC-006)', () => {
       remoteListeners[1].mockClear();
     };
 
-    const created = await createRun(repositories[0], makeValidCreateInput(), { today: TODAY, newRunId: NEW_RUN_ID });
+    const counters = new InMemoryRunIdCounterStore();
+    const created = await createRun(repositories[0], makeValidCreateInput(), { today: TODAY, counters });
+    expect(created.runId).toBe(NEW_RUN_ID);
     assertOtherTabsNotified();
     await expect(repositories[1].get(created.runId)).resolves.toEqual(created);
 
-    const duplicated = await duplicateRun(repositories[0], created, { today: TODAY, newRunId: DUPLICATE_RUN_ID });
+    const duplicated = await duplicateRun(repositories[0], created, { today: TODAY, counters });
+    expect(duplicated.runId).toBe(DUPLICATE_RUN_ID);
     assertOtherTabsNotified();
     await expect(repositories[2].get(duplicated.runId)).resolves.toEqual(duplicated);
 
@@ -198,6 +204,25 @@ describe('tab synchronization (SC-006)', () => {
     await expect(repositories[2].get(importedRun.runId)).resolves.toEqual(importedRun);
 
     for (const sync of syncs) sync.close();
+  });
+
+  it('assigns distinct canonical ids when two tabs create for the same combination concurrently', async () => {
+    const { factory } = createChannelHarness();
+    const [firstSync, secondSync] = createTabPair(channelName, factory);
+    const inner = new InMemoryRunRepository();
+    const firstRepository = notifyingRunRepository(inner, firstSync);
+    const secondRepository = notifyingRunRepository(inner, secondSync);
+    const counters = new InMemoryRunIdCounterStore();
+
+    const [first, second] = await Promise.all([
+      createRun(firstRepository, makeValidCreateInput(), { today: TODAY, counters }),
+      createRun(secondRepository, makeValidCreateInput(), { today: TODAY, counters }),
+    ]);
+
+    expect([first.runId, second.runId].sort()).toEqual([NEW_RUN_ID, DUPLICATE_RUN_ID]);
+    await expect(inner.getAll()).resolves.toHaveLength(2);
+    firstSync.close();
+    secondSync.close();
   });
 
   it('does not publish tab notifications when a mutation fails', async () => {

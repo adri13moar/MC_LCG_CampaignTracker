@@ -1,7 +1,12 @@
 import { describe, expect, it, vi } from 'vitest';
 
 import { InMemoryRunRepository } from '../data/run-repository';
-import type { CampaignRun } from './campaign-run';
+import {
+  InMemoryRunIdCounterStore,
+  RunIdSequenceExhaustedError,
+} from '../data/run-id-counter';
+import type { RunIdCounterStore } from '../data/run-id-counter';
+import type { CampaignRun, HeroAspect } from './campaign-run';
 import {
   abandonRun,
   cancelCreate,
@@ -13,7 +18,6 @@ import {
 } from './lifecycle';
 import {
   DUPLICATE_RUN_ID,
-  NEW_RUN_ID,
   TODAY,
   cloneDeep,
   makeAbandonedRun,
@@ -23,23 +27,80 @@ import {
   makeValidRun,
 } from './test-fixtures';
 
+function createCountedStore(initial: Readonly<Record<string, number>> = {}) {
+  const inner = new InMemoryRunIdCounterStore(initial);
+  const reserveSpy = vi.fn((campaignId: string, heroeId: string, aspect: HeroAspect) =>
+    inner.reserve(campaignId, heroeId, aspect),
+  );
+  const observeSpy = vi.fn((runIds: readonly string[]) => inner.observe(runIds));
+  const counters: RunIdCounterStore = { reserve: reserveSpy, observe: observeSpy };
+  return { counters, reserveSpy, observeSpy };
+}
+
 describe('lifecycle domain', () => {
   it('createRun persists only validated data and returns it', async () => {
     const repository = new InMemoryRunRepository();
-    const run = await createRun(repository, makeValidCreateInput(), { today: TODAY, newRunId: NEW_RUN_ID });
+    const counters = new InMemoryRunIdCounterStore();
 
-    expect(run.runId).toBe(NEW_RUN_ID);
+    const run = await createRun(repository, makeValidCreateInput(), { today: TODAY, counters });
+
+    expect(run.runId).toBe('001-SMPP-LEADERSHIP-001');
     expect(run.status).toBe('IN_PROGRESS');
     expect(run.endDate).toBeNull();
-    await expect(repository.get(NEW_RUN_ID)).resolves.toEqual(run);
+    await expect(repository.get(run.runId)).resolves.toEqual(run);
     await expect(repository.getAll()).resolves.toHaveLength(1);
+  });
+
+  it('createRun allocates the first canonical id for the first player combination', async () => {
+    const repository = new InMemoryRunRepository();
+    const { counters, reserveSpy } = createCountedStore();
+
+    const run = await createRun(repository, makeValidCreateInput(), { today: TODAY, counters });
+
+    expect(reserveSpy).toHaveBeenCalledWith('001', 'SMPP', 'LEADERSHIP');
+    expect(run.runId).toBe('001-SMPP-LEADERSHIP-001');
   });
 
   it('createRun throws with joined validation errors and does not persist invalid input', async () => {
     const repository = new InMemoryRunRepository();
+    const counters = new InMemoryRunIdCounterStore();
     const invalid = makeValidCreateInput({ campaignId: '', startDate: 'bad-date', scenarioKeys: [] });
 
-    await expect(createRun(repository, invalid, { today: TODAY, newRunId: NEW_RUN_ID })).rejects.toThrow();
+    await expect(createRun(repository, invalid, { today: TODAY, counters })).rejects.toThrow();
+    await expect(repository.getAll()).resolves.toEqual([]);
+  });
+
+  it('createRun does not reserve a sequence when the input is invalid', async () => {
+    const repository = new InMemoryRunRepository();
+    const { counters, reserveSpy } = createCountedStore();
+    const invalid = makeValidCreateInput({ campaignId: '', startDate: 'bad-date', scenarioKeys: [] });
+
+    await expect(createRun(repository, invalid, { today: TODAY, counters })).rejects.toThrow();
+
+    expect(reserveSpy).not.toHaveBeenCalled();
+    await expect(repository.getAll()).resolves.toEqual([]);
+  });
+
+  it('createRun never overwrites a stored canonical run and allocates the next free id', async () => {
+    const existing = makeValidRun();
+    const repository = new InMemoryRunRepository([existing]);
+    const counters = new InMemoryRunIdCounterStore();
+
+    const created = await createRun(repository, makeValidCreateInput(), { today: TODAY, counters });
+
+    expect(created.runId).toBe(DUPLICATE_RUN_ID);
+    await expect(repository.get(existing.runId)).resolves.toEqual(existing);
+    await expect(repository.getAll()).resolves.toHaveLength(2);
+  });
+
+  it('createRun rejects with RunIdSequenceExhaustedError and persists nothing when the sequence is exhausted', async () => {
+    const repository = new InMemoryRunRepository();
+    const counters = new InMemoryRunIdCounterStore({ '001-SMPP-LEADERSHIP': 999 });
+
+    await expect(
+      createRun(repository, makeValidCreateInput(), { today: TODAY, counters }),
+    ).rejects.toBeInstanceOf(RunIdSequenceExhaustedError);
+
     await expect(repository.getAll()).resolves.toEqual([]);
   });
 
@@ -95,9 +156,11 @@ describe('lifecycle domain', () => {
       },
     } as CampaignRun;
     const repository = new InMemoryRunRepository([source]);
+    const counters = new InMemoryRunIdCounterStore();
 
-    const duplicated = await duplicateRun(repository, source, { today: TODAY, newRunId: DUPLICATE_RUN_ID });
+    const duplicated = await duplicateRun(repository, source, { today: TODAY, counters });
 
+    expect(duplicated.runId).toBe(DUPLICATE_RUN_ID);
     expect(duplicated.players[0]).toEqual(source.players[0]);
     expect(duplicated.drafts).toEqual(source.drafts);
     expect(duplicated.scenarios.scenario1).toEqual(source.scenarios.scenario1);
@@ -125,8 +188,9 @@ describe('lifecycle domain', () => {
       },
     });
     const repository = new InMemoryRunRepository([source]);
+    const counters = new InMemoryRunIdCounterStore();
 
-    const duplicated = await duplicateRun(repository, source, { today: TODAY, newRunId: DUPLICATE_RUN_ID });
+    const duplicated = await duplicateRun(repository, source, { today: TODAY, counters });
     const persistedAtCreation = cloneDeep(duplicated);
 
     expect(duplicated.runId).toBe(DUPLICATE_RUN_ID);
@@ -144,6 +208,48 @@ describe('lifecycle domain', () => {
 
     await expect(repository.get(source.runId)).resolves.toEqual(source);
     await expect(repository.get(duplicated.runId)).resolves.toEqual(persistedAtCreation);
+  });
+
+  it('duplicateRun observes the source id before reserving the next canonical sequence', async () => {
+    const source = makeValidRun();
+    const repository = new InMemoryRunRepository([source]);
+    const { counters, reserveSpy, observeSpy } = createCountedStore();
+
+    const duplicated = await duplicateRun(repository, source, { today: TODAY, counters });
+
+    expect(observeSpy).toHaveBeenCalled();
+    expect(observeSpy.mock.calls[0]?.[0]).toContain(source.runId);
+    expect(reserveSpy).toHaveBeenCalledWith('001', 'SMPP', 'LEADERSHIP');
+    expect(observeSpy.mock.invocationCallOrder[0]).toBeLessThan(
+      reserveSpy.mock.invocationCallOrder[0],
+    );
+    expect(duplicated.runId).toBe('001-SMPP-LEADERSHIP-002');
+    expect(duplicated.startDate).toBe(TODAY);
+  });
+
+  it('duplicateRun rejects a run without players and persists nothing', async () => {
+    const source = makeValidRun({ players: [] });
+    const repository = new InMemoryRunRepository([source]);
+    const { counters, reserveSpy } = createCountedStore();
+
+    await expect(duplicateRun(repository, source, { today: TODAY, counters })).rejects.toThrow();
+
+    expect(reserveSpy).not.toHaveBeenCalled();
+    await expect(repository.getAll()).resolves.toEqual([source]);
+  });
+
+  it('duplicateRun never overwrites an existing id and allocates the next free one', async () => {
+    const source = makeValidRun();
+    const collision = makeValidRun({ runId: DUPLICATE_RUN_ID });
+    const repository = new InMemoryRunRepository([source, collision]);
+    const counters = new InMemoryRunIdCounterStore();
+
+    const duplicated = await duplicateRun(repository, source, { today: TODAY, counters });
+
+    expect(duplicated.runId).toBe('001-SMPP-LEADERSHIP-003');
+    await expect(repository.get(source.runId)).resolves.toEqual(source);
+    await expect(repository.get(DUPLICATE_RUN_ID)).resolves.toEqual(collision);
+    await expect(repository.getAll()).resolves.toHaveLength(3);
   });
 
   it('abandonRun sets ABANDONED, endDate today, and resets non-successful scenarios to PENDING without endingHp', async () => {

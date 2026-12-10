@@ -3,6 +3,7 @@ import { afterEach, describe, expect, it, vi } from 'vitest';
 import type { CampaignCatalogEntry } from './features/campaign-selection/domain/campaign-catalog';
 import type { TabSync } from './features/run-lifecycle/data/tab-sync';
 import { InMemoryRunRepository } from './features/run-lifecycle/data/run-repository';
+import { InMemoryRunIdCounterStore } from './features/run-lifecycle/data/run-id-counter';
 import { makeValidRun } from './features/run-lifecycle/domain/test-fixtures';
 import { App } from './App';
 import type { AppDeps } from './App';
@@ -40,7 +41,7 @@ function createDeps(overrides: Partial<AppDeps> = {}): AppDeps {
       }),
     ]),
     today: '2026-11-23',
-    newRunId: 'new-run',
+    counters: new InMemoryRunIdCounterStore(),
     confirm: vi.fn(() => true),
     notify: vi.fn(),
     tabSync: createTabSync(),
@@ -107,5 +108,62 @@ describe('App navigation shell', () => {
 
     expect(pushState).not.toHaveBeenCalled();
     pushState.mockRestore();
+  });
+});
+
+function setControlValue(control: HTMLElement, value: string): void {
+  if (control instanceof HTMLInputElement || control instanceof HTMLSelectElement) {
+    control.value = value;
+  }
+  control.dispatchEvent(
+    new Event(control instanceof HTMLSelectElement ? 'change' : 'input', { bubbles: true }),
+  );
+}
+
+describe('App run creation navigation', () => {
+  it('opens the creation screen from Nueva partida and lands on the new run detail', async () => {
+    const app = App(createDeps());
+    mounted = app;
+    document.body.append(app);
+
+    await vi.waitFor(() => expect(app.querySelector('[data-action="select-campaign"]')).not.toBeNull());
+    required(app, '[data-action="select-campaign"]').click();
+    await vi.waitFor(() => expect(app.querySelector('[data-role="run-toolbar"]')).not.toBeNull());
+
+    required(app, '[data-action="new-run"]').click();
+
+    expect(app.dataset.view).toBe('run-creation');
+    await vi.waitFor(() =>
+      expect(app.querySelector('[data-role="creation-heading"]')).not.toBeNull(),
+    );
+
+    setControlValue(required(app, '[data-field="player-name"]'), 'Ana');
+    setControlValue(required(app, '[data-field="hero"]'), 'CAAM');
+    setControlValue(required(app, '[data-field="aspect"]'), 'JUSTICE');
+    required(app, '[data-action="create-run"]').click();
+
+    await vi.waitFor(() => expect(app.dataset.view).toBe('run-detail'));
+    await vi.waitFor(() =>
+      expect(app.querySelector('[data-role="scenario-row"]')).not.toBeNull(),
+    );
+    expect(app.textContent).toContain('Capitán América');
+  });
+
+  it('returns to the run list when the creation is cancelled', async () => {
+    const app = App(createDeps());
+    mounted = app;
+    document.body.append(app);
+
+    await vi.waitFor(() => expect(app.querySelector('[data-action="select-campaign"]')).not.toBeNull());
+    required(app, '[data-action="select-campaign"]').click();
+    await vi.waitFor(() => expect(app.querySelector('[data-action="new-run"]')).not.toBeNull());
+    required(app, '[data-action="new-run"]').click();
+    await vi.waitFor(() =>
+      expect(app.querySelector('[data-role="creation-heading"]')).not.toBeNull(),
+    );
+
+    required(app, '[data-action="cancel"]').click();
+
+    expect(app.dataset.view).toBe('run-selection');
   });
 });

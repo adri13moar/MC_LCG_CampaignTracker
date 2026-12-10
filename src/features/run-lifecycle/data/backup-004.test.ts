@@ -4,6 +4,7 @@ import { encodeBackup, isValidRun } from './backup-codec';
 import { exportBackup, importBackup } from '../domain/backup';
 import { duplicateRun } from '../domain/lifecycle';
 import { InMemoryRunRepository } from './run-repository';
+import { InMemoryRunIdCounterStore } from './run-id-counter';
 import { EXPORTED_AT, makeValidRun } from '../domain/test-fixtures';
 
 function run004() {
@@ -64,10 +65,10 @@ describe('campaign 004 backup preservation and validation', () => {
     const repository = new InMemoryRunRepository([run004()]);
     const duplicated = await duplicateRun(repository, run004(), {
       today: '2026-12-10',
-      newRunId: '004-DUPLICATED',
+      counters: new InMemoryRunIdCounterStore(),
     });
 
-    expect(duplicated.runId).toBe('004-DUPLICATED');
+    expect(duplicated.runId).toBe('004-SMPP-LEADERSHIP-002');
     expect(duplicated.startDate).toBe('2026-12-10');
     expect(duplicated.osbornTechAdded).toEqual(['1']);
     expect(duplicated.players[0].shieldTech).toEqual({ cardId: '1', isUpgraded: false });

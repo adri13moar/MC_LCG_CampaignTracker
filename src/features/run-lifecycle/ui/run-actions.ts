@@ -1,11 +1,12 @@
 import type { CampaignRun } from '../domain/campaign-run';
 import { abandonRun, deleteRun, duplicateRun } from '../domain/lifecycle';
+import type { RunIdCounterStore } from '../data/run-id-counter';
 import type { RunRepository } from '../data/run-repository';
 
 export interface RunActionDeps {
   repository: RunRepository;
   today: string;
-  newRunId: string;
+  counters: RunIdCounterStore;
   confirm: (message: string) => boolean;
   notify: (message: string) => void;
 }
@@ -28,7 +29,10 @@ export async function duplicateRunAction(
   }
 
   try {
-    return await duplicateRun(deps.repository, run, { today: deps.today, newRunId: deps.newRunId });
+    return await duplicateRun(deps.repository, run, {
+      today: deps.today,
+      counters: deps.counters,
+    });
   } catch {
     deps.notify('No se pudo duplicar la partida. Inténtalo de nuevo.');
     return null;

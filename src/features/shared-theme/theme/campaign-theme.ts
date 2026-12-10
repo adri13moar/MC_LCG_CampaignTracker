@@ -14,7 +14,8 @@ export const ACTIVE_THEME_CAMPAIGN_IDS: readonly string[] = [
 
 export type ThemeTarget =
   | { kind: 'campaign-selection' }
-  | { kind: 'run-selection'; campaignId: string };
+  | { kind: 'run-selection'; campaignId: string }
+  | { kind: 'run-creation'; campaignId: string };
 
 export interface CampaignThemeResolution {
   campaignId: string | null;

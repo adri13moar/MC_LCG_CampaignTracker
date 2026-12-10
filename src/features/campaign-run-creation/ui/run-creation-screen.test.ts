@@ -1,0 +1,372 @@
+import { afterEach, describe, expect, it, vi } from 'vitest';
+
+import type { HeroCatalogEntry } from '../../campaign-run-detail/data/hero-catalog';
+import { InMemoryRunIdCounterStore } from '../../run-lifecycle/data/run-id-counter';
+import { InMemoryRunRepository } from '../../run-lifecycle/data/run-repository';
+import type { CampaignRun } from '../../run-lifecycle/domain/campaign-run';
+import { createRunCreationScreen } from './run-creation-screen';
+import type { RunCreationDeps } from './run-creation-screen';
+
+let mounted: HTMLElement | null = null;
+
+const TODAY = '2026-12-10';
+
+const CATALOG: readonly HeroCatalogEntry[] = [
+  { heroeId: 'AAA1', heroeName: 'Alpha', heroeAlterEgo: 'A', heroePrintedHp: 10 },
+  { heroeId: 'BBB2', heroeName: 'Beta', heroeAlterEgo: 'B', heroePrintedHp: 12 },
+  { heroeId: 'CCC3', heroeName: 'Gamma', heroeAlterEgo: 'C', heroePrintedHp: 14 },
+];
+
+const SCENARIO_KEYS = ['scenario1', 'scenario2', 'scenario3'];
+
+function createDeps(overrides: Partial<RunCreationDeps> = {}): RunCreationDeps {
+  return {
+    campaignId: '001',
+    campaignName: 'La Tiranía de Cráneo Rojo',
+    today: TODAY,
+    heroCatalog: CATALOG,
+    scenarioKeys: SCENARIO_KEYS,
+    repository: new InMemoryRunRepository(),
+    counters: new InMemoryRunIdCounterStore(),
+    onCreated: vi.fn<(run: CampaignRun) => void>(),
+    onCancel: vi.fn<() => void>(),
+    ...overrides,
+  };
+}
+
+function mount(element: HTMLElement): void {
+  document.body.append(element);
+  mounted = element;
+}
+
+function required(root: ParentNode, selector: string): HTMLElement {
+  const element = root.querySelector<HTMLElement>(selector);
+  if (element === null) throw new Error(`Expected element matching ${selector}`);
+  return element;
+}
+
+function field(root: ParentNode, name: string, playerNumber?: number): HTMLElement {
+  const scope =
+    playerNumber === undefined
+      ? root
+      : required(root, `[data-role="player-section"][data-player-number="${playerNumber}"]`);
+  return required(scope, `[data-field="${name}"]`);
+}
+
+function setValue(control: HTMLElement, value: string): void {
+  if (control instanceof HTMLSelectElement || control instanceof HTMLInputElement) {
+    control.value = value;
+  }
+  control.dispatchEvent(new Event(control instanceof HTMLSelectElement ? 'change' : 'input', {
+    bubbles: true,
+  }));
+}
+
+function fillPlayer(
+  root: ParentNode,
+  playerNumber: number,
+  values: { name?: string; hero?: string; aspect?: string } = {},
+): void {
+  const { name = 'Ana', hero = 'AAA1', aspect = 'LEADERSHIP' } = values;
+  setValue(field(root, 'player-name', playerNumber), name);
+  setValue(field(root, 'hero', playerNumber), hero);
+  setValue(field(root, 'aspect', playerNumber), aspect);
+}
+
+function options(control: HTMLElement): string[] {
+  if (!(control instanceof HTMLSelectElement)) throw new Error('Expected a select');
+  return Array.from(control.options, (option) => option.value).filter((value) => value !== '');
+}
+
+afterEach(() => {
+  mounted?.remove();
+  mounted = null;
+  vi.restoreAllMocks();
+});
+
+describe('createRunCreationScreen rendering', () => {
+  it('renders the campaign context, defaults and actions', () => {
+    const deps = createDeps();
+    const screen = createRunCreationScreen(deps);
+    mount(screen.element);
+
+    expect(screen.element.dataset.campaign).toBe('001');
+    expect(screen.element.dataset.theme).toBe('campaign');
+    expect(required(screen.element, '[data-role="creation-heading"]').textContent).toBe(
+      'Nueva partida',
+    );
+    expect(screen.element.textContent).toContain('La Tiranía de Cráneo Rojo');
+    expect((field(screen.element, 'start-date') as HTMLInputElement).value).toBe(TODAY);
+    expect((field(screen.element, 'player-count') as HTMLSelectElement).value).toBe('1');
+    expect((field(screen.element, 'campaign-difficulty') as HTMLSelectElement).value).toBe(
+      'NORMAL',
+    );
+    expect((field(screen.element, 'scenario-difficulty') as HTMLSelectElement).value).toBe(
+      'NORMAL',
+    );
+    expect(screen.element.querySelectorAll('[data-role="player-section"]')).toHaveLength(1);
+    expect(required(screen.element, '[data-action="create-run"]').textContent).toBe(
+      'Crear partida',
+    );
+    expect(required(screen.element, '[data-action="cancel"]').textContent).toBe('Cancelar');
+  });
+
+  it('focuses the heading when the screen loads', async () => {
+    const screen = createRunCreationScreen(createDeps());
+    mount(screen.element);
+
+    await screen.load();
+
+    expect(document.activeElement).toBe(
+      required(screen.element, '[data-role="creation-heading"]'),
+    );
+  });
+
+  it('lists the catalog heroes and the five aspects in each player section', () => {
+    const screen = createRunCreationScreen(createDeps());
+    mount(screen.element);
+
+    expect(options(field(screen.element, 'hero', 1))).toEqual(['AAA1', 'BBB2', 'CCC3']);
+    expect(options(field(screen.element, 'aspect', 1))).toEqual([
+      'LEADERSHIP',
+      'JUSTICE',
+      'AGGRESSION',
+      'PROTECTION',
+      'POOL',
+    ]);
+    expect((field(screen.element, 'hero', 1) as HTMLSelectElement).value).toBe('');
+    expect((field(screen.element, 'aspect', 1) as HTMLSelectElement).value).toBe('');
+  });
+});
+
+describe('createRunCreationScreen player roster', () => {
+  it('adds and removes player sections while keeping the surviving values', () => {
+    const screen = createRunCreationScreen(createDeps());
+    mount(screen.element);
+
+    fillPlayer(screen.element, 1, { name: 'Ana' });
+    setValue(field(screen.element, 'player-count'), '3');
+
+    expect(screen.element.querySelectorAll('[data-role="player-section"]')).toHaveLength(3);
+    expect((field(screen.element, 'player-name', 1) as HTMLInputElement).value).toBe('Ana');
+
+    fillPlayer(screen.element, 3, { name: 'Cid', hero: 'CCC3', aspect: 'POOL' });
+    setValue(field(screen.element, 'player-count'), '1');
+
+    expect(screen.element.querySelectorAll('[data-role="player-section"]')).toHaveLength(1);
+    expect((field(screen.element, 'player-name', 1) as HTMLInputElement).value).toBe('Ana');
+
+    setValue(field(screen.element, 'player-count'), '2');
+    expect((field(screen.element, 'player-name', 2) as HTMLInputElement).value).toBe('');
+  });
+
+  it('excludes a selected hero from the other players and restores it when changed', () => {
+    const screen = createRunCreationScreen(createDeps());
+    mount(screen.element);
+    setValue(field(screen.element, 'player-count'), '2');
+
+    setValue(field(screen.element, 'hero', 1), 'AAA1');
+
+    expect(options(field(screen.element, 'hero', 2))).toEqual(['BBB2', 'CCC3']);
+    expect((field(screen.element, 'hero', 1) as HTMLSelectElement).value).toBe('AAA1');
+
+    setValue(field(screen.element, 'hero', 1), 'BBB2');
+
+    expect(options(field(screen.element, 'hero', 2))).toEqual(['AAA1', 'CCC3']);
+  });
+});
+
+describe('createRunCreationScreen validation', () => {
+  it('shows every error at once, keeps the values and focuses the first invalid control', () => {
+    const deps = createDeps();
+    const screen = createRunCreationScreen(deps);
+    mount(screen.element);
+
+    required(screen.element, '[data-action="create-run"]').click();
+
+    expect(required(screen.element, '[data-role="field-error"][data-field-key="player1.playerName"]').textContent).toBe(
+      'El nombre del jugador es obligatorio.',
+    );
+    expect(required(screen.element, '[data-role="field-error"][data-field-key="player1.heroeId"]').textContent).toBe(
+      'Selecciona un superhéroe.',
+    );
+    expect(required(screen.element, '[data-role="field-error"][data-field-key="player1.aspect"]').textContent).toBe(
+      'Selecciona un aspecto.',
+    );
+    expect(required(screen.element, '[data-role="form-status"]').textContent).not.toBe('');
+    expect(document.activeElement).toBe(field(screen.element, 'player-name', 1));
+    expect(deps.repository).toBeInstanceOf(InMemoryRunRepository);
+    expect(deps.onCreated).not.toHaveBeenCalled();
+  });
+
+  it('rejects a future start date and focuses it', () => {
+    const deps = createDeps();
+    const screen = createRunCreationScreen(deps);
+    mount(screen.element);
+    fillPlayer(screen.element, 1);
+
+    setValue(field(screen.element, 'start-date'), '2026-12-11');
+    required(screen.element, '[data-action="create-run"]').click();
+
+    expect(required(screen.element, '[data-role="field-error"][data-field-key="startDate"]').textContent).toBe(
+      'La fecha de inicio no puede ser futura.',
+    );
+    expect(document.activeElement).toBe(field(screen.element, 'start-date'));
+    expect(deps.onCreated).not.toHaveBeenCalled();
+  });
+
+  it('revalidates live after the first submission', async () => {
+    const deps = createDeps();
+    const screen = createRunCreationScreen(deps);
+    mount(screen.element);
+
+    required(screen.element, '[data-action="create-run"]').click();
+    expect(screen.element.querySelector('[data-role="field-error"][data-field-key="player1.playerName"]')).not.toBeNull();
+
+    fillPlayer(screen.element, 1);
+
+    for (const key of ['player1.playerName', 'player1.heroeId', 'player1.aspect']) {
+      const error = screen.element.querySelector<HTMLElement>(
+        `[data-role="field-error"][data-field-key="${key}"]`,
+      );
+      expect(error?.hidden).toBe(true);
+    }
+  });
+});
+
+describe('createRunCreationScreen submission', () => {
+  it('persists a Normal run with canonical id and null HP, then reports it', async () => {
+    const repository = new InMemoryRunRepository();
+    const deps = createDeps({ repository });
+    const screen = createRunCreationScreen(deps);
+    mount(screen.element);
+    fillPlayer(screen.element, 1, { name: '  Ana  ' });
+
+    required(screen.element, '[data-action="create-run"]').click();
+
+    await vi.waitFor(() => expect(deps.onCreated).toHaveBeenCalledTimes(1));
+    const created = vi.mocked(deps.onCreated).mock.calls[0]?.[0];
+    expect(created?.runId).toBe('001-AAA1-LEADERSHIP-001');
+    expect(created?.players[0]?.playerName).toBe('Ana');
+    expect(created?.players[0]?.currentHp).toBeNull();
+    expect(created?.scenarios).toEqual({
+      scenario1: { status: 'CURRENT' },
+      scenario2: { status: 'PENDING' },
+      scenario3: { status: 'PENDING' },
+    });
+    await expect(repository.get('001-AAA1-LEADERSHIP-001')).resolves.toEqual(created);
+  });
+
+  it('initializes Expert players with the printed HP of their heroes', async () => {
+    const deps = createDeps();
+    const screen = createRunCreationScreen(deps);
+    mount(screen.element);
+    setValue(field(screen.element, 'player-count'), '2');
+    setValue(field(screen.element, 'campaign-difficulty'), 'EXPERT');
+    fillPlayer(screen.element, 1, { hero: 'AAA1' });
+    fillPlayer(screen.element, 2, { name: 'Bea', hero: 'CCC3', aspect: 'JUSTICE' });
+
+    required(screen.element, '[data-action="create-run"]').click();
+
+    await vi.waitFor(() => expect(deps.onCreated).toHaveBeenCalledTimes(1));
+    const created = vi.mocked(deps.onCreated).mock.calls[0]?.[0];
+    expect(created?.players.map((player) => player.currentHp)).toEqual([10, 14]);
+  });
+
+  it('locks the action while saving and ignores repeated submissions', async () => {
+    let release: (() => void) | undefined;
+    const pending = new Promise<void>((resolve) => {
+      release = resolve;
+    });
+    const repository = new InMemoryRunRepository();
+    const originalPut = repository.put.bind(repository);
+    const put = vi.spyOn(repository, 'put');
+    put.mockImplementationOnce(async (run) => {
+      await pending;
+      await originalPut(run);
+    });
+    const deps = createDeps({ repository });
+    const screen = createRunCreationScreen(deps);
+    mount(screen.element);
+    fillPlayer(screen.element, 1);
+
+    const create = required(screen.element, '[data-action="create-run"]');
+    create.click();
+    create.click();
+
+    await vi.waitFor(() => expect(put).toHaveBeenCalledTimes(1));
+    expect((create as HTMLButtonElement).disabled).toBe(true);
+
+    release?.();
+    await vi.waitFor(() => expect(deps.onCreated).toHaveBeenCalledTimes(1));
+  });
+
+  it('reports a failed write, keeps the form and retries the same creation', async () => {
+    const repository = new InMemoryRunRepository();
+    const originalPut = repository.put.bind(repository);
+    const put = vi.spyOn(repository, 'put');
+    put.mockRejectedValueOnce(new Error('storage full'));
+    const deps = createDeps({ repository });
+    const screen = createRunCreationScreen(deps);
+    mount(screen.element);
+    fillPlayer(screen.element, 1);
+
+    required(screen.element, '[data-action="create-run"]').click();
+
+    await vi.waitFor(() => {
+      expect(required(screen.element, '[data-role="creation-error"]').textContent).toContain(
+        'No se pudo crear la partida. Inténtalo de nuevo.',
+      );
+    });
+    expect(deps.onCreated).not.toHaveBeenCalled();
+    expect((field(screen.element, 'player-name', 1) as HTMLInputElement).value).toBe('Ana');
+
+    put.mockImplementation(async (run) => originalPut(run));
+    required(screen.element, '[data-action="retry-creation"]').click();
+
+    await vi.waitFor(() => expect(deps.onCreated).toHaveBeenCalledTimes(1));
+    const created = vi.mocked(deps.onCreated).mock.calls[0]?.[0];
+    expect(created?.runId).toBe('001-AAA1-LEADERSHIP-002');
+  });
+
+  it('discards the draft and returns when cancelling', () => {
+    const deps = createDeps();
+    const screen = createRunCreationScreen(deps);
+    mount(screen.element);
+    fillPlayer(screen.element, 1);
+
+    required(screen.element, '[data-action="cancel"]').click();
+
+    expect(deps.onCancel).toHaveBeenCalledTimes(1);
+    expect(deps.onCreated).not.toHaveBeenCalled();
+  });
+
+  it('shows the catalog failure and disables creation when no heroes are available', () => {
+    const deps = createDeps({ heroCatalog: [] });
+    const screen = createRunCreationScreen(deps);
+    mount(screen.element);
+
+    expect(screen.element.textContent).toContain('No hay superhéroes disponibles.');
+    expect((required(screen.element, '[data-action="create-run"]') as HTMLButtonElement).disabled).toBe(
+      true,
+    );
+  });
+
+  it('reports sequence exhaustion with its own message', async () => {
+    const deps = createDeps({
+      counters: new InMemoryRunIdCounterStore({ '001-AAA1-LEADERSHIP': 999 }),
+    });
+    const screen = createRunCreationScreen(deps);
+    mount(screen.element);
+    fillPlayer(screen.element, 1);
+
+    required(screen.element, '[data-action="create-run"]').click();
+
+    await vi.waitFor(() => {
+      expect(required(screen.element, '[data-role="creation-error"]').textContent).toContain(
+        'No se pueden crear más partidas con este superhéroe y aspecto.',
+      );
+    });
+    expect(deps.onCreated).not.toHaveBeenCalled();
+  });
+});

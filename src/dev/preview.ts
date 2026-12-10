@@ -12,6 +12,7 @@ import { createRunDetailScreen } from '../features/campaign-run-detail/ui/run-de
 import { IndexedDbRunRepository } from '../features/run-lifecycle/data/indexeddb-run-repository';
 import { notifyingRunRepository } from '../features/run-lifecycle/data/notifying-run-repository';
 import { InMemoryRunRepository } from '../features/run-lifecycle/data/run-repository';
+import { InMemoryRunIdCounterStore } from '../features/run-lifecycle/data/run-id-counter';
 import { createTabSync } from '../features/run-lifecycle/data/tab-sync';
 import type { CampaignRun } from '../features/run-lifecycle/domain/campaign-run';
 import { mountSeededRunDetail } from './seeded-run-detail';
@@ -163,7 +164,7 @@ async function mount(option: PreviewId, campaignId: string, host: HTMLElement, s
     campaignId,
     repository,
     today: new Date().toISOString().slice(0, 10),
-    newRunId: 'preview-new-run',
+    counters: new InMemoryRunIdCounterStore(),
     onCreateRun: (id) => console.info('[preview] create run', id),
     onEnterRun: (run) => {
       void mountInMemoryRunDetail(run, host, status, () => show(option)).then((detail) => {

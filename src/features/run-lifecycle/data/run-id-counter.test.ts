@@ -1,0 +1,154 @@
+import { describe, expect, it } from 'vitest';
+
+import {
+  InMemoryRunIdCounterStore,
+  RunIdSequenceExhaustedError,
+  type RunIdCounterStore,
+} from './run-id-counter';
+
+const CAMPAIGN_ID = '001';
+const HEROE_ID = 'SMPP';
+const ASPECT = 'LEADERSHIP';
+
+function reserveLeadership(store: RunIdCounterStore): Promise<number> {
+  return store.reserve(CAMPAIGN_ID, HEROE_ID, ASPECT);
+}
+
+describe('RunIdSequenceExhaustedError', () => {
+  it('is an Error subclass', () => {
+    const error = new RunIdSequenceExhaustedError('sequence exhausted');
+
+    expect(error).toBeInstanceOf(Error);
+    expect(error.message).toBe('sequence exhausted');
+  });
+});
+
+describe('InMemoryRunIdCounterStore', () => {
+  it('implements the RunIdCounterStore contract', () => {
+    const store: RunIdCounterStore = new InMemoryRunIdCounterStore();
+
+    expect(store).toBeInstanceOf(InMemoryRunIdCounterStore);
+    expect(typeof store.reserve).toBe('function');
+    expect(typeof store.observe).toBe('function');
+  });
+
+  it('reserves sequence 1 and then 2 for a fresh combination', async () => {
+    const store = new InMemoryRunIdCounterStore();
+
+    await expect(reserveLeadership(store)).resolves.toBe(1);
+    await expect(reserveLeadership(store)).resolves.toBe(2);
+  });
+
+  it('keeps independent counters per campaign, hero and aspect combination', async () => {
+    const store = new InMemoryRunIdCounterStore();
+    await reserveLeadership(store);
+    await reserveLeadership(store);
+
+    await expect(store.reserve('001', 'CAPP', 'JUSTICE')).resolves.toBe(1);
+    await expect(store.reserve('002', 'SMPP', 'LEADERSHIP')).resolves.toBe(1);
+    await expect(store.reserve('001', 'SMPP', 'AGGRESSION')).resolves.toBe(1);
+    await expect(store.reserve('001', 'SMPP', 'PROTECTION')).resolves.toBe(1);
+    await expect(store.reserve('001', 'SMPP', 'POOL')).resolves.toBe(1);
+    await expect(reserveLeadership(store)).resolves.toBe(3);
+  });
+
+  it('continues from a sequence seeded through the constructor', async () => {
+    const store = new InMemoryRunIdCounterStore({ '001-SMPP-LEADERSHIP': 41 });
+
+    await expect(reserveLeadership(store)).resolves.toBe(42);
+    await expect(reserveLeadership(store)).resolves.toBe(43);
+  });
+
+  it('keeps constructor seeds independent per combination', async () => {
+    const store = new InMemoryRunIdCounterStore({ '001-SMPP-LEADERSHIP': 41 });
+
+    await expect(store.reserve('001', 'CAPP', 'JUSTICE')).resolves.toBe(1);
+    await expect(reserveLeadership(store)).resolves.toBe(42);
+  });
+
+  it('rejects with RunIdSequenceExhaustedError when the stored sequence is 999', async () => {
+    const store = new InMemoryRunIdCounterStore({ '001-SMPP-LEADERSHIP': 999 });
+
+    await expect(reserveLeadership(store)).rejects.toBeInstanceOf(RunIdSequenceExhaustedError);
+  });
+
+  it('does not consume or corrupt the counter when a reservation at 999 fails', async () => {
+    const store = new InMemoryRunIdCounterStore({ '001-SMPP-LEADERSHIP': 998 });
+
+    await expect(reserveLeadership(store)).resolves.toBe(999);
+    await expect(reserveLeadership(store)).rejects.toBeInstanceOf(RunIdSequenceExhaustedError);
+    await expect(reserveLeadership(store)).rejects.toBeInstanceOf(RunIdSequenceExhaustedError);
+  });
+
+  it('raises a fresh counter to the highest observed sequence', async () => {
+    const store = new InMemoryRunIdCounterStore();
+    await store.observe(['001-SMPP-LEADERSHIP-007']);
+
+    await expect(reserveLeadership(store)).resolves.toBe(8);
+  });
+
+  it('never decreases a counter when observing a lower sequence', async () => {
+    const store = new InMemoryRunIdCounterStore();
+    await store.observe(['001-SMPP-LEADERSHIP-010']);
+
+    expect(await reserveLeadership(store)).toBe(11);
+    await store.observe(['001-SMPP-LEADERSHIP-002']);
+    await expect(reserveLeadership(store)).resolves.toBe(12);
+  });
+
+  it('takes the highest sequence when observing several run ids at once', async () => {
+    const store = new InMemoryRunIdCounterStore();
+    await store.observe([
+      '001-SMPP-LEADERSHIP-003',
+      '001-SMPP-LEADERSHIP-042',
+      '001-SMPP-LEADERSHIP-007',
+    ]);
+
+    await expect(reserveLeadership(store)).resolves.toBe(43);
+  });
+
+  it('ignores uuid and non-canonical ids when observing', async () => {
+    const store = new InMemoryRunIdCounterStore();
+    await store.observe([
+      '123e4567-e89b-12d3-a456-426614174000',
+      '001-smpp-LEADERSHIP-007',
+      '001-SMPP-UNKNOWN-004',
+      '001-SMPP-LEADERSHIP-000',
+      '001-SMPP-LEADERSHIP-abc',
+      'not-a-run-id',
+    ]);
+
+    await expect(reserveLeadership(store)).resolves.toBe(1);
+  });
+
+  it('ignores observed ids that belong to other combinations', async () => {
+    const store = new InMemoryRunIdCounterStore();
+    await store.observe(['001-SMPP-LEADERSHIP-007']);
+
+    await expect(store.reserve('001', 'CAPP', 'JUSTICE')).resolves.toBe(1);
+    await expect(store.reserve('002', 'SMPP', 'LEADERSHIP')).resolves.toBe(1);
+    await expect(store.reserve('001', 'SMPP', 'AGGRESSION')).resolves.toBe(1);
+  });
+
+  it('treats an empty observation list as a no-op', async () => {
+    const store = new InMemoryRunIdCounterStore();
+    await store.observe([]);
+
+    await expect(reserveLeadership(store)).resolves.toBe(1);
+  });
+
+  it('raises an already reserved counter when a higher sequence is observed', async () => {
+    const store = new InMemoryRunIdCounterStore();
+    await expect(reserveLeadership(store)).resolves.toBe(1);
+    await store.observe(['001-SMPP-LEADERSHIP-020']);
+
+    await expect(reserveLeadership(store)).resolves.toBe(21);
+  });
+
+  it('rejects with RunIdSequenceExhaustedError after observing the maximum sequence', async () => {
+    const store = new InMemoryRunIdCounterStore();
+    await store.observe(['001-SMPP-LEADERSHIP-999']);
+
+    await expect(reserveLeadership(store)).rejects.toBeInstanceOf(RunIdSequenceExhaustedError);
+  });
+});

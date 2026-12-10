@@ -10,6 +10,8 @@ import {
   makeCompletedRun,
   makeValidRun,
 } from '../domain/test-fixtures';
+import { importBackupAction } from '../ui/backup-actions';
+import { IndexedDbRunIdCounterStore } from './indexeddb-run-id-counter';
 import { encodeBackup } from './backup-codec';
 import { IndexedDbRunRepository } from './indexeddb-run-repository';
 import type { CampaignRun } from '../domain/campaign-run';
@@ -115,5 +117,27 @@ describe('export/import integration (SC-003, SC-004, SC-005)', () => {
     expect(result.outcome).toEqual({ result: { imported: 1, ignored: 1, discarded: 3 } });
     await persistAll(target, result.runs);
     await expect(target.getAll()).resolves.toEqual([localRun, newRun]);
+  });
+
+  it('advances the identifier counters from canonical imported ids only', async () => {
+    const target = createRepository(targetName);
+    const counters = new IndexedDbRunIdCounterStore({
+      indexedDb: indexedDB,
+      name: targetName,
+    });
+    const notify = vi.fn();
+    const canonical = makeValidRun({ runId: '001-SMPP-LEADERSHIP-007' });
+    const legacy = makeValidRun({ runId: 'legacy-uuid' });
+    const backup = encodeBackup([canonical, legacy], EXPORTED_AT);
+
+    const outcome = await importBackupAction(
+      { repository: target, knownCampaignIds: KNOWN_CAMPAIGN_IDS, counters, notify },
+      backup,
+    );
+
+    expect(outcome.error).toBeUndefined();
+    const next = await counters.reserve('001', 'SMPP', 'LEADERSHIP');
+    expect(next).toBe(8);
+    expect(JSON.parse(exportBackup([canonical]))).not.toHaveProperty('counters');
   });
 });

@@ -1,10 +1,12 @@
 import type { CampaignRun, CampaignStatus, CreateRunInput } from './campaign-run';
 import { validateCreateRun } from './campaign-run';
+import { formatRunId } from './run-id';
+import type { RunIdCounterStore } from '../data/run-id-counter';
 import type { RunRepository } from '../data/run-repository';
 
 export interface RunContext {
   today: string;
-  newRunId: string;
+  counters: RunIdCounterStore;
 }
 
 const TERMINAL_STATUSES: readonly CampaignStatus[] = ['COMPLETED', 'ABANDONED', 'LOST'];
@@ -22,12 +24,50 @@ function firstNonSuccessfulKey(scenarios: CampaignRun['scenarios']): string | un
   return Object.keys(scenarios).find((key) => scenarios[key].status !== 'SUCCESSFUL');
 }
 
+async function observeStoredRunIds(
+  repository: RunRepository,
+  counters: RunIdCounterStore,
+  extraRunIds: readonly string[] = [],
+): Promise<void> {
+  const stored = await repository.getAll();
+  await counters.observe([...stored.map((run) => run.runId), ...extraRunIds]);
+}
+
 export async function createRun(
   repository: RunRepository,
   input: CreateRunInput,
   context: RunContext,
 ): Promise<CampaignRun> {
-  const validation = validateCreateRun(input, { today: context.today, runId: context.newRunId });
+  const initial = validateCreateRun(input, { today: context.today });
+  if (!initial.ok) {
+    throw new Error(initial.errors.join(' '));
+  }
+
+  const [firstPlayer] = input.players;
+  if (firstPlayer === undefined) {
+    throw new Error('La partida necesita al menos un jugador.');
+  }
+
+  await observeStoredRunIds(repository, context.counters);
+
+  const sequence = await context.counters.reserve(
+    input.campaignId,
+    firstPlayer.heroeId,
+    firstPlayer.aspect,
+  );
+  const runId = formatRunId({
+    campaignId: input.campaignId,
+    heroeId: firstPlayer.heroeId,
+    aspect: firstPlayer.aspect,
+    sequence,
+  });
+
+  const existing = await repository.get(runId);
+  if (existing !== undefined) {
+    throw new Error(`Ya existe una partida con el identificador ${runId}.`);
+  }
+
+  const validation = validateCreateRun(input, { today: context.today, runId });
   if (!validation.ok) {
     throw new Error(validation.errors.join(' '));
   }
@@ -49,8 +89,32 @@ export async function duplicateRun(
   run: CampaignRun,
   context: RunContext,
 ): Promise<CampaignRun> {
+  const [firstPlayer] = run.players;
+  if (firstPlayer === undefined) {
+    throw new Error('No se puede duplicar una partida sin jugadores.');
+  }
+
+  await observeStoredRunIds(repository, context.counters, [run.runId]);
+
+  const sequence = await context.counters.reserve(
+    run.campaignId,
+    firstPlayer.heroeId,
+    firstPlayer.aspect,
+  );
+  const runId = formatRunId({
+    campaignId: run.campaignId,
+    heroeId: firstPlayer.heroeId,
+    aspect: firstPlayer.aspect,
+    sequence,
+  });
+
+  const existing = await repository.get(runId);
+  if (existing !== undefined) {
+    throw new Error(`Ya existe una partida con el identificador ${runId}.`);
+  }
+
   const duplicated = structuredClone(run);
-  duplicated.runId = context.newRunId;
+  duplicated.runId = runId;
   duplicated.startDate = context.today;
 
   await repository.put(duplicated);

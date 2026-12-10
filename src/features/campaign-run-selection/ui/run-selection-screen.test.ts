@@ -2,13 +2,14 @@ import { afterEach, describe, expect, it, vi } from 'vitest';
 
 import type { RunRepository } from '../../run-lifecycle/data/run-repository';
 import { InMemoryRunRepository } from '../../run-lifecycle/data/run-repository';
+import { InMemoryRunIdCounterStore } from '../../run-lifecycle/data/run-id-counter';
 import type {
   CampaignRun,
   CampaignStatus,
   Difficulty,
   HeroAspect,
 } from '../../run-lifecycle/domain/campaign-run';
-import { NEW_RUN_ID, TODAY, makeValidRun } from '../../run-lifecycle/domain/test-fixtures';
+import { TODAY, makeValidRun } from '../../run-lifecycle/domain/test-fixtures';
 import {
   MISSING_PLAYER_START_DATE,
   OTHER_CAMPAIGN_RUN_ID,
@@ -41,7 +42,7 @@ function createDeps(
     campaignId: SELECTION_CAMPAIGN_ID,
     repository,
     today: TODAY,
-    newRunId: NEW_RUN_ID,
+    counters: new InMemoryRunIdCounterStore(),
     onCreateRun: vi.fn<(campaignId: string) => void>(),
     onEnterRun: vi.fn<(run: CampaignRun) => void>(),
     confirm: vi.fn<(message: string) => boolean>(() => true),
@@ -318,7 +319,9 @@ describe('createRunSelectionScreen new-run action', () => {
 });
 
 describe('createRunSelectionScreen duplicate action', () => {
-  const DUPLICATED_RUN_ID = '001-DUPLICATE-001';
+  const DUPLICATED_RUN_ID = '001-SMPP-LEADERSHIP-003';
+  const FIRST_FREE_RUN_ID = '001-SMPP-LEADERSHIP-002';
+  const SECOND_FREE_RUN_ID = '001-SMPP-LEADERSHIP-003';
 
   it('duplicates a run through the lifecycle contract and refreshes the list on success', async () => {
     const seededRuns = makeMixedCampaignRuns();
@@ -328,7 +331,7 @@ describe('createRunSelectionScreen duplicate action', () => {
     const repository = new InMemoryRunRepository(seededRuns);
     const getAll = vi.spyOn(repository, 'getAll');
     const put = vi.spyOn(repository, 'put');
-    const deps: RunSelectionDeps = { ...createDeps(repository), newRunId: DUPLICATED_RUN_ID };
+    const deps: RunSelectionDeps = { ...createDeps(repository) };
     const screen = createRunSelectionScreen(deps);
     mount(screen.element);
 
@@ -370,7 +373,7 @@ describe('createRunSelectionScreen duplicate action', () => {
     });
     put.mockImplementation(async (run) => originalPut(run));
     const getAll = vi.spyOn(repository, 'getAll');
-    const deps: RunSelectionDeps = { ...createDeps(repository), newRunId: DUPLICATED_RUN_ID };
+    const deps: RunSelectionDeps = { ...createDeps(repository) };
     const screen = createRunSelectionScreen(deps);
     mount(screen.element);
 
@@ -395,7 +398,7 @@ describe('createRunSelectionScreen duplicate action', () => {
     expect(textOf(required(actionError, '[data-action="retry"]'))).toBe('Reintentar');
     expect(deps.notify).toHaveBeenCalledTimes(1);
     expect(deps.notify).toHaveBeenCalledWith(message);
-    await expect(repository.get(DUPLICATED_RUN_ID)).resolves.toBeUndefined();
+    await expect(repository.get(FIRST_FREE_RUN_ID)).resolves.toBeUndefined();
     expect(put).toHaveBeenCalledTimes(1);
 
     const getAllCallsBeforeRetry = getAll.mock.calls.length;
@@ -405,9 +408,9 @@ describe('createRunSelectionScreen duplicate action', () => {
       expect(screen.element.dataset.state).toBe('ready');
     });
 
-    await expect(repository.get(DUPLICATED_RUN_ID)).resolves.toEqual({
+    await expect(repository.get(SECOND_FREE_RUN_ID)).resolves.toEqual({
       ...source,
-      runId: DUPLICATED_RUN_ID,
+      runId: SECOND_FREE_RUN_ID,
       startDate: deps.today,
     });
     expect(put).toHaveBeenCalledTimes(2);
@@ -548,7 +551,6 @@ describe('createRunSelectionScreen enter navigation', () => {
     const repository = new InMemoryRunRepository(seededRuns);
     const deps: RunSelectionDeps = {
       ...createDeps(repository),
-      newRunId: '001-NAVIGATION-DUPLICATE-001',
       confirm: vi.fn<(message: string) => boolean>(() => false),
     };
     const screen = createRunSelectionScreen(deps);
@@ -785,5 +787,64 @@ describe('createRunSelectionScreen visual hooks', () => {
 
     const emptyCard = cardFor(screen.element, SORTABLE_RUN_IDS.missingPlayers);
     expect(query(emptyCard, '[data-role="heroes-empty"]')).not.toBeNull();
+  });
+});
+
+describe('createRunSelectionScreen creation availability', () => {
+  const CREATION_UNAVAILABLE_MESSAGE =
+    'La creación de partidas para esta campaña aún no está disponible.';
+
+  it('disables Nueva partida and explains why for campaigns without a run detail', async () => {
+    const repository = new InMemoryRunRepository([
+      makeValidRun({ campaignId: '002', runId: '002-SMPP-LEADERSHIP-001' }),
+    ]);
+    const deps: RunSelectionDeps = { ...createDeps(repository), campaignId: '002' };
+    const screen = createRunSelectionScreen(deps);
+    mount(screen.element);
+
+    await screen.load();
+
+    const button = required(
+      screen.element,
+      '[data-role="run-toolbar"] [data-action="new-run"]',
+    ) as HTMLButtonElement;
+    expect(button.disabled).toBe(true);
+    expect(textOf(required(screen.element, '[data-role="creation-unavailable"]'))).toContain(
+      CREATION_UNAVAILABLE_MESSAGE,
+    );
+  });
+
+  it('keeps Nueva partida enabled for playable campaigns', async () => {
+    const repository = new InMemoryRunRepository(makeRunsForCampaign(SELECTION_CAMPAIGN_ID));
+    const deps = createDeps(repository);
+    const screen = createRunSelectionScreen(deps);
+    mount(screen.element);
+
+    await screen.load();
+
+    const button = required(
+      screen.element,
+      '[data-role="run-toolbar"] [data-action="new-run"]',
+    ) as HTMLButtonElement;
+    expect(button.disabled).toBe(false);
+    expect(screen.element.querySelector('[data-role="creation-unavailable"]')).toBeNull();
+  });
+
+  it('disables the empty-state action and explains why for unavailable campaigns', async () => {
+    const repository = new InMemoryRunRepository();
+    const deps: RunSelectionDeps = { ...createDeps(repository), campaignId: '003' };
+    const screen = createRunSelectionScreen(deps);
+    mount(screen.element);
+
+    await screen.load();
+
+    const button = required(
+      screen.element,
+      '[data-role="empty-state"] [data-action="new-run"]',
+    ) as HTMLButtonElement;
+    expect(button.disabled).toBe(true);
+    expect(textOf(required(screen.element, '[data-role="creation-unavailable"]'))).toContain(
+      CREATION_UNAVAILABLE_MESSAGE,
+    );
   });
 });

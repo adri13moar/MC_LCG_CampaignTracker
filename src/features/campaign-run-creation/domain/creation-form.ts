@@ -1,0 +1,237 @@
+import type { HeroCatalogEntry } from '../../campaign-run-detail/data/hero-catalog';
+import type {
+  CreateRunInput,
+  Difficulty,
+  HeroAspect,
+} from '../../run-lifecycle/domain/campaign-run';
+
+export interface PlayerDraft {
+  playerName: string;
+  heroeId: string;
+  aspect: HeroAspect | null;
+}
+
+export interface CreationDraft {
+  campaignId: string;
+  startDate: string;
+  playerCount: number;
+  campaignDifficulty: Difficulty;
+  scenarioDifficulty: Difficulty;
+  players: PlayerDraft[];
+}
+
+export type CreationFieldError =
+  | 'REQUIRED_PLAYER_NAME'
+  | 'REQUIRED_HERO'
+  | 'UNKNOWN_HERO'
+  | 'DUPLICATE_HERO'
+  | 'REQUIRED_ASPECT'
+  | 'FUTURE_DATE'
+  | 'INVALID_DATE';
+
+export interface PlayerFieldErrors {
+  playerName?: CreationFieldError;
+  heroeId?: CreationFieldError;
+  aspect?: CreationFieldError;
+}
+
+export interface CreationErrors {
+  startDate?: CreationFieldError;
+  players: PlayerFieldErrors[];
+}
+
+export type CreationFieldKey =
+  | 'startDate'
+  | `player${number}.playerName`
+  | `player${number}.heroeId`
+  | `player${number}.aspect`;
+
+export interface CreationValidation {
+  ok: boolean;
+  errors: CreationErrors;
+  firstInvalidField?: CreationFieldKey;
+}
+
+export const MIN_PLAYER_COUNT = 1;
+export const MAX_PLAYER_COUNT = 4;
+
+const DATE_PATTERN = /^\d{4}-\d{2}-\d{2}$/;
+
+function emptyPlayerDraft(): PlayerDraft {
+  return { playerName: '', heroeId: '', aspect: null };
+}
+
+function clampPlayerCount(playerCount: number): number {
+  if (!Number.isInteger(playerCount)) return MIN_PLAYER_COUNT;
+  return Math.min(MAX_PLAYER_COUNT, Math.max(MIN_PLAYER_COUNT, playerCount));
+}
+
+export function createInitialDraft(campaignId: string, today: string): CreationDraft {
+  return {
+    campaignId,
+    startDate: today,
+    playerCount: MIN_PLAYER_COUNT,
+    campaignDifficulty: 'NORMAL',
+    scenarioDifficulty: 'NORMAL',
+    players: [emptyPlayerDraft()],
+  };
+}
+
+export function resizeDraftPlayers(draft: CreationDraft, playerCount: number): CreationDraft {
+  const nextCount = clampPlayerCount(playerCount);
+  const players = Array.from({ length: nextCount }, (_unused, index) => {
+    const existing = draft.players[index];
+    return existing === undefined ? emptyPlayerDraft() : { ...existing };
+  });
+
+  return { ...draft, playerCount: nextCount, players };
+}
+
+export function heroOptionsFor(
+  draft: CreationDraft,
+  playerIndex: number,
+  catalog: readonly HeroCatalogEntry[],
+): HeroCatalogEntry[] {
+  const takenByOthers = new Set(
+    draft.players
+      .filter((_player, index) => index !== playerIndex)
+      .map((player) => player.heroeId)
+      .filter((heroeId) => heroeId !== ''),
+  );
+
+  return catalog.filter((entry) => !takenByOthers.has(entry.heroeId));
+}
+
+function isValidCalendarDate(value: string): boolean {
+  if (!DATE_PATTERN.test(value)) return false;
+  const [year, month, day] = value.split('-').map(Number);
+  if (year === undefined || month === undefined || day === undefined) return false;
+  const date = new Date(Date.UTC(year, month - 1, day));
+  return (
+    date.getUTCFullYear() === year &&
+    date.getUTCMonth() === month - 1 &&
+    date.getUTCDate() === day
+  );
+}
+
+function findDuplicateHeroeIds(players: readonly PlayerDraft[]): {
+  duplicates: Set<string>;
+  firstRepeatedIndex: number | undefined;
+} {
+  const seen = new Set<string>();
+  const duplicates = new Set<string>();
+  let firstRepeatedIndex: number | undefined;
+
+  players.forEach((player, index) => {
+    if (player.heroeId === '') return;
+    if (seen.has(player.heroeId)) {
+      duplicates.add(player.heroeId);
+      if (firstRepeatedIndex === undefined) firstRepeatedIndex = index;
+      return;
+    }
+    seen.add(player.heroeId);
+  });
+
+  return { duplicates, firstRepeatedIndex };
+}
+
+export function validateCreationDraft(
+  draft: CreationDraft,
+  options: { today: string; catalog: readonly HeroCatalogEntry[] },
+): CreationValidation {
+  const errors: CreationErrors = {
+    players: draft.players.map(() => ({})),
+  };
+
+  if (draft.startDate === '' || !isValidCalendarDate(draft.startDate)) {
+    errors.startDate = 'INVALID_DATE';
+  } else if (draft.startDate > options.today) {
+    errors.startDate = 'FUTURE_DATE';
+  }
+
+  const knownHeroeIds = new Set(options.catalog.map((entry) => entry.heroeId));
+  const { duplicates, firstRepeatedIndex } = findDuplicateHeroeIds(draft.players);
+
+  draft.players.forEach((player, index) => {
+    const playerErrors = errors.players[index];
+    if (playerErrors === undefined) return;
+
+    if (player.playerName.trim() === '') {
+      playerErrors.playerName = 'REQUIRED_PLAYER_NAME';
+    }
+
+    if (player.heroeId === '') {
+      playerErrors.heroeId = 'REQUIRED_HERO';
+    } else if (!knownHeroeIds.has(player.heroeId)) {
+      playerErrors.heroeId = 'UNKNOWN_HERO';
+    } else if (duplicates.has(player.heroeId)) {
+      playerErrors.heroeId = 'DUPLICATE_HERO';
+    }
+
+    if (player.aspect === null) {
+      playerErrors.aspect = 'REQUIRED_ASPECT';
+    }
+  });
+
+  const firstInvalidField = findFirstInvalidField(errors, firstRepeatedIndex);
+
+  return {
+    ok: firstInvalidField === undefined,
+    errors,
+    firstInvalidField,
+  };
+}
+
+function findFirstInvalidField(
+  errors: CreationErrors,
+  firstRepeatedIndex: number | undefined,
+): CreationFieldKey | undefined {
+  if (errors.startDate !== undefined) return 'startDate';
+
+  for (let index = 0; index < errors.players.length; index += 1) {
+    const playerErrors = errors.players[index];
+    if (playerErrors === undefined) continue;
+
+    const playerNumber = index + 1;
+    if (playerErrors.playerName !== undefined) return `player${playerNumber}.playerName`;
+    if (playerErrors.heroeId !== undefined) {
+      const isDuplicateForEarlierPlayer =
+        playerErrors.heroeId === 'DUPLICATE_HERO' && index !== firstRepeatedIndex;
+      if (!isDuplicateForEarlierPlayer) return `player${playerNumber}.heroeId`;
+    }
+    if (playerErrors.aspect !== undefined) return `player${playerNumber}.aspect`;
+  }
+
+  return undefined;
+}
+
+export function toCreateRunInput(
+  draft: CreationDraft,
+  catalog: readonly HeroCatalogEntry[],
+  scenarioKeys: readonly string[],
+): CreateRunInput {
+  const players = draft.players.map((player) => {
+    const hero = catalog.find((entry) => entry.heroeId === player.heroeId);
+    if (hero === undefined || player.aspect === null) {
+      throw new Error('The creation draft is incomplete.');
+    }
+
+    return {
+      playerName: player.playerName.trim(),
+      heroeId: hero.heroeId,
+      heroeName: hero.heroeName,
+      aspect: player.aspect,
+      currentHp: draft.campaignDifficulty === 'EXPERT' ? hero.heroePrintedHp : null,
+    };
+  });
+
+  return {
+    campaignId: draft.campaignId,
+    startDate: draft.startDate,
+    playerCount: draft.playerCount,
+    campaignDifficulty: draft.campaignDifficulty,
+    scenarioDifficulty: draft.scenarioDifficulty,
+    scenarioKeys: [...scenarioKeys],
+    players,
+  };
+}

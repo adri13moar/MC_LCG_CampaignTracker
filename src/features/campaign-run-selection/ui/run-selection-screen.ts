@@ -6,8 +6,10 @@ import type {
   PlayerData,
 } from '../../run-lifecycle/domain/campaign-run';
 import type { RunRepository } from '../../run-lifecycle/data/run-repository';
+import type { RunIdCounterStore } from '../../run-lifecycle/data/run-id-counter';
 import { deleteRun, duplicateRun } from '../../run-lifecycle/domain/lifecycle';
 import { applyCampaignTheme } from '../../shared-theme/theme/campaign-theme';
+import { isPlayableCampaign } from '../../campaign-run-creation/domain/playable-campaigns';
 import { listRunsByCampaignId } from '../data/campaign-run-list-repository';
 import { buildRunListEntries, sortRunListEntries } from '../domain/run-list';
 import type { RunListEntry, SortDirection, SortField } from '../domain/run-list';
@@ -16,7 +18,7 @@ export interface RunSelectionDeps {
   campaignId: string;
   repository: RunRepository;
   today: string;
-  newRunId: string;
+  counters: RunIdCounterStore;
   onCreateRun: (campaignId: string) => void;
   onEnterRun: (run: CampaignRun) => void;
   confirm: (message: string) => boolean;
@@ -57,6 +59,8 @@ const DELETE_ERROR_MESSAGE = 'No se pudo eliminar la partida. Inténtalo de nuev
 const RETRY_LABEL = 'Reintentar';
 const EMPTY_MESSAGE = 'Aún no hay partidas';
 const NEW_RUN_LABEL = 'Nueva partida';
+const CREATION_UNAVAILABLE_MESSAGE =
+  'La creación de partidas para esta campaña aún no está disponible.';
 const ENTER_LABEL = 'Entrar';
 const DUPLICATE_LABEL = 'Duplicar';
 const DELETE_LABEL = 'Eliminar';
@@ -230,10 +234,23 @@ export function createRunSelectionScreen(deps: RunSelectionDeps): RunSelectionSc
 
   function createNewRunButton(): HTMLButtonElement {
     const button = createActionButton('new-run', NEW_RUN_LABEL);
+    if (!isPlayableCampaign(deps.campaignId)) {
+      button.disabled = true;
+      button.dataset.disabledReason = 'creation-unavailable';
+      return button;
+    }
     button.addEventListener('click', () => {
       deps.onCreateRun(deps.campaignId);
     });
     return button;
+  }
+
+  function appendCreationAvailability(container: HTMLElement): void {
+    if (isPlayableCampaign(deps.campaignId)) return;
+    const message = document.createElement('p');
+    message.dataset.role = 'creation-unavailable';
+    message.textContent = CREATION_UNAVAILABLE_MESSAGE;
+    container.append(message);
   }
 
   function renderLoading(preserveList = false): void {
@@ -314,6 +331,7 @@ export function createRunSelectionScreen(deps: RunSelectionDeps): RunSelectionSc
     message.textContent = EMPTY_MESSAGE;
 
     container.append(message, createNewRunButton());
+    appendCreationAvailability(container);
     element.append(container);
   }
 
@@ -361,6 +379,7 @@ export function createRunSelectionScreen(deps: RunSelectionDeps): RunSelectionSc
     const toolbar = document.createElement('div');
     toolbar.dataset.role = 'run-toolbar';
     toolbar.append(...createSortControls(), createNewRunButton());
+    appendCreationAvailability(toolbar);
 
     const list = document.createElement('ul');
     list.dataset.role = 'run-list';
@@ -401,7 +420,7 @@ export function createRunSelectionScreen(deps: RunSelectionDeps): RunSelectionSc
     renderLoading();
 
     try {
-      await duplicateRun(deps.repository, run, { today: deps.today, newRunId: deps.newRunId });
+      await duplicateRun(deps.repository, run, { today: deps.today, counters: deps.counters });
     } catch {
       state.failedAction = { kind: 'duplicate', run };
       deps.notify(DUPLICATE_ERROR_MESSAGE);
