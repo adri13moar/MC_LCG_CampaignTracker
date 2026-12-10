@@ -12,7 +12,7 @@
 
 ## 1. Context
 
-This document defines the **functional requirements** of "Galaxy's Most Wanted" campaign tracking experience. The campaign has 5 scenarios played in order. The system manages:
+This document defines the **functional requirements** of "Galaxy's Most Wanted" campaign tracking experience. The campaign has 5 scenarios played in order: Brotherhood of Badoon → Infiltrate the Museum → Escape the Museum → Nebula → Ronan the Accuser. The system manages:
 
 - A **unit economy**: players earn group-shared units by completing scenarios 1–4 and spend them individually on market cards.
 - A **headhunter cumulative encounter system**: the Badoon Headhunter minion is always shuffled; defeating it across scenarios adds cumulative encounter cards.
@@ -30,6 +30,7 @@ The data persisted to support this behaviour is defined in `data_spec.md`. The M
 - Q: When a successful scenario is reopened to `CURRENT`, should its earned units stop counting immediately, even if that leaves a player with negative available units? → A: Stop counting immediately; `earnedUnits` is preserved, and purchases stay blocked until the player removes cards.
 - Q: Should campaign 002's theme be scoped to its own campaign view and mapped onto the shared semantic tokens? → A: Scope the tokens to `:root[data-campaign="002"]` and map the palette onto the shared semantic tokens (primary, hovers, surfaces, text, icon).
 - Q: What should happen when an imported or legacy 002 run contains campaign data that violates the 002 invariants, such as duplicate market cards or artifacts? → A: Treat the affected run as invalid and discard it with the existing discarded-run count, importing the valid runs; no normalization or silent rewrite.
+- Q: Should campaign 002's campaign-specific fields be optional on persisted runs, with missing values read as defaults, or stay required as the schema currently declares? → A: Optional with read-time defaults; missing values read as defaults and are not written back.
 
 ## 2. Needs
 
@@ -113,6 +114,8 @@ Players (1 to 4), the group playing the Campaign Run, and the system that enforc
 
 - FR-24: `cardsInCollection` entries SHALL be trimmed of leading/trailing whitespace. Empty entries (after trimming) SHALL be rejected.
 
+Requirement IDs `FR-12b`, `FR-16a`, `FR-16b` and `FR-19a` are stable sub-requirement identifiers retained for traceability with feature 013; they are not numbering gaps.
+
 ## 4. Rules and Constraints
 
 ### Non-Functional Requirements
@@ -156,6 +159,7 @@ Players (1 to 4), the group playing the Campaign Run, and the system that enforc
 - Expert scenario 5 defeat → campaign `LOST` verified.
 - Power Gem gating and reversion behaviour verified.
 - Import validation discards a 002 run with duplicate market cards, duplicate artifacts or an ineligible artifact, while valid runs import and local data stays untouched.
+- Campaign-specific fields are optional on disk; a run created or imported without them reads the documented defaults and is not rewritten on open.
 
 ### Open Questions
 
