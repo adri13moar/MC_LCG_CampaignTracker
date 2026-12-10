@@ -505,6 +505,37 @@ describe('campaign 002 scenario controls', () => {
     resolvers[1]();
   });
 
+  it('stops queued mutations after a failed save', async () => {
+    const run = run002();
+    const saves: CampaignRun[] = [];
+    const resolvers: Array<(saved: boolean) => void> = [];
+    const save = vi.fn((next: CampaignRun) => {
+      saves.push(next);
+      return new Promise<boolean>((resolve) => {
+        resolvers.push(resolve);
+      });
+    });
+    const section = createCampaign002Section({ save, confirm: () => true, notify: vi.fn() });
+    const row = mountScenario(section, run, 'scenario3');
+
+    const checkbox = row.querySelector<HTMLInputElement>('[data-role="headhunter-defeated"]');
+    if (checkbox) {
+      checkbox.checked = true;
+      checkbox.dispatchEvent(new Event('change'));
+    }
+    const input = row.querySelector<HTMLInputElement>('[data-role="earned-units"]');
+    if (input) {
+      input.value = '4';
+      input.dispatchEvent(new Event('change'));
+    }
+
+    await vi.waitFor(() => expect(saves).toHaveLength(1));
+    resolvers[0](false);
+    await Promise.resolve();
+    await Promise.resolve();
+    expect(saves).toHaveLength(1);
+  });
+
   it('shows the stored 002 scenario data disabled in terminal runs', () => {
     const run = run002({
       status: 'COMPLETED',

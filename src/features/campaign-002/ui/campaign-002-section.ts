@@ -162,7 +162,12 @@ export function createCampaign002Section(deps: Campaign002SectionDeps): Campaign
         } catch {
           saved = false;
         }
-        if (!saved) return;
+        if (!saved) {
+          // The screen replaces itself with the save-error state; drop any queued
+          // edits so they cannot persist from the pre-failure run.
+          currentRun = undefined;
+          return;
+        }
 
         currentRun = next;
         draft?.remove();

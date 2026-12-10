@@ -19,11 +19,12 @@ The independent review found two persistence defects, both fixed with tests:
 
 The same review asked for the terminal run to keep its stored scenario data visible: the earned
 units, Headhunter, evasion and eliminated-player controls are now rendered disabled instead of
-removed, and `Reabrir escenario` now asks for confirmation like the destructive reset.
+removed, and `Reabrir escenario` now asks for confirmation like the destructive reset. A failed save
+also drops any queued edits so they cannot persist from the pre-failure run.
 
 ## Automated verification already performed
 
-- [x] `npm run test:ci` — 71 files and 636 tests passed, including the campaign 002 contract,
+- [x] `npm run test:ci` — 71 files and 637 tests passed, including the campaign 002 contract,
   derived, mutation, reversion, section, detail, creation and backup suites.
 - [x] `npx tsc -b` — TypeScript project references passed.
 - [x] `npm run lint:tokens` and `npm run verify:docs` passed.

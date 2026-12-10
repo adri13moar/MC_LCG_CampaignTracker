@@ -183,4 +183,4 @@ read-only gap. All were fixed with red tests:
 - **Shared frontier rule.** The last-successful check lives in `reversion.ts` and both the domain
   action and the section use it; the duplicated scenario-key lists were consolidated.
 
-`npm run test:ci` passed with 71 files and 636 tests after the fixes.
+`npm run test:ci` passed with 71 files and 637 tests after the fixes.
