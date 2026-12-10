@@ -28,14 +28,14 @@ Legend: `[R]` red test, `[G]` green implementation, `[V]` verification. All IDs 
 
 ## Block 2 — Result policy without LOST (F014-FR-012–F014-FR-016, F014-FR-047)
 
-- [ ] T010 `[R]` Test the policy table for 001, 002, 003, 004 and an unknown campaign, including the
+- [x] T010 `[R]` Test the policy table for 001, 002, 003, 004 and an unknown campaign, including the
       new `losesOnExpertFinalDefeat` field, in
       `src/features/campaign-run-detail/domain/scenario-policies.test.ts`.
-- [ ] T011 `[R]` Test a 003 Expert final defeat staying `IN_PROGRESS` with `FAILED`, the Normal final
+- [x] T011 `[R]` Test a 003 Expert final defeat staying `IN_PROGRESS` with `FAILED`, the Normal final
       defeat, retry, and the unchanged 001/002/004 outcomes.
-- [ ] T012 `[G]` Extend `scenario-policies.ts` and pass the full policy through
+- [x] T012 `[G]` Extend `scenario-policies.ts` and pass the full policy through
       `scenario-progress.ts` instead of the boolean.
-- [ ] T013 `[V]` Run the policy, progress, 001, 002 and 004 suites and confirm no regression.
+- [x] T013 `[V]` Run the policy, progress, 001, 002 and 004 suites and confirm no regression.
 
 ## Block 3 — Flag mutation and reversion (F014-FR-016–F014-FR-021, F014-FR-029–F014-FR-033)
 

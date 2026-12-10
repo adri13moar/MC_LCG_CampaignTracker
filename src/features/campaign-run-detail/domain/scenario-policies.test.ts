@@ -50,6 +50,37 @@ function run002(scenarioKey = 'scenario1'): CampaignRun {
   });
 }
 
+function run003(scenarioKey = 'scenario1'): CampaignRun {
+  return makeValidRun({
+    campaignId: '003',
+    scenarios: {
+      scenario1: { status: scenarioKey === 'scenario1' ? 'CURRENT' : 'PENDING' },
+      scenario2: { status: scenarioKey === 'scenario2' ? 'CURRENT' : 'PENDING' },
+      scenario3: { status: scenarioKey === 'scenario3' ? 'CURRENT' : 'PENDING' },
+      scenario4: { status: scenarioKey === 'scenario4' ? 'CURRENT' : 'PENDING' },
+      scenario5: { status: scenarioKey === 'scenario5' ? 'CURRENT' : 'PENDING' },
+    },
+  });
+}
+
+function final003(difficulty: Difficulty): CampaignRun {
+  return makeValidRun({
+    campaignId: '003',
+    campaignDifficulty: difficulty,
+    scenarioDifficulty: difficulty,
+    players: [
+      { playerNumber: 1, ...makeValidExpertPlayer({ currentHp: difficulty === 'EXPERT' ? 10 : null }) },
+    ],
+    scenarios: {
+      scenario1: { status: 'SUCCESSFUL' },
+      scenario2: { status: 'SUCCESSFUL' },
+      scenario3: { status: 'SUCCESSFUL' },
+      scenario4: { status: 'SUCCESSFUL' },
+      scenario5: { status: 'CURRENT' },
+    },
+  });
+}
+
 function final002(difficulty: Difficulty): CampaignRun {
   return makeValidRun({
     campaignId: '002',
@@ -160,10 +191,31 @@ describe('policy-driven campaign scenario results', () => {
 
 describe('campaign 002 result policy', () => {
   it('declares the campaign policy explicitly', () => {
-    expect(campaignScenarioPolicy('002')).toEqual({ allowNormalFinalDefeat: true, allowsRetry: true });
-    expect(campaignScenarioPolicy('004')).toEqual({ allowNormalFinalDefeat: true, allowsRetry: true });
-    expect(campaignScenarioPolicy('001')).toEqual({ allowNormalFinalDefeat: false, allowsRetry: false });
-    expect(campaignScenarioPolicy('003')).toEqual({ allowNormalFinalDefeat: false, allowsRetry: false });
+    expect(campaignScenarioPolicy('002')).toEqual({
+      allowNormalFinalDefeat: true,
+      allowsRetry: true,
+      losesOnExpertFinalDefeat: true,
+    });
+    expect(campaignScenarioPolicy('004')).toEqual({
+      allowNormalFinalDefeat: true,
+      allowsRetry: true,
+      losesOnExpertFinalDefeat: true,
+    });
+    expect(campaignScenarioPolicy('001')).toEqual({
+      allowNormalFinalDefeat: false,
+      allowsRetry: false,
+      losesOnExpertFinalDefeat: true,
+    });
+    expect(campaignScenarioPolicy('003')).toEqual({
+      allowNormalFinalDefeat: true,
+      allowsRetry: true,
+      losesOnExpertFinalDefeat: false,
+    });
+    expect(campaignScenarioPolicy('005')).toEqual({
+      allowNormalFinalDefeat: false,
+      allowsRetry: false,
+      losesOnExpertFinalDefeat: true,
+    });
   });
 
   it('advances and completes a campaign 002 run', () => {
@@ -205,6 +257,54 @@ describe('campaign 002 result policy', () => {
   it('rejects defeat on campaign 002 scenarios 1-4', () => {
     for (const key of ['scenario1', 'scenario2', 'scenario3', 'scenario4']) {
       expect(recordCampaignScenarioResult(run002(key), key, 'FAILED', TODAY)).toEqual({
+        ok: false,
+        error: 'FAILED_NOT_ALLOWED',
+      });
+    }
+  });
+});
+
+describe('campaign 003 result policy', () => {
+  it('advances and completes a campaign 003 run', () => {
+    const advanced = recordCampaignScenarioResult(run003(), 'scenario1', 'SUCCESSFUL', TODAY);
+    expect(advanced.ok).toBe(true);
+    if (advanced.ok) {
+      expect(advanced.run.scenarios.scenario1.status).toBe('SUCCESSFUL');
+      expect(advanced.run.scenarios.scenario2.status).toBe('CURRENT');
+    }
+
+    const completed = recordCampaignScenarioResult(final003('NORMAL'), 'scenario5', 'SUCCESSFUL', TODAY);
+    expect(completed.ok).toBe(true);
+    if (completed.ok) {
+      expect(completed.run.status).toBe('COMPLETED');
+      expect(completed.run.endDate).toBe(TODAY);
+    }
+  });
+
+  it('keeps the Expert final defeat retryable and never sets LOST', () => {
+    const result = recordCampaignScenarioResult(final003('EXPERT'), 'scenario5', 'FAILED', TODAY);
+    expect(result.ok).toBe(true);
+    if (!result.ok) return;
+    expect(result.run.scenarios.scenario5.status).toBe('FAILED');
+    expect(result.run.status).toBe('IN_PROGRESS');
+    expect(result.run.endDate).toBeNull();
+
+    const retried = retryFailedScenario(result.run, 'scenario5');
+    expect(retried.ok).toBe(true);
+    if (retried.ok) expect(retried.run.scenarios.scenario5.status).toBe('CURRENT');
+  });
+
+  it('keeps the Normal final defeat retryable', () => {
+    const result = recordCampaignScenarioResult(final003('NORMAL'), 'scenario5', 'FAILED', TODAY);
+    expect(result.ok).toBe(true);
+    if (!result.ok) return;
+    expect(result.run.status).toBe('IN_PROGRESS');
+    expect(result.run.endDate).toBeNull();
+  });
+
+  it('rejects defeat on campaign 003 scenarios 1-4', () => {
+    for (const key of ['scenario1', 'scenario2', 'scenario3', 'scenario4']) {
+      expect(recordCampaignScenarioResult(run003(key), key, 'FAILED', TODAY)).toEqual({
         ok: false,
         error: 'FAILED_NOT_ALLOWED',
       });

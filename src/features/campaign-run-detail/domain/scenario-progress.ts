@@ -5,6 +5,7 @@ import { CAMPAIGN_001_SCENARIOS } from './campaign-001-scenarios';
 import type { CampaignScenarioDefinition } from './campaign-001-scenarios';
 import { getCampaignScenarioDefinitions } from './scenario-definitions';
 import { campaignScenarioPolicy } from './scenario-policies';
+import type { CampaignScenarioPolicy } from './scenario-policies';
 
 export type HeroLookup = (heroeId: string) => HeroCatalogEntry | undefined;
 
@@ -146,7 +147,7 @@ function recordResult(
   today: string,
   lookup: HeroLookup,
   definitions: readonly CampaignScenarioDefinition[],
-  allowNormalFinalDefeat: boolean,
+  policy: CampaignScenarioPolicy,
 ): ProgressResult {
   if (run.status !== 'IN_PROGRESS') return failure('RUN_NOT_IN_PROGRESS');
   if (!definitions.some((scenario) => scenario.key === scenarioKey)) {
@@ -161,11 +162,11 @@ function recordResult(
   const isFinalScenario = scenarioKey === definitions[definitions.length - 1]?.key;
 
   if (result === 'FAILED') {
-    if (!isFinalScenario || (!isExpert && !allowNormalFinalDefeat)) {
+    if (!isFinalScenario || (!isExpert && !policy.allowNormalFinalDefeat)) {
       return failure('FAILED_NOT_ALLOWED');
     }
     entry.status = 'FAILED';
-    if (isExpert) {
+    if (isExpert && policy.losesOnExpertFinalDefeat) {
       cloned.status = 'LOST';
       cloned.endDate = today;
     } else {
@@ -209,7 +210,15 @@ export function recordScenarioResult(
   today: string,
   lookup: HeroLookup = getHeroByHeroeId,
 ): ProgressResult {
-  return recordResult(run, scenarioKey, result, today, lookup, CAMPAIGN_001_SCENARIOS, false);
+  return recordResult(
+    run,
+    scenarioKey,
+    result,
+    today,
+    lookup,
+    CAMPAIGN_001_SCENARIOS,
+    campaignScenarioPolicy('001'),
+  );
 }
 
 export function recordCampaignScenarioResult(
@@ -228,7 +237,7 @@ export function recordCampaignScenarioResult(
     today,
     lookup,
     definitions,
-    campaignScenarioPolicy(run.campaignId).allowNormalFinalDefeat,
+    campaignScenarioPolicy(run.campaignId),
   );
 }
 
