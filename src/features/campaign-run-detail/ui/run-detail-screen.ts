@@ -24,6 +24,7 @@ import { openDraftAfterSuccess, reevaluateBasicUpgradeTier } from '../../campaig
 import { createCampaign004ReputationSection } from '../../campaign-004/ui/campaign-004-reputation';
 import { createCampaign002Section } from '../../campaign-002/ui/campaign-002-section';
 import { createCampaign003Section } from '../../campaign-003/ui/campaign-003-section';
+import { createCampaign005Section } from '../../campaign-005/ui/campaign-005-section';
 import { campaign002ResultGuard } from '../../campaign-002/domain/scenario-data';
 import { normalizeCampaign002Run } from '../../campaign-002/domain/run-fields';
 import { campaignScenarioPolicy } from '../domain/scenario-policies';
@@ -151,6 +152,11 @@ export function createRunDetailScreen(deps: RunDetailDeps): RunDetailScreen {
     save: (next) => persist(next),
     confirm: deps.confirm,
     notify: deps.notify,
+  });
+  const campaign005 = createCampaign005Section({
+    save: (next) => persist(next),
+    notify: deps.notify,
+    random: Math.random,
   });
 
   const unsubscribeTabSync = deps.tabSync.subscribe(() => {
@@ -309,6 +315,10 @@ export function createRunDetailScreen(deps: RunDetailDeps): RunDetailScreen {
         campaign002.appendPlayerControls(entry, run, player, readOnly);
       }
 
+      if (run.campaignId === '005') {
+        campaign005.appendPlayerControls(entry, run, player, readOnly);
+      }
+
       panel.append(entry);
     }
 
@@ -349,6 +359,10 @@ export function createRunDetailScreen(deps: RunDetailDeps): RunDetailScreen {
       if (!readOnly && entry.status === 'CURRENT') {
         const succeed = createActionButton('succeed', SUCCEED_LABEL);
         succeed.dataset.scenario = scenario.key;
+        const blocked =
+          run.campaignId === '005' ? campaign005.isSuccessBlocked(run, scenario.key) : undefined;
+        succeed.disabled = blocked !== undefined;
+        if (blocked !== undefined) succeed.title = blocked;
         succeed.addEventListener('click', () => {
           void submitScenarioResult(scenario.key, 'SUCCESSFUL');
         });
@@ -391,6 +405,10 @@ export function createRunDetailScreen(deps: RunDetailDeps): RunDetailScreen {
 
       if (run.campaignId === '003') {
         campaign003.appendScenarioControls(row, run, scenario.key, readOnly);
+      }
+
+      if (run.campaignId === '005') {
+        campaign005.appendScenarioControls(row, run, scenario.key, readOnly);
       }
 
       if (run.campaignId === '001') {
@@ -488,6 +506,11 @@ export function createRunDetailScreen(deps: RunDetailDeps): RunDetailScreen {
     if (run.campaignId === '002') {
       campaign002.render(run, readOnly);
       content.push(campaign002.element);
+    }
+
+    if (run.campaignId === '005') {
+      campaign005.render(run, readOnly);
+      content.push(campaign005.element);
     }
     content.push(createScenarioList(run, readOnly, definitions), notesLabel, actions);
     element.append(...content);
@@ -611,7 +634,7 @@ export function createRunDetailScreen(deps: RunDetailDeps): RunDetailScreen {
       await persist(transition.run, transition.events);
       return;
     }
-    if (run.campaignId === '002' || run.campaignId === '003') {
+    if (run.campaignId === '002' || run.campaignId === '003' || run.campaignId === '005') {
       await persist(outcome.run);
       return;
     }
@@ -687,6 +710,7 @@ export function createRunDetailScreen(deps: RunDetailDeps): RunDetailScreen {
       campaign004.dispose();
       campaign002.dispose();
       campaign003.dispose();
+      campaign005.dispose();
     },
   };
 }

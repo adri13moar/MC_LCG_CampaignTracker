@@ -29,19 +29,19 @@ Legend: `[R]` red test, `[G]` green implementation, `[V]` verification.
 
 ## Block 3 — Section UI (F015-FR-020–F015-FR-043, F015-FR-049)
 
-- [ ] T020 `[R]` Test role select/aspects/uniqueness, the scenario 1 success block and terminal locking in `src/features/campaign-005/ui/campaign-005-section.test.ts`.
-- [ ] T021 `[R]` Test upgrade checkboxes, gating, random selection and disabled states.
-- [ ] T022 `[R]` Test defeat flags, Future Past dropdowns/victory flags, Jubilee cascade and captured allies.
-- [ ] T023 `[R]` Test serialized saves and the failed-save drop.
-- [ ] T024 `[G]` Implement `campaign-005-section.ts`, `campaign-005.css` and the `main.ts` import.
-- [ ] T025 `[V]` Run the section suite and token checks.
+- [x] T020 `[R]` Test role select/aspects/uniqueness, the scenario 1 success block and terminal locking in `src/features/campaign-005/ui/campaign-005-section.test.ts`.
+- [x] T021 `[R]` Test upgrade checkboxes, gating, random selection and disabled states.
+- [x] T022 `[R]` Test defeat flags, Future Past dropdowns/victory flags, Jubilee cascade and captured allies.
+- [x] T023 `[R]` Test serialized saves and the failed-save drop.
+- [x] T024 `[G]` Implement `campaign-005-section.ts`, `campaign-005.css` and the `main.ts` import.
+- [x] T025 `[V]` Run the section suite and token checks.
 
 ## Block 4 — Detail integration (F015-FR-001–F015-FR-019)
 
-- [ ] T026 `[R]` Test entry/render/no mutation, unsupported/inconsistent states, persistence, failed writes and tab sync in `src/features/campaign-run-detail/ui/run-detail-screen-005.test.ts`.
-- [ ] T027 `[R]` Test the role success block, Expert `LOST`, no Normal defeat, no retry and terminal read-only.
-- [ ] T028 `[G]` Integrate the section, player/scenario hooks, success block and result branch in `run-detail-screen.ts`.
-- [ ] T029 `[V]` Run the 005 and 001–004 detail suites.
+- [x] T026 `[R]` Test entry/render/no mutation, unsupported/inconsistent states, persistence, failed writes and tab sync in `src/features/campaign-run-detail/ui/run-detail-screen-005.test.ts`.
+- [x] T027 `[R]` Test the role success block, Expert `LOST`, no Normal defeat, no retry and terminal read-only.
+- [x] T028 `[G]` Integrate the section, player/scenario hooks, success block and result branch in `run-detail-screen.ts`.
+- [x] T029 `[V]` Run the 005 and 001–004 detail suites.
 
 ## Block 5 — Playability, creation and import (F015-FR-044–F015-FR-048)
 

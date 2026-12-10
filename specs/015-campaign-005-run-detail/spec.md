@@ -125,7 +125,7 @@ owns the 005 implementation of the shared detail.
 - **F015-FR-014**: A defeat action SHALL exist only for `scenario5` in `EXPERT`; the Normal final defeat SHALL NOT be offered.
 - **F015-FR-015**: An Expert `scenario5` defeat SHALL set it `FAILED`, the run `LOST` and `endDate` to today; no retry action is offered.
 - **F015-FR-016**: `Abandonar` SHALL be offered only for `IN_PROGRESS` runs and `Reabrir` only for terminal runs, reusing feature 004.
-- **F015-FR-017**: Terminal runs SHALL disable gameplay controls except notes, `Volver` and the allowed lifecycle action.
+- **F015-FR-017**: Terminal runs SHALL disable gameplay controls, notes and `Volver` except for the allowed lifecycle action, following the shared read mode.
 - **F015-FR-018**: Tab changes SHALL reload the detail and recompute read-only state.
 - **F015-FR-019**: Failed writes SHALL keep the previous state, surface the error and allow retry.
 
