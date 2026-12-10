@@ -147,6 +147,35 @@ describe('campaign 003 narrative controls', () => {
     expect(saves[1].scenarios.scenario1.hasSecurityBreachBeenAdded).toBe(true);
   });
 
+  it('builds a queued reopen from the latest saved flag state', async () => {
+    const run = run003();
+    const saves: CampaignRun[] = [];
+    const resolvers: Array<() => void> = [];
+    const save = vi.fn((next: CampaignRun) => {
+      saves.push(next);
+      return new Promise<boolean>((resolve) => {
+        resolvers.push(() => resolve(true));
+      });
+    });
+    const section = createCampaign003Section({ save, confirm: () => true, notify: vi.fn() });
+    const row = mountScenario(section, run, 'scenario2');
+
+    const checkbox = row.querySelector<HTMLInputElement>(
+      '[data-role="campaign-003-flag"][data-field="hasShawarmaBeenAdded"]',
+    );
+    if (checkbox) {
+      checkbox.checked = true;
+      checkbox.dispatchEvent(new Event('change'));
+    }
+    row.querySelector<HTMLButtonElement>('[data-action="reopen-scenario"]')?.click();
+
+    await vi.waitFor(() => expect(saves).toHaveLength(1));
+    resolvers[0]();
+    await vi.waitFor(() => expect(saves).toHaveLength(2));
+    expect(saves[1].scenarios.scenario2.status).toBe('CURRENT');
+    expect(saves[1].scenarios.scenario2.hasShawarmaBeenAdded).toBe(true);
+  });
+
   it('drops queued toggles after a failed save', async () => {
     const run = run003();
     const saves: CampaignRun[] = [];

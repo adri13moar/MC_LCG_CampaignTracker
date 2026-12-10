@@ -110,3 +110,23 @@ Legend: `[R]` red test, `[G]` green implementation, `[V]` verification. All IDs 
       final defeat/retry, completion, terminal flag and notes editing, persistence and the
       360/640/1024 layouts; the deferred items are listed in
       `src/features/campaign-003/ui/run-detail-003.manual-check.md`.
+
+## Post-analysis regression coverage (2026-12-10)
+
+- [x] T040 `[V]` Add regression coverage for the 003 inconsistent-run state: a stored run with a
+      missing or unknown scenario key renders the explicit inconsistent state with `Volver` and no
+      editing controls, in `src/features/campaign-run-detail/ui/run-detail-screen-003.test.ts`.
+- [x] T041 `[V]` Extend the terminal and completion coverage: successful-scenario flags and notes
+      stay enabled while result, retry, reversion, HP and aspect controls are disabled; the fifth
+      success completes the run; no manual completion or campaign-level defeat control exists.
+- [x] T042 `[V]` Run the 003 detail, flag, validation and policy suites.
+
+## Post-implementation review (2026-12-10)
+
+The focused review found one medium defect: `Reabrir escenario`/`Revertir a pendiente` computed
+their mutation from the render-time run instead of the section's latest saved run, so a quick
+toggle followed by a reversion could lose the toggle. Both handlers now build from the queued latest
+run and a deferred-save regression test proves the ordering. A vacuous input-immutability assertion
+in the flag tests was also corrected.
+
+`npm run test:ci` passed with 78 files and 696 tests after the fix.

@@ -82,11 +82,13 @@ describe('campaign 003 narrative flags', () => {
   });
 
   it('toggles a flag while the scenario is current or successful', () => {
-    const current = setCampaign003Flag(run003(), 'scenario1', 'hasCosmoBeenAdded', true);
+    const source = run003();
+    const current = setCampaign003Flag(source, 'scenario1', 'hasCosmoBeenAdded', true);
     expect(current.ok).toBe(true);
     if (!current.ok) return;
     expect(current.run.scenarios.scenario1.hasCosmoBeenAdded).toBe(true);
-    expect(current.run).not.toBe(run003());
+    expect(current.run).not.toBe(source);
+    expect(source.scenarios.scenario1.hasCosmoBeenAdded).toBeUndefined();
 
     const successful = run003({
       scenarios: { ...run003().scenarios, scenario1: { status: 'SUCCESSFUL' } },

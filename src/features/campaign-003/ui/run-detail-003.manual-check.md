@@ -7,9 +7,17 @@ this checklist covers the browser behaviour and the visual details that still ne
 
 Open `http://localhost:5173/`, choose campaign `003` and use `Nueva partida` or `Entrar`.
 
+## Post-implementation review (2026-12-10)
+
+The independent review found one medium defect: the reopen/revert handlers inside the 003
+checkbox section computed their mutation from the run captured at render time instead of the
+section's latest saved run. A flag toggle followed by a quick reopen could therefore lose the
+toggle. Both handlers now use the queued latest run, covered by a deferred-save regression test.
+The review also flagged a vacuous immutability assertion in the flag tests, now corrected.
+
 ## Automated verification already performed
 
-- [x] `npm run test:ci` — 78 files and 695 tests passed, including the campaign 003 contract, flag,
+- [x] `npm run test:ci` — 78 files and 696 tests passed, including the campaign 003 contract, flag,
   reversion, policy, section, detail, creation and backup suites.
 - [x] `npx tsc -b` — TypeScript project references passed.
 - [x] `npm run lint`, `npm run lint:tokens` and `npm run verify:docs` passed.
@@ -47,9 +55,9 @@ multi-tab synchronization in a real browser (the last two are covered by automat
 
 Known limitation (shared with the existing detail controls, not introduced by 003): a narrative
 toggle and a result action fired within the same save window can race, because the browser pass only
-persisted both when the automated actions waited for the save to settle. Mutations inside the
-checkbox group are serialized; cross-group concurrency is not. Normal human interaction is well
-outside that window.
+persisted both when the automated actions waited for the save to settle. Toggles and reversions
+inside the checkbox section are serialized; concurrency with the screen's result actions is not.
+Normal human interaction is well outside that window.
 
 ## Mobile viewport (360 px wide)
 

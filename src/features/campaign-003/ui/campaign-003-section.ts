@@ -139,7 +139,7 @@ export function createCampaign003Section(deps: Campaign003SectionDeps): Campaign
         reopen.dataset.scenario = key;
         reopen.addEventListener('click', () => {
           if (!deps.confirm(REOPEN_CONFIRMATION)) return;
-          commit(() => reopenCampaign003Scenario(run, key));
+          commit((current) => reopenCampaign003Scenario(current, key));
         });
         container.append(reopen);
       }
@@ -147,7 +147,7 @@ export function createCampaign003Section(deps: Campaign003SectionDeps): Campaign
       revert.dataset.scenario = key;
       revert.addEventListener('click', () => {
         if (!deps.confirm(REVERT_CONFIRMATION)) return;
-        commit(() => revertCampaign003Scenario(run, key));
+        commit((current) => revertCampaign003Scenario(current, key));
       });
       container.append(revert);
     }
