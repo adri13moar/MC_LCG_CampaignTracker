@@ -1,0 +1,13 @@
+# Developer Decisions — 2026-12-10 (Feature 015)
+
+This log records the decisions that define feature 015, the campaign 005 run detail. They are
+incorporated into `specs/015-campaign-005-run-detail/spec.md` and apply the campaign 005 contract.
+
+| ID | Decision | Rationale |
+|---|---|---|
+| D-66 | Roles are mandatory and unique. Scenario 1 cannot be marked `SUCCESSFUL` until every player has a unique role. Selecting a role removes it from the other players' options; changing a role clears that player's upgrades. | The 005 data contract declares the role mandatory and role uniqueness a business rule. Blocking the transition is the only way to enforce a mandatory field under immediate persistence, and filtering the options prevents invalid states before they are saved. |
+| D-67 | Future Past assignments persist immediately. Uniqueness and card validity are enforced on every write and on import; the "all five assigned" completeness is a warning summary, not a save or transition blocker. | The project forbids generic save attempts and persists every change immediately. A save gate would make the mid-campaign screen unusable, while the uniqueness rule is what prevents an invalid deck. |
+| D-68 | The Jubilee cascade is derived. Stored `Removed` and `InPlay` values are never overwritten; the UI computes effective removed/in-play from the earliest removal and locks affected controls. Reverting a removal restores the stored in-play values. | The 005 data contract explicitly requires preserving the stored `scenarioNInPlay` value while a removal forces an effective `false`. Deriving both effective states keeps the data reversible without transient storage. |
+| D-69 | Upgrades are gated by the previous scenario's defeat flag (scenario 1 unconditional), editable while their scenario is `CURRENT` or `SUCCESSFUL`, per-scenario only, and random selection uses an injectable RNG. | This follows BR-5 and the declared editability override. An injectable RNG keeps the random action testable without mocking globals. |
+| D-70 | Campaign 005 joins the playable set. Creation writes only the common run fields; all 005 fields start absent and read as defaults. | Feature 012 gates creation on a working detail (D-49) and keeps campaign fields out of the form (D-51). The optional-field pattern avoids migration. |
+| D-71 | Scenario defeat, victory display and captured-ally flags are independent persistence flags and are not reset when a scenario reverts. | BR-7 defines them as independent campaign persistence flags. Unlike 006, the 005 data contract defines no reset defaults for them. |
