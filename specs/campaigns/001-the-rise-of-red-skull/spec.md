@@ -235,6 +235,6 @@ Players (1 to 4), the group playing the Campaign Run, and the system that enforc
 |---|---|
 | Implementation | Complete (`005-campaign-run-detail`, `006-campaign-001-decisions`) |
 | Implemented by | `005-campaign-run-detail`, `006-campaign-001-decisions` |
-| Pending verification | 005 T015/T025 manual visual checks; 006 T036/T038 manual visual checks |
-| Last reviewed | 2026-12-04 |
+| Pending verification | — |
+| Last reviewed | 2026-12-11 |
 <!-- END GENERATED: implementation-status -->

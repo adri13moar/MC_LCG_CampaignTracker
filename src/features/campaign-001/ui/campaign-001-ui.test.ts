@@ -111,6 +111,22 @@ describe('campaign 001 detail controls', () => {
     expect(put).not.toHaveBeenCalled();
   });
 
+  it('explains an ally already held by another player', async () => {
+    const run = expertRun('scenario3');
+    run.players[0].rescuedAlly = ['WHITE_TIGER' as never];
+    const { element } = await mountScreen(run);
+
+    const held = [...element.querySelectorAll<HTMLInputElement>('[data-role="rescued-ally-checkbox"]')].filter(
+      (input) => input.getAttribute('aria-label') === 'Tigre Blanco',
+    );
+    expect(held.length).toBeGreaterThan(1);
+    const blocked = held.find((input) => input.disabled);
+    expect(blocked).toBeDefined();
+    expect(
+      blocked?.closest('[data-role="rescued-ally"]')?.textContent,
+    ).toContain('Este aliado ya está seleccionado por otro jugador');
+  });
+
   it('opens the obligation popup, adds an unassigned obligation and shows the four-obligation message', async () => {
     const run = expertRun('scenario2');
     const { element, repository } = await mountScreen(run);

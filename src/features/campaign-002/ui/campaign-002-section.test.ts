@@ -308,6 +308,24 @@ describe('campaign 002 run-level section', () => {
 });
 
 describe('campaign 002 scenario controls', () => {
+  it('names each scenario control after its scenario', () => {
+    const run = run002();
+    const { section } = setup(run);
+    const row = mountScenario(section, run, 'scenario4');
+
+    const earned = row.querySelector('[data-role="earned-units"]');
+    const headhunter = row.querySelector('[data-role="headhunter-defeated"]');
+    const evasion = row.querySelector('[data-role="evasion-counters"]');
+    expect(earned?.getAttribute('aria-label')).toContain('Nébula');
+    expect(headhunter?.getAttribute('aria-label')).toContain('Nébula');
+    expect(evasion?.getAttribute('aria-label')).toContain('Nébula');
+
+    const first = mountScenario(section, run, 'scenario1');
+    expect(
+      first.querySelector('[data-role="earned-units"]')?.getAttribute('aria-label'),
+    ).toContain('Hermandad de los Badoon');
+  });
+
   it('edits earned units outside pending scenarios', async () => {
     const run = run002();
     const { section, save } = setup(run);

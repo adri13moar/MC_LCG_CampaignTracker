@@ -1,5 +1,6 @@
 import type { CampaignRun, PlayerData } from '../../run-lifecycle/domain/campaign-run';
 import { GALACTIC_ARTIFACTS, MARKET_CARDS } from '../data/catalogs';
+import { campaign002ScenarioName } from '../domain/scenarios';
 import {
   addArtifact,
   addCollectionCard,
@@ -416,6 +417,10 @@ export function createCampaign002Section(deps: Campaign002SectionDeps): Campaign
     const checkbox = document.createElement('input');
     checkbox.type = 'checkbox';
     checkbox.dataset.role = 'headhunter-defeated';
+    checkbox.setAttribute(
+      'aria-label',
+      `¿Ha sido derrotado el Cazador de cabezas en ${campaign002ScenarioName(key) ?? key}?`,
+    );
     checkbox.checked = readHeadhunterDefeated(entry);
     checkbox.disabled = readOnly || entry.status !== 'CURRENT';
     checkbox.addEventListener('change', () =>
@@ -447,6 +452,10 @@ export function createCampaign002Section(deps: Campaign002SectionDeps): Campaign
       input.type = 'number';
       input.min = '0';
       input.dataset.role = 'earned-units';
+      input.setAttribute(
+        'aria-label',
+        `Unidades conseguidas en ${campaign002ScenarioName(key) ?? key}`,
+      );
       input.value = String(readEarnedUnits(entry));
       input.disabled = readOnly || entry.status === 'PENDING';
       input.addEventListener('change', () =>
@@ -466,6 +475,10 @@ export function createCampaign002Section(deps: Campaign002SectionDeps): Campaign
       input.min = '0';
       input.max = '3';
       input.dataset.role = 'evasion-counters';
+      input.setAttribute(
+        'aria-label',
+        `Contadores de Evasión de ${campaign002ScenarioName(key) ?? key}`,
+      );
       const stored = readEvasionCounters(entry);
       input.value = stored === null ? '' : String(stored);
       input.disabled = readOnly || entry.status !== 'CURRENT';

@@ -52,12 +52,12 @@ acceptance scenarios and FRs in `spec.md`.
 - [x] T033 `[R]` Test terminal runs disable every new control.
 - [x] T034 `[R]` Test legacy runs show placeholders and do not write on load.
 - [x] T035 `[G]` Extend `createRunDetailScreen` and add preview scenarios.
-- [ ] T036 `[V]` Verify keyboard focus, touch targets and 360/640/1024 px manually.
+- [x] T036 `[V]` Verify keyboard focus, touch targets and 360/640/1024 px manually.
 
 ## Block 6 — Final verification
 
 - [x] T037 `[V]` Run `npm run test:ci`, `npm run build`, `npm run lint`, `npm run lint:lang`.
-- [ ] T038 `[V]` Complete the browser checklist for Normal, Expert, drafts and reversion.
+- [x] T038 `[V]` Complete the browser checklist for Normal, Expert, drafts and reversion.
 - [x] T039 `[V]` Review architecture, security and over-engineering before closing the feature.
 
 ## Verification status
@@ -66,5 +66,6 @@ All implementation blocks are complete. The functional spec is committed at `2a4
 and data contract are committed with this file. Automated validation (T037) passes and a direct
 architecture, persistence and accessibility review (T039) found no blocking issues; the
 reviewer subagent was unavailable. FR-043 is applied as the narrow exception to FR-056:
-terminal runs keep Scenario 4 data editable while the basic-upgrade tier stays frozen. Manual
-browser checks (T036 and T038) remain for the developer.
+terminal runs keep Scenario 4 data editable while the basic-upgrade tier stays frozen. The manual
+browser checks (T036 and T038) were completed on 2026-12-11; that pass also fixed the missing
+`Este aliado ya está seleccionado por otro jugador` explanation next to a disabled ally option.

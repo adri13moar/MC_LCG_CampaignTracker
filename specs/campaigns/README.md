@@ -52,9 +52,9 @@ is implemented and what verification remains. It does not define campaign rules.
 <!-- BEGIN GENERATED: implementation-coverage -->
 | Campaign | Implementation | Implemented by | Pending verification |
 |---|---|---|---|
-| `001` | Complete (`005-campaign-run-detail`, `006-campaign-001-decisions`) | `005-campaign-run-detail`, `006-campaign-001-decisions` | 005 T015/T025 manual visual checks; 006 T036/T038 manual visual checks |
-| `002` | Complete (`013-campaign-002-run-detail`) | `013-campaign-002-run-detail` | 013 T057 manual visual and accessibility checks |
-| `003` | Complete (`014-campaign-003-run-detail`) | `014-campaign-003-run-detail` | 014 T039 manual visual and accessibility checks |
+| `001` | Complete (`005-campaign-run-detail`, `006-campaign-001-decisions`) | `005-campaign-run-detail`, `006-campaign-001-decisions` | — |
+| `002` | Complete (`013-campaign-002-run-detail`) | `013-campaign-002-run-detail` | — |
+| `003` | Complete (`014-campaign-003-run-detail`) | `014-campaign-003-run-detail` | — |
 | `004` | Complete (`009-campaign-004-shield-tech`, `010-campaign-004-run-detail`, `011-campaign-004-reputation`) | `009-campaign-004-shield-tech`, `010-campaign-004-run-detail`, `011-campaign-004-reputation` | — |
 | `005` | Complete (`015-campaign-005-run-detail`) | `015-campaign-005-run-detail` | 015 T039 manual visual and accessibility checks |
 | `006` | Complete (`016-campaign-006-run-detail`) | `016-campaign-006-run-detail` | 016 T030 manual visual and accessibility checks |

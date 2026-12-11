@@ -49,7 +49,7 @@
 - [x] T012 [US1] GREEN: replace the stub in `src/App.ts` with the injectable in-memory state machine; wire `onSelectCampaign` and `onEnterRun` (FR-001–FR-003).
 - [x] T013 [US1] GREEN: add `src/features/campaign-run-detail/ui/run-detail.css` and import it from `src/main.ts` (FR-007, FR-033).
 - [x] T014 [US1] GREEN: add `Run detail — normal` and `Run detail — Expert` scenarios to `src/dev/preview.ts` using seeded in-memory runs.
-- [ ] T015 [US1] Manual: record 360/640/1024 px, keyboard focus, touch targets, and reduced-motion results in `src/features/campaign-run-detail/ui/run-detail.manual-check.md`.
+- [x] T015 [US1] Manual: record 360/640/1024 px, keyboard focus, touch targets, and reduced-motion results in `src/features/campaign-run-detail/ui/run-detail.manual-check.md`.
 
 **Checkpoint**: US1 is independently demonstrable and does not mutate stored runs.
 
@@ -132,7 +132,7 @@
 **Purpose**: Validation, documentation, and review.
 
 - [x] T024 [P] Run `npm run build`, `npm run lint`, `npm run test:ci`, and `npm run lint:lang`; fix all findings.
-- [ ] T025 [P] Update `src/features/campaign-run-detail/ui/run-detail.manual-check.md` with final manual results and known limitations.
+- [x] T025 [P] Update `src/features/campaign-run-detail/ui/run-detail.manual-check.md` with final manual results and known limitations.
 - [x] T026 Request a read-only architecture/security/over-engineering review of the feature diff and apply approved fixes.
 - [x] T027 Commit the completed feature locally; keep all commits unpushed.
 

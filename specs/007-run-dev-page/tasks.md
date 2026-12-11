@@ -19,7 +19,7 @@ Legend: `[R]` red test, `[G]` green implementation, `[V]` verification.
 
 - [x] T008 `[G]` Add `run.html` and `src/dev/run-page-entry.ts` with real IndexedDB deps.
 - [x] T009 `[V]` Run `npm run test:ci`, `npm run build`, `npm run lint`, `npm run lint:lang`.
-- [ ] T010 `[V]` Complete the browser checklist for the two full-flow demos.
+- [x] T010 `[V]` Complete the browser checklist for the two full-flow demos.
 
 ## Block 4 — Two full-flow demos (FR-002, FR-004)
 
@@ -42,5 +42,5 @@ Legend: `[R]` red test, `[G]` green implementation, `[V]` verification.
 ## Verification status
 
 All implementation tasks are complete. Automated validation passes: 30 test files, 253 tests,
-plus `build`, `lint` and `lint:lang`. The browser checklist for the two demos (T010) remains for
-the developer.
+plus `build`, `lint` and `lint:lang`. The browser checklist for the two demos (T010) was completed
+on 2026-12-11.

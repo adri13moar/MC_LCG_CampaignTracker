@@ -234,6 +234,10 @@ function appendAllyControl(
     const label = document.createElement('label');
     label.append(input, document.createTextNode(ally.spanishName));
     container.append(label);
+    if (holder !== undefined) {
+      input.title = 'Este aliado ya está seleccionado por otro jugador';
+      container.append(field('ally-conflict', 'Este aliado ya está seleccionado por otro jugador'));
+    }
   }
 
   if (rescuedAlliesCountMismatch(run)) {

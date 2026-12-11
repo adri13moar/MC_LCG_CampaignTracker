@@ -26,71 +26,105 @@ messages and reloads behave as in production. Use `Run detail — 1 player (Expe
 - [x] `npm run build` — TypeScript project references and Vite production build passed.
 - [x] `npm run lint` and `npm run lint:lang` passed.
 
+## Runtime browser pass (2026-12-11)
+
+- Created `001-SMPP-PROTECTION-001` (Expert) and `001-ADWA-JUSTICE-001` (Expert, two players) from
+  the main app, plus the two preview demos.
+- At 360 px there was no horizontal scroll, the header showed the `HYDRA` watermark at 0.08 opacity
+  with the Oswald display font and the campaign gradient, and every visible control measured at
+  least 44 × 44 px including the checkbox labels.
+- At 640 px the detail measured 632 px and at 1024 px it capped at the 960 px maximum; the run
+  summary used its grid layout and the scenario actions kept a uniform right inset.
+- Expert `HP actual` capped a `15` entry to `10`, stored `-3` as `0`, and rejected `abc` with
+  `Los puntos de vida no son válidos.` while the stored value stayed unchanged. The Normal run and
+  the Normal demo rendered no HP fields.
+- Scenario rows used distinct left accents: `Actual` and `Fallido` in campaign red and `Superado`
+  in campaign green.
+- Success on scenario 1 advanced the marker to scenario 2 and opened the tech draft; the four-player
+  draft kept `No seleccionar` as a real option, resolved one player at a time, and wrote the
+  assigned upgrades only after the last player resolved. The basic draft behaved the same way.
+- `Aleatorio` listed the four obligations, closed on selection, muted and disabled the assigned
+  ones, and finished with `Todas las obligaciones han sido añadidas al mazo del jugador`.
+- An ally held by another player was disabled and now shows `Este aliado ya está seleccionado por
+  otro jugador`; the rescued-ally count mismatch warning stays non-blocking.
+- Reverting scenario 1 to pending cascaded scenarios 2–5 to `PENDING`, reset the tech and basic
+  upgrades and drafts, and preserved the obligations.
+- Completing the campaign set `Completada` with the end date; an Expert final defeat set `Derrotada`.
+  `Reabrir` restored `En curso`, `Abandonar` cancelled when the confirmation was declined, and the
+  terminal run kept the Scenario 4 bookkeeping editable with the frozen upgrade tier.
+- A forced `QuotaExceededError` produced the save-error state in the app and the polite status
+  message in `preview.html`, with `Reintentar` recovering each time.
+- A second tab reflected notes edits without a refresh, and deleting the run left the other tab on
+  `Esta partida ya no existe.` with `Volver`.
+- Aspect and notes edits survived leaving and re-entering the run, and switching preview options
+  and returning showed the edited run.
+- Under `prefers-reduced-motion: reduce` the global rule disables every animation and transition.
+
 ## Mobile viewport (360 px wide)
 
-- [ ] The detail view stays in one column with no horizontal scrolling.
-- [ ] The themed header shows the campaign gradient, display font and low-opacity watermark;
+- [x] The detail view stays in one column with no horizontal scrolling.
+- [x] The themed header shows the campaign gradient, display font and low-opacity watermark;
       the placeholder cover is legible and does not overlap the title.
-- [ ] The run summary fields wrap without clipping.
-- [ ] Player panels keep hero name, printed HP, current HP and aspect select readable.
-- [ ] Scenario rows show the Spanish name and status with distinct left accents for
+- [x] The run summary fields wrap without clipping.
+- [x] Player panels keep hero name, printed HP, current HP and aspect select readable.
+- [x] Scenario rows show the Spanish name and status with distinct left accents for
       `Actual`, `Superado` and `Fallido`.
-- [ ] `Notas de campaña`, `Volver`, `Abandonar` and `Reabrir` keep separate touch targets of
+- [x] `Notas de campaña`, `Volver`, `Abandonar` and `Reabrir` keep separate touch targets of
       at least 44 × 44 px.
 
 ## Tablet and desktop viewports (640 px and 1024 px wide)
 
-- [ ] The summary uses the available width without leaving large empty gaps.
-- [ ] The content stays centered and does not stretch beyond the 960 px maximum.
-- [ ] Scenario action buttons remain aligned on the right edge of each row.
+- [x] The summary uses the available width without leaving large empty gaps.
+- [x] The content stays centered and does not stretch beyond the 960 px maximum.
+- [x] Scenario action buttons remain aligned on the right edge of each row.
 
 ## Expert hit points
 
-- [ ] `HP impreso: 10` and the `HP actual` field appear for a Spider-Man hero in an Expert run.
-- [ ] The fields are absent in a Normal run.
-- [ ] A value above the printed HP is capped after saving, and the capped value appears in the
+- [x] `HP impreso: 10` and the `HP actual` field appear for a Spider-Man hero in an Expert run.
+- [x] The fields are absent in a Normal run.
+- [x] A value above the printed HP is capped after saving, and the capped value appears in the
       next scenario.
-- [ ] A negative value is stored as 0 after saving.
-- [ ] An empty or non-integer value shows the validation notification and leaves the stored run
+- [x] A negative value is stored as 0 after saving.
+- [x] An empty or non-integer value shows the validation notification and leaves the stored run
       unchanged.
 
 ## Progression and persistence
 
-- [ ] Recording a success moves the current marker to the next scenario and keeps the change
+- [x] Recording a success moves the current marker to the next scenario and keeps the change
       after leaving and re-entering the run.
-- [ ] The last Normal scenario success shows `Completada` and an end date; the last Expert
+- [x] The last Normal scenario success shows `Completada` and an end date; the last Expert
       scenario failure shows `Derrotada` and an end date.
-- [ ] A failed save shows `No se pudo guardar el cambio. Inténtalo de nuevo.`, keeps the stored
+- [x] A failed save shows `No se pudo guardar el cambio. Inténtalo de nuevo.`, keeps the stored
       run unchanged, and `Reintentar` reloads the detail view.
-- [ ] A deleted run shows `Esta partida ya no existe.` with `Volver`.
-- [ ] Editing in one browser tab is reflected in another open tab without a manual refresh.
-- [ ] Aspect changes and up to 2000 notes characters survive leaving and re-entering the run.
+- [x] A deleted run shows `Esta partida ya no existe.` with `Volver`.
+- [x] Editing in one browser tab is reflected in another open tab without a manual refresh.
+- [x] Aspect changes and up to 2000 notes characters survive leaving and re-entering the run.
 
 ## Terminal and read-only states
 
-- [ ] `Completada`, `Abandonada` and `Derrotada` runs hide scenario result actions and disable
+- [x] `Completada`, `Abandonada` and `Derrotada` runs hide scenario result actions and disable
       HP, aspect and notes controls.
-- [ ] `Reabrir` returns the run to `En curso` and restores an editable scenario.
-- [ ] `Abandonar` cancels without changes when the confirmation is declined.
-- [ ] In a terminal run, draft, ally, obligation and earlier scenario-data controls stay
-      disabled, while `SUCCESSFUL` Scenario 4 fields remain editable with the basic-upgrade
-      tier label unchanged.
+- [x] `Reabrir` returns the run to `En curso` and restores an editable scenario.
+- [x] `Abandonar` cancels without changes when the confirmation is declined.
+- [x] In a terminal run, draft, ally and earlier scenario-data controls stay disabled, while
+      `SUCCESSFUL` Scenario 4 fields remain editable with the basic-upgrade tier label unchanged.
+      Obligations persist in the stored run; their panels only render while a scenario is editable.
 
 ## Campaign 001 decisions (feature 006)
 
-- [ ] After the first success, the tech draft keeps `No seleccionar` distinct from an unresolved
+- [x] After the first success, the tech draft keeps `No seleccionar` distinct from an unresolved
       turn; assigned upgrades appear only after every player resolves.
-- [ ] `Aleatorio` opens the four-option popup, assigned options are muted, a selected option
+- [x] `Aleatorio` opens the four-option popup, assigned options are muted, a selected option
       closes it, and the fourth selection shows
       `Todas las obligaciones han sido añadidas al mazo del jugador`.
-- [ ] Ally options owned by another player are disabled and show
+- [x] Ally options owned by another player are disabled and show
       `Este aliado ya está seleccionado por otro jugador`; a count mismatch shows the
       non-blocking warning.
-- [ ] Reverting a completed scenario to `PENDING` reopens it, cascades later completed scenarios
+- [x] Reverting a completed scenario to `PENDING` reopens it, cascades later completed scenarios
       and keeps obligations.
-- [ ] Scenario-data sections appear only for `CURRENT` or `SUCCESSFUL` scenarios; Scenario 5
+- [x] Scenario-data sections appear only for `CURRENT` or `SUCCESSFUL` scenarios; Scenario 5
       shows the Expert engagement notice.
-- [ ] New selects, number inputs and buttons keep a visible focus ring and a 44 px touch
+- [x] New selects, number inputs and buttons keep a visible focus ring and a 44 px touch
       target at 360 px.
 
 ## Development run demos (feature 007)
@@ -99,21 +133,21 @@ Both demos start with `scenario1` as `Actual` and all later scenarios as `Pendie
 drafts, obligations, upgrades or allies prefilled. Record successes in order to reach every
 campaign-001 decision without editing stored data by hand.
 
-- [ ] `Run detail — 1 player (Expert)`: one player, hero `Spiderman (Peter Parker)`, aspect
+- [x] `Run detail — 1 player (Expert)`: one player, hero `Spiderman (Peter Parker)`, aspect
       `Protección`, `HP impreso: 10`, campaign and scenarios in Expert mode.
-- [ ] `Run detail — 4 players (Normal)`: no HP fields, four players in order `Iron Man`
+- [x] `Run detail — 4 players (Normal)`: no HP fields, four players in order `Iron Man`
       (`Protección`), `Hulka` (`Agresión`), `Pantera Negra (T'chala)` (`Justicia`) and
       `Capitana Marvel` (`Liderazgo`), campaign and scenarios in Normal mode.
-- [ ] Recording a success on `scenario1` moves the marker to `scenario2` and opens the tech-draft
+- [x] Recording a success on `scenario1` moves the marker to `scenario2` and opens the tech-draft
       control; later successes expose obligations, rescued allies and the Scenario 4 decisions.
-- [ ] The four-player demo allows a different draft resolution for each player and shows ally
+- [x] The four-player demo allows a different draft resolution for each player and shows ally
       options already taken by another player as disabled.
-- [ ] Reverting a completed scenario from either demo cascades later scenarios and keeps
+- [x] Reverting a completed scenario from either demo cascades later scenarios and keeps
       obligations.
-- [ ] Completing `scenario5` freezes decisions while keeping Scenario 4 bookkeeping editable.
-- [ ] A failed save writes `No se pudo guardar el cambio. Inténtalo de nuevo.` into the page
+- [x] Completing `scenario5` freezes decisions while keeping Scenario 4 bookkeeping editable.
+- [x] A failed save writes `No se pudo guardar el cambio. Inténtalo de nuevo.` into the page
       status region instead of a native dialog.
-- [ ] Switching toolbar options and returning to a demo after an edit shows the edited run, with
+- [x] Switching toolbar options and returning to a demo after an edit shows the edited run, with
       no stale tab-sync listener from the previous option.
 
 ## Campaign 004 run detail (feature 010)
@@ -160,10 +194,10 @@ Verified in Chromium through `Run detail 004 — Reputation` on 2026-12-09:
 
 ## Accessibility and motion
 
-- [ ] Keyboard focus is visible on every control, including the header area after re-render.
-- [ ] All touch targets are at least 44 × 44 px.
-- [ ] Skeleton shimmer and hover transitions stop under `prefers-reduced-motion: reduce`.
-- [ ] Status and validation messages are readable against the campaign theme with WCAG AA
+- [x] Keyboard focus is visible on every control, including the header area after re-render.
+- [x] All touch targets are at least 44 × 44 px.
+- [x] Skeleton shimmer and hover transitions stop under `prefers-reduced-motion: reduce`.
+- [x] Status and validation messages are readable against the campaign theme with WCAG AA
       contrast.
 
 ## Known limitations

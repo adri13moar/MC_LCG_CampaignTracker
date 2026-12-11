@@ -98,6 +98,6 @@ Players (1 to 4), the group playing the Campaign Run, and the system that enforc
 |---|---|
 | Implementation | Complete (`014-campaign-003-run-detail`) |
 | Implemented by | `014-campaign-003-run-detail` |
-| Pending verification | 014 T039 manual visual and accessibility checks |
-| Last reviewed | 2026-12-10 |
+| Pending verification | — |
+| Last reviewed | 2026-12-11 |
 <!-- END GENERATED: implementation-status -->

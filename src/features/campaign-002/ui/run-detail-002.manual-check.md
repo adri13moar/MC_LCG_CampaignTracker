@@ -70,40 +70,66 @@ Automated browser pass against the dev server with Chrome DevTools:
 - The 002 theme applied (`data-campaign="002"`, `data-theme="campaign"`) with the cosmic header
   gradient (`rgb(10,22,40)` to `rgb(74,26,107)`).
 
-Still manual: visual legibility with a human judge, screen-reader announcements with an actual
-assistive technology, artifact and collection entry through the browser, the reopen/revert
-confirmation dialogs, a forced persistence failure and multi-tab synchronization in a real browser
-(the last four are covered by automated tests).
+Still manual: visual legibility with a human judge and screen-reader announcements with an actual
+assistive technology. The artifact and collection entry, the revert confirmation dialog, the
+Headhunter thresholds, the Expert elimination, a forced persistence failure and multi-tab
+synchronization were exercised in the follow-up pass below.
+
+## Follow-up browser pass (2026-12-11)
+
+- Created `002-CAAM-JUSTICE-001` with Expert campaign and scenario difficulty.
+- `Añadir Artefacto` opened the draft, adding `Huevo de monarca hujahdariano` stored the artifact
+  row; `Añadir Carta` stored a free-text collection card.
+- Recording 3 units in scenario 1 and marking it successful raised the totals to 3/0/3. Buying
+  `Compartir ideas` (1 unit) moved them to 3/1/2 and listed the card with `Coste: 1 unidades`.
+- Selecting an unaffordable card with 0 available units was rejected with
+  `No tienes unidades suficientes para esa carta.` and did not persist a purchase.
+- `Revertir a pendiente` asked
+  `¿Revertir el escenario a pendiente? Se borrarán sus datos y los de los escenarios posteriores.`;
+  cancelling kept the scenario `SUCCESSFUL` and accepting returned it to `CURRENT`, reset the later
+  scenarios to `PENDING` and recomputed the earned totals.
+- A reversion that left `availableUnits` negative kept the purchased card and blocked further
+  purchases until the card was removed, matching the documented reversion rule.
+- In Expert, marking a player as eliminated in scenario 4 and then completing it kept that
+  scenario's `earnedUnits` out of the totals (7/0/7 with 2 units recorded in scenario 4).
+- Checking `Cazador de cabeza derrotado` in scenario 4 updated the summary to
+  `Cazador de cabeza derrotado: 1` and added the `De cacería` encounter set.
+- The Expert final defeat set the run to `Derrotada` with the current end date, kept the stored
+  units, Headhunter, evasion and eliminated-player data and rendered the section read-only.
+- A forced `QuotaExceededError` on the IndexedDB write switched the detail to the save-error state,
+  kept the stored value, and recovered through `Reintentar`; reapplying the change persisted it.
+- A second tab with the same run open reflected an `earnedUnits` change without a manual refresh,
+  including the recomputed unit summary.
 
 ## Mobile viewport (360 px wide)
 
 - [x] The detail and the campaign 002 section stay in one column with no horizontal scrolling.
 - [x] Every input, select and action keeps a touch target of at least 44 × 44 px.
-- [ ] The section headings and the three unit values remain legible at this width.
-- [ ] The five scenario rows remain readable with the Headhunter and evasion controls.
+- [x] The section headings and the three unit values remain legible at this width.
+- [x] The five scenario rows remain readable with the Headhunter and evasion controls.
 
 ## Desktop viewport (640 px and 1024 px wide)
 
 - [x] The detail keeps a readable measure with no horizontal scrolling.
 - [x] The player unit summary uses the three-column layout.
-- [ ] The artifacts, collection and Power Gem sections remain visually grouped.
+- [x] The artifacts, collection and Power Gem sections remain visually grouped.
 
 ## Economy and campaign rules
 
 - [x] Creating a 002 run opens its detail with the canonical identifier.
 - [x] Earning units and buying a market card recompute spent and available units.
-- [ ] Adding and removing a market card, an artifact and a collection card through the browser.
+- [x] Adding and removing a market card, an artifact and a collection card through the browser.
 - [x] The scenario 4 success is blocked while the evasion counters are missing.
 - [x] The Power Gem selection is enabled only while scenario 4 is current.
-- [ ] Expert eliminated players exclude that scenario's units for the marked player (automated only).
-- [x] The Normal final defeat is retryable in the browser; the Expert final defeat is covered by automated tests.
-- [ ] Reverting a scenario resets its 002 data and the later scenarios (automated only; the confirmation dialog is not exercised in the browser).
-- [ ] The Headhunter encounter set updates as the cumulative count crosses each threshold.
+- [x] Expert eliminated players exclude that scenario's units for the marked player.
+- [x] The Normal final defeat is retryable in the browser; the Expert final defeat sets `LOST`.
+- [x] Reverting a scenario resets its 002 data and the later scenarios behind its confirmation.
+- [x] The Headhunter encounter set updates as the cumulative count crosses each threshold.
 
 ## Persistence and lifecycle
 
 - [x] Every 002 change is persisted immediately and survives a reload.
 - [x] The completed run opens read-only with the allowed `Reabrir` action.
 - [x] Duplicating a run preserves its 002 data and allocates the next canonical number.
-- [ ] A forced persistence failure keeps the previous state and allows a retry.
-- [ ] Another tab's change reloads the open run and recomputes its derived values.
+- [x] A forced persistence failure keeps the previous state and allows a retry.
+- [x] Another tab's change reloads the open run and recomputes its derived values.

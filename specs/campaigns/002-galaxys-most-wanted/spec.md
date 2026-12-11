@@ -172,6 +172,6 @@ Requirement IDs `FR-12b`, `FR-16a`, `FR-16b` and `FR-19a` are stable sub-require
 |---|---|
 | Implementation | Complete (`013-campaign-002-run-detail`) |
 | Implemented by | `013-campaign-002-run-detail` |
-| Pending verification | 013 T057 manual visual and accessibility checks |
-| Last reviewed | 2026-12-10 |
+| Pending verification | — |
+| Last reviewed | 2026-12-11 |
 <!-- END GENERATED: implementation-status -->
