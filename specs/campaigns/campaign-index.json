@@ -144,11 +144,13 @@
       "specFolder": "007-age-of-apocalypse",
       "sourceDataFolder": "007-age-of-apocalypse",
       "status": "active",
-      "implementation": "none",
-      "implementedBy": [],
+      "implementation": "complete",
+      "implementedBy": [
+        "019-campaign-007-run-detail"
+      ],
       "pendingVerification": [],
       "decisions": [],
-      "lastReviewed": "2026-12-10"
+      "lastReviewed": "2026-12-11"
     },
     {
       "campaignId": "008",

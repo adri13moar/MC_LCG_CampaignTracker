@@ -24,10 +24,18 @@ const RETRYABLE_POLICY: CampaignScenarioPolicy = Object.freeze({
   losesOnExpertFinalDefeat: false,
 });
 
+/** Campaign 007 ends on scenario 5 in both difficulties; a final loss is not retryable. */
+const CAMPAIGN_007_POLICY: CampaignScenarioPolicy = Object.freeze({
+  allowNormalFinalDefeat: true,
+  allowsRetry: false,
+  losesOnExpertFinalDefeat: true,
+});
+
 const POLICIES: Readonly<Record<string, CampaignScenarioPolicy>> = Object.freeze({
   '002': PERMISSIVE_POLICY,
   '003': RETRYABLE_POLICY,
   '004': PERMISSIVE_POLICY,
+  '007': CAMPAIGN_007_POLICY,
   '008': PERMISSIVE_POLICY,
 });
 

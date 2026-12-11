@@ -1,0 +1,85 @@
+/* Campaign 007 side missions and Overseer tracker: gold accents on dark blue. */
+[data-role="campaign-007-section"] {
+  display: grid;
+  gap: var(--space-3);
+  padding: var(--space-3);
+  border: 1px solid var(--surface-border);
+  border-top: 2px solid var(--egyptian-gold);
+  border-radius: var(--radius-md);
+  background-color: var(--surface-card);
+}
+
+[data-role="campaign-007-section"] h2,
+[data-role="campaign-007-section"] h3 {
+  margin: 0;
+  color: var(--egyptian-gold);
+  font-family: var(--font-display);
+}
+
+[data-role="mission-table"] {
+  width: 100%;
+  border-collapse: collapse;
+}
+
+[data-role="mission-table"] th,
+[data-role="mission-table"] td {
+  padding: var(--space-1);
+  border: 1px solid var(--surface-border);
+  text-align: center;
+}
+
+[data-role="mission-table"] tbody th {
+  text-align: left;
+}
+
+[data-role="mission-table"] td label {
+  display: inline-flex;
+  gap: var(--space-1);
+  align-items: center;
+  justify-content: center;
+  min-height: 44px;
+}
+
+[data-role="mission-table"] input[type="checkbox"],
+[data-role="overseers"] input[type="checkbox"] {
+  width: 20px;
+  height: 20px;
+  accent-color: var(--egyptian-gold);
+}
+
+[data-role="overseers"] {
+  display: grid;
+  gap: var(--space-1);
+  margin: 0;
+  padding: var(--space-2);
+  border: 1px solid var(--surface-border);
+  border-radius: var(--radius-sm);
+  background-color: var(--surface-elevated);
+}
+
+[data-role="overseers"] legend {
+  color: var(--text-secondary);
+}
+
+[data-role="overseers"] label {
+  display: flex;
+  gap: var(--space-2);
+  align-items: center;
+  min-height: 44px;
+}
+
+[data-role="campaign-007-scenario-controls"] {
+  display: flex;
+  flex-wrap: wrap;
+  gap: var(--space-1);
+}
+
+[data-role="mission-table-scroll"] {
+  overflow-x: auto;
+}
+
+@media (max-width: 48rem) {
+  [data-role="mission-table"] {
+    min-width: 30rem;
+  }
+}

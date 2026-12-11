@@ -47,7 +47,10 @@ type PreviewId =
   | 'detail-008-terminal'
   | 'detail-010-early'
   | 'detail-010-mid'
-  | 'detail-010-terminal';
+  | 'detail-010-terminal'
+  | 'detail-007-early'
+  | 'detail-007-mid'
+  | 'detail-007-terminal';
 
 interface PreviewOption {
   id: PreviewId;
@@ -83,6 +86,9 @@ const PREVIEW_OPTIONS: readonly PreviewOption[] = [
   { id: 'detail-010-early', label: 'Run detail 010 — Early run' },
   { id: 'detail-010-mid', label: 'Run detail 010 — Mid campaign' },
   { id: 'detail-010-terminal', label: 'Run detail 010 — Terminal (COMPLETED)' },
+  { id: 'detail-007-early', label: 'Run detail 007 — Early run' },
+  { id: 'detail-007-mid', label: 'Run detail 007 — Mid campaign' },
+  { id: 'detail-007-terminal', label: 'Run detail 007 — Terminal (COMPLETED)' },
 ];
 
 const DETAIL_SEEDS: Partial<Record<PreviewId, { campaignId: string; runId: SeedRunId }>> = {
@@ -109,6 +115,9 @@ const DETAIL_SEEDS: Partial<Record<PreviewId, { campaignId: string; runId: SeedR
   'detail-010-early': { campaignId: '010', runId: SEED_RUN_IDS.CAMPAIGN_010_EARLY },
   'detail-010-mid': { campaignId: '010', runId: SEED_RUN_IDS.CAMPAIGN_010_MID },
   'detail-010-terminal': { campaignId: '010', runId: SEED_RUN_IDS.CAMPAIGN_010_TERMINAL },
+  'detail-007-early': { campaignId: '007', runId: SEED_RUN_IDS.CAMPAIGN_007_EARLY },
+  'detail-007-mid': { campaignId: '007', runId: SEED_RUN_IDS.CAMPAIGN_007_MID },
+  'detail-007-terminal': { campaignId: '007', runId: SEED_RUN_IDS.CAMPAIGN_007_TERMINAL },
 };
 
 const previewTabSync = createTabSync();
