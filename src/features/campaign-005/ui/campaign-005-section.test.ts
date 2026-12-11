@@ -192,33 +192,49 @@ describe('campaign 005 scenario controls', () => {
     ).toBe(false);
   });
 
-  it('assigns Future Past cards, excludes duplicates and records victory flags', async () => {
-    const run = run005();
+  it('records multiple Future Past cards per scenario without cross-scenario uniqueness', async () => {
+    const run = run005({
+      scenarios: {
+        scenario1: { status: 'CURRENT' },
+        scenario2: { status: 'CURRENT' },
+        scenario3: { status: 'PENDING' },
+        scenario4: { status: 'PENDING' },
+        scenario5: { status: 'PENDING' },
+      },
+    });
     const { section, save } = setup(run);
-    const row = mountScenario(section, run, 'scenario1');
-    const select = row.querySelector<HTMLSelectElement>('[data-role="future-past-select"]');
-    expect([...(select?.options ?? [])].map((option) => option.textContent)).toContain('Nimrod');
+    section.render(run, false);
 
-    if (select) {
-      select.value = 'NIMROD';
-      select.dispatchEvent(new Event('change'));
-    }
+    const cell = (card: string, scenario: number) =>
+      section.element.querySelector<HTMLInputElement>(
+        `[data-role="future-past-card"][data-card="${card}"][data-scenario="${scenario}"]`,
+      );
+
+    expect(section.element.querySelectorAll('[data-role="future-past-card"]')).toHaveLength(20);
+    expect(cell('NIMROD', 1)?.disabled).toBe(false);
+
+    cell('NIMROD', 1)!.checked = true;
+    cell('NIMROD', 1)!.dispatchEvent(new Event('change'));
     await vi.waitFor(() => expect(save).toHaveBeenCalledTimes(1));
-    const saved = save.mock.calls[0][0];
-    expect(saved.futurePastEncounterDeck?.[1]).toBe('NIMROD');
+    expect(save.mock.calls[0][0].futurePastEncounterDeck?.[1]).toEqual(['NIMROD']);
 
-    const second = mountScenario(section, saved, 'scenario2');
-    const options = [...(second.querySelectorAll('option') ?? [])].map(
-      (option) => option.value,
-    );
-    expect(options).not.toContain('NIMROD');
+    cell('BASTION', 1)!.checked = true;
+    cell('BASTION', 1)!.dispatchEvent(new Event('change'));
+    await vi.waitFor(() => expect(save).toHaveBeenCalledTimes(2));
+    expect(save.mock.calls[1][0].futurePastEncounterDeck?.[1]).toEqual(['NIMROD', 'BASTION']);
 
-    section.render(saved, false);
+    cell('NIMROD', 2)!.checked = true;
+    cell('NIMROD', 2)!.dispatchEvent(new Event('change'));
+    await vi.waitFor(() => expect(save).toHaveBeenCalledTimes(3));
+    expect(save.mock.calls[2][0].futurePastEncounterDeck).toEqual({
+      1: ['NIMROD', 'BASTION'],
+      2: ['NIMROD'],
+    });
+
     const victory = section.element.querySelector<HTMLInputElement>(
       '[data-role="victory-flag"][data-field="nimrodInVictoryDisplay"]',
     );
     expect(victory?.checked).toBe(false);
-    expect(section.element.textContent).toContain('Cartas asignadas: 1/5');
   });
 
   it('cascades a Jubilee removal and locks scenario 4', async () => {
@@ -288,11 +304,13 @@ describe('campaign 005 scenario controls', () => {
     expect(
       row.querySelector<HTMLInputElement>('[data-role="scenario-defeat"]')?.disabled,
     ).toBe(true);
+    section.render(run, true);
     expect(
-      row.querySelector<HTMLSelectElement>('[data-role="future-past-select"]')?.disabled,
+      section.element.querySelector<HTMLInputElement>(
+        '[data-role="future-past-card"][data-card="NIMROD"][data-scenario="1"]',
+      )?.disabled,
     ).toBe(true);
 
-    section.render(run, true);
     expect(
       section.element.querySelector<HTMLInputElement>('[data-role="victory-flag"]')?.disabled,
     ).toBe(true);

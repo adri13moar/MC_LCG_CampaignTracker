@@ -47,7 +47,12 @@ export interface CapturedAlliesTrack {
 
 export interface Campaign005RunFields {
   scenarioDefeats?: ScenarioDefeatTrack;
-  futurePastEncounterDeck?: Partial<Record<number, FuturePastCard>>;
+  /**
+   * Future Past cards recorded in each scenario's encounter deck.
+   * Scenarios 1-4 only; scenario 5 consumes the recorded cards but adds no new record.
+   * Legacy runs stored a single card per scenario; readers normalize that to a one-element array.
+   */
+  futurePastEncounterDeck?: Partial<Record<number, FuturePastCard[] | FuturePastCard>>;
   futurePastVictoryDisplay?: FuturePastVictoryDisplay;
   jubileeState?: JubileeState;
   capturedAllies?: CapturedAlliesTrack;
@@ -99,11 +104,13 @@ export function readScenarioDefeats(run: Campaign005RunFields): Required<Scenari
   };
 }
 
-export function readFuturePastAssignment(
+export function readFuturePastAssignments(
   run: Campaign005RunFields,
   scenarioNumber: number,
-): FuturePastCard | undefined {
-  return run.futurePastEncounterDeck?.[scenarioNumber];
+): FuturePastCard[] {
+  const value = run.futurePastEncounterDeck?.[scenarioNumber];
+  if (value === undefined) return [];
+  return Array.isArray(value) ? [...value] : [value];
 }
 
 export function readFuturePastVictoryDisplay(

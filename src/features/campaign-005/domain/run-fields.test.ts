@@ -6,7 +6,7 @@ import {
   CAMPAIGN_005_DEFEATS,
   CAMPAIGN_005_VICTORY_DISPLAY,
   readCapturedAllies,
-  readFuturePastAssignment,
+  readFuturePastAssignments,
   readFuturePastVictoryDisplay,
   readJubileeState,
   readRoleUpgradesForScenario,
@@ -48,7 +48,7 @@ describe('campaign 005 fields', () => {
       surpriseAttackDefeated: false,
       magnetoFortressDefeated: false,
     });
-    expect(readFuturePastAssignment(run, 1)).toBeUndefined();
+    expect(readFuturePastAssignments(run, 1)).toEqual([]);
     expect(readFuturePastVictoryDisplay(run)).toEqual({
       nimrodInVictoryDisplay: false,
       bastionInVictoryDisplay: false,
@@ -74,7 +74,7 @@ describe('campaign 005 fields', () => {
     const run = run005();
     run.players[0].roleUpgradesUsed = { 1: [176, 177] };
     run.scenarioDefeats = { scaredPoliceDefeated: true };
-    run.futurePastEncounterDeck = { 1: 'NIMROD' };
+    run.futurePastEncounterDeck = { 1: ['NIMROD'] };
     run.futurePastVictoryDisplay = { bastionInVictoryDisplay: true };
     run.jubileeState = { scenario3Removed: true };
     run.capturedAllies = {
@@ -83,7 +83,7 @@ describe('campaign 005 fields', () => {
     };
 
     expect(readScenarioDefeats(run).scaredPoliceDefeated).toBe(true);
-    expect(readFuturePastAssignment(run, 1)).toBe('NIMROD');
+    expect(readFuturePastAssignments(run, 1)).toEqual(['NIMROD']);
     expect(readFuturePastVictoryDisplay(run).bastionInVictoryDisplay).toBe(true);
     expect(readJubileeState(run).scenario3Removed).toBe(true);
     expect(readCapturedAllies(run).scenario2CapturedAllies).toEqual(['RICTOR']);

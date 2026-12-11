@@ -24,7 +24,7 @@ function run005(): CampaignRun {
   run.players[0].roleAspects = ['Aggression', 'Protection'];
   run.players[0].roleUpgradesUsed = { 1: [176] };
   run.scenarioDefeats = { scaredPoliceDefeated: true };
-  run.futurePastEncounterDeck = { 1: 'NIMROD' };
+  run.futurePastEncounterDeck = { 1: ['NIMROD'] };
   run.futurePastVictoryDisplay = { nimrodInVictoryDisplay: true };
   run.jubileeState = { scenario2InPlay: true };
   run.capturedAllies = { scenario2CapturedAllies: ['RICTOR'] };

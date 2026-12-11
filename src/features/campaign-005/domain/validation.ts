@@ -78,13 +78,21 @@ function hasValidFuturePast(value: unknown): boolean {
   if (value === undefined) return true;
   if (!isRecord(value)) return false;
 
-  const assigned = new Set<string>();
-  for (const [key, card] of Object.entries(value)) {
+  for (const [key, entry] of Object.entries(value)) {
     const scenarioNumber = Number(key);
+    // 1-5 is accepted for legacy runs; new records are written for scenarios 1-4 only.
     if (!Number.isInteger(scenarioNumber) || scenarioNumber < 1 || scenarioNumber > 5) return false;
-    if (typeof card !== 'string' || !FUTURE_PAST_KEYS.has(card as never)) return false;
-    if (assigned.has(card)) return false;
-    assigned.add(card);
+
+    if (typeof entry === 'string') {
+      if (!FUTURE_PAST_KEYS.has(entry as never)) return false;
+      continue;
+    }
+    if (!Array.isArray(entry)) return false;
+    if (entry.length === 0) continue;
+    if (!entry.every((card) => typeof card === 'string' && FUTURE_PAST_KEYS.has(card as never))) {
+      return false;
+    }
+    if (new Set(entry).size !== entry.length) return false;
   }
   return true;
 }

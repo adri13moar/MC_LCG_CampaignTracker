@@ -219,7 +219,7 @@ describe('campaign 001 demo seed runs', () => {
     expect(isValidCampaign005Fields(run)).toBe(true);
     expect(run.players.map((player) => player.role)).toEqual(['BRAWLER', 'DEFENDER']);
     expect(run.scenarioDefeats?.scaredPoliceDefeated).toBe(true);
-    expect(run.futurePastEncounterDeck?.[1]).toBe('NIMROD');
+    expect(run.futurePastEncounterDeck?.[1]).toEqual(['NIMROD']);
     expect(run.capturedAllies?.scenario2CapturedAllies).toEqual(['RICTOR']);
   });
 
@@ -230,7 +230,11 @@ describe('campaign 001 demo seed runs', () => {
     expect(run.campaignDifficulty).toBe('EXPERT');
     expect(run.scenarios.scenario4.status).toBe('CURRENT');
     expect(run.players[0].roleUpgradesUsed?.[3]).toEqual([183]);
-    expect(run.futurePastEncounterDeck).toEqual({ 1: 'NIMROD', 2: 'BASTION', 3: 'NIMROD_GATE' });
+    expect(run.futurePastEncounterDeck).toEqual({
+      1: ['NIMROD'],
+      2: ['BASTION'],
+      3: ['NIMROD_GATE'],
+    });
     expect(run.jubileeState?.scenario2InPlay).toBe(true);
   });
 
@@ -240,7 +244,7 @@ describe('campaign 001 demo seed runs', () => {
     expect(run.status).toBe('COMPLETED');
     expect(run.endDate).toBe(TODAY);
     expect(run.scenarios.scenario5.status).toBe('SUCCESSFUL');
-    expect(Object.keys(run.futurePastEncounterDeck ?? {})).toHaveLength(5);
+    expect(Object.keys(run.futurePastEncounterDeck ?? {})).toHaveLength(4);
     expect(run.jubileeState?.scenario3Removed).toBe(true);
   });
 

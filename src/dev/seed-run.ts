@@ -308,7 +308,7 @@ function buildCampaign005EarlyRun(runId: SeedRunId, today: string): CampaignRun 
   run.players[1].role = 'DEFENDER';
   run.players[1].roleAspects = ['Justice', 'Protection'];
   run.scenarioDefeats = { scaredPoliceDefeated: true };
-  run.futurePastEncounterDeck = { 1: 'NIMROD' };
+  run.futurePastEncounterDeck = { 1: ['NIMROD'] };
   run.capturedAllies = { scenario2CapturedAllies: ['RICTOR'] };
   run.notes = 'Partida de desarrollo con roles y las primeras cartas de Futuro Pasado.';
   return run;
@@ -336,7 +336,7 @@ function buildCampaign005MidRun(runId: SeedRunId, today: string): CampaignRun {
     enemyOfMyEnemyDefeated: true,
     locatePrisonersDefeated: true,
   };
-  run.futurePastEncounterDeck = { 1: 'NIMROD', 2: 'BASTION', 3: 'NIMROD_GATE' };
+  run.futurePastEncounterDeck = { 1: ['NIMROD'], 2: ['BASTION'], 3: ['NIMROD_GATE'] };
   run.futurePastVictoryDisplay = { nimrodInVictoryDisplay: true };
   run.jubileeState = { scenario2InPlay: true, scenario3InPlay: true, scenario3Removed: false };
   run.capturedAllies = {
@@ -359,11 +359,10 @@ function buildCampaign005TerminalRun(runId: SeedRunId, today: string): CampaignR
     scenario5: { status: 'SUCCESSFUL' },
   };
   run.futurePastEncounterDeck = {
-    1: 'NIMROD',
-    2: 'BASTION',
-    3: 'NIMROD_GATE',
-    4: 'BASTIONS_MACHINATIONS',
-    5: 'NANOSENTINEL_TECH',
+    1: ['NIMROD'],
+    2: ['BASTION'],
+    3: ['NIMROD_GATE'],
+    4: ['BASTIONS_MACHINATIONS'],
   };
   run.futurePastVictoryDisplay = {
     nimrodInVictoryDisplay: true,

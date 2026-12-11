@@ -28,7 +28,7 @@ function completeRun(): Run005 {
   run.players[1].role = 'DEFENDER';
   run.players[1].roleAspects = ['Justice', 'Protection'];
   run.scenarioDefeats = { scaredPoliceDefeated: true };
-  run.futurePastEncounterDeck = { 1: 'NIMROD', 2: 'BASTION' };
+  run.futurePastEncounterDeck = { 1: ['NIMROD'], 2: ['BASTION'] };
   run.futurePastVictoryDisplay = { nimrodInVictoryDisplay: true };
   run.jubileeState = { scenario2InPlay: true, scenario3Removed: true };
   run.capturedAllies = { scenario2CapturedAllies: ['RICTOR'], scenario3RemovedAllies: 'Aliado' };
@@ -79,17 +79,31 @@ describe('campaign 005 import validation', () => {
     expect(isValidCampaign005Fields(key)).toBe(false);
   });
 
+  it('accepts multiple cards per scenario and legacy single-card values', () => {
+    const multiple = completeRun();
+    multiple.futurePastEncounterDeck = { 1: ['NIMROD', 'BASTION'] };
+    expect(isValidCampaign005Fields(multiple)).toBe(true);
+
+    const sameAcrossScenarios = completeRun();
+    sameAcrossScenarios.futurePastEncounterDeck = { 1: ['NIMROD'], 2: ['NIMROD'] };
+    expect(isValidCampaign005Fields(sameAcrossScenarios)).toBe(true);
+
+    const legacy = completeRun();
+    legacy.futurePastEncounterDeck = { 1: 'NIMROD' };
+    expect(isValidCampaign005Fields(legacy)).toBe(true);
+  });
+
   it('rejects invalid Future Past assignments', () => {
     const unknown = completeRun();
-    unknown.futurePastEncounterDeck = { 1: 'UNKNOWN' as never };
+    unknown.futurePastEncounterDeck = { 1: ['UNKNOWN' as never] };
     expect(isValidCampaign005Fields(unknown)).toBe(false);
 
     const duplicate = completeRun();
-    duplicate.futurePastEncounterDeck = { 1: 'NIMROD', 2: 'NIMROD' };
+    duplicate.futurePastEncounterDeck = { 1: ['NIMROD', 'NIMROD'] };
     expect(isValidCampaign005Fields(duplicate)).toBe(false);
 
     const key = completeRun();
-    key.futurePastEncounterDeck = { 6: 'NIMROD' };
+    key.futurePastEncounterDeck = { 6: ['NIMROD'] };
     expect(isValidCampaign005Fields(key)).toBe(false);
   });
 

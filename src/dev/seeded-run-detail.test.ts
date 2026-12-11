@@ -153,7 +153,22 @@ describe('seeded run detail preview helper', () => {
       required(host, '[data-role="scenario-row"][data-scenario="scenario5"] [data-field="scenario-name"]')
         .textContent,
     ).toBe('Magneto');
-    expect(required(host, '[data-field="future-past-completeness"]').textContent).toContain('3/5');
+    expect(
+      (required(host, '[data-role="future-past-card"][data-card="NIMROD"][data-scenario="1"]') as HTMLInputElement)
+        .checked,
+    ).toBe(true);
+    expect(
+      (required(host, '[data-role="future-past-card"][data-card="BASTION"][data-scenario="2"]') as HTMLInputElement)
+        .checked,
+    ).toBe(true);
+    expect(
+      (required(host, '[data-role="future-past-card"][data-card="NIMROD_GATE"][data-scenario="3"]') as HTMLInputElement)
+        .checked,
+    ).toBe(true);
+    expect(
+      (required(host, '[data-role="future-past-card"][data-card="NANOSENTINEL_TECH"][data-scenario="4"]') as HTMLInputElement)
+        .checked,
+    ).toBe(false);
     expect(
       (required(host, '[data-role="jubilee-in-play"]') as HTMLInputElement).checked,
     ).toBe(true);
@@ -168,7 +183,7 @@ describe('seeded run detail preview helper', () => {
     expect(
       required(host, '[data-role="scenario-row"][data-scenario="scenario5"] [data-field="scenario-name"]')
         .textContent,
-    ).toBe('Stryfe');
+    ).toBe('Dyscordia');
     expect(required(host, '[data-role="side-scheme-row"][data-key="GATHER_THE_TEAM"]')).toBeTruthy();
     expect(required(host, '[data-role="side-scheme-locked"]').textContent).toBe('Bloqueado');
     expect(

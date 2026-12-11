@@ -6,11 +6,10 @@ import {
   setScenarioDefeat,
 } from '../domain/captured-allies';
 import {
-  availableFuturePastCards,
-  clearFuturePastCard,
-  futurePastCompleteness,
-  setFuturePastCard,
+  FUTURE_PAST_CARDS,
+  FUTURE_PAST_SCENARIOS,
   setFuturePastVictoryFlag,
+  toggleFuturePastCard,
 } from '../domain/future-past';
 import { readEffectiveJubilee, setJubileeInPlay, setJubileeRemoved } from '../domain/jubilee';
 import {
@@ -27,7 +26,7 @@ import {
   CAMPAIGN_005_DEFEATS,
   CAMPAIGN_005_VICTORY_DISPLAY,
   readCapturedAllies,
-  readFuturePastAssignment,
+  readFuturePastAssignments,
   readFuturePastVictoryDisplay,
   readRoleUpgradesForScenario,
   readScenarioDefeats,
@@ -70,7 +69,6 @@ const MESSAGES: Record<string, string> = {
   ROLE_ALREADY_TAKEN: 'Ese rol ya está asignado a otro jugador.',
   NO_ROLE: 'Selecciona un rol antes de usar sus mejoras.',
   UNKNOWN_CARD: 'Esa carta no es válida.',
-  CARD_ALREADY_ASSIGNED: 'Esa carta ya está asignada a otro escenario.',
   UPGRADES_LOCKED: 'Supera el escenario anterior para desbloquear estas mejoras.',
   SCENARIO_NOT_EDITABLE: 'Ese dato no se puede editar en este momento.',
   ALL_UPGRADES_USED: 'Todas las mejoras de este escenario ya están utilizadas.',
@@ -161,21 +159,64 @@ export function createCampaign005Section(deps: Campaign005SectionDeps): Campaign
     element.replaceChildren();
     element.append(heading(3, 'Futuro Pasado'));
 
-    const completeness = futurePastCompleteness(run);
-    element.append(
-      field('future-past-completeness', `Cartas asignadas: ${completeness.assigned}/5`),
-    );
-    if (!completeness.complete) {
-      const warning = document.createElement('p');
-      warning.dataset.role = 'future-past-warning';
-      warning.textContent = 'Asigna las cinco cartas de Futuro Pasado para completar el mazo.';
-      element.append(warning);
+    const matrix = document.createElement('fieldset');
+    matrix.dataset.role = 'future-past-matrix';
+    const matrixLegend = document.createElement('legend');
+    matrixLegend.textContent = 'Mazo de Encuentros (Escenarios 1-4)';
+    matrix.append(matrixLegend);
+    const table = document.createElement('table');
+    const thead = document.createElement('thead');
+    const headerRow = document.createElement('tr');
+    const cardHeader = document.createElement('th');
+    cardHeader.scope = 'col';
+    cardHeader.textContent = 'Carta';
+    headerRow.append(cardHeader);
+    for (const scenarioNumber of FUTURE_PAST_SCENARIOS) {
+      const header = document.createElement('th');
+      header.scope = 'col';
+      header.textContent = `Escenario ${scenarioNumber}`;
+      headerRow.append(header);
     }
+    thead.append(headerRow);
+    table.append(thead);
+    const tbody = document.createElement('tbody');
+    for (const definition of FUTURE_PAST_CARDS) {
+      const row = document.createElement('tr');
+      const nameCell = document.createElement('th');
+      nameCell.scope = 'row';
+      nameCell.textContent = definition.spanishName;
+      row.append(nameCell);
+      for (const scenarioNumber of FUTURE_PAST_SCENARIOS) {
+        const cell = document.createElement('td');
+        const status = run.scenarios[`scenario${scenarioNumber}`]?.status;
+        const editable = status === 'CURRENT' || status === 'SUCCESSFUL';
+        const input = document.createElement('input');
+        input.type = 'checkbox';
+        input.dataset.role = 'future-past-card';
+        input.dataset.card = definition.card;
+        input.dataset.scenario = String(scenarioNumber);
+        input.setAttribute(
+          'aria-label',
+          `${definition.spanishName} — Escenario ${scenarioNumber}`,
+        );
+        input.checked = readFuturePastAssignments(run, scenarioNumber).includes(definition.card);
+        input.disabled = readOnly || !editable;
+        input.addEventListener('change', () =>
+          commit((current) => toggleFuturePastCard(current, scenarioNumber, definition.card)),
+        );
+        cell.append(input);
+        row.append(cell);
+      }
+      tbody.append(row);
+    }
+    table.append(tbody);
+    matrix.append(table);
+    element.append(matrix);
 
     const victory = document.createElement('fieldset');
     victory.dataset.role = 'victory-display';
     const legend = document.createElement('legend');
-    legend.textContent = 'Zona de victoria';
+    legend.textContent = 'Zona de victoria (Escenarios 1-4)';
     victory.append(legend);
     const flags = readFuturePastVictoryDisplay(run);
     for (const definition of CAMPAIGN_005_VICTORY_DISPLAY) {
@@ -256,33 +297,6 @@ export function createCampaign005Section(deps: Campaign005SectionDeps): Campaign
       { field: definition.field },
       (checked) => commit((current) => setScenarioDefeat(current, definition.field, checked)),
     );
-  }
-
-  function futurePastControl(run: CampaignRun, key: string, readOnly: boolean): HTMLElement {
-    const scenarioNumber = Number(key.replace('scenario', ''));
-    const status = run.scenarios[key]?.status;
-    const editable = status === 'CURRENT' || status === 'SUCCESSFUL';
-    const label = document.createElement('label');
-    label.append(`Carta de Futuro Pasado (Escenario ${scenarioNumber})`);
-    const select = document.createElement('select');
-    select.dataset.role = 'future-past-select';
-    select.dataset.scenario = key;
-    select.append(new Option('Sin asignar', ''));
-    for (const card of availableFuturePastCards(run, scenarioNumber)) {
-      select.append(new Option(card.spanishName, card.card));
-    }
-    select.value = readFuturePastAssignment(run, scenarioNumber) ?? '';
-    select.disabled = readOnly || !editable;
-    select.addEventListener('change', () => {
-      const value = select.value;
-      commit((current) =>
-        value === ''
-          ? clearFuturePastCard(current, scenarioNumber)
-          : setFuturePastCard(current, scenarioNumber, value as never),
-      );
-    });
-    label.append(select);
-    return label;
   }
 
   function upgradeControls(run: CampaignRun, key: string, readOnly: boolean): HTMLElement[] {
@@ -449,7 +463,6 @@ export function createCampaign005Section(deps: Campaign005SectionDeps): Campaign
 
     const defeat = defeatControl(run, key, readOnly);
     if (defeat) container.append(defeat);
-    container.append(futurePastControl(run, key, readOnly));
     for (const group of upgradeControls(run, key, readOnly)) container.append(group);
     for (const control of jubileeControls(run, key, readOnly)) container.append(control);
     for (const control of alliedControls(run, key, readOnly)) container.append(control);

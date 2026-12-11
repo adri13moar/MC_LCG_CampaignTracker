@@ -207,12 +207,12 @@ describe('campaign 005 run detail', () => {
 
     const futurePast = required(
       element,
-      '[data-role="future-past-select"][data-scenario="scenario1"]',
-    ) as HTMLSelectElement;
-    futurePast.value = 'NIMROD';
+      '[data-role="future-past-card"][data-card="NIMROD"][data-scenario="1"]',
+    ) as HTMLInputElement;
+    futurePast.checked = true;
     futurePast.dispatchEvent(new Event('change'));
     await vi.waitFor(async () => {
-      expect((await repository.get(RUN_ID))?.futurePastEncounterDeck?.[1]).toBe('NIMROD');
+      expect((await repository.get(RUN_ID))?.futurePastEncounterDeck?.[1]).toEqual(['NIMROD']);
     });
 
     const victory = required(
