@@ -1,0 +1,94 @@
+/* ============================================
+   NAVIGATION SHELL
+   Sticky, secondary header above the view content.
+   ============================================ */
+
+.navigation-shell {
+  display: flex;
+  flex-direction: column;
+  min-height: 100vh;
+}
+
+.navigation-shell__header {
+  position: sticky;
+  top: 0;
+  z-index: 10;
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: var(--space-2) var(--space-4);
+  padding: var(--space-2) var(--space-4);
+  background-color: var(--surface-header);
+  border-bottom: 1px solid var(--surface-border);
+  box-shadow: var(--shadow-md);
+  font-family: var(--font-sans);
+}
+
+.navigation-shell__back {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  padding: var(--space-2) var(--space-4);
+  border: 1px solid var(--surface-border);
+  border-radius: var(--radius-md);
+  background-color: var(--surface-card);
+  color: var(--text-primary);
+  font-family: inherit;
+  font-size: var(--text-sm);
+  font-weight: 500;
+  cursor: pointer;
+}
+
+.navigation-shell__back:hover {
+  background-color: var(--surface-hover);
+}
+
+.navigation-shell__breadcrumb {
+  flex: 1 1 auto;
+  min-width: 0;
+}
+
+.navigation-shell__trail {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: var(--space-1) var(--space-2);
+  list-style: none;
+  font-size: var(--text-sm);
+  color: var(--text-secondary);
+}
+
+.navigation-shell__trail .trail-level {
+  display: inline-flex;
+  align-items: center;
+  min-width: 0;
+}
+
+/* Empty alt text marks the separator as decorative, so it is not announced. */
+.navigation-shell__trail .trail-level + .trail-level::before {
+  content: '›' / '';
+  margin-right: var(--space-2);
+  color: var(--text-muted);
+}
+
+.navigation-shell__trail .trail-level[aria-current='page'] {
+  color: var(--text-primary);
+  font-weight: 600;
+}
+
+/* Visually hidden but available to assistive technology. */
+.navigation-shell__announcement {
+  position: absolute;
+  width: 1px;
+  height: 1px;
+  padding: 0;
+  margin: -1px;
+  overflow: hidden;
+  clip: rect(0, 0, 0, 0);
+  white-space: nowrap;
+  border: 0;
+}
+
+.navigation-shell__content {
+  flex: 1 1 auto;
+}

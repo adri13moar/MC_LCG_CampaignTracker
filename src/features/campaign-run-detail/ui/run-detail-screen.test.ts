@@ -79,7 +79,6 @@ function createDeps(
     runId: RUN_ID,
     repository: repository ?? new InMemoryRunRepository(run === undefined ? [] : [run]),
     today: TODAY,
-    onBack: vi.fn(),
     notify: vi.fn(),
     confirm: vi.fn(() => true),
     campaignName: 'La Tiranía de Cráneo Rojo',
@@ -149,15 +148,34 @@ describe('run detail screen', () => {
     expect(required(header, '[data-role="campaign-header-name"]').textContent).toBe(campaignName);
   });
 
-  it('calls onBack from the Volver action', async () => {
-    const deps = createDeps(normalRun());
-    const screen = createRunDetailScreen(deps);
+  it('renders no return control and keeps only the status action in the action row', async () => {
+    const screen = createRunDetailScreen(createDeps(normalRun()));
     const element = mount(screen);
     await screen.load();
 
-    required(element, '[data-action="back"]').click();
+    expect(element.querySelector('[data-action="back"]')).toBeNull();
+    const actions = required(element, '[data-role="detail-actions"]');
+    expect(
+      Array.from(actions.querySelectorAll('[data-action]')).map((action) =>
+        action.getAttribute('data-action'),
+      ),
+    ).toEqual(['abandon']);
+    expect(actions.querySelector('[data-action="back"]')).toBeNull();
+    expect(actions.textContent).not.toContain('Volver');
+  });
 
-    expect(deps.onBack).toHaveBeenCalledOnce();
+  it('keeps only the reopen action in the action row of a terminal run', async () => {
+    const completed = normalRun();
+    completed.status = 'COMPLETED';
+    completed.endDate = TODAY;
+    const screen = createRunDetailScreen(createDeps(completed));
+    const element = mount(screen);
+    await screen.load();
+
+    const actions = required(element, '[data-role="detail-actions"]');
+    expect(actions.querySelector('[data-action="reopen"]')).not.toBeNull();
+    expect(actions.querySelector('[data-action="back"]')).toBeNull();
+    expect(element.querySelector('[data-action="back"]')).toBeNull();
   });
 
   it('renders a not-found state when the run was deleted', async () => {
@@ -167,7 +185,7 @@ describe('run detail screen', () => {
     await screen.load();
 
     expect(element.dataset.state).toBe('not-found');
-    expect(required(element, '[data-action="back"]')).toBeTruthy();
+    expect(element.querySelector('[data-action="back"]')).toBeNull();
   });
 
   it('retries a failed load', async () => {
@@ -180,6 +198,7 @@ describe('run detail screen', () => {
     await screen.load();
     expect(element.dataset.state).toBe('error');
     expect(element.dataset.errorKind).toBe('load');
+    expect(element.querySelector('[data-action="back"]')).toBeNull();
 
     required(element, '[data-action="retry"]').click();
     await vi.waitFor(() => expect(element.dataset.state).toBe('ready'));

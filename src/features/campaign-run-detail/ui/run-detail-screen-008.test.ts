@@ -69,7 +69,6 @@ function createDeps(run: CampaignRun | undefined, repository: RunRepository = ne
     runId: RUN_ID,
     repository,
     today: TODAY,
-    onBack: vi.fn(),
     notify: vi.fn(),
     confirm: vi.fn(() => true),
     campaignName: 'Agentes de S.H.I.E.L.D.',

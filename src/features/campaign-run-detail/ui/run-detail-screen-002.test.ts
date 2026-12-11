@@ -108,7 +108,6 @@ function createDeps(
     runId: RUN_ID,
     repository,
     today: TODAY,
-    onBack: vi.fn(),
     notify: vi.fn(),
     confirm: vi.fn(() => true),
     campaignName: 'Los Más Buscados de la Galaxia',

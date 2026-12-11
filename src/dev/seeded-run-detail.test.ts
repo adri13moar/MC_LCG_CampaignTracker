@@ -48,7 +48,6 @@ async function mountDetail(
     tabSync,
     runId,
     today: TODAY,
-    onBack: vi.fn(),
     campaignName: runId.includes('004') ? 'Motivos Siniestros' : 'La Tiranía de Cráneo Rojo',
   };
   const handle = mountSeededRunDetail(deps);

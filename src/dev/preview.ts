@@ -151,14 +151,12 @@ async function mountInMemoryRunDetail(
   run: CampaignRun,
   host: HTMLElement,
   status: HTMLElement,
-  onBack: () => void,
 ): Promise<{ dispose(): void }> {
   const metadata = await campaignMetadata(run.campaignId);
   const screen = createRunDetailScreen({
     runId: run.runId,
     repository: new InMemoryRunRepository([run]),
     today: new Date().toISOString().slice(0, 10),
-    onBack,
     notify: (message) => {
       status.textContent = message;
     },
@@ -191,10 +189,6 @@ async function mount(option: PreviewId, campaignId: string, host: HTMLElement, s
       tabSync: previewTabSync,
       runId,
       today: new Date().toISOString().slice(0, 10),
-      onBack: () => {
-        campaignSelect.value = detailCampaignId;
-        show('themed');
-      },
       ...metadata,
     });
     activeDetail = handle;
@@ -225,7 +219,7 @@ async function mount(option: PreviewId, campaignId: string, host: HTMLElement, s
     counters: new InMemoryRunIdCounterStore(),
     onCreateRun: (id) => console.info('[preview] create run', id),
     onEnterRun: (run) => {
-      void mountInMemoryRunDetail(run, host, status, () => show(option)).then((detail) => {
+      void mountInMemoryRunDetail(run, host, status).then((detail) => {
         activeDetail = detail;
       });
     },

@@ -50,7 +50,6 @@ export interface RunDetailDeps {
   runId: string;
   repository: RunRepository;
   today: string;
-  onBack: () => void;
   notify: (message: string) => void;
   confirm: (message: string) => boolean;
   tabSync: TabSync;
@@ -105,7 +104,6 @@ const UNSUPPORTED_MESSAGE = 'Esta campaña todavía no tiene una vista de detall
 const INCONSISTENT_MESSAGE = 'Los escenarios guardados no coinciden con la definición de la campaña.';
 const ABANDON_CONFIRMATION = '¿Abandonar esta partida? Solo podrás recuperarla desde una copia de seguridad.';
 const RETRY_LABEL = 'Reintentar';
-const BACK_LABEL = 'Volver';
 const SUCCEED_LABEL = 'Superado';
 const FAIL_LABEL = 'Derrota final';
 const ABANDON_LABEL = 'Abandonar';
@@ -282,10 +280,6 @@ export function createRunDetailScreen(deps: RunDetailDeps): RunDetailScreen {
       container.append(retry);
     }
 
-    const back = createActionButton('back', BACK_LABEL);
-    back.addEventListener('click', deps.onBack);
-    container.append(back);
-
     element.append(container);
   }
 
@@ -301,9 +295,7 @@ export function createRunDetailScreen(deps: RunDetailDeps): RunDetailScreen {
     container.dataset.role = `${viewState}-state`;
     const text = document.createElement('p');
     text.textContent = message;
-    const back = createActionButton('back', BACK_LABEL);
-    back.addEventListener('click', deps.onBack);
-    container.append(text, back);
+    container.append(text);
     element.append(container);
   }
 
@@ -570,9 +562,6 @@ export function createRunDetailScreen(deps: RunDetailDeps): RunDetailScreen {
 
     const actions = document.createElement('div');
     actions.dataset.role = 'detail-actions';
-    const back = createActionButton('back', BACK_LABEL);
-    back.addEventListener('click', deps.onBack);
-    actions.append(back);
 
     if (readOnly) {
       const reopen = createActionButton('reopen', REOPEN_LABEL);

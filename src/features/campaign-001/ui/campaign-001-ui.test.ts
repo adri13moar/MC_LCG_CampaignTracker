@@ -51,7 +51,6 @@ async function mountScreen(
     runId: RUN_ID,
     repository,
     today: TODAY,
-    onBack: vi.fn(),
     notify,
     confirm: vi.fn(() => true),
     tabSync: tabSync(),

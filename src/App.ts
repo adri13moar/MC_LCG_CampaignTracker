@@ -7,6 +7,8 @@ import { createRunSelectionScreen } from './features/campaign-run-selection/ui/r
 import { createRunCreationScreen } from './features/campaign-run-creation/ui/run-creation-screen';
 import { HERO_CATALOG } from './features/campaign-run-detail/data/hero-catalog';
 import { getCampaignScenarioDefinitions } from './features/campaign-run-detail/domain/scenario-definitions';
+import type { ShellView } from './features/navigation-shell/domain/trail';
+import { createNavigationShell } from './features/navigation-shell/ui/navigation-shell';
 import { IndexedDbRunRepository } from './features/run-lifecycle/data/indexeddb-run-repository';
 import { IndexedDbRunIdCounterStore } from './features/run-lifecycle/data/indexeddb-run-id-counter';
 import type { RunIdCounterStore } from './features/run-lifecycle/data/run-id-counter';
@@ -26,7 +28,13 @@ export interface AppDeps {
   tabSync: TabSync;
 }
 
-type AppView = 'campaign-selection' | 'run-selection' | 'run-creation' | 'run-detail';
+type AppView = ShellView;
+
+// A blank display name is treated as unknown so it never reaches the trail.
+function trimmedName(value: string | undefined): string | undefined {
+  const trimmed = value?.trim() ?? '';
+  return trimmed === '' ? undefined : trimmed;
+}
 
 function resolveDeps(overrides: Partial<AppDeps>): AppDeps {
   const tabSync = overrides.tabSync ?? createTabSync();
@@ -49,8 +57,13 @@ export function App(overrides: Partial<AppDeps> = {}): HTMLElement {
 
   let view: AppView = 'campaign-selection';
   let campaignId: string | undefined;
+  let campaignName: string | undefined;
   let detailCampaignId: string | undefined;
+  let navigationPending = false;
   let activeDetail: RunDetailScreen | undefined;
+
+  const shell = createNavigationShell({ onBack: handleBack });
+  root.append(shell.element);
 
   function clearActiveDetail(): void {
     activeDetail?.dispose();
@@ -62,72 +75,109 @@ export function App(overrides: Partial<AppDeps> = {}): HTMLElement {
     root.dataset.view = next;
   }
 
-  function showCampaignSelection(): void {
+  // Every user-initiated view change starts at the top of the new view.
+  function orientToView(): void {
+    // `scroll-behavior: smooth` animates the two-argument form, so request an instant reset.
+    window.scrollTo({ top: 0, left: 0, behavior: 'instant' });
+    shell.focusContent();
+  }
+
+  function handleBack(): void {
+    if (navigationPending) return;
+    if (view === 'run-selection') {
+      showCampaignSelection();
+      return;
+    }
+    if (view === 'run-detail' && detailCampaignId !== undefined) {
+      void showCampaignRuns(detailCampaignId);
+    }
+  }
+
+  function showCampaignSelection(orient = true): void {
     clearActiveDetail();
-    root.replaceChildren();
+    campaignName = undefined;
+    detailCampaignId = undefined;
     setView('campaign-selection');
+    shell.setView({ view: 'campaign-selection' });
     const screen = createCampaignSelectionScreen({
       loadCatalog: deps.loadCatalog,
       onSelectCampaign: (id) => showCampaignRuns(id),
     });
-    root.replaceChildren(screen.element);
+    shell.content.replaceChildren(screen.element);
     void screen.load();
+    if (orient) orientToView();
   }
 
   async function showCampaignRuns(id: string): Promise<void> {
-    clearActiveDetail();
-    campaignId = id;
-    root.replaceChildren();
-    setView('run-selection');
-
-    let metadata: { campaignName?: string; coverUrl?: string } = {};
+    navigationPending = true;
     try {
-      const catalog = await deps.loadCatalog();
-      const entry = catalog.find((candidate) => candidate.campaignId === id);
-      if (entry !== undefined) {
-        metadata = { campaignName: entry.campaignSpanishName, coverUrl: entry.coverUrl };
-      }
-    } catch {
-      metadata = {};
-    }
-    if (view !== 'run-selection' || campaignId !== id) return;
+      clearActiveDetail();
+      detailCampaignId = undefined;
+      campaignId = id;
+      setView('run-selection');
 
-    const screen = createRunSelectionScreen({
-      campaignId: id,
-      repository: deps.repository,
-      today: deps.today,
-      counters: deps.counters,
-      onCreateRun: (id) => {
-        void showRunCreation(id);
-      },
-      onEnterRun: (run: CampaignRun) => showRunDetail(run),
-      confirm: deps.confirm,
-      notify: deps.notify,
-      ...metadata,
-    });
-    root.replaceChildren(screen.element);
-    void screen.load();
+      let metadata: { campaignName?: string; coverUrl?: string } = {};
+      try {
+        const catalog = await deps.loadCatalog();
+        const entry = catalog.find((candidate) => candidate.campaignId === id);
+        if (entry !== undefined) {
+          metadata = {
+            campaignName: trimmedName(entry.campaignSpanishName),
+            coverUrl: entry.coverUrl,
+          };
+        }
+      } catch {
+        metadata = {};
+      }
+      if (view !== 'run-selection' || campaignId !== id) return;
+
+      campaignName = metadata.campaignName;
+      shell.setView({ view: 'run-selection', campaignName: metadata.campaignName });
+
+      const screen = createRunSelectionScreen({
+        campaignId: id,
+        repository: deps.repository,
+        today: deps.today,
+        counters: deps.counters,
+        onCreateRun: (id) => {
+          void showRunCreation(id);
+        },
+        onEnterRun: (run: CampaignRun) => showRunDetail(run),
+        confirm: deps.confirm,
+        notify: deps.notify,
+        ...metadata,
+      });
+      shell.content.replaceChildren(screen.element);
+      void screen.load();
+      orientToView();
+    } finally {
+      navigationPending = false;
+    }
   }
 
   async function showRunCreation(id: string): Promise<void> {
     clearActiveDetail();
     campaignId = id;
-    root.replaceChildren();
     setView('run-creation');
 
-    let campaignName: string | undefined;
+    let name: string | undefined;
     try {
       const catalog = await deps.loadCatalog();
-      campaignName = catalog.find((entry) => entry.campaignId === id)?.campaignSpanishName;
+      name = trimmedName(
+        catalog.find((entry) => entry.campaignId === id)?.campaignSpanishName,
+      );
     } catch {
-      campaignName = undefined;
+      name = undefined;
     }
     if (view !== 'run-creation' || campaignId !== id) return;
+
+    campaignName = name;
+    shell.setView({ view: 'run-creation', campaignName: name });
 
     const definitions = getCampaignScenarioDefinitions(id);
     const screen = createRunCreationScreen({
       campaignId: id,
-      campaignName,
+      campaignName: name,
       today: deps.today,
       heroCatalog: HERO_CATALOG,
       scenarioKeys: definitions?.map((scenario) => scenario.key) ?? [],
@@ -138,32 +188,31 @@ export function App(overrides: Partial<AppDeps> = {}): HTMLElement {
         void showCampaignRuns(id);
       },
     });
-    root.replaceChildren(screen.element);
+    shell.content.replaceChildren(screen.element);
     void screen.load();
+    orientToView();
   }
 
   function showRunDetail(run: CampaignRun): void {
     clearActiveDetail();
     detailCampaignId = run.campaignId;
-    root.replaceChildren();
     setView('run-detail');
+    shell.setView({ view: 'run-detail', campaignName });
 
     const screen = createRunDetailScreen({
       runId: run.runId,
       repository: deps.repository,
       today: deps.today,
-      onBack: () => {
-        if (detailCampaignId !== undefined) void showCampaignRuns(detailCampaignId);
-      },
       notify: deps.notify,
       confirm: deps.confirm,
       tabSync: deps.tabSync,
     });
     activeDetail = screen;
-    root.replaceChildren(screen.element);
+    shell.content.replaceChildren(screen.element);
     void screen.load();
+    orientToView();
   }
 
-  showCampaignSelection();
+  showCampaignSelection(false);
   return root;
 }

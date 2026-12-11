@@ -84,7 +84,6 @@ function createDeps(
     runId: RUN_ID,
     repository,
     today: TODAY,
-    onBack: vi.fn(),
     notify: vi.fn(),
     confirm: vi.fn(() => true),
     campaignName: 'La Sombra del Titán Loco',
@@ -160,7 +159,7 @@ describe('campaign 003 run detail', () => {
       expect(element.textContent).toContain(
         'Los escenarios guardados no coinciden con la definición de la campaña.',
       );
-      expect(required(element, '[data-action="back"]')).toBeTruthy();
+      expect(element.querySelector('[data-action="back"]')).toBeNull();
       expect(element.querySelector('[data-role="notes"]')).toBeNull();
       expect(element.querySelector('[data-action="succeed"]')).toBeNull();
     }
