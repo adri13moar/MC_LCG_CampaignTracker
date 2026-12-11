@@ -8,8 +8,8 @@ export const CAMPAIGN_006_SCENARIOS: readonly Campaign006ScenarioDefinition[] = 
   { key: 'scenario1', name: 'Asedio Morlock' },
   { key: 'scenario2', name: 'A la Fuga' },
   { key: 'scenario3', name: 'Juggernaut' },
-  { key: 'scenario4', name: 'Mister Sinister' },
-  { key: 'scenario5', name: 'Stryfe' },
+  { key: 'scenario4', name: 'Mister Siniestro' },
+  { key: 'scenario5', name: 'Dyscordia' },
 ];
 
 export const CAMPAIGN_006_SCENARIO_KEYS: readonly string[] = CAMPAIGN_006_SCENARIOS.map(

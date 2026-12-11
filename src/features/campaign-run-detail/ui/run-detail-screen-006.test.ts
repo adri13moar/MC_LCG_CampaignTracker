@@ -14,7 +14,7 @@ import type { RunDetailDeps } from './run-detail-screen';
 
 const TODAY = '2026-12-09';
 const RUN_ID = '006-DEV-TEST';
-const NAMES = ['Asedio Morlock', 'A la Fuga', 'Juggernaut', 'Mister Sinister', 'Stryfe'];
+const NAMES = ['Asedio Morlock', 'A la Fuga', 'Juggernaut', 'Mister Siniestro', 'Dyscordia'];
 
 type RunOverrides = Partial<Omit<CampaignRun, 'scenarios'>> & {
   scenarios?: CampaignRun['scenarios'];

@@ -14,8 +14,8 @@ describe('campaign 006 catalogs', () => {
       'Asedio Morlock',
       'A la Fuga',
       'Juggernaut',
-      'Mister Sinister',
-      'Stryfe',
+      'Mister Siniestro',
+      'Dyscordia',
     ]);
     expect(nextCampaign006ScenarioKey('scenario4')).toBe('scenario5');
     expect(nextCampaign006ScenarioKey('scenario5')).toBeUndefined();
