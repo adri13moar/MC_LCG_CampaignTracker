@@ -772,21 +772,21 @@ describe('App navigation shell state coverage', () => {
       loadCatalog: vi.fn(async () => [
         ...CATALOG,
         {
-          campaignId: '007',
-          campaignSpanishName: 'La Era de Apocalipsis',
-          coverUrl: '/campaigns/007/cover.webp',
+          campaignId: '099',
+          campaignSpanishName: 'Campaña desconocida',
+          coverUrl: '/campaigns/099/cover.webp',
         },
       ]),
-      repository: new InMemoryRunRepository([makeValidRun({ campaignId: '007' })]),
+      repository: new InMemoryRunRepository([makeValidRun({ campaignId: '099' })]),
     });
     const app = App(deps);
     mounted = app;
     document.body.append(app);
 
     await vi.waitFor(() =>
-      expect(app.querySelector('[data-action="select-campaign"][data-campaign-id="007"]')).not.toBeNull(),
+      expect(app.querySelector('[data-action="select-campaign"][data-campaign-id="099"]')).not.toBeNull(),
     );
-    required(app, '[data-action="select-campaign"][data-campaign-id="007"]').click();
+    required(app, '[data-action="select-campaign"][data-campaign-id="099"]').click();
     await vi.waitFor(() => expect(app.querySelector('[data-action="enter"]')).not.toBeNull());
     required(app, '[data-action="enter"]').click();
     await vi.waitFor(() =>

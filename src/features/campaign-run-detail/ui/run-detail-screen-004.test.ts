@@ -133,7 +133,7 @@ describe('campaign 004 run detail entry and data integrity', () => {
   });
 
   it('shows an unsupported state instead of another campaign labels or controls', async () => {
-    const run = run004({ campaignId: '007' });
+    const run = run004({ campaignId: '009' });
     const { element } = await mountRun(run);
 
     expect(element.dataset.state).toBe('unsupported');

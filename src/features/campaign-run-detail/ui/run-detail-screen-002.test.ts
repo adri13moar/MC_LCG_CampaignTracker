@@ -157,7 +157,7 @@ describe('campaign 002 run detail', () => {
   });
 
   it('shows the unsupported state for a campaign without scenario definitions', async () => {
-    const { element } = await mountRun(run002({ campaignId: '007' }));
+    const { element } = await mountRun(run002({ campaignId: '009' }));
 
     expect(element.dataset.state).toBe('unsupported');
     expect(element.querySelector('[data-role="campaign-002-section"]')).toBeNull();

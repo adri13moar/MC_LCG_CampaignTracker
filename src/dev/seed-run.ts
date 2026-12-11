@@ -11,6 +11,7 @@ import type {
   PlayerData,
   ScenarioEntry,
 } from '../features/run-lifecycle/domain/campaign-run';
+import { readSideMissions } from '../features/campaign-007/domain/run-fields';
 
 export const SEED_RUN_IDS = {
   ONE_PLAYER: '001-DEV-ONE-PLAYER',
@@ -36,6 +37,9 @@ export const SEED_RUN_IDS = {
   CAMPAIGN_010_EARLY: '010-DEV-EARLY',
   CAMPAIGN_010_MID: '010-DEV-MID',
   CAMPAIGN_010_TERMINAL: '010-DEV-TERMINAL',
+  CAMPAIGN_007_EARLY: '007-DEV-EARLY',
+  CAMPAIGN_007_MID: '007-DEV-MID',
+  CAMPAIGN_007_TERMINAL: '007-DEV-TERMINAL',
 } as const;
 
 export type SeedRunId = (typeof SEED_RUN_IDS)[keyof typeof SEED_RUN_IDS];
@@ -587,6 +591,91 @@ function buildCampaign010TerminalRun(runId: SeedRunId, today: string): CampaignR
   return run;
 }
 
+function campaign007Missions(
+  assignments: Partial<Record<'SEATTLE_CORE' | 'EVACUATE' | 'SEA_WALL' | 'MISSING_MUTANTS', number | null>>,
+  results: { defeated?: boolean; notDefeated?: boolean; professorDefeated?: boolean; professorNotDefeated?: boolean } = {},
+): NonNullable<CampaignRun['sideMissions']> {
+  const base = readSideMissions({});
+  return base.map((mission) => {
+    if (mission.missionKey === 'PROTECT_PROFESSOR') {
+      return {
+        ...mission,
+        assignedScenario: 5,
+        isDefeated: results.professorDefeated === true,
+        isNotDefeated: results.professorNotDefeated === true,
+      };
+    }
+    return {
+      ...mission,
+      assignedScenario: assignments[mission.missionKey] ?? null,
+      isDefeated: results.defeated === true,
+      isNotDefeated: results.notDefeated === true,
+    };
+  });
+}
+
+function buildCampaign007EarlyRun(runId: SeedRunId, today: string): CampaignRun {
+  const run = makeBaseRun(runId, today, 1, 'NORMAL', 'NORMAL', [
+    makePlayer(1, 'Ana', 'SMPP', 'Spiderman (Peter Parker)', 'PROTECTION', null),
+  ], '007');
+  run.sideMissions = campaign007Missions({ SEATTLE_CORE: 1 });
+  run.overseers = {};
+  run.campaignResult = null;
+  run.notes = 'Partida de desarrollo con la primera misión secundaria asignada.';
+  return run;
+}
+
+function buildCampaign007MidRun(runId: SeedRunId, today: string): CampaignRun {
+  const run = makeBaseRun(runId, today, 2, 'EXPERT', 'EXPERT', [
+    makePlayer(1, 'Ana', 'SMPP', 'Spiderman (Peter Parker)', 'PROTECTION', 10),
+    makePlayer(2, 'Luis', 'IRMN', 'Iron Man', 'JUSTICE', 10),
+  ], '007');
+  run.scenarios = {
+    scenario1: { status: 'SUCCESSFUL' },
+    scenario2: { status: 'SUCCESSFUL' },
+    scenario3: { status: 'CURRENT' },
+    scenario4: { status: 'PENDING' },
+    scenario5: { status: 'PENDING' },
+  };
+  run.sideMissions = campaign007Missions(
+    { SEATTLE_CORE: 1, EVACUATE: 2, SEA_WALL: 3 },
+    { defeated: true },
+  );
+  run.overseers = { MISTER_SINISTER: true, SHADOW_KING: true };
+  run.campaignResult = null;
+  run.notes = 'Partida de desarrollo con dos misiones secundarias resueltas.';
+  return run;
+}
+
+function buildCampaign007TerminalRun(runId: SeedRunId, today: string): CampaignRun {
+  const run = makeBaseRun(runId, today, 1, 'NORMAL', 'NORMAL', [
+    makePlayer(1, 'Ana', 'SMPP', 'Spiderman (Peter Parker)', 'PROTECTION', null),
+  ], '007');
+  run.status = 'COMPLETED';
+  run.endDate = today;
+  run.scenarios = {
+    scenario1: { status: 'SUCCESSFUL' },
+    scenario2: { status: 'SUCCESSFUL' },
+    scenario3: { status: 'SUCCESSFUL' },
+    scenario4: { status: 'SUCCESSFUL' },
+    scenario5: { status: 'SUCCESSFUL' },
+  };
+  run.sideMissions = campaign007Missions(
+    { SEATTLE_CORE: 1, EVACUATE: 2, SEA_WALL: 3, MISSING_MUTANTS: 4 },
+    { defeated: true, professorDefeated: true },
+  );
+  run.overseers = {
+    MISTER_SINISTER: true,
+    SHADOW_KING: true,
+    ABYSS: true,
+    SUGAR_MAN: true,
+    MIKHAIL_RASPUTIN: true,
+  };
+  run.campaignResult = 'WIN';
+  run.notes = 'Partida de desarrollo completada con el profesor a salvo.';
+  return run;
+}
+
 export function buildSeedRun(runId: SeedRunId, today: string): CampaignRun {
   switch (runId) {
     case SEED_RUN_IDS.ONE_PLAYER:
@@ -635,6 +724,12 @@ export function buildSeedRun(runId: SeedRunId, today: string): CampaignRun {
       return buildCampaign010MidRun(runId, today);
     case SEED_RUN_IDS.CAMPAIGN_010_TERMINAL:
       return buildCampaign010TerminalRun(runId, today);
+    case SEED_RUN_IDS.CAMPAIGN_007_EARLY:
+      return buildCampaign007EarlyRun(runId, today);
+    case SEED_RUN_IDS.CAMPAIGN_007_MID:
+      return buildCampaign007MidRun(runId, today);
+    case SEED_RUN_IDS.CAMPAIGN_007_TERMINAL:
+      return buildCampaign007TerminalRun(runId, today);
     default:
       throw new Error('Unknown seed run ID.');
   }

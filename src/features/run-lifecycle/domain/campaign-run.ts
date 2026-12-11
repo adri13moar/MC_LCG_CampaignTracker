@@ -5,6 +5,7 @@ import type { Campaign005PlayerFields, Campaign005RunFields } from '../../campai
 import type { Campaign006RunFields } from '../../campaign-006/domain/run-fields';
 import type { Campaign008RunFields } from '../../campaign-008/domain/run-fields';
 import type { Campaign010RunFields } from '../../campaign-010/domain/run-fields';
+import type { Campaign007RunFields } from '../../campaign-007/domain/run-fields';
 
 export const CAMPAIGN_STATUSES = ['IN_PROGRESS', 'COMPLETED', 'ABANDONED', 'LOST'] as const;
 export type CampaignStatus = (typeof CAMPAIGN_STATUSES)[number];
@@ -41,7 +42,8 @@ export interface CampaignRun
     Campaign005RunFields,
     Campaign006RunFields,
     Campaign008RunFields,
-    Campaign010RunFields {
+    Campaign010RunFields,
+    Campaign007RunFields {
   runId: string;
   campaignId: string;
   status: CampaignStatus;

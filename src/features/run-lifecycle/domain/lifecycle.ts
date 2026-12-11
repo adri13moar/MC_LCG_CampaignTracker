@@ -3,6 +3,7 @@ import { collectCreateRunErrors, validateCreateRun } from './campaign-run';
 import { formatRunId } from './run-id';
 import { initializeCampaign008Run } from '../../campaign-008/domain/creation';
 import { initializeCampaign010Run } from '../../campaign-010/domain/creation';
+import { initializeCampaign007Run } from '../../campaign-007/domain/creation';
 import type { RunIdCounterStore } from '../data/run-id-counter';
 import type { RunRepository } from '../data/run-repository';
 
@@ -75,9 +76,12 @@ export async function createRun(
     throw new Error(validation.errors.join(' '));
   }
 
-  const initialized = initializeCampaign010Run(
-    initializeCampaign008Run(validation.value, context.random),
-    input.villainMode,
+  const initialized = initializeCampaign007Run(
+    initializeCampaign010Run(
+      initializeCampaign008Run(validation.value, context.random),
+      input.villainMode,
+    ),
+    context.random,
   );
   await repository.put(initialized);
   return initialized;

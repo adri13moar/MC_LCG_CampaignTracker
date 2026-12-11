@@ -21,11 +21,15 @@ import {
   appendScenarioControls,
 } from '../../campaign-001/ui/decision-controls';
 import { openDraftAfterSuccess, reevaluateBasicUpgradeTier } from '../../campaign-001/domain/upgrades';
+import { applyCampaign007Outcome, clearCampaign007Result, scenario5ResultOptions } from '../../campaign-007/domain/outcome';
+import { assignMissionForScenario } from '../../campaign-007/domain/missions';
+import { CAMPAIGN_007_SCENARIOS } from '../../campaign-007/data/catalogs';
 import { createCampaign004ReputationSection } from '../../campaign-004/ui/campaign-004-reputation';
 import { createCampaign002Section } from '../../campaign-002/ui/campaign-002-section';
 import { createCampaign003Section } from '../../campaign-003/ui/campaign-003-section';
 import { createCampaign005Section } from '../../campaign-005/ui/campaign-005-section';
 import { createCampaign006Section } from '../../campaign-006/ui/campaign-006-section';
+import { createCampaign007Section } from '../../campaign-007/ui/campaign-007-section';
 import { createCampaign008Section } from '../../campaign-008/ui/campaign-008-section';
 import { createCampaign010Section } from '../../campaign-010/ui/campaign-010-section';
 import { reopenCampaign010Run } from '../../campaign-010/domain/kingpin';
@@ -136,6 +140,13 @@ function createActionButton(action: string, label: string): HTMLButtonElement {
   return button;
 }
 
+/** The scenario number of the single CURRENT scenario, if the run has one. */
+function currentCampaign007ScenarioNumber(run: CampaignRun): number | undefined {
+  return CAMPAIGN_007_SCENARIOS.find(
+    (scenario) => run.scenarios[scenario.key]?.status === 'CURRENT',
+  )?.scenarioNumber;
+}
+
 export function createRunDetailScreen(deps: RunDetailDeps): RunDetailScreen {
   const element = document.createElement('section');
   element.dataset.role = 'run-detail';
@@ -165,6 +176,11 @@ export function createRunDetailScreen(deps: RunDetailDeps): RunDetailScreen {
     notify: deps.notify,
     confirm: deps.confirm,
     random: Math.random,
+  });
+  const campaign007 = createCampaign007Section({
+    save: (next) => persist(next),
+    notify: deps.notify,
+    confirm: deps.confirm,
   });
   const campaign008 = createCampaign008Section({
     save: (next) => persist(next),
@@ -371,28 +387,41 @@ export function createRunDetailScreen(deps: RunDetailDeps): RunDetailScreen {
       }
 
       if (!readOnly && entry.status === 'CURRENT') {
-        const succeed = createActionButton('succeed', SUCCEED_LABEL);
-        succeed.dataset.scenario = scenario.key;
-        const blocked =
-          run.campaignId === '005'
-            ? campaign005.isSuccessBlocked(run, scenario.key)
-            : run.campaignId === '006'
-              ? campaign006.isSuccessBlocked(run, scenario.key)
-              : run.campaignId === '008'
-                ? campaign008.isSuccessBlocked(run, scenario.key)
-                : undefined;
-        succeed.disabled = blocked !== undefined;
-        if (blocked !== undefined) succeed.title = blocked;
-        succeed.addEventListener('click', () => {
-          void submitScenarioResult(scenario.key, 'SUCCESSFUL');
-        });
-        row.append(succeed);
-
+        const scenario5Options =
+          run.campaignId === '007' && scenario.key === 'scenario5'
+            ? scenario5ResultOptions(run)
+            : undefined;
+        const allowSucceed =
+          scenario5Options === undefined || scenario5Options.includes('SUCCESSFUL');
         const isFinalScenario = scenario.key === definitions[definitions.length - 1]?.key;
         const defeatAllowed =
           run.campaignDifficulty === 'EXPERT' ||
           campaignScenarioPolicy(run.campaignId).allowNormalFinalDefeat;
-        if (isFinalScenario && defeatAllowed) {
+        const allowFail =
+          scenario5Options === undefined
+            ? isFinalScenario && defeatAllowed
+            : scenario5Options.includes('FAILED');
+
+        if (allowSucceed) {
+          const succeed = createActionButton('succeed', SUCCEED_LABEL);
+          succeed.dataset.scenario = scenario.key;
+          const blocked =
+            run.campaignId === '005'
+              ? campaign005.isSuccessBlocked(run, scenario.key)
+              : run.campaignId === '006'
+                ? campaign006.isSuccessBlocked(run, scenario.key)
+                : run.campaignId === '008'
+                  ? campaign008.isSuccessBlocked(run, scenario.key)
+                  : undefined;
+          succeed.disabled = blocked !== undefined;
+          if (blocked !== undefined) succeed.title = blocked;
+          succeed.addEventListener('click', () => {
+            void submitScenarioResult(scenario.key, 'SUCCESSFUL');
+          });
+          row.append(succeed);
+        }
+
+        if (allowFail) {
           const fail = createActionButton('fail', FAIL_LABEL);
           fail.dataset.scenario = scenario.key;
           fail.addEventListener('click', () => {
@@ -435,6 +464,10 @@ export function createRunDetailScreen(deps: RunDetailDeps): RunDetailScreen {
         campaign006.appendScenarioControls(row, run, scenario.key, readOnly);
       }
 
+      if (run.campaignId === '007') {
+        campaign007.appendScenarioControls(row, run, scenario.key, readOnly);
+      }
+
       if (run.campaignId === '008') {
         campaign008.appendScenarioControls(row, run, scenario.key, readOnly);
       }
@@ -465,6 +498,7 @@ export function createRunDetailScreen(deps: RunDetailDeps): RunDetailScreen {
     if (run === undefined) return;
     if (run.campaignId !== '005') campaign005.dispose();
     if (run.campaignId !== '006') campaign006.dispose();
+    if (run.campaignId !== '007') campaign007.dispose();
     if (run.campaignId !== '008') campaign008.dispose();
     if (run.campaignId !== '010') campaign010.dispose();
 
@@ -545,6 +579,11 @@ export function createRunDetailScreen(deps: RunDetailDeps): RunDetailScreen {
     if (run.campaignId === '006') {
       campaign006.render(run, readOnly);
       content.push(campaign006.element);
+    }
+
+    if (run.campaignId === '007') {
+      campaign007.render(run, readOnly);
+      content.push(campaign007.element);
     }
 
     if (run.campaignId === '008') {
@@ -669,6 +708,15 @@ export function createRunDetailScreen(deps: RunDetailDeps): RunDetailScreen {
       }
     }
 
+    if (run.campaignId === '007' && key === 'scenario5') {
+      if (!scenario5ResultOptions(run).includes(result)) {
+        deps.notify(
+          'El resultado del escenario 5 depende del resultado de la misión «Proteger al Profesor».',
+        );
+        return;
+      }
+    }
+
     const prepared = run.campaignId === '004' && key === 'scenario5' && result === 'SUCCESSFUL'
       ? storeFinalReputationScoreProposal(run)
       : run;
@@ -680,6 +728,16 @@ export function createRunDetailScreen(deps: RunDetailDeps): RunDetailScreen {
     if (run.campaignId === '004') {
       const transition = applyReputationTransition(run, outcome.run);
       await persist(transition.run, transition.events);
+      return;
+    }
+    if (run.campaignId === '007') {
+      let next = applyCampaign007Outcome(outcome.run, key, result, deps.today);
+      const nextScenarioNumber = currentCampaign007ScenarioNumber(next);
+      if (nextScenarioNumber !== undefined) {
+        const assigned = assignMissionForScenario(next, nextScenarioNumber);
+        if (assigned.ok) next = assigned.run;
+      }
+      await persist(next);
       return;
     }
     if (
@@ -735,6 +793,9 @@ export function createRunDetailScreen(deps: RunDetailDeps): RunDetailScreen {
     try {
       if (run.campaignId === '010' && next === 'IN_PROGRESS') {
         await withRetry(() => reopenCampaign010Run(deps.repository, run));
+      } else if (run.campaignId === '007' && next === 'IN_PROGRESS') {
+        const reopened = await withRetry(() => changeStatus(deps.repository, run, next, deps.today));
+        await withRetry(() => deps.repository.put(clearCampaign007Result(reopened)));
       } else {
         await withRetry(() => changeStatus(deps.repository, run, next, deps.today));
       }
@@ -770,6 +831,7 @@ export function createRunDetailScreen(deps: RunDetailDeps): RunDetailScreen {
       campaign003.dispose();
       campaign005.dispose();
       campaign006.dispose();
+      campaign007.dispose();
       campaign008.dispose();
       campaign010.dispose();
     },

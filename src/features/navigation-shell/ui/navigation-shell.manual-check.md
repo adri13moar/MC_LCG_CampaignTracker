@@ -7,7 +7,7 @@ checklist records the visual, keyboard and assistive-technology pass that a brow
 
 ## Automated verification already performed
 
-- [x] `npm run test:ci` — 111 files and 954 tests passed, including the navigation shell, App,
+- [x] `npm run test:ci` — 118 files and 1000 tests passed, including the navigation shell, App,
   run detail and dev harness suites.
 - [x] `npm run build` — TypeScript project references and the Vite production build passed.
 - [x] `npm run lint` and `npm run lint:tokens` passed; 24 stylesheets use only declared tokens.

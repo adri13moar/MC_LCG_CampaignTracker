@@ -47,6 +47,9 @@ describe('campaign 001 demo seed runs', () => {
       SEED_RUN_IDS.CAMPAIGN_010_EARLY,
       SEED_RUN_IDS.CAMPAIGN_010_MID,
       SEED_RUN_IDS.CAMPAIGN_010_TERMINAL,
+      SEED_RUN_IDS.CAMPAIGN_007_EARLY,
+      SEED_RUN_IDS.CAMPAIGN_007_MID,
+      SEED_RUN_IDS.CAMPAIGN_007_TERMINAL,
     ]);
 
     for (const runId of [SEED_RUN_IDS.ONE_PLAYER, SEED_RUN_IDS.FOUR_PLAYERS]) {
@@ -328,6 +331,24 @@ describe('campaign 001 demo seed runs', () => {
   it('rejects an unknown seed ID', () => {
     expect(isSeedRunId('unknown')).toBe(false);
     expect(() => buildSeedRun('unknown' as never, TODAY)).toThrow('Unknown seed run ID.');
+  });
+
+  it('builds the campaign 007 demo runs with their mission table', () => {
+    const early = buildSeedRun(SEED_RUN_IDS.CAMPAIGN_007_EARLY, TODAY);
+    expect(early.campaignId).toBe('007');
+    expect(early.sideMissions).toHaveLength(5);
+    expect(early.sideMissions?.find((mission) => mission.missionKey === 'SEATTLE_CORE')?.assignedScenario).toBe(1);
+    expect(early.sideMissions?.find((mission) => mission.missionKey === 'PROTECT_PROFESSOR')?.assignedScenario).toBe(5);
+    expect(early.campaignResult).toBeNull();
+
+    const mid = buildSeedRun(SEED_RUN_IDS.CAMPAIGN_007_MID, TODAY);
+    expect(mid.scenarios.scenario3.status).toBe('CURRENT');
+    expect(mid.overseers?.MISTER_SINISTER).toBe(true);
+
+    const terminal = buildSeedRun(SEED_RUN_IDS.CAMPAIGN_007_TERMINAL, TODAY);
+    expect(terminal.status).toBe('COMPLETED');
+    expect(terminal.campaignResult).toBe('WIN');
+    expect(terminal.sideMissions?.find((mission) => mission.missionKey === 'PROTECT_PROFESSOR')?.isDefeated).toBe(true);
   });
 
   it('seeds only when the run ID is absent', async () => {
