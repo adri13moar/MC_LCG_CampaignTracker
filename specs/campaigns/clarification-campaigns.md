@@ -346,3 +346,4 @@
 - 010 aspect-change override was historical; the base rule now allows changes at all difficulties.
 - 009/102 FRs are explicitly marked as analysis-only; 010 visual palette note was closed as deferred.
 - Source PDFs/sheets remain external and non-versioned; JSON transcriptions are in `.sources/data/campaigns/`.
+- Campaign 007 residual Batch 6 items closed 2026-12-10: "Overseers" applied to the visual spec; business rules numbered `BR-1`–`BR-7`; `assignedScenario` edits gated to the mission's `CURRENT` scenario.

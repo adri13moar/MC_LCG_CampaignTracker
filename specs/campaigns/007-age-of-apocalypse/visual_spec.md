@@ -188,9 +188,9 @@ Five side missions displayed as a structured table matching the physical campaig
 Each row: mission name, assigned scenario (dropdown), defeated checkbox,
 not-defeated checkbox. Mutually exclusive checkboxes for defeat status.
 
-### Prelate Minions Tracker
+### Overseers Tracker
 
-Five prelate minions (Mister Sinister, Shadow King, Abyss, Sugar Man,
+Five Overseers (Mister Sinister, Shadow King, Abyss, Sugar Man,
 Mikhail Rasputin) shown as a checklist with defeat status toggles.
 
 ### Global States

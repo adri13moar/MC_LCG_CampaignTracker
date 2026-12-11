@@ -72,3 +72,13 @@ Review of `specs/campaigns/visual_spec.md` (full findings in `specs/campaigns/cl
 Product decisions (override set, "Abandonada" color, taxonomy) pending in `clarification-campaigns.md` — Common visual contract.
 
 **Correction applied (2026-09-20):** #3 resolved — "En curso" and "Derrotada" rows added to Global States. #4 partial: wireframes translated to ES ("Estado: Completado / En curso"). #2 and #1 resolved at theme level (fallback documented; 'Abandonada' keeps its override — see `clarification-campaigns.md` #10/#12).
+
+---
+
+## Residual-item closure (2026-12-10)
+
+- **[B6-007 #4]** Business rules in `data_spec.md` are now numbered `BR-1`–`BR-7`, so the existing `(BR-2)` references resolve and the completion criterion is testable. `assignedScenario` manual edits are gated to the mission's assigned scenario being `CURRENT` (`spec.md` FR-10, `data_spec.md` BR-2); correcting a terminal scenario requires reverting it first.
+- **[B6-007 #5]** "Prelate Minions" renamed to "Overseers" in `visual_spec.md`; the `data_spec.md` common-deviation table now locks mission results on Scenario 5 `SUCCESSFUL` or `FAILED` (campaign `COMPLETED` or `LOST`), matching `spec.md` and BR-7.
+- **[B6-007 #1/#2/#3]** Already aligned: FR-6 states the `LOST` transition explicitly (`WHEN Scenario 5 is marked FAILED`, including `endDate`), FR-7/FR-8 keep the deferral path, and mission-result editability follows the assigned scenario. The reversion edge case now covers both `SUCCESSFUL` and `FAILED`.
+
+No open clarification items remain for campaign 007.

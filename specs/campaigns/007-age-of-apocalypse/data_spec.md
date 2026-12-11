@@ -31,7 +31,7 @@ All technical keys, code variables, and schema types are defined in **English**,
 |---|---|---|
 | Scenario data editability | Mission result is editable while the mission's assigned scenario is `CURRENT` (Scenario 5 for the professor mission). | `[OVERRIDE, declared]` |
 | Campaign outcome | Outcome is mission-gated after Scenario 5: professor mission defeated → `COMPLETED`, not defeated → `LOST`. | `[BASE RULE, aligned]` |
-| Terminal result lock | The mission result is locked once the campaign is `COMPLETED`. | `[OVERRIDE, declared]` |
+| Terminal result lock | The mission result is locked once Scenario 5 is `SUCCESSFUL` or `FAILED` (campaign `COMPLETED` or `LOST`). | `[OVERRIDE, declared]` |
 
 ## 2. Needs
 
@@ -107,7 +107,7 @@ Structured layout matching the physical campaign log table.
 | `sideMissions[i].missionKey` | SideMissionKey | Unique identifier for the mission. | (interno) | (n/a) |
 | `sideMissions[i].missionNameEs` | string | Display name of the mission in Spanish. | Misión secundaria | Read-only text |
 | `sideMissions[i].setNumber` | number | Static mission set identifier from missionsData.json (1-5). Stored as a string in the JSON source (`"1"`…`"5"`) and normalized to a number when loaded into the model. | (interno) | (n/a) |
-| `sideMissions[i].assignedScenario` | number \| null | Scenario where this mission is assigned (1-5). null when not yet assigned. When a scenario passes from PENDING to CURRENT (or at creation for Scenario 1), a mission is randomly assigned. User can manually edit to correct errors, subject to the 1:1 and professor-5 invariants (BR-2). | Escenario asignado | Dropdown (Values: 1, 2, 3, 4, 5) |
+| `sideMissions[i].assignedScenario` | number \| null | Scenario where this mission is assigned (1-5). null when not yet assigned. When a scenario passes from PENDING to CURRENT (or at creation for Scenario 1), a mission is randomly assigned. Editable only while the mission's assigned scenario is `CURRENT`; read-only once that scenario is `SUCCESSFUL` or `FAILED`. User can manually edit to correct errors, subject to the 1:1 and professor-5 invariants (BR-2). | Escenario asignado | Dropdown (Values: 1, 2, 3, 4, 5) |
 | `sideMissions[i].isDefeated` | boolean | Whether the players defeated the mission (mission succeeded). Initially false. Mutually exclusive with isNotDefeated once a result is recorded. Editable while the scenario to which the mission is assigned is `CURRENT` (for the professor mission, Scenario 5): read-only once that scenario is `SUCCESSFUL` or `FAILED`. | Derrotada | Checkbox |
 | `sideMissions[i].isNotDefeated` | boolean | Whether the players did not defeat the mission (mission failed). Initially false. Mutually exclusive with isDefeated once a result is recorded. Editable while the scenario to which the mission is assigned is `CURRENT` (for the professor mission, Scenario 5): read-only once that scenario is `SUCCESSFUL` or `FAILED`. | No derrotada | Checkbox |
 
@@ -139,7 +139,7 @@ Structured layout matching the physical campaign log table.
 
 ### Business Logic & Campaign Rules
 
-#### Mission Assignment Timing
+#### BR-1: Mission Assignment Timing
 
 When a scenario transitions from `"PENDING"` to `"CURRENT"` (i.e., when the previous scenario is marked `"SUCCESSFUL"`), a side mission is automatically assigned to that scenario:
 - **Scenario 1:** Since Scenario 1 starts as `"CURRENT"` at run creation (per the common spec), its mission is assigned **at creation time** — it does not wait for a status transition.
@@ -148,13 +148,15 @@ When a scenario transitions from `"PENDING"` to `"CURRENT"` (i.e., when the prev
 
 The assignment is randomized at the moment of assignment (creation for Scenario 1, transition for scenarios 2-5) and stored in `assignedScenario`. **This assignment persists** across sessions — it is stored in the campaign state and does not change on reload.
 
-#### Mission Assignment Editability
+#### BR-2: Mission Assignment Editability
 
-The `assignedScenario` field is editable by the user to correct errors, even though campaign rules do not permit manual reassignment. The system allows manual changes to `assignedScenario` for error correction purposes **only if** the change preserves:
+The `assignedScenario` field is editable by the user to correct errors, even though campaign rules do not permit manual reassignment. The system allows manual changes to `assignedScenario` for error correction purposes **only while the mission's assigned scenario is `CURRENT`** and **only if** the change preserves:
 - the 1:1 scenario–mission relationship (no two missions assigned to the same scenario), and
 - the professor invariant: the professor mission (setNumber 5) remains assigned to scenario 5.
 
-#### Mission Result Mutual Exclusivity
+Once the mission's assigned scenario is `SUCCESSFUL` or `FAILED`, the assignment is read-only; correcting it requires reverting that scenario first (scenario record lock, per the common "Scenario Data Editability" rule).
+
+#### BR-3: Mission Result Mutual Exclusivity
 
 The fields `isDefeated` and `isNotDefeated` are mutually exclusive **only after a result is recorded**:
 - **Initial state:** Both `isDefeated: false` and `isNotDefeated: false` (no result recorded). Both-false is always a valid state and represents "no result recorded"; the system does not track a separate "result was recorded" flag, so both-false is never rejected.
@@ -163,29 +165,29 @@ The fields `isDefeated` and `isNotDefeated` are mutually exclusive **only after 
 
 > The intended semantics of the field names: `isDefeated: true` means "the players defeated the mission" (mission succeeded → WIN outcome). `isNotDefeated: true` means "the players did not defeat the mission" (mission failed → LOST outcome). These are used consistently in the UI labels "Derrotada" / "No derrotada".
 
-#### Scenario-Mission Relationship
+#### BR-4: Scenario-Mission Relationship
 
 Each side mission is assigned to exactly one scenario (1:1 relationship). A scenario can have at most one side mission assigned. Missions already assigned to previous scenarios are excluded from the random pool when assigning to subsequent scenarios. The professor mission (setNumber 5) is always assigned to scenario 5. The user can manually edit `assignedScenario` to correct errors, even though campaign rules do not permit this — edits must preserve the 1:1 relationship and the professor invariant (BR-2).
 
-#### Overseers Defeated Status
+#### BR-5: Overseers Defeated Status
 
 The `overseers` record tracks whether each Overseer has been defeated. The boolean value means:
 - `true` = The Overseer has been defeated.
 - `false` = The Overseer has not been defeated (default).
 
-#### Overseers Independence
+#### BR-6: Overseers Independence
 
 The status of Overseers (`overseers`) is independent of side mission results. There is no rule linking Overseer defeat to side mission outcomes.
 
-#### Campaign Completion Rule
+#### BR-7: Campaign Completion Rule
 
 Scenario 5's completion is gated by the "Protect the Professor" mission result (FR-6/FR-7/FR-8):
 
-- If `isNotDefeated` is `true` for the "Protect the Professor" mission (mission failed), Scenario 5 can only be marked `FAILED`; when it is, the campaign status transitions to `LOST` and `campaignResult` is set to `"LOST"`.
+- If `isNotDefeated` is `true` for the "Protect the Professor" mission (mission failed), Scenario 5 can only be marked `FAILED`; when it is, the campaign status transitions to `LOST`, `campaignResult` is set to `"LOST"`, and `endDate` is set to the current date.
 - If `isDefeated` is `true` for the "Protect the Professor" mission (mission succeeded), Scenario 5 can be marked `SUCCESSFUL`; when it is, the campaign status transitions to `COMPLETED`, `campaignResult` is set to `"WIN"`, and `endDate` is set to the current date.
 - If neither result has been recorded (both booleans `false`), Scenario 5 cannot be marked `SUCCESSFUL` or `FAILED`; the outcome is deferred until the mission result is recorded, and the campaign `status` remains `IN_PROGRESS` during the deferral.
 
-**Result editability and re-derivation:** The professor-mission result fields (`isDefeated`/`isNotDefeated`) are editable only while Scenario 5 is `CURRENT` — once Scenario 5 is `SUCCESSFUL` or `FAILED`, they are read-only (scenario record lock, per the common "Scenario Data Editability" rule). This prevents silent outcome flips after the campaign end. Correcting a mis-recorded outcome requires reverting Scenario 5 first. Reverting Scenario 5 that determined the outcome also reverts it: campaign `status` → `IN_PROGRESS`, `campaignResult` → `null`, `endDate` cleared; the outcome is recomputed the next time Scenario 5 is marked `SUCCESSFUL`.
+**Result editability and re-derivation:** The professor-mission result fields (`isDefeated`/`isNotDefeated`) are editable only while Scenario 5 is `CURRENT` — once Scenario 5 is `SUCCESSFUL` or `FAILED`, they are read-only (scenario record lock, per the common "Scenario Data Editability" rule). This prevents silent outcome flips after the campaign end. Correcting a mis-recorded outcome requires reverting Scenario 5 first. Reverting Scenario 5 that determined the outcome also reverts it: campaign `status` → `IN_PROGRESS`, `campaignResult` → `null`, `endDate` cleared; the outcome is recomputed the next time Scenario 5 is marked `SUCCESSFUL` or `FAILED`.
 
 ### Out of Scope
 
@@ -202,7 +204,7 @@ Scenario 5's completion is gated by the "Protect the Professor" mission result (
 - The schema extends `specs/campaigns/data_spec.md` without duplicating common fields (e.g., `currentHp`).
 - All 5 side missions are defined with their static data from `missionsData.json` (`setNumber` normalized to a number at load).
 - Mission assignments persist across sessions (not volatile); Scenario 1 receives its mission at creation.
-- Scenario-mission invariants hold on manual edits: 1:1 relationship and professor mission on Scenario 5.
+- Scenario-mission invariants hold on manual edits: 1:1 relationship and professor mission on Scenario 5; manual edits are allowed only while the mission's assigned scenario is `CURRENT` (BR-2).
 - Mutual exclusivity of mission results: both-true rejected; both-false is the valid "no result recorded" state.
 - Mission result fields are read-only once Scenario 5 is `SUCCESSFUL` or `FAILED`; reverting Scenario 5 re-derives the campaign outcome.
 - Campaign completion is determined by "Protect the Professor" mission result after Scenario 5.
