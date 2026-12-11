@@ -30,6 +30,7 @@ This directory contains two specification trees with different purposes. Some nu
 | `018-campaign-010-run-detail/` | Campaign 010 non-linear run detail: villains, attempts, scenario randomizer, Kingpin, Mary, removed cards and playable creation. |
 | `019-campaign-007-run-detail/` | Campaign 007 run detail: side-mission assignment and results, Overseer defeats and the mission-gated Scenario 5 outcome. |
 | `020-navigation-shell/` | Persistent navigation shell across views: back control, read-only trail, focus and announcement on view change. |
+| `021-main-menu/` | Main menu root with `Mis partidas`, `Estadísticas` and `Campañas`; disabled placeholders and the new `Inicio` trail root. |
 
 **Typical artifacts:** `spec.md` (WHAT/WHY, acceptance criteria), `clarification.md` (QA review; historical/non-normative unless promoted by a decision or spec update), and, when planned, `plan.md`, `tasks.md`, and evidence/analysis artifacts.
 
@@ -74,3 +75,4 @@ This directory contains two specification trees with different purposes. Some nu
 - [`decisions-2026-12-09-campaign-004.md`](./decisions-2026-12-09-campaign-004.md) — decisions D-38…D-40 for feature 010, the campaign 004 run detail and preview scope.
 - [`decisions-2026-12-09-campaign-004-reputation.md`](./decisions-2026-12-09-campaign-004-reputation.md) — decisions D-41…D-47 for feature 011, the campaign 004 reputation, assets and reversion slice.
 - [`decisions-2026-12-10-campaign-run-creation.md`](./decisions-2026-12-10-campaign-run-creation.md) — decisions D-48…D-53 for feature 012, the campaign run creation flow.
+- [`decisions-2026-12-11-main-menu.md`](./decisions-2026-12-11-main-menu.md) — decisions D-95…D-98 for feature 021, the main menu root and the amendment to feature 020.

@@ -1,4 +1,9 @@
-export type ShellView = 'campaign-selection' | 'run-selection' | 'run-creation' | 'run-detail';
+export type ShellView =
+  | 'main-menu'
+  | 'campaign-selection'
+  | 'run-selection'
+  | 'run-creation'
+  | 'run-detail';
 
 export interface TrailLevel {
   readonly label: string;
@@ -11,7 +16,8 @@ export interface TrailInput {
   readonly campaignName?: string;
 }
 
-const ROOT_LABEL = 'Campañas';
+const ROOT_LABEL = 'Inicio';
+const CAMPAIGNS_LABEL = 'Campañas';
 const RUN_DETAIL_LABEL = 'Partida';
 const RUN_CREATION_LABEL = 'Nueva partida';
 
@@ -21,8 +27,12 @@ export function buildTrail(input: TrailInput): TrailLevel[] {
   const { view, campaignName } = input;
   const levels: PendingLevel[] = [{ label: ROOT_LABEL, kind: 'root' }];
 
+  if (view !== 'main-menu') {
+    levels.push({ label: CAMPAIGNS_LABEL, kind: 'view' });
+  }
+
   const hasCampaignName = campaignName !== undefined && campaignName.trim() !== '';
-  if (view !== 'campaign-selection' && hasCampaignName) {
+  if (view !== 'main-menu' && view !== 'campaign-selection' && hasCampaignName) {
     // The campaign is the active view when no deeper level follows it.
     levels.push({
       label: campaignName,

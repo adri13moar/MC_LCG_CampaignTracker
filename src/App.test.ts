@@ -63,13 +63,12 @@ afterEach(() => {
 });
 
 describe('App navigation shell', () => {
-  it('starts on campaign selection and opens run selection for a chosen campaign', async () => {
+  it('opens run selection for a chosen campaign from the main menu', async () => {
     const app = App(createDeps());
     mounted = app;
     document.body.append(app);
 
-    expect(app.dataset.view).toBe('campaign-selection');
-    await vi.waitFor(() => expect(app.querySelector('[data-action="select-campaign"]')).not.toBeNull());
+    await openCampaignSelection(app);
 
     required(app, '[data-action="select-campaign"]').click();
 
@@ -82,7 +81,7 @@ describe('App navigation shell', () => {
     mounted = app;
     document.body.append(app);
 
-    await vi.waitFor(() => expect(app.querySelector('[data-action="select-campaign"]')).not.toBeNull());
+    await openCampaignSelection(app);
     required(app, '[data-action="select-campaign"]').click();
     await vi.waitFor(() => expect(app.querySelector('[data-action="enter"]')).not.toBeNull());
     required(app, '[data-action="enter"]').click();
@@ -101,7 +100,7 @@ describe('App navigation shell', () => {
     mounted = app;
     document.body.append(app);
 
-    await vi.waitFor(() => expect(app.querySelector('[data-action="select-campaign"]')).not.toBeNull());
+    await openCampaignSelection(app);
     required(app, '[data-action="select-campaign"]').click();
     await vi.waitFor(() => expect(app.querySelector('[data-action="enter"]')).not.toBeNull());
     required(app, '[data-action="enter"]').click();
@@ -128,7 +127,7 @@ describe('App run creation navigation', () => {
     mounted = app;
     document.body.append(app);
 
-    await vi.waitFor(() => expect(app.querySelector('[data-action="select-campaign"]')).not.toBeNull());
+    await openCampaignSelection(app);
     required(app, '[data-action="select-campaign"]').click();
     await vi.waitFor(() => expect(app.querySelector('[data-role="run-toolbar"]')).not.toBeNull());
 
@@ -165,7 +164,7 @@ describe('App run creation navigation', () => {
     mounted = app;
     document.body.append(app);
 
-    await vi.waitFor(() => expect(app.querySelector('[data-action="select-campaign"]')).not.toBeNull());
+    await openCampaignSelection(app);
     required(app, '[data-action="select-campaign"]').click();
     await vi.waitFor(() => expect(app.querySelector('[data-action="new-run"]')).not.toBeNull());
 
@@ -205,7 +204,7 @@ describe('App run creation navigation', () => {
     mounted = app;
     document.body.append(app);
 
-    await vi.waitFor(() => expect(app.querySelector('[data-action="select-campaign"]')).not.toBeNull());
+    await openCampaignSelection(app);
     required(app, '[data-action="select-campaign"]').click();
     await vi.waitFor(() => expect(app.querySelector('[data-action="new-run"]')).not.toBeNull());
 
@@ -252,7 +251,7 @@ describe('App run creation navigation', () => {
     mounted = app;
     document.body.append(app);
 
-    await vi.waitFor(() => expect(app.querySelector('[data-action="select-campaign"]')).not.toBeNull());
+    await openCampaignSelection(app);
     required(app, '[data-action="select-campaign"]').click();
     await vi.waitFor(() => expect(app.querySelector('[data-action="new-run"]')).not.toBeNull());
 
@@ -292,7 +291,7 @@ describe('App run creation navigation', () => {
     mounted = app;
     document.body.append(app);
 
-    await vi.waitFor(() => expect(app.querySelector('[data-action="select-campaign"]')).not.toBeNull());
+    await openCampaignSelection(app);
     required(app, '[data-action="select-campaign"]').click();
     await vi.waitFor(() => expect(app.querySelector('[data-action="new-run"]')).not.toBeNull());
 
@@ -332,7 +331,7 @@ describe('App run creation navigation', () => {
     mounted = app;
     document.body.append(app);
 
-    await vi.waitFor(() => expect(app.querySelector('[data-action="select-campaign"]')).not.toBeNull());
+    await openCampaignSelection(app);
     required(app, '[data-action="select-campaign"]').click();
     await vi.waitFor(() => expect(app.querySelector('[data-action="new-run"]')).not.toBeNull());
 
@@ -368,7 +367,7 @@ describe('App run creation navigation', () => {
     mounted = app;
     document.body.append(app);
 
-    await vi.waitFor(() => expect(app.querySelector('[data-action="select-campaign"]')).not.toBeNull());
+    await openCampaignSelection(app);
     required(app, '[data-action="select-campaign"]').click();
     await vi.waitFor(() => expect(app.querySelector('[data-action="new-run"]')).not.toBeNull());
     const newRun = required(app, '[data-action="new-run"]') as HTMLButtonElement;
@@ -393,7 +392,7 @@ describe('App run creation navigation', () => {
     mounted = app;
     document.body.append(app);
 
-    await vi.waitFor(() => expect(app.querySelector('[data-action="select-campaign"]')).not.toBeNull());
+    await openCampaignSelection(app);
     required(app, '[data-action="select-campaign"]').click();
     await vi.waitFor(() => expect(app.querySelector('[data-action="new-run"]')).not.toBeNull());
     required(app, '[data-action="new-run"]').click();
@@ -421,20 +420,170 @@ function trailLabels(app: HTMLElement): string[] {
   ).map((level) => (level.textContent ?? '').trim());
 }
 
-describe('App navigation shell return paths', () => {
-  it('renders campaign selection as the root view without a back control', async () => {
+// The main menu is the root, so every campaign flow starts by opening Campañas.
+async function openCampaignSelection(app: HTMLElement): Promise<void> {
+  await vi.waitFor(() =>
+    expect(app.querySelector('[data-action="open-campaigns"]')).not.toBeNull(),
+  );
+  required(app, '[data-action="open-campaigns"]').click();
+  await vi.waitFor(() => expect(app.dataset.view).toBe('campaign-selection'));
+  await vi.waitFor(() =>
+    expect(app.querySelector('[data-action="select-campaign"]')).not.toBeNull(),
+  );
+}
+
+describe('App main menu navigation', () => {
+  afterEach(() => {
+    vi.restoreAllMocks();
+  });
+
+  it('opens the campaign selection from Campañas with its trail and back control', async () => {
     const app = App(createDeps());
     mounted = app;
     document.body.append(app);
 
+    await openCampaignSelection(app);
+
     expect(app.dataset.view).toBe('campaign-selection');
+    expect(trailLabels(app)).toEqual(['Inicio', 'Campañas']);
+
+    const back = shellBackControl(app);
+    expect(back).not.toBeNull();
+    expect((back?.textContent ?? '').trim()).toBe('Volver');
+  });
+
+  it('returns to the main menu from the campaign selection with focus and scroll reset', async () => {
+    const scrollTo = vi.spyOn(window, 'scrollTo').mockImplementation(() => undefined);
+    const app = App(createDeps());
+    mounted = app;
+    document.body.append(app);
+
+    await openCampaignSelection(app);
+    scrollTo.mockClear();
+
+    const back = shellBackControl(app);
+    expect(back).not.toBeNull();
+    back?.click();
+
+    await vi.waitFor(() => expect(app.dataset.view).toBe('main-menu'));
+    expect(trailLabels(app)).toEqual(['Inicio']);
+    expect(shellBackControl(app)).toBeNull();
+
     await vi.waitFor(() =>
-      expect(app.querySelector('[data-role="campaign-card"]')).not.toBeNull(),
+      expect(document.activeElement).toBe(app.querySelector('[data-role="view-content"]')),
+    );
+    expect(scrollTo).toHaveBeenLastCalledWith({ top: 0, left: 0, behavior: 'instant' });
+  });
+
+  it('announces Inicio on the shell live region before and after visiting Campañas', async () => {
+    const app = App(createDeps());
+    mounted = app;
+    document.body.append(app);
+
+    const announcement = (): string =>
+      (required(app, '[data-role="shell-announcement"]').textContent ?? '').trim();
+
+    expect(announcement()).toBe('Inicio');
+
+    await openCampaignSelection(app);
+    expect(announcement()).toBe('Inicio, Campañas');
+
+    const back = shellBackControl(app);
+    expect(back).not.toBeNull();
+    back?.click();
+
+    await vi.waitFor(() => expect(app.dataset.view).toBe('main-menu'));
+    expect(announcement()).toBe('Inicio');
+  });
+
+  it('keeps the view, the trail and the URL when an unavailable entry is activated', async () => {
+    const app = App(createDeps());
+    mounted = app;
+    document.body.append(app);
+
+    await vi.waitFor(() =>
+      expect(app.querySelector('[data-action="open-campaigns"]')).not.toBeNull(),
+    );
+    const urlBefore = window.location.href;
+
+    for (const action of ['open-runs', 'open-statistics']) {
+      required(app, `[data-action="${action}"]`).click();
+
+      expect(app.dataset.view).toBe('main-menu');
+      expect(trailLabels(app)).toEqual(['Inicio']);
+      expect(window.location.href).toBe(urlBefore);
+    }
+  });
+
+  it('mounts a single campaign selection when Campañas is activated twice', async () => {
+    const loadCatalog = vi.fn(async () => [...CATALOG]);
+    const app = App(createDeps({ loadCatalog }));
+    mounted = app;
+    document.body.append(app);
+
+    await vi.waitFor(() =>
+      expect(app.querySelector('[data-action="open-campaigns"]')).not.toBeNull(),
+    );
+    const campaigns = required(app, '[data-action="open-campaigns"]');
+    campaigns.click();
+    campaigns.click();
+
+    await vi.waitFor(() =>
+      expect(app.querySelectorAll('[data-role="campaign-card"]')).toHaveLength(1),
     );
 
+    expect(loadCatalog).toHaveBeenCalledTimes(1);
+    expect(app.querySelectorAll('[data-role="view-content"] > *')).toHaveLength(1);
+  });
+
+  it('does not create history entries while navigating menu to campaigns and back', async () => {
+    const pushState = vi.spyOn(window.history, 'pushState');
+    const app = App(createDeps());
+    mounted = app;
+    document.body.append(app);
+
+    await openCampaignSelection(app);
+
+    const back = shellBackControl(app);
+    expect(back).not.toBeNull();
+    back?.click();
+
+    await vi.waitFor(() => expect(app.dataset.view).toBe('main-menu'));
+    expect(pushState).not.toHaveBeenCalled();
+  });
+});
+
+describe('App navigation shell return paths', () => {
+  it('renders the main menu as the root view without a back control', () => {
+    const app = App(createDeps());
+    mounted = app;
+    document.body.append(app);
+
+    expect(app.dataset.view).toBe('main-menu');
     expect(navigationShell(app)).not.toBeNull();
-    expect(trailLabels(app)).toEqual(['Campañas']);
+    expect(trailLabels(app)).toEqual(['Inicio']);
     expect(shellBackControl(app)).toBeNull();
+
+    const headings = Array.from(app.querySelectorAll('h1'));
+    expect(headings).toHaveLength(1);
+    expect((headings[0]?.textContent ?? '').trim()).toBe(
+      'Rastreador de Campañas de Marvel Champions',
+    );
+
+    const entries = Array.from(app.querySelectorAll<HTMLElement>('[data-action]'));
+    expect(entries.map((entry) => entry.dataset.action)).toEqual([
+      'open-runs',
+      'open-statistics',
+      'open-campaigns',
+    ]);
+
+    for (const action of ['open-runs', 'open-statistics']) {
+      expect(required(app, `[data-action="${action}"]`).getAttribute('aria-disabled')).toBe('true');
+    }
+
+    const campaigns = required(app, '[data-action="open-campaigns"]') as HTMLButtonElement;
+    expect(campaigns.disabled).toBe(false);
+    expect(campaigns.getAttribute('aria-disabled')).not.toBe('true');
   });
 
   it('returns from the run list to the campaign root through the shell back control', async () => {
@@ -442,7 +591,7 @@ describe('App navigation shell return paths', () => {
     mounted = app;
     document.body.append(app);
 
-    await vi.waitFor(() => expect(app.querySelector('[data-action="select-campaign"]')).not.toBeNull());
+    await openCampaignSelection(app);
     required(app, '[data-action="select-campaign"]').click();
     await vi.waitFor(() => expect(app.querySelector('[data-role="run-card"]')).not.toBeNull());
 
@@ -463,7 +612,7 @@ describe('App navigation shell return paths', () => {
     mounted = app;
     document.body.append(app);
 
-    await vi.waitFor(() => expect(app.querySelector('[data-action="select-campaign"]')).not.toBeNull());
+    await openCampaignSelection(app);
     required(app, '[data-action="select-campaign"]').click();
     await vi.waitFor(() => expect(app.querySelector('[data-action="enter"]')).not.toBeNull());
     required(app, '[data-action="enter"]').click();
@@ -488,7 +637,7 @@ describe('App navigation shell return paths', () => {
     mounted = app;
     document.body.append(app);
 
-    await vi.waitFor(() => expect(app.querySelector('[data-action="select-campaign"]')).not.toBeNull());
+    await openCampaignSelection(app);
     required(app, '[data-action="select-campaign"]').click();
     await vi.waitFor(() => expect(app.querySelector('[data-action="new-run"]')).not.toBeNull());
     required(app, '[data-action="new-run"]').click();
@@ -514,7 +663,7 @@ describe('App navigation shell return paths', () => {
     mounted = app;
     document.body.append(app);
 
-    await vi.waitFor(() => expect(app.querySelector('[data-action="select-campaign"]')).not.toBeNull());
+    await openCampaignSelection(app);
     required(app, '[data-action="select-campaign"]').click();
     await vi.waitFor(() => expect(app.querySelector('[data-role="run-card"]')).not.toBeNull());
 
@@ -528,6 +677,24 @@ describe('App navigation shell return paths', () => {
       expect(app.querySelectorAll('[data-role="campaign-card"]')).toHaveLength(1);
     });
     expect(app.querySelectorAll('[data-role="navigation-shell"]')).toHaveLength(1);
+  });
+
+  it('keeps a single menu transition when back is activated twice in the same tick from the campaign selection', async () => {
+    const app = App(createDeps());
+    mounted = app;
+    document.body.append(app);
+
+    await openCampaignSelection(app);
+
+    const back = shellBackControl(app);
+    expect(back).not.toBeNull();
+    back?.click();
+    back?.click();
+
+    await vi.waitFor(() => expect(app.dataset.view).toBe('main-menu'));
+    expect(trailLabels(app)).toEqual(['Inicio']);
+    expect(shellBackControl(app)).toBeNull();
+    expect(app.querySelectorAll('[data-role="main-menu"]')).toHaveLength(1);
   });
 });
 
@@ -553,7 +720,7 @@ describe('App navigation shell orientation and reset', () => {
     mounted = app;
     document.body.append(app);
 
-    await vi.waitFor(() => expect(app.querySelector('[data-action="select-campaign"]')).not.toBeNull());
+    await openCampaignSelection(app);
     required(app, '[data-action="select-campaign"]').click();
     await vi.waitFor(() => expect(app.querySelector('[data-role="run-card"]')).not.toBeNull());
 
@@ -567,7 +734,7 @@ describe('App navigation shell orientation and reset', () => {
     mounted = app;
     document.body.append(app);
 
-    await vi.waitFor(() => expect(app.querySelector('[data-action="select-campaign"]')).not.toBeNull());
+    await openCampaignSelection(app);
     required(app, '[data-action="select-campaign"]').click();
     await vi.waitFor(() => expect(app.querySelector('[data-role="run-card"]')).not.toBeNull());
     required(app, '[data-action="enter"]').click();
@@ -583,7 +750,7 @@ describe('App navigation shell orientation and reset', () => {
     mounted = app;
     document.body.append(app);
 
-    await vi.waitFor(() => expect(app.querySelector('[data-action="select-campaign"]')).not.toBeNull());
+    await openCampaignSelection(app);
     required(app, '[data-action="select-campaign"]').click();
     await vi.waitFor(() => expect(app.querySelector('[data-role="run-card"]')).not.toBeNull());
     required(app, '[data-action="enter"]').click();
@@ -605,6 +772,7 @@ describe('App navigation shell orientation and reset', () => {
     mounted = app;
     document.body.append(app);
 
+    await openCampaignSelection(app);
     await vi.waitFor(() => expect(app.querySelector('[data-role="campaign-card"]')).not.toBeNull());
     scrollTo.mockClear();
 
@@ -628,7 +796,7 @@ describe('App navigation shell orientation and reset', () => {
     mounted = app;
     document.body.append(app);
 
-    await vi.waitFor(() => expect(app.querySelector('[data-action="select-campaign"]')).not.toBeNull());
+    await openCampaignSelection(app);
     required(app, '[data-action="select-campaign"]').click();
     await vi.waitFor(() => expect(app.querySelector('[data-role="sort-field"]')).not.toBeNull());
 
@@ -658,11 +826,11 @@ describe('App navigation shell orientation and reset', () => {
     mounted = app;
     document.body.append(app);
 
-    await vi.waitFor(() => expect(app.querySelector('[data-action="select-campaign"]')).not.toBeNull());
+    await openCampaignSelection(app);
     required(app, '[data-action="select-campaign"]').click();
     await vi.waitFor(() => expect(app.querySelector('[data-role="run-card"]')).not.toBeNull());
 
-    expect(trailLabels(app)).toEqual(['Campañas']);
+    expect(trailLabels(app)).toEqual(['Inicio', 'Campañas']);
 
     const back = shellBackControl(app);
     expect(back).not.toBeNull();
@@ -684,7 +852,7 @@ describe('App navigation shell orientation and reset', () => {
     mounted = app;
     document.body.append(app);
 
-    await vi.waitFor(() => expect(app.querySelector('[data-action="select-campaign"]')).not.toBeNull());
+    await openCampaignSelection(app);
     required(app, '[data-action="select-campaign"]').click();
     await vi.waitFor(() => expect(app.querySelector('[data-role="run-card"]')).not.toBeNull());
     required(app, '[data-action="enter"]').click();
@@ -708,7 +876,7 @@ describe('App navigation shell orientation and reset', () => {
     mounted = app;
     document.body.append(app);
 
-    await vi.waitFor(() => expect(app.querySelector('[data-action="select-campaign"]')).not.toBeNull());
+    await openCampaignSelection(app);
     required(app, '[data-action="select-campaign"]').click();
     await vi.waitFor(() => expect(app.querySelector('[data-role="run-card"]')).not.toBeNull());
     required(app, '[data-action="enter"]').click();
@@ -747,7 +915,7 @@ describe('App navigation shell state coverage', () => {
     mounted = app;
     document.body.append(app);
 
-    await vi.waitFor(() => expect(app.querySelector('[data-action="select-campaign"]')).not.toBeNull());
+    await openCampaignSelection(app);
     required(app, '[data-action="select-campaign"]').click();
     await vi.waitFor(() => expect(app.querySelector('[data-role="run-card"]')).not.toBeNull());
     required(app, '[data-action="enter"]').click();
@@ -783,6 +951,7 @@ describe('App navigation shell state coverage', () => {
     mounted = app;
     document.body.append(app);
 
+    await openCampaignSelection(app);
     await vi.waitFor(() =>
       expect(app.querySelector('[data-action="select-campaign"][data-campaign-id="099"]')).not.toBeNull(),
     );
@@ -814,7 +983,7 @@ describe('App navigation shell state coverage', () => {
     mounted = app;
     document.body.append(app);
 
-    await vi.waitFor(() => expect(app.querySelector('[data-action="select-campaign"]')).not.toBeNull());
+    await openCampaignSelection(app);
     required(app, '[data-action="select-campaign"]').click();
     await vi.waitFor(() => expect(app.querySelector('[data-action="enter"]')).not.toBeNull());
     required(app, '[data-action="enter"]').click();
@@ -835,7 +1004,7 @@ describe('App navigation shell state coverage', () => {
     mounted = app;
     document.body.append(app);
 
-    await vi.waitFor(() => expect(app.querySelector('[data-action="select-campaign"]')).not.toBeNull());
+    await openCampaignSelection(app);
     required(app, '[data-action="select-campaign"]').click();
     await vi.waitFor(() => expect(app.querySelector('[data-role="empty-state"]')).not.toBeNull());
 
@@ -862,7 +1031,7 @@ describe('App navigation shell state coverage', () => {
     mounted = app;
     document.body.append(app);
 
-    await vi.waitFor(() => expect(app.querySelector('[data-action="select-campaign"]')).not.toBeNull());
+    await openCampaignSelection(app);
     required(app, '[data-action="select-campaign"]').click();
     await vi.waitFor(() => expect(app.querySelector('[data-role="run-skeleton"]')).not.toBeNull());
 

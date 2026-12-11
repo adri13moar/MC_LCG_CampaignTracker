@@ -82,7 +82,11 @@ export function createNavigationShell(deps: NavigationShellDeps): NavigationShel
 
   function setView(input: TrailInput): void {
     renderTrail(input);
-    setBackVisible(input.view === 'run-selection' || input.view === 'run-detail');
+    setBackVisible(
+      input.view === 'campaign-selection' ||
+        input.view === 'run-selection' ||
+        input.view === 'run-detail',
+    );
   }
 
   function focusContent(): void {

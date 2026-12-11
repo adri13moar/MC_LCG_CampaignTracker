@@ -2,11 +2,14 @@
 
 This feature's requirements use the `F020-FR-xxx` namespace. It extends the in-memory
 navigation contract of specs 001, 002, 005 and 012 without introducing a router (D-04, D-20).
+Spec 021 amends this spec: the main menu becomes the root and the campaign selection gains a
+back control to it.
 
 ## 1. Context and objective
 
-The application exposes four views — campaign selection, run selection, run creation and run
-detail — swapped in memory by an application-level controller. The hierarchy is one-way in
+The application exposes five views — main menu, campaign selection, run selection, run
+creation and run detail — swapped in memory by an application-level controller. The main menu
+is the root, and the campaign selection is reached from it. The hierarchy is one-way in
 practice: the run selection has no return control at all, the run detail is left through a
 button placed below its notes and scenario list, and every swap replaces the whole view, which
 drops keyboard focus onto the document body. This feature adds a persistent navigation shell
@@ -24,8 +27,9 @@ remains ephemeral: no URL, no history entries, no router.
 
 ### User stories
 
-- US1 (P1): As a player I want to return from a campaign's run list to the campaign list so
-  that I can switch campaigns without reloading the app.
+- US1 (P1): As a player I want to return from a campaign's run list to the campaign list and
+  from the campaign list to the main menu so that I can switch sections without reloading the
+  app.
 - US2 (P1): As a player I want a return control at the top of a run so that I do not have to
   scroll to the end of a long run detail to leave it.
 - US3 (P2): As a player I want to see where I am in the hierarchy so that I stay oriented while
@@ -35,24 +39,28 @@ remains ephemeral: no URL, no history entries, no router.
 
 ## 3. User scenarios and testing
 
-### User Story 1 — Return from the run list (Priority: P1)
+### User Story 1 — Return from the run list and the campaign list (Priority: P1)
 
-The run list gains a visible return path to the campaign list.
+The run list gains a visible return path to the campaign list, and the campaign list gains one
+to the main menu.
 
-**Why this priority**: The run list is currently a dead end; only a page reload returns to the
-campaign list.
+**Why this priority**: The run list is currently a dead end, and the campaign list has no way
+back to the menu; only a page reload escapes either state.
 
 **Independent Test**: Open a campaign, activate the shell back control, verify campaign
-selection is shown with the trail reset to its root level.
+selection is shown with the trail one level deep, then activate the back control again and
+verify the main menu.
 
 **Acceptance scenarios**:
 
 1. **Given** the run selection for a campaign is shown, **When** the player activates the shell
    back control, **Then** the campaign selection is shown.
 2. **Given** the campaign selection is shown, **When** the view renders, **Then** the trail
-   shows only the root level `Campañas` and no back control is offered.
+   reads `Inicio › Campañas` and a back control is offered.
 3. **Given** the player returned from a run list that was scrolled down, **When** campaign
    selection is shown, **Then** it starts at the top.
+4. **Given** the campaign selection is shown, **When** the player activates the shell back
+   control, **Then** the main menu is shown with the trail showing only `Inicio`.
 
 ### User Story 2 — Leave a run from the top (Priority: P1)
 
@@ -85,13 +93,16 @@ marks the last level as current.
 
 **Acceptance scenarios**:
 
-1. **Given** a campaign is selected, **When** the run selection is shown, **Then** the trail
-   reads `Campañas › <campaign name>`.
-2. **Given** a run is open, **When** the run detail is shown, **Then** the trail reads
-   `Campañas › <campaign name> › Partida`.
-3. **Given** a new run is being created, **When** the run creation is shown, **Then** the trail
-   reads `Campañas › <campaign name> › Nueva partida` and the only return control is `Cancelar`.
-4. **Given** any trail is shown, **When** the player activates a trail level, **Then** nothing
+1. **Given** the campaign selection is shown, **When** it renders, **Then** the trail reads
+   `Inicio › Campañas`.
+2. **Given** a campaign is selected, **When** the run selection is shown, **Then** the trail
+   reads `Inicio › Campañas › <campaign name>`.
+3. **Given** a run is open, **When** the run detail is shown, **Then** the trail reads
+   `Inicio › Campañas › <campaign name> › Partida`.
+4. **Given** a new run is being created, **When** the run creation is shown, **Then** the trail
+   reads `Inicio › Campañas › <campaign name> › Nueva partida` and the only return control is
+   `Cancelar`.
+5. **Given** any trail is shown, **When** the player activates a trail level, **Then** nothing
    happens because trail levels are read-only.
 
 ### User Story 4 — Focus and announcement after navigation (Priority: P2)
@@ -101,7 +112,7 @@ Each view change leaves the player oriented for keyboard and screen-reader use.
 **Why this priority**: Replacing the view currently discards focus to the document body, so the
 next Tab starts from the beginning of the document and the view change is silent.
 
-**Independent Test**: Navigate using only the keyboard through all four views and verify focus
+**Independent Test**: Navigate using only the keyboard through all five views and verify focus
 lands inside the new view and the trail announcement is exposed.
 
 **Acceptance scenarios**:
@@ -124,8 +135,11 @@ lands inside the new view and the trail announcement is exposed.
 - The run selection is empty or still loading: the shell back control remains available.
 - The player activates the return control repeatedly before the target view renders: duplicate
   views are not mounted.
-- The player reloads the application at any depth: campaign selection is shown and the trail is
-  reset to its root level.
+- The player reloads the application at any depth: the main menu is shown and the trail is
+  reset to `Inicio`.
+- The player is on the campaign selection: the shell back control returns to the main menu.
+- The campaign catalog fails while the campaign selection is shown: the trail still reads
+  `Inicio › Campañas` and the return control is available.
 - The player uses run creation: `Cancelar` remains the only return control and still lands on
   the run selection.
 - The run detail is long: the shell stays available while the content scrolls.
@@ -137,12 +151,13 @@ lands inside the new view and the trail announcement is exposed.
 - **F020-FR-001**: THE SYSTEM SHALL render a navigation shell above the content of every
   product view.
 - **F020-FR-002**: THE SYSTEM SHALL show the current position as a trail that starts at the
-  root level `Campañas` and appends one level for each deeper view.
+  root level `Inicio` and appends one level for each deeper view, starting with `Campañas` for
+  the campaign selection.
 - **F020-FR-003**: WHEN the player activates the shell back control on the run selection, THE
   SYSTEM SHALL show the campaign selection.
 - **F020-FR-004**: WHEN the player activates the shell back control on a run detail, THE SYSTEM
   SHALL show the run selection for the same campaign.
-- **F020-FR-005**: THE SYSTEM SHALL NOT offer a shell back control on the campaign selection.
+- **F020-FR-005**: THE SYSTEM SHALL NOT offer a shell back control on the main menu.
 - **F020-FR-006**: THE SYSTEM SHALL offer at most one return control per view.
 - **F020-FR-007**: THE SYSTEM SHALL NOT place a return control in the run detail action row.
 - **F020-FR-008**: WHILE a view is loading, empty, in error, not found, unsupported or
@@ -158,14 +173,15 @@ lands inside the new view and the trail announcement is exposed.
 - **F020-FR-013**: THE SYSTEM SHALL NOT make trail levels activatable.
 - **F020-FR-014**: THE SYSTEM SHALL NOT change the document URL or create browser history
   entries during navigation.
-- **F020-FR-015**: WHEN the application is reloaded, THE SYSTEM SHALL show the campaign
-  selection.
+- **F020-FR-015**: WHEN the application is reloaded, THE SYSTEM SHALL show the main menu.
 - **F020-FR-016**: IF the return control is activated again before the target view is shown,
   THEN THE SYSTEM SHALL ignore the repeated activation and SHALL NOT mount duplicate views.
 - **F020-FR-017**: THE SYSTEM SHALL expose the trail as a navigation region and mark its last
   level as the current location.
 - **F020-FR-018**: THE SYSTEM SHALL give the return control the accessible name `Volver`.
 - **F020-FR-019**: THE SYSTEM SHALL keep the shell available while the view content scrolls.
+- **F020-FR-020**: WHEN the player activates the shell back control on the campaign selection,
+  THE SYSTEM SHALL show the main menu.
 
 ### Non-functional requirements
 
@@ -180,15 +196,15 @@ lands inside the new view and the trail announcement is exposed.
 
 ## 5. Key entities
 
-- **View**: one of campaign selection, run selection, run creation or run detail. Campaign
-  selection is the root; the other three have a return target. View state is ephemeral.
-- **Trail**: ordered, read-only list of levels. Root level `Campañas`; campaign level carrying
-  the campaign identifier and its display name; leaf level named after the active view
-  (`Partida` for a run detail, `Nueva partida` for run creation). It is never persisted and
-  never represented in the URL.
-- **Return target**: campaign selection for the run selection, run selection for the run detail
-  and for `Cancelar` in run creation. The run selection keeps the campaign identifier so the
-  return path stays within the same campaign.
+- **View**: one of main menu, campaign selection, run selection, run creation or run detail.
+  The main menu is the root; the other four have a return target. View state is ephemeral.
+- **Trail**: ordered, read-only list of levels. Root level `Inicio`; campaign-selection level
+  named `Campañas`; campaign level carrying the campaign identifier and its display name; leaf
+  level named after the active view (`Partida` for a run detail, `Nueva partida` for run
+  creation). It is never persisted and never represented in the URL.
+- **Return target**: main menu for the campaign selection, campaign selection for the run
+  selection, run selection for the run detail and for `Cancelar` in run creation. The run
+  selection keeps the campaign identifier so the return path stays within the same campaign.
 - **Focus target**: the element that receives focus after a view change. It is derived from the
   rendered view and does not outlive it.
 - **Active sort**: the default ordering used by the run selection. It is reset on re-entry
@@ -198,13 +214,13 @@ lands inside the new view and the trail announcement is exposed.
 
 - Every functional requirement is covered by an automated test that fails before the
   implementation and passes after it.
-- A keyboard-only pass through campaign selection, run selection, run detail and run creation
-  completes in both directions without losing focus.
+- A keyboard-only pass through main menu, campaign selection, run selection, run detail and run
+  creation completes in both directions without losing focus.
 - A screen-reader pass announces the new view and its location after each change.
 - A manual check at mobile, tablet and desktop widths shows a usable shell with no overlap or
   horizontal scrolling.
-- Reloading at any depth shows campaign selection, and no navigation step changes the URL or
-  adds a history entry.
+- Reloading at any depth shows the main menu, and no navigation step changes the URL or adds a
+  history entry.
 - `npm run build`, `npm run lint`, `npm run test:ci` and `npm run lint:lang` pass.
 
 ## 7. Assumptions
@@ -213,7 +229,8 @@ lands inside the new view and the trail announcement is exposed.
   campaign.
 - The run level uses the static label `Partida` because campaign runs have no player-defined
   name.
-- The campaign selection has no return control because it is the hierarchy root.
+- The main menu has no return control because it is the hierarchy root, and the campaign
+  selection returns to it.
 - Run creation already exposes `Cancelar`, so it satisfies the single-return-control rule
   without an additional control.
 - The shell is plain DOM rendered by the application controller; no framework or router is
@@ -223,7 +240,9 @@ lands inside the new view and the trail announcement is exposed.
 ## 8. Dependencies
 
 - `src/App.ts` for the in-memory view state and the existing screen factories.
-- `specs/001-campaign-selection/spec.md` for the root view and the no-router rule (D-04).
+- `specs/021-main-menu/spec.md` for the main menu that becomes the root and amends this spec.
+- `specs/001-campaign-selection/spec.md` for the campaign selection view and the no-router rule
+  (D-04).
 - `specs/002-campaign-run-selection/spec.md` for the run list this feature gives a return path.
 - `specs/005-campaign-run-detail/spec.md` for the run detail back behavior (D-20) that moves to
   the shell.
@@ -248,10 +267,12 @@ lands inside the new view and the trail announcement is exposed.
 
 | ID | Effect on this spec |
 |---|---|
-| D-04 | Navigation stays ephemeral: no router and no URL deep links; a reload returns to campaign selection. |
+| D-04 | Navigation stays ephemeral: no router and no URL deep links; a reload returns to the main menu. |
 | D-20 | The run detail keeps an explicit return path, now provided by the shell instead of a second bottom button. |
-| D-90 | The shell is a back control plus a read-only trail (`Campañas › <campaign name> › Partida`) and never touches the URL. |
+| D-90 | The shell is a back control plus a read-only trail (`Inicio › Campañas › <campaign name> › Partida`) and never touches the URL. |
 | D-91 | Every view change moves focus into the new view and announces the active trail. |
 | D-92 | The way back is available in every non-root state; run creation keeps `Cancelar` as its only return control. |
 | D-93 | Returning to a previously visited view resets it to the top with the default sort. |
 | D-94 | The shell back control is the only return control on run detail; the action row keeps only `Abandonar` or `Reabrir`. |
+| D-95 | The main menu becomes the root and the campaign selection gains a back control to it. |
+| D-98 | The trail root is `Inicio` (then `Campañas` for the campaign selection) and a reload lands on the main menu. |

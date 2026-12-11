@@ -1,6 +1,7 @@
 import { loadCatalog } from './features/campaign-selection/data/campaign-catalog-repository';
 import type { CampaignCatalogEntry } from './features/campaign-selection/domain/campaign-catalog';
 import { createCampaignSelectionScreen } from './features/campaign-selection/ui/campaign-selection-screen';
+import { createMainMenuScreen } from './features/main-menu/ui/main-menu-screen';
 import { createRunDetailScreen } from './features/campaign-run-detail/ui/run-detail-screen';
 import type { RunDetailScreen } from './features/campaign-run-detail/ui/run-detail-screen';
 import { createRunSelectionScreen } from './features/campaign-run-selection/ui/run-selection-screen';
@@ -55,11 +56,12 @@ export function App(overrides: Partial<AppDeps> = {}): HTMLElement {
   const root = document.createElement('div');
   root.dataset.role = 'app';
 
-  let view: AppView = 'campaign-selection';
+  let view: AppView = 'main-menu';
   let campaignId: string | undefined;
   let campaignName: string | undefined;
   let detailCampaignId: string | undefined;
   let navigationPending = false;
+  let backPending = false;
   let activeDetail: RunDetailScreen | undefined;
 
   const shell = createNavigationShell({ onBack: handleBack });
@@ -83,7 +85,16 @@ export function App(overrides: Partial<AppDeps> = {}): HTMLElement {
   }
 
   function handleBack(): void {
-    if (navigationPending) return;
+    if (navigationPending || backPending) return;
+    // Coalesce repeated activations in the same tick so one press moves one level.
+    backPending = true;
+    queueMicrotask(() => {
+      backPending = false;
+    });
+    if (view === 'campaign-selection') {
+      showMainMenu();
+      return;
+    }
     if (view === 'run-selection') {
       showCampaignSelection();
       return;
@@ -93,7 +104,22 @@ export function App(overrides: Partial<AppDeps> = {}): HTMLElement {
     }
   }
 
+  function showMainMenu(orient = true): void {
+    clearActiveDetail();
+    campaignId = undefined;
+    campaignName = undefined;
+    detailCampaignId = undefined;
+    setView('main-menu');
+    shell.setView({ view: 'main-menu' });
+    const screen = createMainMenuScreen({
+      onSelectCampaigns: () => showCampaignSelection(),
+    });
+    shell.content.replaceChildren(screen.element);
+    if (orient) orientToView();
+  }
+
   function showCampaignSelection(orient = true): void {
+    if (view === 'campaign-selection') return;
     clearActiveDetail();
     campaignName = undefined;
     detailCampaignId = undefined;
@@ -213,6 +239,6 @@ export function App(overrides: Partial<AppDeps> = {}): HTMLElement {
     orientToView();
   }
 
-  showCampaignSelection(false);
+  showMainMenu(false);
   return root;
 }

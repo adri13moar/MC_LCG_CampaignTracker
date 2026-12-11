@@ -18,35 +18,68 @@ function currentOf(input: TrailInput): boolean[] {
 }
 
 describe('buildTrail', () => {
-  it('renders a single root level for campaign selection', () => {
+  it('accepts the main menu as a shell view and renders only the Inicio root', () => {
+    const input: TrailInput = { view: 'main-menu' };
+
+    expect(buildTrail(input)).toEqual([{ label: 'Inicio', kind: 'root', current: true }]);
+  });
+
+  it('renders Inicio as the root and Campañas as the current level for campaign selection', () => {
     const levels = buildTrail({ view: 'campaign-selection' });
 
-    expect(levels).toHaveLength(1);
-    expect(levels[0]).toEqual({ label: 'Campañas', kind: 'root', current: true });
+    expect(levels).toHaveLength(2);
+    expect(levels).toEqual([
+      { label: 'Inicio', kind: 'root', current: false },
+      { label: 'Campañas', kind: 'view', current: true },
+    ]);
   });
 
-  it('appends the campaign name for run selection and marks it current', () => {
+  it('ignores the campaign name for campaign selection', () => {
+    const unnamed: TrailInput = { view: 'campaign-selection' };
+    const named: TrailInput = { view: 'campaign-selection', campaignName: CAMPAIGN_NAME };
+
+    expect(buildTrail(named)).toEqual(buildTrail(unnamed));
+    expect(labelsOf(named)).toEqual(['Inicio', 'Campañas']);
+    expect(kindsOf(named)).toEqual(['root', 'view']);
+    expect(currentOf(named)).toEqual([false, true]);
+  });
+
+  it('appends Campañas and the campaign name for run selection and marks the name current', () => {
     const input: TrailInput = { view: 'run-selection', campaignName: CAMPAIGN_NAME };
 
-    expect(labelsOf(input)).toEqual(['Campañas', CAMPAIGN_NAME]);
-    expect(kindsOf(input)).toEqual(['root', 'view']);
-    expect(currentOf(input)).toEqual([false, true]);
+    expect(labelsOf(input)).toEqual(['Inicio', 'Campañas', CAMPAIGN_NAME]);
+    expect(kindsOf(input)).toEqual(['root', 'view', 'view']);
+    expect(currentOf(input)).toEqual([false, false, true]);
   });
 
-  it('appends the campaign level and the Partida leaf for run detail', () => {
+  it('appends Campañas, the campaign level and the Partida leaf for run detail', () => {
     const input: TrailInput = { view: 'run-detail', campaignName: CAMPAIGN_NAME };
 
-    expect(labelsOf(input)).toEqual(['Campañas', CAMPAIGN_NAME, 'Partida']);
-    expect(kindsOf(input)).toEqual(['root', 'campaign', 'view']);
-    expect(currentOf(input)).toEqual([false, false, true]);
+    expect(labelsOf(input)).toEqual(['Inicio', 'Campañas', CAMPAIGN_NAME, 'Partida']);
+    expect(kindsOf(input)).toEqual(['root', 'view', 'campaign', 'view']);
+    expect(currentOf(input)).toEqual([false, false, false, true]);
   });
 
-  it('appends the campaign level and the Nueva partida leaf for run creation', () => {
+  it('appends Campañas, the campaign level and the Nueva partida leaf for run creation', () => {
     const input: TrailInput = { view: 'run-creation', campaignName: CAMPAIGN_NAME };
 
-    expect(labelsOf(input)).toEqual(['Campañas', CAMPAIGN_NAME, 'Nueva partida']);
-    expect(kindsOf(input)).toEqual(['root', 'campaign', 'view']);
-    expect(currentOf(input)).toEqual([false, false, true]);
+    expect(labelsOf(input)).toEqual(['Inicio', 'Campañas', CAMPAIGN_NAME, 'Nueva partida']);
+    expect(kindsOf(input)).toEqual(['root', 'view', 'campaign', 'view']);
+    expect(currentOf(input)).toEqual([false, false, false, true]);
+  });
+
+  it('keeps only Inicio and Campañas for run selection when the campaign name is blank', () => {
+    const inputs: readonly TrailInput[] = [
+      { view: 'run-selection' },
+      { view: 'run-selection', campaignName: '' },
+      { view: 'run-selection', campaignName: '   ' },
+    ];
+
+    for (const input of inputs) {
+      expect(labelsOf(input)).toEqual(['Inicio', 'Campañas']);
+      expect(kindsOf(input)).toEqual(['root', 'view']);
+      expect(currentOf(input)).toEqual([false, true]);
+    }
   });
 
   it('omits the campaign level for run detail when the campaign name is missing', () => {
@@ -57,27 +90,30 @@ describe('buildTrail', () => {
     ];
 
     for (const input of inputs) {
-      expect(labelsOf(input)).toEqual(['Campañas', 'Partida']);
-      expect(kindsOf(input)).toEqual(['root', 'view']);
-      expect(currentOf(input)).toEqual([false, true]);
+      expect(labelsOf(input)).toEqual(['Inicio', 'Campañas', 'Partida']);
+      expect(kindsOf(input)).toEqual(['root', 'view', 'view']);
+      expect(currentOf(input)).toEqual([false, false, true]);
     }
   });
 
   it('omits the campaign level for run creation when the campaign name is blank', () => {
     const input: TrailInput = { view: 'run-creation', campaignName: ' ' };
 
-    expect(labelsOf(input)).toEqual(['Campañas', 'Nueva partida']);
-    expect(kindsOf(input)).toEqual(['root', 'view']);
-    expect(currentOf(input)).toEqual([false, true]);
+    expect(labelsOf(input)).toEqual(['Inicio', 'Campañas', 'Nueva partida']);
+    expect(kindsOf(input)).toEqual(['root', 'view', 'view']);
+    expect(currentOf(input)).toEqual([false, false, true]);
   });
 
   it('marks only the last level as current at every depth', () => {
     const inputs: readonly TrailInput[] = [
+      { view: 'main-menu' },
       { view: 'campaign-selection' },
       { view: 'run-selection', campaignName: CAMPAIGN_NAME },
       { view: 'run-detail', campaignName: CAMPAIGN_NAME },
       { view: 'run-creation', campaignName: CAMPAIGN_NAME },
+      { view: 'run-selection' },
       { view: 'run-detail' },
+      { view: 'run-creation' },
     ];
 
     for (const input of inputs) {
@@ -92,17 +128,23 @@ describe('buildTrail', () => {
 });
 
 describe('trailAnnouncement', () => {
+  it('returns only Inicio for the main menu', () => {
+    expect(trailAnnouncement(buildTrail({ view: 'main-menu' }))).toBe('Inicio');
+  });
+
+  it('announces Inicio and Campañas for the campaign selection', () => {
+    expect(trailAnnouncement(buildTrail({ view: 'campaign-selection' }))).toBe(
+      'Inicio, Campañas',
+    );
+  });
+
   it('joins the trail labels with a comma and a space', () => {
     const levels = buildTrail({ view: 'run-detail', campaignName: CAMPAIGN_NAME });
 
-    expect(trailAnnouncement(levels)).toBe('Campañas, Sinister Motives, Partida');
-  });
-
-  it('returns the only label for a single-level trail', () => {
-    expect(trailAnnouncement(buildTrail({ view: 'campaign-selection' }))).toBe('Campañas');
+    expect(trailAnnouncement(levels)).toBe('Inicio, Campañas, Sinister Motives, Partida');
   });
 
   it('announces the resolvable levels when the campaign level is omitted', () => {
-    expect(trailAnnouncement(buildTrail({ view: 'run-detail' }))).toBe('Campañas, Partida');
+    expect(trailAnnouncement(buildTrail({ view: 'run-detail' }))).toBe('Inicio, Campañas, Partida');
   });
 });

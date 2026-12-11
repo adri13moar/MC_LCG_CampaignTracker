@@ -1,11 +1,16 @@
 import { afterEach, describe, expect, it, vi } from 'vitest';
 
+import type { TrailInput } from '../domain/trail';
 import { createNavigationShell } from './navigation-shell';
 import type { NavigationShell } from './navigation-shell';
 
 const BACK_LABEL = 'Volver';
 const BREADCRUMB_LABEL = 'Ruta de navegación';
+const HOME_LABEL = 'Inicio';
+const CAMPAIGNS_LABEL = 'Campañas';
 const CAMPAIGN_NAME = 'Sinister Motives';
+const RUN_DETAIL_LABEL = 'Partida';
+const RUN_CREATION_LABEL = 'Nueva partida';
 
 let mounted: HTMLElement | null = null;
 
@@ -20,6 +25,10 @@ function createShell(): MountedShell {
   document.body.append(shell.element);
   mounted = shell.element;
   return { shell, onBack };
+}
+
+function showView(shell: NavigationShell, input: TrailInput): void {
+  shell.setView(input);
 }
 
 function query(root: HTMLElement, selector: string): HTMLElement | null {
@@ -42,6 +51,10 @@ function textOf(element: HTMLElement): string {
 
 function backControl(shell: NavigationShell): HTMLElement | null {
   return query(shell.element, '[data-action="back"]');
+}
+
+function trailLevels(shell: NavigationShell): HTMLElement[] {
+  return queryAll(shell.element, '[data-role="trail-level"]');
 }
 
 afterEach(() => {
@@ -72,7 +85,7 @@ describe('createNavigationShell structure', () => {
 describe('createNavigationShell back control', () => {
   it('exposes the accessible name Volver and calls onBack on click', () => {
     const { shell, onBack } = createShell();
-    shell.setView({ view: 'run-detail', campaignName: CAMPAIGN_NAME });
+    showView(shell, { view: 'run-detail', campaignName: CAMPAIGN_NAME });
 
     const back = required(shell.element, '[data-action="back"]');
     expect(back).toBeInstanceOf(HTMLButtonElement);
@@ -86,52 +99,114 @@ describe('createNavigationShell back control', () => {
     expect(onBack).toHaveBeenCalledTimes(1);
   });
 
-  it('is absent at the root and during run creation', () => {
+  it('is absent on the main menu', () => {
     const { shell } = createShell();
 
-    shell.setView({ view: 'campaign-selection' });
+    showView(shell, { view: 'main-menu' });
     expect(backControl(shell)).toBeNull();
+  });
 
-    shell.setView({ view: 'run-creation', campaignName: 'X' });
+  it('stays absent on the main menu after leaving a deeper view', () => {
+    const { shell } = createShell();
+
+    showView(shell, { view: 'run-detail', campaignName: CAMPAIGN_NAME });
+    expect(backControl(shell)).not.toBeNull();
+
+    showView(shell, { view: 'main-menu' });
+    expect(backControl(shell)).toBeNull();
+  });
+
+  it('is present on the campaign selection', () => {
+    const { shell } = createShell();
+
+    showView(shell, { view: 'campaign-selection' });
+    expect(backControl(shell)).not.toBeNull();
+  });
+
+  it('is absent during run creation', () => {
+    const { shell } = createShell();
+
+    showView(shell, { view: 'run-creation', campaignName: CAMPAIGN_NAME });
     expect(backControl(shell)).toBeNull();
   });
 
   it('is present on the run selection and on the run detail', () => {
     const { shell } = createShell();
 
-    shell.setView({ view: 'run-selection', campaignName: CAMPAIGN_NAME });
+    showView(shell, { view: 'run-selection', campaignName: CAMPAIGN_NAME });
     expect(backControl(shell)).not.toBeNull();
 
-    shell.setView({ view: 'run-detail', campaignName: CAMPAIGN_NAME });
+    showView(shell, { view: 'run-detail', campaignName: CAMPAIGN_NAME });
     expect(backControl(shell)).not.toBeNull();
   });
 });
 
 describe('createNavigationShell trail', () => {
-  it('renders one trail level per entry and marks the last one as current', () => {
+  it('renders the main menu as the single root level', () => {
     const { shell } = createShell();
-    shell.setView({ view: 'run-detail', campaignName: CAMPAIGN_NAME });
+    showView(shell, { view: 'main-menu' });
 
-    const levels = queryAll(shell.element, '[data-role="trail-level"]');
-    expect(levels.map(textOf)).toEqual(['Campañas', CAMPAIGN_NAME, 'Partida']);
+    const levels = trailLevels(shell);
+    expect(levels.map(textOf)).toEqual([HOME_LABEL]);
+    expect(levels[0].getAttribute('aria-current')).toBe('page');
+  });
+
+  it('renders the root and the campaign selection level as current', () => {
+    const { shell } = createShell();
+    showView(shell, { view: 'campaign-selection' });
+
+    const levels = trailLevels(shell);
+    expect(levels.map(textOf)).toEqual([HOME_LABEL, CAMPAIGNS_LABEL]);
+    expect(levels[0].hasAttribute('aria-current')).toBe(false);
+    expect(levels[1].getAttribute('aria-current')).toBe('page');
+  });
+
+  it('prepends the root and campaign levels to the run selection level', () => {
+    const { shell } = createShell();
+    showView(shell, { view: 'run-selection', campaignName: CAMPAIGN_NAME });
+
+    const levels = trailLevels(shell);
+    expect(levels.map(textOf)).toEqual([HOME_LABEL, CAMPAIGNS_LABEL, CAMPAIGN_NAME]);
     expect(levels[levels.length - 1].getAttribute('aria-current')).toBe('page');
     for (const level of levels.slice(0, -1)) {
       expect(level.hasAttribute('aria-current')).toBe(false);
     }
   });
 
-  it('renders the root level alone for campaign selection', () => {
+  it('renders one trail level per entry and marks the last one as current', () => {
     const { shell } = createShell();
-    shell.setView({ view: 'campaign-selection' });
+    showView(shell, { view: 'run-detail', campaignName: CAMPAIGN_NAME });
 
-    const levels = queryAll(shell.element, '[data-role="trail-level"]');
-    expect(levels.map(textOf)).toEqual(['Campañas']);
-    expect(levels[0].getAttribute('aria-current')).toBe('page');
+    const levels = trailLevels(shell);
+    expect(levels.map(textOf)).toEqual([
+      HOME_LABEL,
+      CAMPAIGNS_LABEL,
+      CAMPAIGN_NAME,
+      RUN_DETAIL_LABEL,
+    ]);
+    expect(levels[levels.length - 1].getAttribute('aria-current')).toBe('page');
+    for (const level of levels.slice(0, -1)) {
+      expect(level.hasAttribute('aria-current')).toBe(false);
+    }
+  });
+
+  it('prepends the root and campaign levels to the run creation leaf', () => {
+    const { shell } = createShell();
+    showView(shell, { view: 'run-creation', campaignName: CAMPAIGN_NAME });
+
+    const levels = trailLevels(shell);
+    expect(levels.map(textOf)).toEqual([
+      HOME_LABEL,
+      CAMPAIGNS_LABEL,
+      CAMPAIGN_NAME,
+      RUN_CREATION_LABEL,
+    ]);
+    expect(levels[levels.length - 1].getAttribute('aria-current')).toBe('page');
   });
 
   it('keeps the breadcrumb read-only', () => {
     const { shell } = createShell();
-    shell.setView({ view: 'run-detail', campaignName: CAMPAIGN_NAME });
+    showView(shell, { view: 'run-detail', campaignName: CAMPAIGN_NAME });
 
     const breadcrumb = required(shell.element, '[data-role="breadcrumb"]');
     expect(queryAll(breadcrumb, 'a, button, link, [role="link"]')).toHaveLength(0);
@@ -145,23 +220,27 @@ describe('createNavigationShell announcement', () => {
   it('reuses one polite status region and writes the flat trail text', () => {
     const { shell } = createShell();
 
-    shell.setView({ view: 'campaign-selection' });
+    showView(shell, { view: 'main-menu' });
     const announcement = required(shell.element, '[data-role="shell-announcement"]');
     expect(announcement.getAttribute('role')).toBe('status');
     expect(announcement.getAttribute('aria-live')).toBe('polite');
-    expect(textOf(announcement)).toBe('Campañas');
+    expect(textOf(announcement)).toBe(HOME_LABEL);
 
-    shell.setView({ view: 'run-detail', campaignName: CAMPAIGN_NAME });
+    showView(shell, { view: 'campaign-selection' });
+    expect(required(shell.element, '[data-role="shell-announcement"]')).toBe(announcement);
+    expect(textOf(announcement)).toBe('Inicio, Campañas');
+
+    showView(shell, { view: 'run-detail', campaignName: CAMPAIGN_NAME });
 
     expect(required(shell.element, '[data-role="shell-announcement"]')).toBe(announcement);
-    expect(textOf(announcement)).toBe('Campañas, Sinister Motives, Partida');
+    expect(textOf(announcement)).toBe('Inicio, Campañas, Sinister Motives, Partida');
   });
 });
 
 describe('createNavigationShell content focus', () => {
   it('moves focus to the content region', () => {
     const { shell } = createShell();
-    shell.setView({ view: 'run-selection', campaignName: CAMPAIGN_NAME });
+    showView(shell, { view: 'run-selection', campaignName: CAMPAIGN_NAME });
 
     shell.focusContent();
 
