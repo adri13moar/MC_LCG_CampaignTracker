@@ -124,6 +124,31 @@ describe('run detail screen', () => {
     ).toEqual(['Calavera', 'Hombre Absorbente', 'Supervisor', 'Arnim Zola', 'Cráneo Rojo']);
   });
 
+  it('replaces a failed campaign header cover with a non-blocking placeholder', async () => {
+    const campaignName = 'La Tiranía de Cráneo Rojo';
+    const coverUrl = '/campaigns/001/cover.webp';
+    const screen = createRunDetailScreen(
+      createDeps(normalRun(), { campaignName, coverUrl }),
+    );
+    const element = mount(screen);
+
+    await screen.load();
+
+    const header = required(element, '[data-role="campaign-header"]');
+    const cover = required(header, '[data-role="campaign-header-cover"]');
+
+    cover.dispatchEvent(new Event('error'));
+
+    expect(header.querySelector('[data-role="campaign-header-cover"]')).toBeNull();
+    const placeholder = required(
+      header,
+      '[data-role="campaign-header-cover-placeholder"][data-field="cover-placeholder"]',
+    );
+    expect(placeholder.getAttribute('aria-hidden')).toBe('true');
+    expect(placeholder.textContent).toBe(campaignName);
+    expect(required(header, '[data-role="campaign-header-name"]').textContent).toBe(campaignName);
+  });
+
   it('calls onBack from the Volver action', async () => {
     const deps = createDeps(normalRun());
     const screen = createRunDetailScreen(deps);

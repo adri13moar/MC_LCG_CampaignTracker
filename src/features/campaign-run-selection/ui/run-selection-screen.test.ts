@@ -751,6 +751,31 @@ describe('createRunSelectionScreen visual hooks', () => {
     expect(query(plainScreen.element, '[data-role="campaign-header"]')).toBeNull();
   });
 
+  it('replaces a failed campaign header cover with a non-blocking placeholder', async () => {
+    const campaignName = 'La Tiranía de Cráneo Rojo';
+    const coverUrl = '/campaigns/001/cover.webp';
+    const screen = createRunSelectionScreen(
+      createDeps(new InMemoryRunRepository([makeTwoPlayerRun()]), { campaignName, coverUrl }),
+    );
+    mount(screen.element);
+
+    await screen.load();
+
+    const header = required(screen.element, '[data-role="campaign-header"]');
+    const cover = required(header, '[data-role="campaign-header-cover"]');
+
+    cover.dispatchEvent(new Event('error'));
+
+    expect(query(header, '[data-role="campaign-header-cover"]')).toBeNull();
+    const placeholder = required(
+      header,
+      '[data-role="campaign-header-cover-placeholder"][data-field="cover-placeholder"]',
+    );
+    expect(placeholder.getAttribute('aria-hidden')).toBe('true');
+    expect(textOf(placeholder)).toBe(campaignName);
+    expect(textOf(required(header, '[data-role="campaign-header-name"]'))).toBe(campaignName);
+  });
+
   it('shows Spanish status text in each run card', async () => {
     const runs = STATUSES.map((status) =>
       makeValidRun({

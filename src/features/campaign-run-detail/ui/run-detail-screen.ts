@@ -205,19 +205,40 @@ export function createRunDetailScreen(deps: RunDetailDeps): RunDetailScreen {
     const header = document.createElement('header');
     header.dataset.role = 'campaign-header';
 
+    const name = deps.campaignName ?? deps.runId;
+
     if (deps.coverUrl === undefined) {
       const placeholder = document.createElement('span');
       placeholder.dataset.role = 'campaign-header-cover-placeholder';
       placeholder.dataset.field = 'cover-placeholder';
       placeholder.setAttribute('aria-hidden', 'true');
-      placeholder.textContent = deps.campaignName ?? deps.runId;
+      placeholder.textContent = name;
       header.append(placeholder);
+    } else {
+      const cover = document.createElement('img');
+      cover.dataset.role = 'campaign-header-cover';
+      cover.dataset.field = 'cover';
+      cover.setAttribute('src', deps.coverUrl);
+      cover.setAttribute('alt', name);
+      cover.addEventListener(
+        'error',
+        () => {
+          const placeholder = document.createElement('span');
+          placeholder.dataset.role = 'campaign-header-cover-placeholder';
+          placeholder.dataset.field = 'cover-placeholder';
+          placeholder.setAttribute('aria-hidden', 'true');
+          placeholder.textContent = name;
+          cover.replaceWith(placeholder);
+        },
+        { once: true },
+      );
+      header.append(cover);
     }
 
     const heading = document.createElement('h1');
     heading.dataset.role = 'campaign-header-name';
     heading.dataset.field = 'campaign-name';
-    heading.textContent = deps.campaignName ?? deps.runId;
+    heading.textContent = name;
     header.append(heading);
     return header;
   }

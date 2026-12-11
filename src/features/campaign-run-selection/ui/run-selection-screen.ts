@@ -208,6 +208,18 @@ export function createRunSelectionScreen(deps: RunSelectionDeps): RunSelectionSc
       cover.dataset.field = 'cover';
       cover.setAttribute('src', deps.coverUrl);
       cover.setAttribute('alt', name);
+      cover.addEventListener(
+        'error',
+        () => {
+          const placeholder = document.createElement('span');
+          placeholder.dataset.role = 'campaign-header-cover-placeholder';
+          placeholder.dataset.field = 'cover-placeholder';
+          placeholder.setAttribute('aria-hidden', 'true');
+          placeholder.textContent = name;
+          cover.replaceWith(placeholder);
+        },
+        { once: true },
+      );
       header.append(cover);
     } else {
       const placeholder = document.createElement('span');
