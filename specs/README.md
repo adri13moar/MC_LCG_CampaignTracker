@@ -28,6 +28,7 @@ This directory contains two specification trees with different purposes. Some nu
 | `016-campaign-006-run-detail/` | Campaign 006 run detail: three unique Marauders, randomizer, Morlocks, Hope Summers and six lockable side schemes. |
 | `017-campaign-008-run-detail/` | Campaign 008 run detail: evidence reveal, deduction grids, hidden mole truth, secrets matrix and playable creation. |
 | `018-campaign-010-run-detail/` | Campaign 010 non-linear run detail: villains, attempts, scenario randomizer, Kingpin, Mary, removed cards and playable creation. |
+| `019-campaign-007-run-detail/` | Campaign 007 run detail: side-mission assignment and results, Overseer defeats and the mission-gated Scenario 5 outcome. |
 
 **Typical artifacts:** `spec.md` (WHAT/WHY, acceptance criteria), `clarification.md` (QA review; historical/non-normative unless promoted by a decision or spec update), and, when planned, `plan.md`, `tasks.md`, and evidence/analysis artifacts.
 
