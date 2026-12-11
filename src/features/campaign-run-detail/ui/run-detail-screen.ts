@@ -27,6 +27,7 @@ import { createCampaign003Section } from '../../campaign-003/ui/campaign-003-sec
 import { createCampaign005Section } from '../../campaign-005/ui/campaign-005-section';
 import { createCampaign006Section } from '../../campaign-006/ui/campaign-006-section';
 import { createCampaign008Section } from '../../campaign-008/ui/campaign-008-section';
+import { createCampaign010Section } from '../../campaign-010/ui/campaign-010-section';
 import { campaign002ResultGuard } from '../../campaign-002/domain/scenario-data';
 import { normalizeCampaign002Run } from '../../campaign-002/domain/run-fields';
 import { campaignScenarioPolicy } from '../domain/scenario-policies';
@@ -170,6 +171,12 @@ export function createRunDetailScreen(deps: RunDetailDeps): RunDetailScreen {
     save: (next) => persist(next),
     notify: deps.notify,
     confirm: deps.confirm,
+    random: Math.random,
+  });
+  const campaign010 = createCampaign010Section({
+    save: (next) => persist(next),
+    notify: deps.notify,
+    today: deps.today,
     random: Math.random,
   });
 
@@ -466,6 +473,7 @@ export function createRunDetailScreen(deps: RunDetailDeps): RunDetailScreen {
     if (run.campaignId !== '005') campaign005.dispose();
     if (run.campaignId !== '006') campaign006.dispose();
     if (run.campaignId !== '008') campaign008.dispose();
+    if (run.campaignId !== '010') campaign010.dispose();
 
     const definitions = getCampaignScenarioDefinitions(run.campaignId);
     if (definitions === undefined) {
@@ -553,7 +561,16 @@ export function createRunDetailScreen(deps: RunDetailDeps): RunDetailScreen {
       campaign008.render(run, readOnly);
       content.push(campaign008.element);
     }
-    content.push(createScenarioList(run, readOnly, definitions), notesLabel, actions);
+
+    if (run.campaignId === '010') {
+      campaign010.render(run, readOnly);
+      content.push(campaign010.element);
+    }
+
+    if (run.campaignId !== '010') {
+      content.push(createScenarioList(run, readOnly, definitions));
+    }
+    content.push(notesLabel, actions);
     element.append(...content);
   }
 
@@ -760,6 +777,7 @@ export function createRunDetailScreen(deps: RunDetailDeps): RunDetailScreen {
       campaign005.dispose();
       campaign006.dispose();
       campaign008.dispose();
+      campaign010.dispose();
     },
   };
 }

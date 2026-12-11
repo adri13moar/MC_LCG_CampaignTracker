@@ -33,6 +33,9 @@ export const SEED_RUN_IDS = {
   CAMPAIGN_008_EARLY: '008-DEV-EARLY',
   CAMPAIGN_008_MID: '008-DEV-MID',
   CAMPAIGN_008_TERMINAL: '008-DEV-TERMINAL',
+  CAMPAIGN_010_EARLY: '010-DEV-EARLY',
+  CAMPAIGN_010_MID: '010-DEV-MID',
+  CAMPAIGN_010_TERMINAL: '010-DEV-TERMINAL',
 } as const;
 
 export type SeedRunId = (typeof SEED_RUN_IDS)[keyof typeof SEED_RUN_IDS];
@@ -516,6 +519,74 @@ function buildCampaign008TerminalRun(runId: SeedRunId, today: string): CampaignR
   return run;
 }
 
+function buildCampaign010EarlyRun(runId: SeedRunId, today: string): CampaignRun {
+  const run = makeBaseRun(runId, today, 2, 'NORMAL', 'NORMAL', [
+    makePlayer(1, 'Ana', 'SMPP', 'Spiderman (Peter Parker)', 'PROTECTION', null),
+    makePlayer(2, 'Luis', 'IRMN', 'Iron Man', 'JUSTICE', null),
+  ], '010');
+  run.scenarios = {
+    scenario205: { status: 'PENDING', scenarioId: 205, isCompleted: false, assignedVillain: 'HAMMERHEAD', attemptState: 'ATTEMPT_1' },
+    scenario206: { status: 'PENDING', scenarioId: 206, isCompleted: false, assignedVillain: 'BULLSEYE', attemptState: 'NONE' },
+    scenario207: { status: 'PENDING', scenarioId: 207, isCompleted: false, assignedVillain: null, attemptState: 'NONE' },
+    scenario208: { status: 'PENDING', scenarioId: 208, isCompleted: false, assignedVillain: null, attemptState: 'NONE' },
+    scenario209: { status: 'PENDING', scenarioId: 209, isCompleted: false, assignedVillain: null, attemptState: 'NONE' },
+  };
+  run.villainMode = 'ORDER';
+  run.kingpin = { isDefeated: false };
+  run.removedCards = [];
+  run.trustEstablished = false;
+  run.maryDefeated = false;
+  run.notes = 'Partida de desarrollo con villanos asignados y el primer intento.';
+  return run;
+}
+
+function buildCampaign010MidRun(runId: SeedRunId, today: string): CampaignRun {
+  const run = makeBaseRun(runId, today, 2, 'EXPERT', 'EXPERT', [
+    makePlayer(1, 'Ana', 'SMPP', 'Spiderman (Peter Parker)', 'PROTECTION', 10),
+    makePlayer(2, 'Luis', 'IRMN', 'Iron Man', 'JUSTICE', 10),
+  ], '010');
+  run.scenarios = {
+    scenario205: { status: 'SUCCESSFUL', scenarioId: 205, isCompleted: true, assignedVillain: 'HAMMERHEAD', attemptState: 'ATTEMPT_1' },
+    scenario206: { status: 'SUCCESSFUL', scenarioId: 206, isCompleted: true, assignedVillain: 'BULLSEYE', attemptState: 'ATTEMPT_2' },
+    scenario207: { status: 'PENDING', scenarioId: 207, isCompleted: false, assignedVillain: 'ELECTRO', attemptState: 'FAILED' },
+    scenario208: { status: 'SUCCESSFUL', scenarioId: 208, isCompleted: true, assignedVillain: 'PURPLE_MAN', attemptState: 'ATTEMPT_1' },
+    scenario209: { status: 'PENDING', scenarioId: 209, isCompleted: false, assignedVillain: 'TYPHOID_MARY', attemptState: 'NONE' },
+  };
+  run.villainMode = 'RANDOM';
+  run.kingpin = { isDefeated: false };
+  run.removedCards = [{ type: 'ALLY', name: 'Rictor' }];
+  run.trustEstablished = true;
+  run.maryDefeated = false;
+  run.notes = 'Partida de desarrollo con un escenario fracasado y cartas eliminadas.';
+  return run;
+}
+
+function buildCampaign010TerminalRun(runId: SeedRunId, today: string): CampaignRun {
+  const run = makeBaseRun(runId, today, 2, 'NORMAL', 'NORMAL', [
+    makePlayer(1, 'Ana', 'SMPP', 'Spiderman (Peter Parker)', 'PROTECTION', null),
+    makePlayer(2, 'Luis', 'IRMN', 'Iron Man', 'JUSTICE', null),
+  ], '010');
+  run.status = 'COMPLETED';
+  run.endDate = today;
+  run.scenarios = {
+    scenario205: { status: 'SUCCESSFUL', scenarioId: 205, isCompleted: true, assignedVillain: 'HAMMERHEAD', attemptState: 'ATTEMPT_1' },
+    scenario206: { status: 'SUCCESSFUL', scenarioId: 206, isCompleted: true, assignedVillain: 'BULLSEYE', attemptState: 'ATTEMPT_2' },
+    scenario207: { status: 'SUCCESSFUL', scenarioId: 207, isCompleted: true, assignedVillain: 'ELECTRO', attemptState: 'ATTEMPT_2' },
+    scenario208: { status: 'SUCCESSFUL', scenarioId: 208, isCompleted: true, assignedVillain: 'PURPLE_MAN', attemptState: 'ATTEMPT_1' },
+    scenario209: { status: 'SUCCESSFUL', scenarioId: 209, isCompleted: true, assignedVillain: 'TYPHOID_MARY', attemptState: 'ATTEMPT_1' },
+  };
+  run.villainMode = 'ORDER';
+  run.kingpin = { isDefeated: true };
+  run.removedCards = [
+    { type: 'ALLY', name: 'Rictor' },
+    { type: 'SUPPORT', name: 'Campamento base' },
+  ];
+  run.trustEstablished = true;
+  run.maryDefeated = true;
+  run.notes = 'Partida de desarrollo completada con Kingpin derrotado.';
+  return run;
+}
+
 export function buildSeedRun(runId: SeedRunId, today: string): CampaignRun {
   switch (runId) {
     case SEED_RUN_IDS.ONE_PLAYER:
@@ -558,6 +629,12 @@ export function buildSeedRun(runId: SeedRunId, today: string): CampaignRun {
       return buildCampaign008MidRun(runId, today);
     case SEED_RUN_IDS.CAMPAIGN_008_TERMINAL:
       return buildCampaign008TerminalRun(runId, today);
+    case SEED_RUN_IDS.CAMPAIGN_010_EARLY:
+      return buildCampaign010EarlyRun(runId, today);
+    case SEED_RUN_IDS.CAMPAIGN_010_MID:
+      return buildCampaign010MidRun(runId, today);
+    case SEED_RUN_IDS.CAMPAIGN_010_TERMINAL:
+      return buildCampaign010TerminalRun(runId, today);
     default:
       throw new Error('Unknown seed run ID.');
   }

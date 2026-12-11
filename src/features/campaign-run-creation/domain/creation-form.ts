@@ -14,6 +14,7 @@ export interface PlayerDraft {
 export interface CreationDraft {
   campaignId: string;
   startDate: string;
+  villainMode: 'ORDER' | 'RANDOM';
   playerCount: number;
   campaignDifficulty: Difficulty;
   scenarioDifficulty: Difficulty;
@@ -70,6 +71,7 @@ export function createInitialDraft(campaignId: string, today: string): CreationD
   return {
     campaignId,
     startDate: today,
+    villainMode: 'ORDER',
     playerCount: MIN_PLAYER_COUNT,
     campaignDifficulty: 'NORMAL',
     scenarioDifficulty: 'NORMAL',
@@ -225,7 +227,7 @@ export function toCreateRunInput(
     };
   });
 
-  return {
+  const input: CreateRunInput = {
     campaignId: draft.campaignId,
     startDate: draft.startDate,
     playerCount: draft.playerCount,
@@ -234,4 +236,6 @@ export function toCreateRunInput(
     scenarioKeys: [...scenarioKeys],
     players,
   };
+  if (draft.campaignId === '010') input.villainMode = draft.villainMode;
+  return input;
 }

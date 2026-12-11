@@ -189,6 +189,53 @@ describe('App run creation navigation', () => {
     expect(Object.keys(created?.scenarios ?? {})).toHaveLength(5);
   });
 
+  it('creates a campaign 010 run with its villain mode and opens the non-linear detail', async () => {
+    const deps = createDeps({
+      loadCatalog: vi.fn(async () => [
+        {
+          campaignId: '010',
+          campaignSpanishName: 'No temeré ningún mal',
+          coverUrl: '/campaigns/010/cover.webp',
+        },
+      ]),
+    });
+    const app = App(deps);
+    mounted = app;
+    document.body.append(app);
+
+    await vi.waitFor(() => expect(app.querySelector('[data-action="select-campaign"]')).not.toBeNull());
+    required(app, '[data-action="select-campaign"]').click();
+    await vi.waitFor(() => expect(app.querySelector('[data-action="new-run"]')).not.toBeNull());
+
+    required(app, '[data-action="new-run"]').click();
+    await vi.waitFor(() =>
+      expect(app.querySelector('[data-role="creation-heading"]')).not.toBeNull(),
+    );
+
+    setControlValue(required(app, '[data-field="player-name"]'), 'Ana');
+    setControlValue(required(app, '[data-field="hero"]'), 'CAAM');
+    setControlValue(required(app, '[data-field="aspect"]'), 'JUSTICE');
+    setControlValue(required(app, '[data-field="villain-mode"]'), 'RANDOM');
+    required(app, '[data-action="create-run"]').click();
+
+    await vi.waitFor(() => expect(app.dataset.view).toBe('run-detail'));
+    await vi.waitFor(() =>
+      expect(app.querySelector('[data-role="campaign-010-section"]')).not.toBeNull(),
+    );
+    expect(app.querySelector('[data-role="scenario-list"]')).toBeNull();
+
+    const created = (await deps.repository.getAll()).find((run) => run.campaignId === '010');
+    expect(created?.runId).toBe('010-CAAM-JUSTICE-001');
+    expect(created?.villainMode).toBe('RANDOM');
+    expect(Object.keys(created?.scenarios ?? {})).toEqual([
+      'scenario205',
+      'scenario206',
+      'scenario207',
+      'scenario208',
+      'scenario209',
+    ]);
+  });
+
   it('creates a campaign 003 run and opens its detail', async () => {
     const deps = createDeps({
       loadCatalog: vi.fn(async () => [

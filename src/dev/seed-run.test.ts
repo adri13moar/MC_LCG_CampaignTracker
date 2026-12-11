@@ -6,6 +6,7 @@ import { isValidCampaign003Fields } from '../features/campaign-003/domain/valida
 import { isValidCampaign005Fields } from '../features/campaign-005/domain/validation';
 import { isValidCampaign006Fields } from '../features/campaign-006/domain/validation';
 import { isValidCampaign008Fields } from '../features/campaign-008/domain/validation';
+import { isValidCampaign010Fields } from '../features/campaign-010/domain/validation';
 import { computePlayerUnits } from '../features/campaign-002/domain/units';
 import { scenarioInvariantHolds } from '../features/campaign-001/domain/reversion';
 import { InMemoryRunRepository } from '../features/run-lifecycle/data/run-repository';
@@ -43,6 +44,9 @@ describe('campaign 001 demo seed runs', () => {
       SEED_RUN_IDS.CAMPAIGN_008_EARLY,
       SEED_RUN_IDS.CAMPAIGN_008_MID,
       SEED_RUN_IDS.CAMPAIGN_008_TERMINAL,
+      SEED_RUN_IDS.CAMPAIGN_010_EARLY,
+      SEED_RUN_IDS.CAMPAIGN_010_MID,
+      SEED_RUN_IDS.CAMPAIGN_010_TERMINAL,
     ]);
 
     for (const runId of [SEED_RUN_IDS.ONE_PLAYER, SEED_RUN_IDS.FOUR_PLAYERS]) {
@@ -288,6 +292,37 @@ describe('campaign 001 demo seed runs', () => {
     expect(run.status).toBe('COMPLETED');
     expect(run.moleRevealed).toBe(true);
     expect(run.scenarios.scenario5.status).toBe('SUCCESSFUL');
+  });
+
+  it('builds the campaign 010 early run with villains and a locked Kingpin', () => {
+    const run = buildSeedRun(SEED_RUN_IDS.CAMPAIGN_010_EARLY, TODAY);
+    expect(run.campaignId).toBe('010');
+    expect(isValidCampaign010Fields(run)).toBe(true);
+    expect(run.villainMode).toBe('ORDER');
+    expect(run.scenarios.scenario205).toMatchObject({
+      assignedVillain: 'HAMMERHEAD',
+      attemptState: 'ATTEMPT_1',
+      isCompleted: false,
+    });
+    expect(run.kingpin).toEqual({ isDefeated: false });
+  });
+
+  it('builds the campaign 010 mid-campaign run with removals and a failed scenario', () => {
+    const run = buildSeedRun(SEED_RUN_IDS.CAMPAIGN_010_MID, TODAY);
+    expect(run.campaignId).toBe('010');
+    expect(isValidCampaign010Fields(run)).toBe(true);
+    expect(run.scenarios.scenario207?.attemptState).toBe('FAILED');
+    expect(run.removedCards).toEqual([{ type: 'ALLY', name: 'Rictor' }]);
+    expect(run.trustEstablished).toBe(true);
+  });
+
+  it('builds the terminal campaign 010 run with Kingpin defeated', () => {
+    const run = buildSeedRun(SEED_RUN_IDS.CAMPAIGN_010_TERMINAL, TODAY);
+    expect(run.status).toBe('COMPLETED');
+    expect(run.endDate).toBe(TODAY);
+    expect(run.kingpin).toEqual({ isDefeated: true });
+    expect(run.maryDefeated).toBe(true);
+    expect(isValidCampaign010Fields(run)).toBe(true);
   });
 
   it('rejects an unknown seed ID', () => {

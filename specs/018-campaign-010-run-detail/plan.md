@@ -8,7 +8,8 @@
 - `campaign-010` domain: catalog, fields, villain assignment/randomizer, attempts, Kingpin, Mary,
   removed cards, creation and validation.
 - The creation form gains a 010-only `villainMode` control stored on the run (D-82).
-- A villain is required before leaving `NONE` or completing (D-84).
+- A villain is required before completing a scenario (D-84); attempts and the randomizer use the
+  campaign pool.
 - Playability, backup, registry, preview and gates follow the established pattern.
 
 ## 2. File layout
@@ -39,7 +40,9 @@
 |---|---|
 | D-82 | 010-only villain mode at creation. |
 | D-83 | Dedicated non-linear path. |
-| D-84 | Villain required before attempt/completion. |
+| D-84 | Villain required before completion only. |
+| D-87 | Villain draw before the first attempt; freeze afterwards. |
+| D-88 | Expert failure: message and `FAILED`, no extra advance. |
 
 ## 5. Risks and mitigations
 

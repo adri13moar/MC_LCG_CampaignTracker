@@ -1,0 +1,36 @@
+import type { CampaignRun } from '../../run-lifecycle/domain/campaign-run';
+import { kingpinUnlocked, readKingpinDefeated } from './run-fields';
+
+export type KingpinError = 'RUN_NOT_IN_PROGRESS' | 'KINGPIN_LOCKED';
+
+export type KingpinResult = { ok: true; run: CampaignRun } | { ok: false; error: KingpinError };
+
+export function setKingpinDefeated(
+  run: CampaignRun,
+  value: boolean,
+  today: string,
+): KingpinResult {
+  if (run.status !== 'IN_PROGRESS') return { ok: false, error: 'RUN_NOT_IN_PROGRESS' };
+  if (value && !kingpinUnlocked(run)) return { ok: false, error: 'KINGPIN_LOCKED' };
+
+  const next = structuredClone(run);
+  next.kingpin = { isDefeated: value };
+  if (value) {
+    next.status = 'COMPLETED';
+    next.endDate = today;
+  } else {
+    next.status = 'IN_PROGRESS';
+    next.endDate = null;
+  }
+  return { ok: true, run: next };
+}
+
+/** Resets the Kingpin victory when the unlock condition stops holding. */
+export function relockKingpin(run: CampaignRun): CampaignRun {
+  if (!readKingpinDefeated(run) || kingpinUnlocked(run)) return run;
+  const next = structuredClone(run);
+  next.kingpin = { isDefeated: false };
+  next.status = 'IN_PROGRESS';
+  next.endDate = null;
+  return next;
+}

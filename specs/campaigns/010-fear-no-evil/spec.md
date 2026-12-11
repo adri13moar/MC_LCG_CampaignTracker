@@ -120,8 +120,8 @@ Players (1 to 4), the group playing the Campaign Run, and the system that enforc
 <!-- BEGIN GENERATED: implementation-status -->
 | Field | Value |
 |---|---|
-| Implementation | Not implemented |
-| Implemented by | — |
-| Pending verification | — |
-| Last reviewed | 2026-12-04 |
+| Implementation | Complete (`018-campaign-010-run-detail`) |
+| Implemented by | `018-campaign-010-run-detail` |
+| Pending verification | 018 T023 manual visual and accessibility checks |
+| Last reviewed | 2026-12-11 |
 <!-- END GENERATED: implementation-status -->

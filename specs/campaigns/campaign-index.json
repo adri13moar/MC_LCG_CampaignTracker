@@ -197,11 +197,21 @@
       "specFolder": "010-fear-no-evil",
       "sourceDataFolder": "010-fear-no-evil",
       "status": "active",
-      "implementation": "none",
-      "implementedBy": [],
-      "pendingVerification": [],
-      "decisions": [],
-      "lastReviewed": "2026-12-04"
+      "implementation": "complete",
+      "implementedBy": [
+        "018-campaign-010-run-detail"
+      ],
+      "pendingVerification": [
+        "018 T023 manual visual and accessibility checks"
+      ],
+      "decisions": [
+        "D-82",
+        "D-83",
+        "D-84",
+        "D-87",
+        "D-88"
+      ],
+      "lastReviewed": "2026-12-11"
     },
     {
       "campaignId": "101",

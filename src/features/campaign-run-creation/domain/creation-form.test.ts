@@ -249,8 +249,8 @@ describe('toCreateRunInput', () => {
 });
 
 describe('playable campaigns', () => {
-  it('offers creation for campaigns 001–005 only', () => {
-    expect(PLAYABLE_CAMPAIGN_IDS).toEqual(['001', '002', '003', '004', '005', '006', '008']);
+  it('offers creation for every implemented campaign', () => {
+    expect(PLAYABLE_CAMPAIGN_IDS).toEqual(['001', '002', '003', '004', '005', '006', '008', '010']);
     expect(isPlayableCampaign('001')).toBe(true);
     expect(isPlayableCampaign('002')).toBe(true);
     expect(isPlayableCampaign('003')).toBe(true);
@@ -258,8 +258,8 @@ describe('playable campaigns', () => {
     expect(isPlayableCampaign('005')).toBe(true);
     expect(isPlayableCampaign('006')).toBe(true);
     expect(isPlayableCampaign('008')).toBe(true);
+    expect(isPlayableCampaign('010')).toBe(true);
     expect(isPlayableCampaign('007')).toBe(false);
-    expect(isPlayableCampaign('010')).toBe(false);
     expect(isPlayableCampaign('101')).toBe(false);
   });
 });

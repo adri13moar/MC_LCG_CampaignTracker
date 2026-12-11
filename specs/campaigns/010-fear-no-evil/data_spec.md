@@ -64,13 +64,15 @@ while end-user UI labels, instructions, and localizations are provided in
 The following resolutions supersede conflicting sentences elsewhere in this document and in
 `spec.md`:
 
-- `Sortear Villano` is disabled while `attemptState === NONE`; the first attempt follows the villain
-  list order. Randomization is a retry tool.
+- `Sortear Villano` assigns a free villain to an unassigned scenario before its first attempt. The
+  villain freezes once `attemptState` leaves `NONE` (D-87).
 - The campaign overrides the common sequential progression: `scenarios[]` entries track
   `isCompleted` and `attemptState`; inherited `status`/`endingHp` are unused. Completion is evaluated
   from the five completed scenarios plus the Kingpin accusation.
 - Aspect changes are allowed in Expert for this campaign only.
 - `kingpin.isDefeated` resets whenever the lock condition fails, including on retry.
+- Marking a scenario `FAILED` in Expert records `FAILED` and shows the localized progress message;
+  no additional automatic advance is applied (D-88).
 - Removed card names are trimmed, non-empty, unique by `(type, name)` and at most 100 characters.
 - The missing-progress message uses the scenario's Spanish display name.
 
@@ -126,7 +128,7 @@ export type RemovedCardType = "ALLY" | "SUPPORT"; // Removed card kind: Ally or 
 
 export interface RemovedCard {
   type: RemovedCardType;
-  name: string; // Trimmed, non-empty, max 200 chars; (type, name) must be unique within `removedCards`.
+  name: string; // Trimmed, non-empty, max 100 chars; (type, name) must be unique within `removedCards`.
 }
 
 export interface FearNoEvilCampaignState extends CommonCampaignState {
@@ -395,8 +397,9 @@ In Expert campaign difficulty, when a scenario is marked as `FAILED` (Fracasado)
 the campaign log records "Progreso de {scenario} en el registro de campaña" (the
 rulebook phrase "Progress {scenario} in the campaign log" is only the English
 citation; the displayed/exported log entry is localized to Spanish, Rule 6) —
-the scenario's `attemptState` advances by 1 step (e.g., `ATTEMPT_1` →
-`ATTEMPT_2`). This is separate from the randomizer's automatic increment.
+the scenario is recorded as `FAILED` and the message is shown. No additional
+automatic advance is applied; the legacy `ATTEMPT_1` → `ATTEMPT_2` example is
+superseded by D-88.
 
 #### Villain Selection Mode (FR-12/FR-13)
 
@@ -427,7 +430,7 @@ The `villainMode` is chosen at run creation and is **immutable** for the run.
 - Every schema field has a UI mapping (Technical Key → component).
 - Business content is faithful to the validated source material.
 - The schema extends `specs/campaigns/data_spec.md` without duplicating common fields, except for the documented deviations in the Context: `assignedVillain` frozen on first attempt, the non-linear progress model override, and the Expert aspect-change override — all declared.
-- `removedCards` entries are validated (trimmed, non-empty, max 200 chars, no duplicate `(type, name)`).
+- `removedCards` entries are validated (trimmed, non-empty, max 100 chars, no duplicate `(type, name)`).
 - `trustEstablished` and `maryDefeated` are independent booleans (not a radio).
 - `assignedVillain` freezes on first attempt (`attemptState != "NONE"`), not on completion.
 - `villainMode` is chosen at creation, immutable, and drives assignment: `ORDER` follows list order with a choice between the last 2; `RANDOM` randomizes among free villains.

@@ -1,0 +1,116 @@
+/* Campaign 010 non-linear scenarios, villains, Kingpin, Mary and removed cards. */
+[data-role="campaign-010-section"] {
+  display: grid;
+  gap: var(--space-3);
+  padding: var(--space-3);
+  border: 1px solid var(--surface-border);
+  border-radius: var(--radius-md);
+  background-color: var(--surface-card);
+}
+
+[data-role="campaign-010-section"] h3,
+[data-role="kingpin"] {
+  margin: 0;
+}
+
+[data-role="campaign-010-scenario"] {
+  display: grid;
+  gap: var(--space-2);
+  padding: var(--space-2);
+  border: 1px solid var(--surface-border);
+  border-radius: var(--radius-sm);
+  background-color: var(--surface-elevated);
+}
+
+[data-role="campaign-010-scenario"] select,
+[data-role="campaign-010-scenario"] input[type="text"],
+[data-role="campaign-010-section"] > input[type="text"],
+[data-role="campaign-010-section"] > select {
+  min-height: 44px;
+  max-width: 100%;
+}
+
+[data-role="attempt-state"] {
+  display: flex;
+  flex-wrap: wrap;
+  gap: var(--space-1);
+  margin: 0;
+  padding: 0;
+  border: 0;
+}
+
+[data-role="attempt-state"] legend {
+  padding: 0;
+  font-size: 0.85rem;
+  color: var(--text-secondary);
+}
+
+[data-role="attempt-state"] button {
+  min-height: 44px;
+  min-width: 44px;
+  border: 1px solid var(--surface-border);
+  border-radius: 0;
+  background-color: var(--surface-input);
+  color: var(--text-primary);
+}
+
+[data-role="attempt-state"] button[aria-pressed="true"] {
+  border-color: var(--campaign-secondary);
+  background-color: var(--surface-elevated);
+}
+
+[data-role="campaign-010-scenario"] label,
+[data-role="campaign-010-section"] > label,
+[data-role="kingpin"] label {
+  display: flex;
+  gap: var(--space-2);
+  align-items: center;
+  min-height: 44px;
+}
+
+[data-field="villain-suggestion"],
+[data-field="kingpin-locked"] {
+  color: var(--text-secondary);
+}
+
+[data-role="kingpin"] {
+  display: flex;
+  flex-wrap: wrap;
+  gap: var(--space-2);
+  align-items: center;
+  padding: var(--space-2);
+  border: 1px solid var(--surface-border);
+  border-radius: var(--radius-sm);
+  background-color: var(--surface-input);
+}
+
+[data-role="kingpin"] label,
+[data-role="kingpin"] input {
+  min-height: 44px;
+}
+
+[data-role="removed-cards"] {
+  display: grid;
+  gap: var(--space-2);
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+
+[data-role="removed-card"] {
+  display: flex;
+  flex-wrap: wrap;
+  gap: var(--space-2);
+  align-items: center;
+  justify-content: space-between;
+  padding: var(--space-2);
+  border: 1px solid var(--surface-border);
+  border-radius: var(--radius-sm);
+  background-color: var(--surface-input);
+}
+
+@media (max-width: 48rem) {
+  [data-role="campaign-010-scenario"] select {
+    width: 100%;
+  }
+}

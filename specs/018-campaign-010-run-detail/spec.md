@@ -42,7 +42,7 @@ playability and preview demos.
 3. The villain freezes once `attemptState` leaves `NONE`; retries keep it.
 4. `Generar Escenarios` advances two random available scenarios by one step, or the last one by two,
    clamped at `FAILED`.
-5. A scenario requires a villain before leaving `NONE` or being completed (D-84).
+5. A scenario requires a villain before being completed (D-84, campaign data contract).
 
 ### US3 — Completion, Kingpin and Mary
 1. `Completado` requires a villain and is mutually exclusive with `FAILED`.
@@ -52,7 +52,7 @@ playability and preview demos.
    lost.
 4. `trustEstablished` and `maryDefeated` are independent; trust without Mary shows the Rule 13
    ally message.
-5. Expert failure shows the progress message and advances the attempt step.
+5. Expert failure records `FAILED` and shows the progress message without an extra automatic advance.
 
 ### US4 — Removed cards and creation
 1. Removed cards are trimmed, non-empty, unique by `(type, name)` and at most 100 characters.
@@ -77,7 +77,7 @@ playability and preview demos.
 - **F018-FR-006**: `assignedVillain` SHALL freeze when `attemptState` leaves `NONE`; retries keep it.
 - **F018-FR-007**: `Generar Escenarios` SHALL advance two random available scenarios by one step, or
   the sole available scenario by two, clamping at `FAILED`; unavailable means completed or failed.
-- **F018-FR-008**: A scenario SHALL NOT leave `NONE` or be completed without a villain.
+- **F018-FR-008**: A scenario SHALL NOT be completed without a villain; attempts and the randomizer follow the campaign pool (`not completed` and `not failed`).
 - **F018-FR-009**: `Completado` SHALL require a villain and SHALL be mutually exclusive with
   `FAILED`; a completed scenario's attempt and villain controls SHALL lock.
 - **F018-FR-010**: Kingpin SHALL be editable only when all five scenarios are completed or failed;
@@ -85,8 +85,9 @@ playability and preview demos.
   to `IN_PROGRESS` with `endDate` null.
 - **F018-FR-011**: Reverting a completion or retrying a failed scenario SHALL reset
   `kingpin.isDefeated` when the lock no longer holds.
-- **F018-FR-012**: In Expert, a scenario reaching `FAILED` SHALL show
-  `Registra el progreso de {escenario} en el registro de campaña` using the Spanish name.
+- **F018-FR-012**: In Expert, a scenario reaching `FAILED` SHALL record `FAILED` and show
+  `Registra el progreso de {escenario} en el registro de campaña` using the Spanish name, without an
+  additional automatic step.
 - **F018-FR-013**: `trustEstablished` and `maryDefeated` SHALL be independent; trust true and Mary
   false SHALL show the Typhoid Mary ally message.
 - **F018-FR-014**: Removed cards SHALL be trimmed, non-empty, unique by `(type, name)` and at most
@@ -124,7 +125,8 @@ playability and preview demos.
 - D-82 and D-83 are approved: the creation mode field and a dedicated non-linear path.
 - The shared shell is used for header/summary/players/notes but the sequential scenario list is not
   rendered for 010.
-- A villain is required before the first attempt and completion (D-84).
+- A villain is required before completing a scenario (D-84); attempts and the randomizer follow the
+  campaign pool.
 - `scenarioId` is derived from the key; names come from the source.
 
 ## 8. Dependencies
@@ -142,4 +144,6 @@ Reward/penalty card mechanics, visual redesign, shared-engine refactoring, schem
 | D-49, D-51, D-53 | Playability and creation reuse. |
 | D-82 | 010-only `villainMode` creation field, immutable. |
 | D-83 | Dedicated non-linear path, no sequential status model. |
-| D-84 | A villain is required before the first attempt and completion. |
+| D-84 | A villain is required before completing a scenario; attempts and the randomizer use the campaign pool. |
+| D-87 | `Sortear Villano` fills an unassigned scenario before the first attempt; the villain freezes afterwards. |
+| D-88 | Expert failure records `FAILED` and shows the message; no extra automatic advance. |

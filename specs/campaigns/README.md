@@ -39,7 +39,7 @@ run `npm run spec:index` after editing the manifest.
 | `007` | [`007-age-of-apocalypse/`](./007-age-of-apocalypse/) | `.sources/data/campaigns/007-age-of-apocalypse/` | Active | Not implemented |
 | `008` | [`008-agents-of-shield/`](./008-agents-of-shield/) | `.sources/data/campaigns/008-agents-of-shield/` | Active | Complete (`017-campaign-008-run-detail`) |
 | `009` | [`009-civil-war/`](./009-civil-war/) | `.sources/data/campaigns/009-civil-war/` | Out of scope, grouped with `102` | Not implemented |
-| `010` | [`010-fear-no-evil/`](./010-fear-no-evil/) | `.sources/data/campaigns/010-fear-no-evil/` | Active | Not implemented |
+| `010` | [`010-fear-no-evil/`](./010-fear-no-evil/) | `.sources/data/campaigns/010-fear-no-evil/` | Active | Complete (`018-campaign-010-run-detail`) |
 | `101` | [`101-mojomania/`](./101-mojomania/) | `.sources/data/campaigns/101-mojomania/` | Blocked by source availability | Not implemented |
 | `102` | [`102-synthezoid-smackdown/`](./102-synthezoid-smackdown/) | `.sources/data/campaigns/102-synthezoid-smackdown/` | Out of scope, grouped with `009` | Not implemented |
 <!-- END GENERATED: campaign-map -->
@@ -61,7 +61,7 @@ is implemented and what verification remains. It does not define campaign rules.
 | `007` | Not implemented | — | — |
 | `008` | Complete (`017-campaign-008-run-detail`) | `017-campaign-008-run-detail` | 017 T030 manual visual and accessibility checks |
 | `009` | Not implemented | — | — |
-| `010` | Not implemented | — | — |
+| `010` | Complete (`018-campaign-010-run-detail`) | `018-campaign-010-run-detail` | 018 T023 manual visual and accessibility checks |
 | `101` | Not implemented | — | — |
 | `102` | Not implemented | — | — |
 <!-- END GENERATED: implementation-coverage -->

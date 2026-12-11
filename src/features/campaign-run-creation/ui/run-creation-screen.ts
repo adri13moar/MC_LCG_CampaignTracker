@@ -210,6 +210,19 @@ export function createRunCreationScreen(deps: RunCreationDeps): RunCreationScree
     catalogMessage,
   );
 
+  if (draft.campaignId === '010') {
+    const villainModeSelect = document.createElement('select');
+    villainModeSelect.className = 'select';
+    villainModeSelect.dataset.field = 'villain-mode';
+    villainModeSelect.append(new Option('Orden reglamento', 'ORDER'));
+    villainModeSelect.append(new Option('Aleatorio', 'RANDOM'));
+    villainModeSelect.value = draft.villainMode;
+    villainModeSelect.addEventListener('change', () => {
+      draft = { ...draft, villainMode: villainModeSelect.value === 'RANDOM' ? 'RANDOM' : 'ORDER' };
+    });
+    generalFields.append(createField('Modo de villano', villainModeSelect));
+  }
+
   function createDifficultySelect(
     fieldName: string,
     value: 'NORMAL' | 'EXPERT',

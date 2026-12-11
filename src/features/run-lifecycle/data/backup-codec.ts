@@ -4,6 +4,7 @@ import { isValidCampaign004Fields } from '../../campaign-004/domain/validation';
 import { isValidCampaign005Fields } from '../../campaign-005/domain/validation';
 import { isValidCampaign006Fields } from '../../campaign-006/domain/validation';
 import { isValidCampaign008Fields } from '../../campaign-008/domain/validation';
+import { isValidCampaign010Fields } from '../../campaign-010/domain/validation';
 import { isValidCampaign003Fields } from '../../campaign-003/domain/validation';
 import type { CampaignRun } from '../domain/campaign-run';
 import { CAMPAIGN_STATUSES, SCENARIO_STATUSES } from '../domain/campaign-run';
@@ -90,7 +91,8 @@ export function isValidRun(value: unknown): value is CampaignRun {
     isValidCampaign004Fields(value) &&
     isValidCampaign005Fields(value) &&
     isValidCampaign006Fields(value) &&
-    isValidCampaign008Fields(value)
+    isValidCampaign008Fields(value) &&
+    isValidCampaign010Fields(value)
   );
 }
 

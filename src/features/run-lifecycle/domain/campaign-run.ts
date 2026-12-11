@@ -4,6 +4,7 @@ import type { Campaign004PlayerFields, Campaign004RunFields } from '../../campai
 import type { Campaign005PlayerFields, Campaign005RunFields } from '../../campaign-005/domain/run-fields';
 import type { Campaign006RunFields } from '../../campaign-006/domain/run-fields';
 import type { Campaign008RunFields } from '../../campaign-008/domain/run-fields';
+import type { Campaign010RunFields } from '../../campaign-010/domain/run-fields';
 
 export const CAMPAIGN_STATUSES = ['IN_PROGRESS', 'COMPLETED', 'ABANDONED', 'LOST'] as const;
 export type CampaignStatus = (typeof CAMPAIGN_STATUSES)[number];
@@ -39,7 +40,8 @@ export interface CampaignRun
     Campaign002RunFields,
     Campaign005RunFields,
     Campaign006RunFields,
-    Campaign008RunFields {
+    Campaign008RunFields,
+    Campaign010RunFields {
   runId: string;
   campaignId: string;
   status: CampaignStatus;
@@ -61,6 +63,7 @@ export interface CreateRunInput {
   scenarioDifficulty: Difficulty;
   players: Array<Omit<PlayerData, 'playerNumber'>>;
   scenarioKeys: string[];
+  villainMode?: 'ORDER' | 'RANDOM';
 }
 
 export type ValidationResult =

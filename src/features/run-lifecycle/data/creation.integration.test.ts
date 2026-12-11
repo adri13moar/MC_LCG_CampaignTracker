@@ -11,6 +11,7 @@ import { CAMPAIGN_005_SCENARIO_KEYS } from '../../campaign-005/domain/scenarios'
 import { readScenarioDefeats, readRoleUpgradesForScenario } from '../../campaign-005/domain/run-fields';
 import { CAMPAIGN_006_SCENARIO_KEYS } from '../../campaign-006/domain/catalogs';
 import { CAMPAIGN_008_SCENARIO_KEYS } from '../../campaign-008/domain/catalogs';
+import { CAMPAIGN_010_SCENARIO_KEYS } from '../../campaign-010/domain/catalogs';
 import { readMoleTruth, readRemainingSecrets, readRevealedEvidence } from '../../campaign-008/domain/run-fields';
 import {
   readDefeatedMarauders,
@@ -342,5 +343,58 @@ describe('campaign 008 creation', () => {
     });
     expect(created.scenarios.scenario5.guessedMole).toBeNull();
     await expect(repository.get(created.runId)).resolves.toEqual(created);
+  });
+});
+
+describe('campaign 010 creation', () => {
+  it('creates a run with the chosen villain mode and a NONE scenario grid', async () => {
+    const repository = createRepository();
+    const input = makeValidCreateInput({
+      campaignId: '010',
+      scenarioKeys: [...CAMPAIGN_010_SCENARIO_KEYS],
+      players: [makeValidNormalPlayer()],
+      villainMode: 'RANDOM',
+    });
+
+    const created = await createRun(repository, input, {
+      today: TODAY,
+      counters: createCounters(),
+    });
+
+    expect(created.runId).toBe('010-SMPP-LEADERSHIP-001');
+    expect(created.villainMode).toBe('RANDOM');
+    expect(created.kingpin).toEqual({ isDefeated: false });
+    expect(created.removedCards).toEqual([]);
+    expect(created.trustEstablished).toBe(false);
+    expect(created.maryDefeated).toBe(false);
+    expect(created.scenarios.scenario205).toMatchObject({
+      scenarioId: 205,
+      isCompleted: false,
+      assignedVillain: null,
+      attemptState: 'NONE',
+    });
+    expect(created.scenarios.scenario209).toMatchObject({
+      scenarioId: 209,
+      isCompleted: false,
+      assignedVillain: null,
+      attemptState: 'NONE',
+    });
+    await expect(repository.get(created.runId)).resolves.toEqual(created);
+  });
+
+  it('defaults the villain mode to ORDER', async () => {
+    const repository = createRepository();
+    const input = makeValidCreateInput({
+      campaignId: '010',
+      scenarioKeys: [...CAMPAIGN_010_SCENARIO_KEYS],
+      players: [makeValidNormalPlayer()],
+    });
+
+    const created = await createRun(repository, input, {
+      today: TODAY,
+      counters: createCounters(),
+    });
+
+    expect(created.villainMode).toBe('ORDER');
   });
 });

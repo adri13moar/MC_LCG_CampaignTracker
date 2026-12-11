@@ -191,6 +191,17 @@ describe('seeded run detail preview helper', () => {
     expect(host.textContent).toContain('Teléfono pinchado');
   });
 
+  it('mounts the campaign 010 mid-campaign demo through the non-linear path', async () => {
+    const repository = new InMemoryRunRepository();
+    const { host } = await mountDetail(repository, SEED_RUN_IDS.CAMPAIGN_010_MID);
+
+    expect(required(host, '[data-role="run-detail"]').dataset.campaign).toBe('010');
+    expect(host.querySelector('[data-role="scenario-list"]')).toBeNull();
+    expect(required(host, '[data-role="campaign-010-section"]')).toBeTruthy();
+    expect(host.querySelectorAll('[data-role="campaign-010-scenario"]')).toHaveLength(5);
+    expect(host.textContent).toContain('Cabeza de Martillo');
+  });
+
   it('disposes the tab-sync subscription', async () => {
     const repository = new InMemoryRunRepository();
     const { handle, unsubscribe } = await mountDetail(repository);

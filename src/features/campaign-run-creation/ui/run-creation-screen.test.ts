@@ -111,6 +111,21 @@ describe('createRunCreationScreen rendering', () => {
     expect(required(screen.element, '[data-action="cancel"]').textContent).toBe('Cancelar');
   });
 
+  it('adds the villain mode select only for campaign 010', () => {
+    const base = createRunCreationScreen(createDeps());
+    mount(base.element);
+    expect(base.element.querySelector('[data-field="villain-mode"]')).toBeNull();
+    base.element.remove();
+
+    const screen = createRunCreationScreen(
+      createDeps({ campaignId: '010', campaignName: 'Fear No Evil' }),
+    );
+    mount(screen.element);
+    const control = field(screen.element, 'villain-mode') as HTMLSelectElement;
+    expect(control.value).toBe('ORDER');
+    expect(options(control)).toEqual(['ORDER', 'RANDOM']);
+  });
+
   it('focuses the heading when the screen loads', async () => {
     const screen = createRunCreationScreen(createDeps());
     mount(screen.element);
@@ -267,6 +282,46 @@ describe('createRunCreationScreen submission', () => {
       scenario3: { status: 'PENDING' },
     });
     await expect(repository.get('001-AAA1-LEADERSHIP-001')).resolves.toEqual(created);
+  });
+
+  it('stores the campaign 010 villain mode and initializes the non-linear grid', async () => {
+    const repository = new InMemoryRunRepository();
+    const deps = createDeps({
+      campaignId: '010',
+      campaignName: 'Fear No Evil',
+      scenarioKeys: ['scenario205', 'scenario206', 'scenario207', 'scenario208', 'scenario209'],
+      repository,
+    });
+    const screen = createRunCreationScreen(deps);
+    mount(screen.element);
+    fillPlayer(screen.element, 1);
+    setValue(field(screen.element, 'villain-mode'), 'RANDOM');
+
+    required(screen.element, '[data-action="create-run"]').click();
+
+    await vi.waitFor(() => expect(deps.onCreated).toHaveBeenCalledTimes(1));
+    const created = vi.mocked(deps.onCreated).mock.calls[0]?.[0];
+    expect(created?.runId).toBe('010-AAA1-LEADERSHIP-001');
+    expect(created?.villainMode).toBe('RANDOM');
+    expect(created?.kingpin).toEqual({ isDefeated: false });
+    expect(created?.removedCards).toEqual([]);
+    expect(created?.trustEstablished).toBe(false);
+    expect(created?.maryDefeated).toBe(false);
+    expect(created?.scenarios.scenario205).toEqual({
+      status: 'CURRENT',
+      scenarioId: 205,
+      isCompleted: false,
+      assignedVillain: null,
+      attemptState: 'NONE',
+    });
+    expect(created?.scenarios.scenario209).toMatchObject({
+      status: 'PENDING',
+      scenarioId: 209,
+      isCompleted: false,
+      assignedVillain: null,
+      attemptState: 'NONE',
+    });
+    await expect(repository.get('010-AAA1-LEADERSHIP-001')).resolves.toEqual(created);
   });
 
   it('initializes Expert players with the printed HP of their heroes', async () => {
