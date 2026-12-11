@@ -245,7 +245,7 @@ below restates a rule, the referenced artifact wins.
 ### Reputation calculator
 
 - **F011-FR-009**: WHEN the player enters `Puntos de Victoria en la zona de victoria`, THE SYSTEM SHALL accept only a non-negative integer, SHALL reject a fractional or negative value with an error and SHALL keep the previous stored value.
-- **F011-FR-010**: THE SYSTEM SHALL provide the five condition checkboxes `No hay Esbirros en juego`, `No hay Planes secundarios en juego`, `No hay Amenaza sobre el Plan principal`, `Hay menos de 18 fichas de Aceleración en juego` and `Ningún Superhéroe ha sido derrotado`; each checked box SHALL add one point and SHALL default to unchecked.
+- **F011-FR-010**: THE SYSTEM SHALL provide the five condition checkboxes `No hay Esbirros en juego`, `No hay Planes secundarios en juego`, `No hay Amenaza sobre el Plan principal`, `Hay menos de 1 ficha de Aceleración en juego` and `Ningún Superhéroe ha sido derrotado`; each checked box SHALL add one point and SHALL default to unchecked.
 - **F011-FR-011**: THE SYSTEM SHALL allow calculator and community service editing only while the scenario is `CURRENT` and SHALL show the stored values read-only while it is `SUCCESSFUL`, `PENDING` or `FAILED`.
 - **F011-FR-012**: THE SYSTEM SHALL NOT render a reputation calculator for `scenario5` (`004 FR-34`).
 - **F011-FR-013**: IF a stored run lacks campaign 004 calculator fields, THEN THE SYSTEM SHALL read victory points as 0 and every condition as unchecked, and SHALL persist the complete defaults on the first calculator write.

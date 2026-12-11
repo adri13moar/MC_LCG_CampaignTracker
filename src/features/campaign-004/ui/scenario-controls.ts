@@ -33,7 +33,7 @@ const CONDITION_LABELS: Readonly<Record<ReputationConditionKey, string>> = {
   noMinionsInPlay: 'No hay Esbirros en juego',
   noSideSchemesInPlay: 'No hay Planes secundarios en juego',
   noMainSchemeThreat: 'No hay Amenaza sobre el Plan principal',
-  under18AccelerationTokens: 'Hay menos de 18 fichas de Aceleración en juego',
+  under18AccelerationTokens: 'Hay menos de 1 ficha de Aceleración en juego',
   noHeroDefeated: 'Ningún Superhéroe ha sido derrotado',
 };
 

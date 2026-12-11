@@ -105,7 +105,7 @@ export const REPUTATION_MILESTONES: readonly ReputationMilestone[] = [
   {
     level: 9,
     side: 'HANDICAP',
-    spanishText: 'Inicio: Siguiendo el orden de jugadores, cada jugador debe buscar un Esbirro en el mazo de Encuentros y la pila de descartes, ponerlo en juego enfrentado a él y luego barajar el mazo. Cada jugador que no haya puesto en juego un Esbirro de este modo recibe 1 carta de Encuentro boca abajo.',
+    spanishText: 'Inicio: Siguiendo el orden de jugadores, cada jugador debe buscar un Esbirro en el mazo y la pila de descartes de Encuentros, ponerlo en juego enfrentado a él y luego barajar el mazo. Cada jugador que no haya puesto en juego un Esbirro de este modo recibe 1 carta de Encuentro boca abajo.',
     informational: true,
     effect: 'INFORMATIONAL',
   },
@@ -140,7 +140,7 @@ export const REPUTATION_MILESTONES: readonly ReputationMilestone[] = [
   {
     level: 17,
     side: 'HANDICAP',
-    spanishText: 'Inicio: El jugador inicial debe buscar un Plan secundario específico del escenario en el mazo de Encuentros y su pila de descartes, mostrarlo, colocar 1 de Amenaza sobre ese Plan secundario y luego barajar el mazo.',
+    spanishText: 'Inicio: El jugador inicial debe buscar un Plan secundario específico del escenario en el mazo y la pila de descartes de Encuentros, mostrarlo, colocar 1 de Amenaza sobre ese Plan secundario y luego barajar el mazo.',
     informational: true,
     effect: 'INFORMATIONAL',
   },
