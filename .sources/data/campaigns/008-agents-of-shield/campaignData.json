@@ -27,9 +27,7 @@
       "scenarioNumber": 3,
       "scenarioEnglishName": "M.O.D.O.K.",
       "scenarioSpanishName": "M.O.D.O.K.",
-      "requiredModularSets": [
-        
-      ],
+      "requiredModularSets": [],
       "recommendedModularSets": [
         "Scientist Supreme"
       ]
@@ -38,11 +36,10 @@
       "scenarioNumber": 4,
       "scenarioEnglishName": "Thunderbolts",
       "scenarioSpanishName": "Thunderbolts",
-      "requiredModularSets": [
-        "Gravitational Pull",
-        "Hard Sound"
-      ],
+      "requiredModularSets": [],
       "recommendedModularSets": [
+        "Gravitational Pull",
+        "Hard Sound",
         "Pale Little Spider",
         "Power of the Atom",
         "Supersonic",

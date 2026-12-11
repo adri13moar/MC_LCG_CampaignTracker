@@ -47,20 +47,41 @@ Used by `009` and `102`.
   "campaignEnglishName": "Campaign name",
   "campaignSpanishName": "Nombre de la campaña",
   "campaignId": "009",
-  "registration": { "sideEnglishName": "...", "sideSpanishName": "...", "leaders": [], "mainSchemes": [], "modularSets": [] },
-  "resistance": { "sideEnglishName": "...", "sideSpanishName": "...", "leaders": [], "mainSchemes": [], "modularSets": [] }
+  "registration": {
+    "sideEnglishName": "Registration",
+    "sideSpanishName": "Registro",
+    "scenarios": [
+      {
+        "leaderEnglishName": "Leader name",
+        "leaderSpanishName": "Nombre del líder",
+        "mainSchemes": [
+          { "schemeEnglishName": "Scheme name", "schemeSpanishName": "Nombre del plan" }
+        ],
+        "modularSets": ["Set A"]
+      }
+    ]
+  },
+  "resistance": {
+    "sideEnglishName": "Resistance",
+    "sideSpanishName": "Resistencia",
+    "scenarios": []
+  }
 }
 ```
 
 Each side object contains:
 
 - `sideEnglishName` / `sideSpanishName`: non-empty strings.
-- `leaders`: non-empty array of `{ leaderEnglishName, leaderSpanishName }`.
-- `mainSchemes`: non-empty array of `{ schemeEnglishName, schemeSpanishName }`.
-- `modularSets`: array of strings.
+- `scenarios`: non-empty array of preconstructed leader scenarios. Each scenario
+  contains:
+  - `leaderEnglishName` / `leaderSpanishName`: non-empty strings.
+  - `mainSchemes`: non-empty array of `{ schemeEnglishName, schemeSpanishName }`.
+  - `modularSets`: array of strings.
 
-The two sides are the campaign's mutually exclusive paths. A Campaign Run records
-the chosen side and must not merge the two side objects.
+`009` has two scenarios per side; `102` has one. Each scenario is one leader with
+its own main schemes and modular sets. The two sides are the campaign's mutually
+exclusive paths. A Campaign Run records the chosen side and must not merge the
+two side objects.
 
 ## Shape 3 — `nonLinear`
 
@@ -90,3 +111,20 @@ Used by `010`.
 three shapes and cross-checks the campaign metadata with
 `specs/campaigns/campaign-index.json`. A folder that matches no shape, or matches
 more than one, is an error.
+
+## Auxiliary catalogs and display labels
+
+Campaign folders also contain auxiliary catalogs transcribed from the printed
+cards (`modularSetsData.json`, `rescuedAlliesData.json`, `marketCardsData.json`,
+`campaignRoles.json`, `playerCardsData.json`, ...). Their values may not appear in
+the rulebook or sheet text at all, because they are printed only on card faces;
+treat the card faces as their source. The 003 `rescuedAlliesData.json` and 007
+`playerCardsData.json` entries were confirmed this way.
+
+Set names use the application's title-case display convention. The PDF text
+layer contains prose casing, not printed card-title casing, so do not "correct"
+these values from rulebook prose. Exact card-title casing is pending card scans.
+
+`requiredModularSets` and `recommendedModularSets` are editorial campaign-mode
+lists maintained by the developer. They are intentionally not derived from the
+rulebook's standalone "can be removed" sentences.

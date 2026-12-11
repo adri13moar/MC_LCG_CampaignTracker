@@ -18,7 +18,7 @@ All technical keys, code variables, and schema types are defined in **English**,
 
 ### Campaign-specific notes
 
-- **Source document:** `.sources/campaigns/008-agents-of-shield/` — English rulebook `mc50_rulebook.pdf` and campaign log `shield-campaign-log-insert.pdf`.
+- **Source document:** `.sources/data/campaigns/008-agents-of-shield/` — `rulebook_en.pdf` (publication name `mc50_rulebook.pdf`), `rulebook_es.pdf`, `campaign-log_en.pdf` (publication name `shield-campaign-log-insert.pdf`), and `campaign-sheet_es.png` (no campaign-sheet PDF).
 - The campaign has 5 scenarios played in order.
 - Victory or defeat of each scenario is determined and recorded manually by the player. No automatic calculation is performed.
 - The campaign `status` is derived automatically from scenario statuses: if all scenarios are `SUCCESSFUL`, the campaign status becomes `"COMPLETED"`. If at least one scenario is `CURRENT`, the status is `"IN_PROGRESS"`. If no scenario is `CURRENT` and not all are `SUCCESSFUL` (e.g., all `PENDING`/`FAILED`), the status is also `"IN_PROGRESS"`. An explicit player `"ABANDONED"` action always wins over the derived status: the run stays `"ABANDONED"` even if all scenarios end up `SUCCESSFUL`. The derived `COMPLETED` status is never applied while the campaign is `"ABANDONED"`; the ABANDONED state is terminal until the user manually reverts it. A `NORMAL` scenario 5 defeat keeps the campaign `IN_PROGRESS` and is retryable. An `EXPERT` scenario 5 defeat is the exception: it sets the campaign status to `"LOST"` and `endDate` to the current date (FR-26/FR-27).

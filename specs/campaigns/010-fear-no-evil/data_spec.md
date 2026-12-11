@@ -23,7 +23,7 @@ while end-user UI labels, instructions, and localizations are provided in
 
 ### Campaign-specific notes
 
-- **Source document:** `.sources/campaigns/010-fear-no-evil/` — English rulebook `mc60_rulebook-web.pdf` and campaign log `mc60_campaign_log.pdf`.
+- **Source document:** `.sources/data/campaigns/010-fear-no-evil/` — `rulebook_en.pdf` (publication name `mc60_rulebook-web.pdf`), `rulebook_es.pdf`, `campaign-log_en.pdf` (publication name `mc60_campaign_log.pdf`), and `campaign-sheet_es.png` (a 545×544 thumbnail, not usable for transcription).
 - **Non-linear progression:** Fear No Evil is a **non-linear** campaign
   (scenarios are selected by a randomizer, not in sequential order).
   Scenario progress is tracked exclusively in

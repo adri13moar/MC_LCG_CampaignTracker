@@ -18,7 +18,7 @@ HYDRA, The Leviathan, The Claw, Baron Strucker, Red Skull (variant). Visual
 inspiration drawn from S.H.I.E.L.D. tech, organizational blue, tech silver,
 spy aesthetic. Emotional response: organization, tactical, high-tech, cooperation.
 
-**Sources consulted:** Physical sheet `.sources/campaigns/008-agents-of-shield/`.
+**Sources consulted:** Physical sheet `.sources/data/campaigns/008-agents-of-shield/campaign-sheet_es.png`.
 **Data spec reference:** `specs/campaigns/008-agents-of-shield/data_spec.md`.
 
 > Visual note: official Marvel Champions artwork is informational only; the UI palette is extracted from the physical campaign sheet.

@@ -18,11 +18,12 @@ All technical keys, code variables, and schema types are defined in **English**,
 
 ### Campaign-specific notes
 
-- **Source document:** `.sources/campaigns/007-the-age-of-apocalypse/` — English rulebook `mc45_age_of_apocalypse_rulebook.pdf` and campaign log `mc45_age_of_apocalypse_campaign_log.pdf`.
+- **Source document:** `.sources/data/campaigns/007-age-of-apocalypse/` — `rulebook_en.pdf` (publication name `mc45_age_of_apocalypse_rulebook.pdf`), `rulebook_es.pdf`, `campaign-log_en.pdf` (publication name `mc45_age_of_apocalypse_campaign_log.pdf`), and `campaign-sheet_es.pdf`.
 - The campaign has 5 scenarios played in order.
 - 5 side missions (4 regular + 1 professor) are randomly assigned to scenarios as they become CURRENT. The professor mission is always assigned to scenario 5. Assignments persist across sessions.
 - Each side mission tracks a defeated/not-defeated result as mutually exclusive checkboxes.
 - 5 Overseers (Mister Sinister, Shadow King, Abyss, Sugar Man, Mikhail Rasputin) are tracked independently of side mission results.
+- `playerCardsData.json` is transcribed from the campaign player cards. The Spanish names (`Destino`, `Destello`, `Morfo`, `Hombre-X`, `Equipo para la misión`, `Medidas desesperadas`) were confirmed by the developer against the physical cards (2026-12-11).
 - Campaign outcome is determined by the "Protect the Professor" mission result after Scenario 5: if defeated → WIN; if not defeated → LOST.
 
 ### Common contract deviations

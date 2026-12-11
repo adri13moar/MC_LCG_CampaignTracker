@@ -16,7 +16,7 @@
 
 ## 1. Context
 
-**Campaign:** Synthezoid Smackdown ("Sedión sintezoide"). Civil War mechanic —
+**Campaign:** Synthezoid Smackdown ("Sedición sintezoide"). Civil War mechanic —
 conflict between Vision (Resistance) and She-Hulk (Registration), synthezoid
 androids, technology, divided loyalty. Visual inspiration drawn from android
 aesthetics, Scarlet Twins, S.W.O.R.D. technology, civil confrontation.

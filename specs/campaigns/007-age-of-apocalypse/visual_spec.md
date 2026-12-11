@@ -18,7 +18,7 @@ Mister Sinister, Dark Beast, Magneto (antagonist). Visual inspiration drawn from
 Egyptian architecture, ruins, deserts, dystopian aesthetic. Emotional response:
 desolation, survival, battle for existence.
 
-**Sources consulted:** Physical sheet `.sources/campaigns/007-the-age-of-apocalypse/`.
+**Sources consulted:** Physical sheet `.sources/data/campaigns/007-age-of-apocalypse/campaign-sheet_es.pdf`.
 **Data spec reference:** `specs/campaigns/007-age-of-apocalypse/data_spec.md`.
 
 > Visual note: official Marvel Champions artwork is informational only; the UI palette is extracted from the physical campaign sheet.

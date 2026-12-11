@@ -17,7 +17,7 @@ by Kingpin: 5 scenarios (interchangeable main plans, each with its own Villain
 List villain) and a 6th scenario, Kingpin (tracked in the data spec via
 `kingpin.isDefeated`; part of the theme's visual identity).
 
-**Sources consulted:** Physical sheet `.sources/campaigns/010-fear-no-evil/HojaCampana_NotemereNigunMal.png`
+**Sources consulted:** Physical sheet `.sources/data/campaigns/010-fear-no-evil/campaign-sheet_es.png` (545×544 thumbnail; palette values remain unverified against a full-resolution sheet).
 (palette extracted via interview — agent cannot read images).
 **Data spec reference:** `specs/campaigns/010-fear-no-evil/data_spec.md`.
 
@@ -279,7 +279,7 @@ Additional tokens:
 
 ## Appendix
 
-- Physical sheet: `.sources/campaigns/010-fear-no-evil/HojaCampana_NotemereNigunMal.png`
+- Physical sheet: `.sources/data/campaigns/010-fear-no-evil/campaign-sheet_es.png` (545×544 thumbnail)
   (not readable by this agent; palette confirmed by interview).
 - Villains (5): Bullseye, Electro, Cabeza de Martillo, Hombre Púrpura, María
   Tifoidea. Main schemes (5, no. 205–209): "Robo al Museo de Arte", La

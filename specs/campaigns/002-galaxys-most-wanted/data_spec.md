@@ -18,7 +18,7 @@ All technical keys, code variables, and schema types are defined in **English**,
 
 ### Campaign-specific notes
 
-- **Source document:** `.sources/campaigns/002-galaxys-most-wanted/` — English rulebook `mc16_galaxys_most_wanted_rules_website-compressed.pdf` and campaign log `mc16_galaxys_most_wanted_campaignlog_website-compressed.pdf`.
+- **Source document:** `.sources/data/campaigns/002-galaxys-most-wanted/` — `rulebook_en.pdf` (publication name `mc16_galaxys_most_wanted_rules_website-compressed.pdf`), `rulebook_es.pdf`, `campaign-log_en.pdf` (publication name `mc16_galaxys_most_wanted_campaignlog_website-compressed.pdf`), and `campaign-sheet_es.pdf`.
 - The campaign has 5 scenarios played in order: Brotherhood of Badoon → Infiltrate the Museum → Escape the Museum → Nebula → Ronan the Accuser. The persisted scenario keys are `scenario1`…`scenario5`, one per scenario in that order. Unknown keys are rejected per the common contract; missing or duplicated keys are surfaced as an inconsistency rather than silently reinterpreted.
 - The campaign features a Market Card system: players earn group-shared units and spend them individually on market cards. Campaign totals and per-player balances (`totalUnitsEarned`, `unitsSpent`, `availableUnits`) are calculated at runtime and not persisted; the per-scenario `earnedUnits` is persisted.
 - Headhunter encounter set cards accumulate based on the number of headhunters defeated across scenarios.

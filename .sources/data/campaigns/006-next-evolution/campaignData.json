@@ -38,7 +38,7 @@
     {
       "scenarioNumber": 4,
       "scenarioEnglishName": "Mister Sinister",
-      "scenarioSpanishName": "Mister Sinister",
+      "scenarioSpanishName": "Mister Siniestro",
       "requiredModularSets": [
         "Flight",
         "Super Strength",
@@ -52,7 +52,7 @@
     {
       "scenarioNumber": 5,
       "scenarioEnglishName": "Stryfe",
-      "scenarioSpanishName": "Stryfe",
+      "scenarioSpanishName": "Dyscordia",
       "requiredModularSets": [
         "Hope Summers"        
       ],

@@ -44,7 +44,7 @@ Players (1 to 4), the group playing the Campaign Run, and the system that enforc
 - FR-5: WHEN a player selects a role during Scenario 1, THEN THE SYSTEM SHALL copy the associated aspects from `campaignRoles.json` and enforce role uniqueness across players.
 - FR-6: WHEN Scenario 1 is marked `SUCCESSFUL`, THEN THE SYSTEM SHALL lock all player roles (immutability).
 - FR-7: WHEN a scenario side scheme is defeated (scenario defeat checkbox checked), THEN THE SYSTEM SHALL unlock role upgrade cards for the next scenario (Scenario 1 upgrades are unconditional).
-- FR-8: WHEN a Future Past card is assigned to a scenario, THEN THE SYSTEM SHALL record it in the encounter deck and allow victory display tracking. All 5 Future Past cards must be assigned (one per scenario), and each card can only be assigned once across Scenarios 1–5.
+- FR-8: WHEN a Future Past card is recorded in a scenario's encounter deck (Scenarios 1–4), THEN THE SYSTEM SHALL store it in that scenario's card list. Multiple cards may be recorded in one scenario, and the same card may be recorded in more than one scenario. Scenario 5 consumes the recorded cards but adds no new record.
 - FR-9: WHEN Jubilee is marked as removed in Scenario 3 or 4, THEN THE SYSTEM SHALL force `InPlay=false` for that same scenario (if in Scenario 3/4) and all later scenarios, and lock the corresponding checkboxes.
 - FR-10: WHEN Jubilee removal is reverted (Removed unchecked), THEN THE SYSTEM SHALL restore the previous `InPlay` values for affected scenarios.
 - FR-11: WHEN captured allies are recorded in Scenario 2, THEN THE SYSTEM SHALL allow recording which allies are removed from the campaign in Scenario 3 (free-text note).
@@ -62,7 +62,7 @@ Players (1 to 4), the group playing the Campaign Run, and the system that enforc
 ### Edge Cases
 
 - **Jubilee same-scenario revert:** `scenario2InPlay` is an independent checkbox and preserves its previous value when toggled. It is not affected by cascade rules (removal only applies in Scenarios 3 and 4).
-- **Future Past cards:** All 5 Future Past cards must be assigned (one per scenario). Each card is uniquely assigned across scenarios 1–5. Cards with the victory keyword are removed from the encounter deck when defeated.
+- **Future Past cards:** The campaign log records Future Past cards in the encounter deck for Scenarios 1–4, with multiple cards allowed per scenario and no cross-scenario uniqueness. The victory display is a single list of cards defeated in Scenarios 1–4 and removed from the campaign. Scenario 5 uses the recorded cards but adds no new record.
 - **Expert HP tracking:** In Expert difficulty, player HP must be tracked and persisted. HP changes are recorded per scenario.
 - **Import role validation:** If a backup contains a player role not found in `campaignRoles.json`, the import must reject the file.
 - **magnetoFortressDefeated informational:** This checkbox is informational only and editable exclusively when Scenario 5 is `CURRENT`. It does not gate other fields.
@@ -84,7 +84,7 @@ Players (1 to 4), the group playing the Campaign Run, and the system that enforc
 - Role uniqueness validation rejects duplicate roles (BR-1).
 - Role immutability prevents changes after Scenario 1 completion (BR-2).
 - Role change resets upgrades and aspects correctly (BR-3).
-- Future Past unique assignment is enforced (BR-4).
+- Future Past cards are recorded per scenario 1–4, multiple cards per scenario, with independent victory-display flags (BR-4).
 - Role upgrade per-scenario persistence and gating work correctly (BR-5).
 - Jubilee cascade rules apply only to Scenarios 3 and 4 (BR-8).
 - Expert Scenario 5 defeat transitions to `LOST` (BR-9).

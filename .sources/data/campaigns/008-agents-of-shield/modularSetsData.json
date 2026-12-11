@@ -21,56 +21,61 @@
   },
   {
     "modularSetId": 5,
+    "modularSetEnglishName": "S.H.I.E.L.D.",
+    "modularSetSpanishName": "S.H.I.E.L.D."
+  },
+  {
+    "modularSetId": 6,
     "modularSetEnglishName": "S.H.I.E.L.D. Executive Board",
     "modularSetSpanishName": "Junta Ejecutiva de S.H.I.E.L.D."
   },
   {
-    "modularSetId": 6,
+    "modularSetId": 7,
     "modularSetEnglishName": "Gravitational Pull",
     "modularSetSpanishName": "Fuerza gravitatoria"
   },
   {
-    "modularSetId": 7,
+    "modularSetId": 8,
     "modularSetEnglishName": "Hard Sound",
     "modularSetSpanishName": "Sonido sólido"
   },
   {
-    "modularSetId": 8,
+    "modularSetId": 9,
     "modularSetEnglishName": "Pale Little Spider",
     "modularSetSpanishName": "Pálida arañita"
   },
   {
-    "modularSetId": 9,
+    "modularSetId": 10,
     "modularSetEnglishName": "Power of the Atom",
     "modularSetSpanishName": "El poder del átomo"
   },
   {
-    "modularSetId": 10,
+    "modularSetId": 11,
     "modularSetEnglishName": "Supersonic",
     "modularSetSpanishName": "Supersónico"
   },
   {
-    "modularSetId": 11,
+    "modularSetId": 12,
     "modularSetEnglishName": "The Leaper",
     "modularSetSpanishName": "El Saltador"
   },
   {
-    "modularSetId": 12,
+    "modularSetId": 13,
     "modularSetEnglishName": "Extreme Risk",
     "modularSetSpanishName": "Riesgo Extremo"
   },
   {
-    "modularSetId": 13,
+    "modularSetId": 14,
     "modularSetEnglishName": "Growing Strong",
     "modularSetSpanishName": "Crecimiento fuerte"
   },
   {
-    "modularSetId": 14,
+    "modularSetId": 15,
     "modularSetEnglishName": "Techno",
     "modularSetSpanishName": "Tecno"
   },
   {
-    "modularSetId": 15,
+    "modularSetId": 16,
     "modularSetEnglishName": "Whiteout",
     "modularSetSpanishName": "Viento blanco"
   }

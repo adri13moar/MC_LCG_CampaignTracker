@@ -6,13 +6,12 @@ This document defines the common data model, schema constraints, and user interf
 
 > **Layer precedence:** See [`README.md`](./README.md) for the authoritative boundary between `spec.md`, `data_spec.md`, and `visual_spec.md`.
 
-> **Source provenance:** Rulebook and campaign-log PDFs and physical sheets are
-> referenced as `.sources/campaigns/<campaign>/`. They are external,
-> non-versioned inputs and are not present in this repository. The transcribed
-> JSON data used by the implementation lives in `.sources/data/campaigns/`.
-> The specification folder name and the transcribed-data folder name are identical
-> for every campaign. The external `.sources/campaigns/` PDF/sheet folders follow
-> the publication slug and are outside the repository, so they are not renamed.
+> **Source provenance:** The versioned campaign inputs live in
+> `.sources/data/campaigns/<campaign>/`: the JSON transcriptions plus the English
+> rulebooks/campaign logs and Spanish sheets they are derived from. The original
+> external `.sources/campaigns/` publication tree (whose filenames may use the
+> publication slug) is outside this repository; `data_spec.md` source lines cite
+> the in-repo copies and keep the publication filename in parentheses.
 
 ---
 

@@ -17,10 +17,10 @@ All technical keys, code variables, and schema types are defined in **English**,
 
 ### Campaign-specific notes
 
-- **Source document:** `.sources/campaigns/005-mutant-genesis/` — English rulebook `mutant-genesis-rulebook.pdf` and campaign log `mutant-genesis-campaign-log.pdf`.
+- **Source document:** `.sources/data/campaigns/005-mutant-genesis/` — `rulebook_en.pdf` (publication name `mutant-genesis-rulebook.pdf`), `rulebook_es.pdf`, `campaign-log_en.pdf` (publication name `mutant-genesis-campaign-log.pdf`), and `campaign-sheet_es.pdf` (image-only).
 - The campaign has 5 scenarios played in order: Sabretooth → Project Wideawake → Master Mold → Mansion Attack → Magneto.
 - Each player selects a role (Brawler, Commander, Defender, or Peacekeeper) that determines their associated aspects and role upgrade cards. Role is immutable after Scenario 1 is completed.
-- Future Past cards are uniquely assigned across scenarios 1–5. Victory display tracking records which cards have been defeated. The rulebook allows multiple Future Past cards in one encounter deck.
+- Future Past cards are recorded per scenario's encounter deck (Scenarios 1–4); multiple cards may be recorded in one scenario and the same card may appear in several scenarios. The victory display is a single list of cards defeated in Scenarios 1–4. Legacy single-card values are read as one-element lists.
 - Jubilee tracking follows a cascading removal mechanic: removal only applies in Scenarios 3 and 4. Scenario 2 InPlay is an independent checkbox.
 - Captured allies are tracked in scenarios 2 and 3 with no interdependencies beyond scenario gating.
 - Role upgrades are random per scenario, retired at the end of each scenario, and gated on the previous scenario's side-scheme defeat (Scenario 1 is unconditional).
@@ -100,8 +100,8 @@ export interface MutantGenesisCampaignState extends CommonCampaignState {
   // Scenario Defeat Trackers (optional side missions, 1-to-1 with scenarios 1-5)
   scenarioDefeats: ScenarioDefeatTrack;
 
-  // Future Past Cards Tracking (5 cards, 5 scenarios)
-  futurePastEncounterDeck: Record<number, FuturePastCard>; // Keys 1-5, all required. One Future Past card per scenario (5 cards, 5 scenarios). Each card uniquely assigned across scenarios 1–5. Cards with the victory keyword are removed from the encounter deck when defeated.
+  // Future Past Cards Tracking (5 cards, scenarios 1-4)
+  futurePastEncounterDeck: Partial<Record<number, FuturePastCard[]>>; // Keys 1-4; each value lists the Future Past cards in that scenario's encounter deck. Multiple cards allowed; the same card may appear in several scenarios. Legacy single-card values are read as one-element arrays. Scenario 5 consumes the recorded cards but adds no new record.
   futurePastVictoryDisplay: FuturePastVictoryDisplayTrack;
 
   // Jubilee Tracking
@@ -178,11 +178,11 @@ Role labels:
 
 #### Future Past Card Tracking (Futuro Pasado)
 
-**In Encounter Deck (Scenarios 1–5):** 5 Dropdowns (one per scenario 1–5):
+**In Encounter Deck (Scenarios 1–4):** 5×4 checkbox matrix (one row per card, one column per scenario):
 
 | Technical Key | Type | Description | UI Label (ES) | UI Component |
 |---|---|---|---|---|
-| `futurePastEncounterDeck` | Record\<number, Enum\> | Selected Future Past card per scenario (1–5). All 5 required. Unique across scenarios. | "Carta de Futuro Pasado (Escenario N)" | 5 Dropdowns |
+| `futurePastEncounterDeck` | Partial\<Record\<number, FuturePastCard[]\>\> | Future Past cards in each scenario's encounter deck (Scenarios 1–4). Multiple cards per scenario; no uniqueness across scenarios. | "Carta de Futuro Pasado (Escenario N)" | 5×4 checkbox matrix |
 
 **Option Display Labels (ES):**
 
@@ -192,9 +192,9 @@ Role labels:
 - `BASTIONS_MACHINATIONS` → "Las maquinaciones de Bastión"
 - `NANOSENTINEL_TECH` → Tecnología de Nanocentinela
 
-**Selection Rule:** Each Future Past card can only be assigned once across Scenarios 1–5. All 5 cards must be assigned (one per scenario). Once a card is selected in one scenario dropdown, it is removed as an available option from the remaining scenario dropdowns.
+**Selection Rule:** Any card can be checked in any scenario 1–4. Multiple cards may be checked in one scenario, and the same card may be checked in several scenarios. Scenario 5 has no record (it only consumes the recorded cards). A scenario may have zero cards; there is no completeness requirement.
 
-**In Victory Display (Scenarios 1–5):** 5 Checkboxes:
+**In Victory Display (Scenarios 1–4):** 5 Checkboxes (single list of cards removed from the campaign):
 
 | Technical Key | Type | Description | UI Label (ES) | UI Component |
 |---|---|---|---|---|
@@ -204,7 +204,7 @@ Role labels:
 | `futurePastVictoryDisplay.bastionsMachinationsInVictoryDisplay` | Boolean | "Las maquinaciones de Bastión" in Victory Display. | "Las maquinaciones de Bastión en la zona de victoria" | Checkbox |
 | `futurePastVictoryDisplay.nanosentinelTechInVictoryDisplay` | Boolean | "Tecnología de Nanocentinela" in Victory Display. | "Tecnología de Nanocentinela en la zona de victoria" | Checkbox |
 
-**Victory Display Visual Behavior:** When a card is marked in the Victory Display, it is visually struck through or marked within the scenario's card list in the encounter deck section. This allows players to see which cards have entered and left each scenario's deck. Cards can appear in both the encounter deck assignment and the victory display simultaneously.
+**Victory Display Visual Behavior:** The victory display is a single list of cards defeated in Scenarios 1–4 and removed from the campaign. A card can be in a scenario's encounter deck and in the victory display simultaneously; the UI may mark it as struck through in the encounter-deck matrix.
 
 #### Jubilee Status Tracking (Júbilo)
 
@@ -267,11 +267,12 @@ If a player changes their role while `role` is still editable (Scenario 1 = CURR
 
 > **Note:** If the player reverts to a previous role, the previous `roleUpgradesUsed` state is NOT restored. The record remains `{}` and must be re-populated manually.
 
-#### BR-4: Future Past Unique Selection
+#### BR-4: Future Past Per-Scenario Recording
 
-- **Unique assignment:** Each Future Past card can only be assigned once across Scenarios 1 to 5. Keys validated to range 1–5. All 5 Future Past cards must be assigned (one per scenario).
-- **Assignment timing:** The dropdown for scenario N is editable while scenario N is `CURRENT` or `SUCCESSFUL` (error correction), and disabled when scenario N is `PENDING` or `FAILED` — so a PENDING scenario cannot be assigned ahead of time. The "all 5 assigned + unique" constraint is validated at save/import time (BR-4), not as a transition blocker.
-- **Victory Display:** Cards can be marked in the Victory Display independently of their encounter deck assignment. When a card is in the Victory Display, it is visually struck through within the scenario's card list.
+- **Per-scenario lists:** `futurePastEncounterDeck` maps scenario 1–4 to an array of unique Future Past cards. Multiple cards may be recorded in one scenario, and the same card may appear in several scenarios. Scenario 5 has no record.
+- **Legacy values:** A single card stored under a scenario key (the old shape) is read as a one-element array and is rewritten as an array on the next change. Legacy key 5 is tolerated on read/import and is not displayed or written.
+- **Assignment timing:** The matrix cell for scenario N is editable while scenario N is `CURRENT` or `SUCCESSFUL` (error correction), and disabled when scenario N is `PENDING` or `FAILED` — so a PENDING scenario cannot be recorded ahead of time. There is no completeness or cross-scenario uniqueness constraint.
+- **Victory Display:** The victory-display flags are independent of the encounter-deck records. A card can be in both at the same time; the UI may mark it struck through in the matrix.
 
 #### BR-5: Role Upgrade Usage Tracking
 

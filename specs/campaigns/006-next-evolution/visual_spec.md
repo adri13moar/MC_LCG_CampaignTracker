@@ -17,7 +17,7 @@ temporal warfare, evolution. Villains: Mojo, The Brood, The Master Mold, The Sen
 The Phalanx. Visual inspiration drawn from Cable's tech aesthetic: metal, circuits,
 futuristic military. Emotional response: tactical, technological, temporal urgency.
 
-**Sources consulted:** Physical sheet `.sources/campaigns/006-next-evolution/`.
+**Sources consulted:** Physical sheet `.sources/data/campaigns/006-next-evolution/campaign-sheet_es.pdf` (image-only).
 **Data spec reference:** `specs/campaigns/006-next-evolution/data_spec.md`.
 
 > Visual note: official Marvel Champions artwork is informational only; the UI palette is extracted from the physical campaign sheet.

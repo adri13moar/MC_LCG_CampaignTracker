@@ -18,7 +18,7 @@ All technical keys, code variables, and schema types are defined in **English**,
 
 ### Campaign-specific notes
 
-- **Source document:** `.sources/campaigns/004-sinister-motives/` — English rulebook `sm.pdf` and campaign log `cl.pdf`.
+- **Source document:** `.sources/data/campaigns/004-sinister-motives/` — `rulebook_en.pdf` (publication name `sm.pdf`), `rulebook_es.pdf`, `campaign-log_en.pdf` (publication name `cl.pdf`), and `campaign-sheet_es.pdf`.
 - The campaign has 5 scenarios played in order: Scenario 1 → Scenario 2 → Scenario 3 (Mysterio) → Scenario 4 (Sinister Six) → Scenario 5 (Venom Goblin).
 - Reputation track is a vertical scale from 1 to 25. Positive rewards (Advantage) appear on the left side; negative penalties (Handicap) appear on the right side. As reputation improves, the player draws more enemy attention. Osborn Tech is a right-side Handicap (random selection).
 - Community Service cards are used in scenarios 1–4. Each scenario may use one unique card (optional — players may not have passed the side scheme).
@@ -92,7 +92,7 @@ export interface ScenarioReputationCalculator {
   noMinionsInPlay: boolean;               // +1 point. No Minions in play. Default: false.
   noSideSchemesInPlay: boolean;           // +1 point. No Side Schemes in play. Default: false.
   noMainSchemeThreat: boolean;            // +1 point. No Threat on the main scheme. Default: false.
-  under18AccelerationTokens: boolean;     // +1 point. Fewer than 18 Acceleration tokens in play. Default: false.
+  under18AccelerationTokens: boolean;     // +1 point. Fewer than 1 acceleration token in play (the historical key name keeps the misread "18"; the printed condition is one acceleration-token icon). Default: false.
   noHeroDefeated: boolean;                // +1 point. No Hero has been defeated. Default: false.
 }
 
@@ -218,7 +218,7 @@ Reactive calculator per scenario (1–4). Scenario 5 has NO calculator; it offer
 | `scenarioN.reputationCalculator.noMinionsInPlay` | false | No hay Esbirros en juego |
 | `scenarioN.reputationCalculator.noSideSchemesInPlay` | false | No hay Planes secundarios en juego |
 | `scenarioN.reputationCalculator.noMainSchemeThreat` | false | "No hay Amenaza sobre el Plan principal" |
-| `scenarioN.reputationCalculator.under18AccelerationTokens` | false | "Hay menos de 18 fichas de Aceleración en juego" |
+| `scenarioN.reputationCalculator.under18AccelerationTokens` | false | "Hay menos de 1 ficha de Aceleración en juego" |
 | `scenarioN.reputationCalculator.noHeroDefeated` | false | Ningún Superhéroe ha sido derrotado |
 
 #### Scenario 3: Waking Nightmare ("Pesadilla Despierta") → Scenario 4

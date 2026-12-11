@@ -5,69 +5,93 @@
   "registration": {
     "sideEnglishName": "Registration",
     "sideSpanishName": "Registro",
-    "leaders": [
+    "scenarios": [
       {
         "leaderEnglishName": "Iron Man",
-        "leaderSpanishName": "Iron Man"
+        "leaderSpanishName": "Iron Man",
+        "mainSchemes": [
+          {
+            "schemeEnglishName": "Cut Off Support",
+            "schemeSpanishName": "Retirar el apoyo"
+          },
+          {
+            "schemeEnglishName": "Negative Zone Prison",
+            "schemeSpanishName": "Prisión en la Zona Negativa"
+          }
+        ],
+        "modularSets": [
+          "Mighty Avengers",
+          "The Initiative",
+          "Maria Hill",
+          "Dangerous Recruits"
+        ]
       },
       {
         "leaderEnglishName": "Captain Marvel",
-        "leaderSpanishName": "Capitana Marvel"
+        "leaderSpanishName": "Capitana Marvel",
+        "mainSchemes": [
+          {
+            "schemeEnglishName": "S.H.I.E.L.D. Recruits",
+            "schemeSpanishName": "Reclutas de S.H.I.E.L.D."
+          },
+          {
+            "schemeEnglishName": "Hunting Rebel Heroes",
+            "schemeSpanishName": "Caza de héroes rebeldes"
+          }
+        ],
+        "modularSets": [
+          "Cape-Killers",
+          "Martial Law",
+          "Heroes for Hire",
+          "Paladin"
+        ]
       }
-    ],
-    "mainSchemes": [
-      {
-        "schemeEnglishName": "Superhuman Registration Act",
-        "schemeSpanishName": "Ley de Registro de Superhumanos"
-      },
-      {
-        "schemeEnglishName": "Registration Measures",
-        "schemeSpanishName": "Medidas para el registro"
-      }
-    ],
-    "modularSets": [
-      "Mighty Avengers",
-      "The Initiative",
-      "Maria Hill",
-      "Dangerous Recruits",
-      "Cape-Killers",
-      "Martial Law",
-      "Heroes for Hire",
-      "Paladin"
     ]
   },
   "resistance": {
     "sideEnglishName": "Resistance",
     "sideSpanishName": "Resistencia",
-    "leaders": [
+    "scenarios": [
       {
         "leaderEnglishName": "Captain America",
-        "leaderSpanishName": "Capitán América"
+        "leaderSpanishName": "Capitán América",
+        "mainSchemes": [
+          {
+            "schemeEnglishName": "Gathering Support",
+            "schemeSpanishName": "Obtener apoyo"
+          },
+          {
+            "schemeEnglishName": "Secret Avengers",
+            "schemeSpanishName": "Vengadores Secretos"
+          }
+        ],
+        "modularSets": [
+          "New Avengers",
+          "Secret Avengers",
+          "Namor",
+          "Atlanteans"
+        ]
       },
       {
         "leaderEnglishName": "Spider-Woman",
-        "leaderSpanishName": "Spiderwoman"
+        "leaderSpanishName": "Spiderwoman",
+        "mainSchemes": [
+          {
+            "schemeEnglishName": "Open Rebellion",
+            "schemeSpanishName": "Rebelión abierta"
+          },
+          {
+            "schemeEnglishName": "Neighborhood Protectors",
+            "schemeSpanishName": "Protectores del barrio"
+          }
+        ],
+        "modularSets": [
+          "Spider-Man",
+          "Defenders",
+          "Hell's Kitchen",
+          "Cloak & Dagger"
+        ]
       }
-    ],
-    "mainSchemes": [
-      {
-        "schemeEnglishName": "Superhero Resistance",
-        "schemeSpanishName": "Resistencia superheroica"
-      },
-      {
-        "schemeEnglishName": "Acts of Resistance",
-        "schemeSpanishName": "Actos de resistencia"
-      }
-    ],
-    "modularSets": [
-      "New Avengers",
-      "Secret Avengers",
-      "Namor",
-      "Atlanteans",
-      "Spider-Man",
-      "Defenders",
-      "Hell's Kitchen",
-      "Cloak & Dagger"
     ]
   }
 }

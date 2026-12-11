@@ -18,11 +18,12 @@ All technical keys, code variables, and schema types are defined in **English**,
 
 ### Campaign-specific notes
 
-- **Source document:** `.sources/campaigns/006-next-evolution/` — English rulebook `mc40_next_evolution_rulebook-compressed.pdf` and campaign log `mc40_next_evolution_campaign_log-compressed.pdf`.
+- **Source document:** `.sources/data/campaigns/006-next-evolution/` — `rulebook_en.pdf` (publication name `mc40_next_evolution_rulebook-compressed.pdf`), `rulebook_es.pdf`, `campaign-log_en.pdf` (publication name `mc40_next_evolution_campaign_log-compressed.pdf`), and `campaign-sheet_es.pdf` (image-only).
 - The campaign has 5 scenarios played in order.
 - Scenario 1 involves defeating exactly 3 unique Marauders from a pool of 7. The selection is a hard block: save and scenario advancement are disabled until all 3 are chosen.
 - Scenario 2 includes a randomizer that selects one remaining Marauder (from the 4 not defeated in Scenario 1). The randomizer can only be used once per run.
 - The campaign tracks Morlocks saved (1–4), Hope Summers' damage across scenarios 3–4, and 6 fixed player side schemes.
+- `savedMorlocks` is limited to 1–4; 0 saved Morlocks is recorded as a failed scenario. This is a developer decision (2026-12-11) interpreting the rulebook's "number of Morlock allies still in play"; it is intentional and not a transcription error.
 - Player side schemes are trackers only; achieving them does not grant modeled benefits.
 - When a player side scheme is not achieved and the scenario reverts, the scheme is locked (removed from the campaign). On retry, the same scheme must be reused.
 

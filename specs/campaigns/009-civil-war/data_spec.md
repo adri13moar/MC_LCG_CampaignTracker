@@ -62,18 +62,20 @@ export type CivilWarSide = "REGISTRATION" | "RESISTANCE";
 
 // --- Campaign Side Configuration ---
 
-export interface CivilWarSideConfig {
-  sideEnglishName: string;
-  sideSpanishName: string;
-  leaders: Array<{
-    leaderEnglishName: string;
-    leaderSpanishName: string;
-  }>;
+export interface CivilWarScenarioConfig {
+  leaderEnglishName: string;
+  leaderSpanishName: string;
   mainSchemes: Array<{
     schemeEnglishName: string;
     schemeSpanishName: string;
   }>;
   modularSets: string[];
+}
+
+export interface CivilWarSideConfig {
+  sideEnglishName: string;
+  sideSpanishName: string;
+  scenarios: CivilWarScenarioConfig[];
 }
 
 // --- Full Campaign State Schema ---
@@ -111,17 +113,17 @@ export interface CivilWarCampaignState extends CommonCampaignState {
 
 **Registration Side:**
 
-| Leaders | Main Schemes | Modular Sets |
+| Leader (scenario) | Main Schemes | Modular Sets |
 |---------|-------------|--------------|
-| Iron Man | Superhuman Registration Act | Mighty Avengers, The Initiative, Maria Hill, Dangerous Recruits, Cape-Killers, Martial Law, Heroes for Hire, Paladin |
-| Captain Marvel | Registration Measures | — |
+| Iron Man | `Cut Off Support` / `Retirar el apoyo`; `Negative Zone Prison` / `Prisión en la Zona Negativa` | Mighty Avengers, The Initiative, Maria Hill, Dangerous Recruits |
+| Captain Marvel | `S.H.I.E.L.D. Recruits` / `Reclutas de S.H.I.E.L.D.`; `Hunting Rebel Heroes` / `Caza de héroes rebeldes` | Cape-Killers, Martial Law, Heroes for Hire, Paladin |
 
 **Resistance Side:**
 
-| Leaders | Main Schemes | Modular Sets |
+| Leader (scenario) | Main Schemes | Modular Sets |
 |---------|-------------|--------------|
-| Captain America | Superhero Resistance | New Avengers, Secret Avengers, Namor, Atlanteans, Spider-Man, Defenders, Hell's Kitchen, Cloak & Dagger |
-| Spider-Woman | Acts of Resistance | — |
+| Captain America | `Gathering Support` / `Obtener apoyo`; `Secret Avengers` / `Vengadores Secretos` | New Avengers, Secret Avengers, Namor, Atlanteans |
+| Spider-Woman | `Open Rebellion` / `Rebelión abierta`; `Neighborhood Protectors` / `Protectores del barrio` | Spider-Man, Defenders, Hell's Kitchen, Cloak & Dagger |
 
 #### 3. Campaign Notes ("Notas")
 

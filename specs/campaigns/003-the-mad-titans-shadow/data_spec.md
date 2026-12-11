@@ -18,10 +18,11 @@ All technical keys, code variables, and schema types are defined in **English**,
 
 ### Campaign-specific notes
 
-- **Source document:** `.sources/campaigns/003-the-mad-titans-shadow/` — English rulebook `mad-titans-shadow-insert.pdf` and campaign log `mts-campaign-log.pdf` (image-only PDFs; require OCR/manual review). Spanish sheet `Hoja-Campana-La-sombra-del-titan-loco.pdf` used for cross-checking.
+- **Source document:** `.sources/data/campaigns/003-the-mad-titans-shadow/` — `rulebook_en.pdf` (publication name `mad-titans-shadow-insert.pdf`), `rulebook_es.pdf`, `campaign-log_en.jpg` (publication name `mts-campaign-log.pdf`), and `campaign-sheet_es.pdf` (publication name `Hoja-Campana-La-sombra-del-titan-loco.pdf`).
 - The campaign has 5 scenarios played in order: Ebony Maw → Tower Defense → Thanos → Hela → Loki.
 - Scenario status tracking (`SUCCESSFUL | CURRENT | PENDING | FAILED`), progression, reversion, and auto-completion are defined in `specs/campaigns/data_spec.md` (common rules).
 - Each scenario has boolean checkboxes that track specific campaign log narrative states (except scenario 5, Loki, which has none). Checkboxes are independent — no interdependencies between them.
+- `rescuedAlliesData.json` catalogs the four Warrior allies (`Lady Sif`, `Fandral`, `Hogun`, `Volstagg`) that scenario cards reference during play. Those names appear only on card faces, not in the rulebook or sheet text; the current 003 model does not persist them, so the catalog is retained as card-text reference data for future use.
 - Player configuration, campaign difficulty, and scenario difficulty rules per `specs/campaigns/data_spec.md`.
 
 ### Common contract deviations

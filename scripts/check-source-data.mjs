@@ -103,24 +103,31 @@ function checkSide(file, data, side) {
   const label = side
   if (!checkNamePair(file, data[side], ['sideEnglishName', 'sideSpanishName'])) return
   const value = data[side]
-  if (!Array.isArray(value.leaders) || value.leaders.length === 0) {
-    fail(file, `${label}.leaders must be a non-empty array`)
+  if (!Array.isArray(value.scenarios) || value.scenarios.length === 0) {
+    fail(file, `${label}.scenarios must be a non-empty array`)
   } else {
-    value.leaders.forEach((leader, index) => {
-      checkNamePair(file, leader, ['leaderEnglishName', 'leaderSpanishName'])
-      if (!isRecord(leader)) fail(file, `${label}.leaders[${index}] must be an object`)
+    value.scenarios.forEach((scenario, index) => {
+      const scenarioLabel = `${label}.scenarios[${index}]`
+      if (!isRecord(scenario)) {
+        fail(file, `${scenarioLabel} must be an object`)
+        return
+      }
+      checkNamePair(file, scenario, ['leaderEnglishName', 'leaderSpanishName'])
+      if (!Array.isArray(scenario.mainSchemes) || scenario.mainSchemes.length === 0) {
+        fail(file, `${scenarioLabel}.mainSchemes must be a non-empty array`)
+      } else {
+        scenario.mainSchemes.forEach((scheme, schemeIndex) => {
+          if (!isRecord(scheme)) {
+            fail(file, `${scenarioLabel}.mainSchemes[${schemeIndex}] must be an object`)
+            return
+          }
+          checkNamePair(file, scheme, ['schemeEnglishName', 'schemeSpanishName'])
+        })
+      }
+      if (!isStringArray(scenario.modularSets)) {
+        fail(file, `${scenarioLabel}.modularSets must be an array of strings`)
+      }
     })
-  }
-  if (!Array.isArray(value.mainSchemes) || value.mainSchemes.length === 0) {
-    fail(file, `${label}.mainSchemes must be a non-empty array`)
-  } else {
-    value.mainSchemes.forEach((scheme, index) => {
-      checkNamePair(file, scheme, ['schemeEnglishName', 'schemeSpanishName'])
-      if (!isRecord(scheme)) fail(file, `${label}.mainSchemes[${index}] must be an object`)
-    })
-  }
-  if (!isStringArray(value.modularSets)) {
-    fail(file, `${label}.modularSets must be an array of strings`)
   }
 }
 

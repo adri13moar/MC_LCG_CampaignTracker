@@ -5,53 +5,53 @@
   "registration": {
     "sideEnglishName": "Registration",
     "sideSpanishName": "Registro",
-    "leaders": [
+    "scenarios": [
       {
         "leaderEnglishName": "She-Hulk",
-        "leaderSpanishName": "Hulka"
+        "leaderSpanishName": "Hulka",
+        "mainSchemes": [
+          {
+            "schemeEnglishName": "Enforce the Law",
+            "schemeSpanishName": "Imponer la ley"
+          },
+          {
+            "schemeEnglishName": "Mighty Avengers",
+            "schemeSpanishName": "Poderosos Vengadores"
+          }
+        ],
+        "modularSets": [
+          "S.H.I.E.L.D. Ops",
+          "Thunderbolts",
+          "Taskmaster",
+          "Deadly Duo"
+        ]
       }
-    ],
-    "mainSchemes": [
-      {
-        "schemeEnglishName": "Superhuman Registration Act",
-        "schemeSpanishName": "Ley de Registro de Superhumanos"
-      },
-      {
-        "schemeEnglishName": "Registration Measures",
-        "schemeSpanishName": "Medidas para el registro"
-      }
-    ],
-    "modularSets": [
-      "S.H.I.E.L.D. Ops",
-      "Thunderbolts",
-      "Taskmaster",
-      "Deadly Duo"
     ]
   },
   "resistance": {
     "sideEnglishName": "Resistance",
     "sideSpanishName": "Resistencia",
-    "leaders": [
+    "scenarios": [
       {
         "leaderEnglishName": "Vision",
-        "leaderSpanishName": "La Visión"
+        "leaderSpanishName": "La Visión",
+        "mainSchemes": [
+          {
+            "schemeEnglishName": "Protect Secret Identities",
+            "schemeSpanishName": "Proteger las identidades secretas"
+          },
+          {
+            "schemeEnglishName": "Expose Overreach",
+            "schemeSpanishName": "Divulgar los abusos"
+          }
+        ],
+        "modularSets": [
+          "Young Avengers",
+          "Scarlet Twins",
+          "Moon Knight",
+          "Royal Guard"
+        ]
       }
-    ],
-    "mainSchemes": [
-      {
-        "schemeEnglishName": "Superhero Resistance",
-        "schemeSpanishName": "Resistencia superheroica"
-      },
-      {
-        "schemeEnglishName": "Acts of Resistance",
-        "schemeSpanishName": "Actos de resistencia"
-      }
-    ],
-    "modularSets": [
-      "Young Avengers",
-      "Scarlet Twins",
-      "Moon Knight",
-      "Royal Guard"
     ]
   }
 }

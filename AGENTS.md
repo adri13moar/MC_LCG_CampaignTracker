@@ -117,8 +117,8 @@ Newly created runs start as `In Progress`. Duplicated runs preserve the source r
 
 ### Sources and specifications
 
-- `.sources/campaigns/` is the convention for the English-language rulebook/campaign-log PDFs (primary citable source) and the Spanish-language campaign sheets/images (physical sheets used for cross-checking) — treat the English PDFs as the citable source of truth for campaign rules, and the Spanish sheets as the authoritative physical reference for rule conflicts. These files are external, non-versioned inputs and are not present in this repository.
-- `.sources/data/campaigns/` holds the versioned JSON transcriptions used by the implementation. Its folder names match the specification folder names; the external `.sources/campaigns/` PDF/sheet folders may use the publication slug.
+- `.sources/data/campaigns/{NNN}-{name}/` holds the versioned campaign inputs: the JSON transcriptions used by the implementation **and** the PDFs/images they are derived from (English rulebooks and campaign logs, Spanish campaign sheets). Treat the English PDFs as the citable source of truth for campaign rules, and the Spanish sheets as the authoritative physical reference for rule conflicts. The `001` English rulebook and the `005`/`006` campaign sheets are image-only; the `010` sheet is a low-resolution thumbnail.
+- The original external `.sources/campaigns/` publication tree (whose filenames may use the publication slug) is not part of this repository. `data_spec.md` source lines cite the in-repo copies and keep the publication filename in parentheses.
 - `specs/campaigns/` contains the extracted campaign specifications (`{NNN}-{name}/spec.md`) derived from those sources.
 - `specs/` is created per-feature as part of the "spec before code" workflow.
 - Campaign-specific specifications define structure, interactions, scenario data, and campaign-specific rules.

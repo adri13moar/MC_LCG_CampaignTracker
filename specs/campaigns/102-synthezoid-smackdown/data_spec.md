@@ -63,18 +63,20 @@ export type SynthezoidSide = "REGISTRATION" | "RESISTANCE";
 
 // --- Campaign Side Configuration ---
 
-export interface SynthezoidSideConfig {
-  sideEnglishName: string;
-  sideSpanishName: string;
-  leaders: Array<{
-    leaderEnglishName: string;
-    leaderSpanishName: string;
-  }>;
+export interface SynthezoidScenarioConfig {
+  leaderEnglishName: string;
+  leaderSpanishName: string;
   mainSchemes: Array<{
     schemeEnglishName: string;
     schemeSpanishName: string;
   }>;
   modularSets: string[];
+}
+
+export interface SynthezoidSideConfig {
+  sideEnglishName: string;
+  sideSpanishName: string;
+  scenarios: SynthezoidScenarioConfig[];
 }
 
 // --- Full Campaign State Schema ---
@@ -112,17 +114,15 @@ export interface SynthezoidSmackdownCampaignState extends CommonCampaignState {
 
 **Registration Side:**
 
-| Leaders | Main Schemes | Modular Sets |
+| Leader (scenario) | Main Schemes | Modular Sets |
 |---------|-------------|--------------|
-| She-Hulk (Hulka) | Superhuman Registration Act | S.H.I.E.L.D. Ops |
-| — | Registration Measures | Thunderbolts, Taskmaster, Deadly Duo |
+| She-Hulk (Hulka) | `Enforce the Law` / `Imponer la ley`; `Mighty Avengers` / `Poderosos Vengadores` | S.H.I.E.L.D. Ops, Thunderbolts, Taskmaster, Deadly Duo |
 
 **Resistance Side:**
 
-| Leaders | Main Schemes | Modular Sets |
+| Leader (scenario) | Main Schemes | Modular Sets |
 |---------|-------------|--------------|
-| Vision (La Visión) | Superhero Resistance | Young Avengers |
-| — | Acts of Resistance | Scarlet Twins, Moon Knight, Royal Guard |
+| Vision (La Visión) | `Protect Secret Identities` / `Proteger las identidades secretas`; `Expose Overreach` / `Divulgar los abusos` | Young Avengers, Scarlet Twins, Moon Knight, Royal Guard |
 
 #### 3. Campaign Notes ("Notas")
 

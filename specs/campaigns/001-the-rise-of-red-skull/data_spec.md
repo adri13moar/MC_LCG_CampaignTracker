@@ -18,7 +18,7 @@ All technical keys, code variables, and schema types are defined in **English**,
 
 ### Campaign-specific notes
 
-- **Source document:** `.sources/campaigns/001-the-rise-of-red-skull/` — English rulebook `rorsrulesspoilers.pdf` and campaign log `redskullcampaignlogpdf.pdf` (image-only PDFs; require OCR/manual review). Spanish sheet `Hoja-Campana-La-tirania-de-Craneo-Rojo.pdf` used for cross-checking.
+- **Source document:** `.sources/data/campaigns/001-the-rise-of-red-skull/` — `rulebook_en.pdf` (image-only; transcription requires OCR/manual review; publication name `rorsrulesspoilers.pdf`), `rulebook_es.pdf`, `campaign-log_en.jpg` (publication name `redskullcampaignlogpdf.pdf`), and `campaign-sheet_es.pdf` (publication name `Hoja-Campana-La-tirania-de-Craneo-Rojo.pdf`).
 - The campaign has 5 scenarios played in order: Crossbones → Absorbing Man → Taskmaster → Arnim Zola → Red Skull.
 - Victory or defeat of each scenario is determined and recorded manually by the player. No automatic calculation is performed.
 - The campaign `status` is derived automatically from scenario statuses: if all scenarios are `SUCCESSFUL`, the campaign status becomes `"COMPLETED"`. If at least one scenario is `CURRENT`, the status is `"IN_PROGRESS"`. If the last scenario is `FAILED` while `campaignDifficulty` is `"EXPERT"`, the status becomes `"LOST"` (terminal). If no scenario is `CURRENT` and not all scenarios are `SUCCESSFUL` (e.g., the last scenario is `FAILED` in Normal difficulty), the status remains `"IN_PROGRESS"`. User-driven status transitions (per `specs/campaigns/data_spec.md` "Valid Status Transitions") take precedence over the derived status while a manual override is active. The player can explicitly mark the campaign as `"ABANDONED"` at any time.
