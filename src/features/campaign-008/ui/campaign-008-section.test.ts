@@ -127,6 +127,90 @@ describe('campaign 008 section', () => {
     await vi.waitFor(() => expect(save).toHaveBeenCalledTimes(2));
   });
 
+  it('names every secret input for its director and scenario', () => {
+    const run = run008();
+    const { section } = setup(run);
+    section.render(run, false);
+
+    const inputs = [...section.element.querySelectorAll('[data-role="secret"]')];
+    expect(inputs).toHaveLength(12);
+    for (const input of inputs) {
+      expect(input.getAttribute('aria-label')).toContain('escenario');
+    }
+
+    const medical = section.element.querySelector(
+      '[data-role="secret"][data-director="medicalDirector"][data-scenario="3"]',
+    );
+    expect(medical?.getAttribute('aria-label')).toContain('Director médico');
+    expect(medical?.getAttribute('aria-label')).toContain('escenario 3');
+
+    const headers = [...section.element.querySelectorAll('[data-role="secrets-matrix"] th')];
+    expect(headers.filter((header) => header.getAttribute('scope') === 'col')).toHaveLength(4);
+    expect(headers.filter((header) => header.getAttribute('scope') === 'row')).toHaveLength(3);
+  });
+
+  it('uses one Spanish name per board director across the secrets matrix and the grids', () => {
+    const run = run008();
+    const { section } = setup(run);
+    section.render(run, false);
+
+    const gridLabels = [...section.element.querySelectorAll('[data-role="deduction-grid"] legend')].map(
+      (legend) => legend.textContent,
+    );
+    const matrixLabels = [...section.element.querySelectorAll('[data-role="secrets-matrix"] tr')]
+      .map((row) => row.querySelector('th')?.textContent)
+      .filter((label) => label !== '');
+    expect(gridLabels).toEqual(['Director médico', 'Director de vigilancia', 'Directora de operaciones']);
+    expect(matrixLabels).toEqual(gridLabels);
+  });
+
+  it('shows the revealed mole identity even when the deduction is no longer unique', () => {
+    const run = run008();
+    run.moleRevealed = true;
+    const { section } = setup(run);
+    section.render(run, false);
+
+    const status = section.element.querySelector('[data-role="mole-status"]')?.textContent ?? '';
+    expect(status).toContain('Topo identificado');
+    expect(status).toContain('MED-001');
+  });
+
+  it('shows the scenario 5 evidence button only when scenarios 1-4 are successful', () => {
+    const fresh = run008();
+    const { section } = setup(fresh);
+    section.render(fresh, false);
+    const row = mountScenario(section, fresh, 'scenario5');
+
+    expect(row.querySelector('[data-action="add-scenario5-evidence"]')).toBeNull();
+  });
+
+  it('renders the scenario 5 evidence list and its add button once, inside the scenario 5 controls', () => {
+    const run = run008({
+      scenarios: {
+        scenario1: { status: 'SUCCESSFUL' },
+        scenario2: { status: 'SUCCESSFUL' },
+        scenario3: { status: 'SUCCESSFUL' },
+        scenario4: { status: 'SUCCESSFUL' },
+        scenario5: { status: 'CURRENT', guessedMole: null, assignedEvidence: ['EVD-005', 'EVD-006'] },
+      },
+    });
+    const { section } = setup(run);
+    section.render(run, false);
+    const row = mountScenario(section, run, 'scenario5');
+    document.body.append(section.element);
+
+    const lists = document.querySelectorAll('[data-role="scenario5-evidence"]');
+    expect(lists).toHaveLength(1);
+    expect([...lists[0].querySelectorAll('li')].map((item) => item.textContent)).toEqual([
+      'Chantaje',
+      'Ideología',
+    ]);
+
+    const add = document.querySelectorAll('[data-action="add-scenario5-evidence"]');
+    expect(add).toHaveLength(1);
+    expect(row.contains(add[0])).toBe(true);
+  });
+
   it('reveals the mole on a negative accusation', async () => {
     const run = run008({ scenarios: {
       scenario1: { status: 'SUCCESSFUL' }, scenario2: { status: 'SUCCESSFUL' },

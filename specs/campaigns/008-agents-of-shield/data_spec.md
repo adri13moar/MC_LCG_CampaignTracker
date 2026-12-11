@@ -216,9 +216,9 @@ Table mapping 3 Board Members across Scenarios #1 to #4:
 |---|---|---|---|---|
 | `remainingSecrets[i].medicalDirector` | Integer (0-3/0-2) | Remaining secrets of the Medical Director. Range depends on `campaignDifficulty`. | Director médico | Integer Input |
 | `remainingSecrets[i].surveillanceDirector` | Integer (0-3/0-2) | Remaining secrets of the Surveillance Director. Range depends on `campaignDifficulty`. | Director de vigilancia | Integer Input |
-| `remainingSecrets[i].operationsDirector` | Integer (0-3/0-2) | Remaining secrets of the Chief Tactical Officer. Range depends on `campaignDifficulty`. | Oficial táctico jefe | Integer Input |
+| `remainingSecrets[i].operationsDirector` | Integer (0-3/0-2) | Remaining secrets of the Operations Director. Range depends on `campaignDifficulty`. | Directora de operaciones | Integer Input |
 
-**Rows ("Directores"):** Director médico, Director de vigilancia, Oficial táctico jefe
+**Rows ("Directores"):** `Director médico`, `Director de vigilancia`, `Directora de operaciones`
 
 **Columns (Scenarios):** "Escenario #1, #2, #3, #4"
 
@@ -393,7 +393,7 @@ The deduction grids reside at `.sources/data/campaigns/008-agents-of-shield/agen
       ]
     },
     "OPERATIONS": {
-      "nameEs": "Oficial táctico jefe",
+      "nameEs": "Directora de operaciones",
       "rows": [
         { "id": "OPS-001", "means": "[PENDIENTE]", "motive": "[PENDIENTE]", "opportunity": "[PENDIENTE]" },
         { "id": "OPS-002", "means": "[PENDIENTE]", "motive": "[PENDIENTE]", "opportunity": "[PENDIENTE]" },

@@ -191,6 +191,6 @@ only in Expert campaign difficulty) is inherited from
 |---|---|
 | Implementation | Complete (`017-campaign-008-run-detail`) |
 | Implemented by | `017-campaign-008-run-detail` |
-| Pending verification | 017 T030 manual visual and accessibility checks |
-| Last reviewed | 2026-12-10 |
+| Pending verification | — |
+| Last reviewed | 2026-12-11 |
 <!-- END GENERATED: implementation-status -->

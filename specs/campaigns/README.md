@@ -59,7 +59,7 @@ is implemented and what verification remains. It does not define campaign rules.
 | `005` | Complete (`015-campaign-005-run-detail`) | `015-campaign-005-run-detail` | 015 T039 manual visual and accessibility checks |
 | `006` | Complete (`016-campaign-006-run-detail`) | `016-campaign-006-run-detail` | 016 T030 manual visual and accessibility checks |
 | `007` | Not implemented | — | — |
-| `008` | Complete (`017-campaign-008-run-detail`) | `017-campaign-008-run-detail` | 017 T030 manual visual and accessibility checks |
+| `008` | Complete (`017-campaign-008-run-detail`) | `017-campaign-008-run-detail` | — |
 | `009` | Not implemented | — | — |
 | `010` | Complete (`018-campaign-010-run-detail`) | `018-campaign-010-run-detail` | — |
 | `101` | Not implemented | — | — |

@@ -1,7 +1,7 @@
 import type { CampaignRun } from '../../run-lifecycle/domain/campaign-run';
 import { THUNDERBOLTS, evidenceById } from '../domain/catalogs';
-import { deriveDeduction } from '../domain/mole';
-import { addScenario5Evidence, revealEvidence } from '../domain/evidence';
+import { deriveDeduction, revealedMole } from '../domain/mole';
+import { addScenario5Evidence, availableEvidence, revealEvidence } from '../domain/evidence';
 import {
   SECRET_DIRECTORS,
   secretMaximum,
@@ -160,34 +160,12 @@ export function createCampaign008Section(deps: Campaign008SectionDeps): Campaign
       }
       element.append(row);
     }
-
-    const allSuccessful = ['1', '2', '3', '4'].every(
-      (number) => run.scenarios[`scenario${number}`]?.status === 'SUCCESSFUL',
-    );
-    if (allSuccessful && run.scenarios.scenario5?.status === 'CURRENT') {
-      const assigned = readAssignedEvidence(run);
-      const list = document.createElement('ul');
-      list.dataset.role = 'scenario5-evidence';
-      for (const id of assigned) {
-        const item = document.createElement('li');
-        item.textContent = evidenceById(id)?.nameEs ?? id;
-        list.append(item);
-      }
-      element.append(list);
-
-      const add = action('add-scenario5-evidence', 'Añadir carta de evidencia');
-      add.disabled = readOnly || assigned.length >= 2;
-      add.addEventListener('click', () => {
-        commit((current) => addScenario5Evidence(current, deps.random));
-      });
-      element.append(add);
-    }
   }
 
   const SECRET_LABELS: Record<(typeof SECRET_DIRECTORS)[number], string> = {
     medicalDirector: 'Director médico',
     surveillanceDirector: 'Director de vigilancia',
-    operationsDirector: 'Oficial táctico jefe',
+    operationsDirector: 'Directora de operaciones',
   };
 
   function renderSecrets(run: CampaignRun, readOnly: boolean): void {
@@ -198,6 +176,7 @@ export function createCampaign008Section(deps: Campaign008SectionDeps): Campaign
     head.append(document.createElement('th'));
     for (let scenarioNumber = 1; scenarioNumber <= 4; scenarioNumber += 1) {
       const th = document.createElement('th');
+      th.scope = 'col';
       th.textContent = `Escenario #${scenarioNumber}`;
       head.append(th);
     }
@@ -206,6 +185,7 @@ export function createCampaign008Section(deps: Campaign008SectionDeps): Campaign
     for (const director of SECRET_DIRECTORS) {
       const tr = document.createElement('tr');
       const th = document.createElement('th');
+      th.scope = 'row';
       th.textContent = SECRET_LABELS[director];
       tr.append(th);
       for (let scenarioNumber = 1; scenarioNumber <= 4; scenarioNumber += 1) {
@@ -217,6 +197,10 @@ export function createCampaign008Section(deps: Campaign008SectionDeps): Campaign
         input.dataset.role = 'secret';
         input.dataset.director = director;
         input.dataset.scenario = String(scenarioNumber);
+        input.setAttribute(
+          'aria-label',
+          `${SECRET_LABELS[director]}, escenario ${scenarioNumber}`,
+        );
         input.value = String(readRemainingSecrets(run, scenarioNumber)[director]);
         const status = run.scenarios[`scenario${scenarioNumber}`]?.status;
         const editable = status === 'CURRENT' || status === 'SUCCESSFUL';
@@ -275,13 +259,16 @@ export function createCampaign008Section(deps: Campaign008SectionDeps): Campaign
 
     const mole = document.createElement('div');
     mole.dataset.role = 'mole-status';
+    const revealed = revealedMole(run);
     if (readMoleRevealed(run)) {
-      const single = state.single;
-      const truth = run.moleTruth;
-      mole.textContent = single
-        ? `Topo identificado: ${single.gridName} — ${single.row.id}. Evidencia: ${
-            truth ? [truth.means, truth.motive, truth.opportunity].map((id) => evidenceById(id)?.nameEs ?? id).join(', ') : ''
-          }`
+      mole.textContent = revealed
+        ? `Topo identificado: ${revealed.gridName} — ${revealed.row.id}. Evidencia: ${[
+            revealed.row.means,
+            revealed.row.motive,
+            revealed.row.opportunity,
+          ]
+            .map((id) => evidenceById(id)?.nameEs ?? id)
+            .join(', ')}`
         : 'Topo identificado.';
     } else {
       mole.textContent = 'El topo permanece oculto.';
@@ -445,6 +432,22 @@ export function createCampaign008Section(deps: Campaign008SectionDeps): Campaign
           list.append(item);
         }
         container.append(list);
+      }
+
+      const add = action('add-scenario5-evidence', 'Añadir carta de evidencia');
+      const allEarlierSuccessful = ['scenario1', 'scenario2', 'scenario3', 'scenario4'].every(
+        (scenarioKey) => run.scenarios[scenarioKey]?.status === 'SUCCESSFUL',
+      );
+      if (allEarlierSuccessful) {
+        add.disabled =
+          readOnly ||
+          entry.status !== 'CURRENT' ||
+          assigned.length >= 2 ||
+          availableEvidence(run).length === 0;
+        add.addEventListener('click', () => {
+          commit((current) => addScenario5Evidence(current, deps.random));
+        });
+        container.append(add);
       }
     }
 

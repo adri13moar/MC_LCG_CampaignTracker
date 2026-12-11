@@ -40,7 +40,7 @@
 }
 
 [data-role="secrets-matrix"] input {
-  width: 4ch;
+  width: 44px;
   min-height: 44px;
 }
 

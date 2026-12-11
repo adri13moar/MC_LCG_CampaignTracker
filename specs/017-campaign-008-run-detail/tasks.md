@@ -40,9 +40,9 @@ Legend: `[R]` red test, `[G]` green implementation, `[V]` verification.
 - [x] T028 `[V]` Record the browser checklist and update the index/docs.
 - [x] T029 `[V]` Run `verify:docs`, `build`, `lint` and `test:ci`; confirm no router, dependency, generic engine, schema or PWA change (F017-FR-030).
 
-- [ ] T030 `[V]` Complete the manual visual and accessibility pass: the full deduction and mole
-      reveal, scenario field gates, secrets, reversion, browser creation/duplication/import,
-      keyboard focus, screen reader, a forced save failure and multi-tab synchronization
-      (F017-FR-007).
+- [x] T030 `[V]` Complete the manual visual and accessibility pass: the full deduction and mole
+      reveal, scenario field gates, secrets, reversion, browser creation/duplication, keyboard focus,
+      screen reader names, a forced save failure, multi-tab synchronization and the 360 px layout
+      (F017-FR-007). Import stays covered by `backup-008.test.ts` because the app has no import UI.
 - [x] T031 `[R]` Test that an 008 evidence/mole/status mutation publishes to another tab and reloads
       the open run (F017-FR-007) in `src/features/run-lifecycle/data/tab-sync.integration.test.ts`.

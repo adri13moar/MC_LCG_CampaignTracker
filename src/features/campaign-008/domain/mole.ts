@@ -88,5 +88,18 @@ export function applyMoleReveal(run: CampaignRun): CampaignRun {
 /** Rows that remain for the truth triple: used to display the revealed mole. */
 export function revealedMole(run: CampaignRun): RemainingSuspicion | undefined {
   if (!readMoleRevealed(run)) return undefined;
-  return deriveDeduction(run).single ?? undefined;
+  const truth = run.moleTruth;
+  if (truth === undefined) return undefined;
+  for (const grid of DEDUCTION_GRIDS) {
+    for (const row of grid.rows) {
+      if (
+        row.means === truth.means &&
+        row.motive === truth.motive &&
+        row.opportunity === truth.opportunity
+      ) {
+        return { grid: grid.key, gridName: grid.nameEs, row };
+      }
+    }
+  }
+  return undefined;
 }

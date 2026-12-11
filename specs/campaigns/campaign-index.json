@@ -166,9 +166,7 @@
       "implementedBy": [
         "017-campaign-008-run-detail"
       ],
-      "pendingVerification": [
-        "017 T030 manual visual and accessibility checks"
-      ],
+      "pendingVerification": [],
       "decisions": [
         "D-76",
         "D-77",
@@ -179,7 +177,7 @@
         "D-85",
         "D-86"
       ],
-      "lastReviewed": "2026-12-10"
+      "lastReviewed": "2026-12-11"
     },
     {
       "campaignId": "009",

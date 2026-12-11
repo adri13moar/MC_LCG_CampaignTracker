@@ -2,7 +2,7 @@ import { describe, expect, it } from 'vitest';
 
 import type { CampaignRun } from '../../run-lifecycle/domain/campaign-run';
 import { makeValidNormalPlayer, makeValidRun } from '../../run-lifecycle/domain/test-fixtures';
-import { applyMoleReveal, deriveDeduction, generateMoleTruth } from './mole';
+import { applyMoleReveal, deriveDeduction, generateMoleTruth, revealedMole } from './mole';
 import { setGuessedMole } from './scenario-fields';
 
 function run008(truth = { means: 'EVD-001', motive: 'EVD-004', opportunity: 'EVD-007' }): CampaignRun {
@@ -71,6 +71,15 @@ describe('campaign 008 mole deduction', () => {
     const result = setGuessedMole(run008(), false);
     expect(result.ok).toBe(true);
     if (result.ok) expect(result.run.moleRevealed).toBe(true);
+  });
+
+  it('keeps the revealed mole identity visible after the deduction changes', () => {
+    const revealed = applyMoleReveal(revealAllExceptTruth(run008()));
+    const reverted = structuredClone(revealed);
+    reverted.revealedEvidenceScenarios1To4 = { 1: null, 2: null, 3: null, 4: null };
+    expect(deriveDeduction(reverted).single).toBeNull();
+    expect(revealedMole(reverted)?.row.id).toBe('MED-001');
+    expect(revealedMole(reverted)?.gridName).toBe('Director médico');
   });
 
   it('reports a single-grid inconsistency', () => {
