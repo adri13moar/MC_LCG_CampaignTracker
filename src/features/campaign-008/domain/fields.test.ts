@@ -102,6 +102,49 @@ describe('campaign 008 fields, secrets and reversion', () => {
     expect(reverted.run.revealedEvidenceScenarios1To4?.[3]).toBeNull();
   });
 
+  it('demotes a successful scenario 5 to current and preserves its fields on an earlier revert', () => {
+    const run = run008({
+      scenarios: {
+        scenario1: { status: 'SUCCESSFUL' },
+        scenario2: { status: 'SUCCESSFUL' },
+        scenario3: { status: 'SUCCESSFUL', adaptoidUpgrades: { flightUpgrade: true, sarahGarzaUpgrade: false, psionicUpgrade: false, strengthUpgrade: false } },
+        scenario4: { status: 'SUCCESSFUL', survivingThunderbolts: [] },
+        scenario5: { status: 'SUCCESSFUL', guessedMole: true, neededExtraAttempts: false, assignedEvidence: ['EVD-002'] },
+      },
+    });
+    run.status = 'IN_PROGRESS';
+    run.moleRevealed = true;
+
+    const result = revertCampaign008Scenario(run, 'scenario3');
+    expect(result.ok).toBe(true);
+    if (!result.ok) return;
+    expect(result.run.scenarios.scenario5.status).toBe('CURRENT');
+    expect(result.run.scenarios.scenario5.assignedEvidence).toEqual([]);
+    expect(result.run.scenarios.scenario5.guessedMole).toBe(true);
+    expect(result.run.scenarios.scenario5.neededExtraAttempts).toBe(false);
+    expect(result.run.moleRevealed).toBe(true);
+    expect(result.run.status).toBe('IN_PROGRESS');
+  });
+
+  it('keeps scenario 5 current when the last successful scenario is reopened', () => {
+    const run = run008({
+      scenarios: {
+        scenario1: { status: 'SUCCESSFUL' },
+        scenario2: { status: 'SUCCESSFUL' },
+        scenario3: { status: 'SUCCESSFUL', adaptoidUpgrades: { flightUpgrade: true, sarahGarzaUpgrade: false, psionicUpgrade: false, strengthUpgrade: false } },
+        scenario4: { status: 'SUCCESSFUL', survivingThunderbolts: [] },
+        scenario5: { status: 'CURRENT', guessedMole: null },
+      },
+    });
+    run.status = 'IN_PROGRESS';
+
+    const result = reopenCampaign008Scenario(run, 'scenario4');
+    expect(result.ok).toBe(true);
+    if (!result.ok) return;
+    expect(result.run.scenarios.scenario4.status).toBe('CURRENT');
+    expect(result.run.scenarios.scenario5.status).toBe('CURRENT');
+  });
+
   it('rejects terminal reversion', () => {
     expect(revertCampaign008Scenario({ ...run008(), status: 'ABANDONED' }, 'scenario3')).toEqual({
       ok: false,

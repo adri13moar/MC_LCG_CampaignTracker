@@ -169,4 +169,29 @@ describe('campaign 008 run detail', () => {
       (required(element, '[data-action="reveal-evidence"]') as HTMLButtonElement).disabled,
     ).toBe(true);
   });
+
+  it('keeps the Normal final defeat retryable', async () => {
+    const normal = run008({
+      scenarios: {
+        scenario1: { status: 'SUCCESSFUL' }, scenario2: { status: 'SUCCESSFUL' },
+        scenario3: { status: 'SUCCESSFUL' }, scenario4: { status: 'SUCCESSFUL' },
+        scenario5: { status: 'CURRENT', guessedMole: true },
+      },
+    });
+    const repository = new InMemoryRunRepository([normal]);
+    const { element } = await mountRun(normal, repository);
+
+    required(element, '[data-action="fail"][data-scenario="scenario5"]').click();
+    await vi.waitFor(async () => {
+      const stored = await repository.get(RUN_ID);
+      expect(stored?.status).toBe('IN_PROGRESS');
+      expect(stored?.endDate).toBeNull();
+      expect(stored?.scenarios.scenario5.status).toBe('FAILED');
+    });
+
+    required(element, '[data-action="retry-scenario"][data-scenario="scenario5"]').click();
+    await vi.waitFor(async () => {
+      expect((await repository.get(RUN_ID))?.scenarios.scenario5.status).toBe('CURRENT');
+    });
+  });
 });

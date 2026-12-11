@@ -78,4 +78,14 @@ describe('campaign 008 mole deduction', () => {
     run.revealedEvidenceScenarios1To4 = { 1: 'EVD-001', 2: 'EVD-002', 3: 'EVD-003', 4: null };
     expect(deriveDeduction(run).inconsistentGrids).toContain('Director médico');
   });
+
+  it('reports complete inconsistency when every row is eliminated', () => {
+    const run = run008();
+    run.revealedEvidenceScenarios1To4 = { 1: 'EVD-001', 2: 'EVD-002', 3: 'EVD-003', 4: 'EVD-004' };
+    run.scenarios.scenario5.assignedEvidence = ['EVD-005', 'EVD-006', 'EVD-007', 'EVD-008', 'EVD-009'];
+    const state = deriveDeduction(run);
+    expect(state.remaining).toHaveLength(0);
+    expect(state.completeInconsistency).toBe(true);
+    expect(state.inconsistentGrids).toHaveLength(3);
+  });
 });

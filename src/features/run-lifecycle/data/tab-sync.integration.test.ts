@@ -206,6 +206,39 @@ describe('tab synchronization (SC-006)', () => {
     for (const sync of syncs) sync.close();
   });
 
+  it('propagates a campaign 008 evidence mutation to other tabs', async () => {
+    const { factory } = createChannelHarness();
+    const syncs = [createTabSync(channelName, factory), createTabSync(channelName, factory)];
+    const inner = new InMemoryRunRepository();
+    const repositories = syncs.map((sync) => notifyingRunRepository(inner, sync));
+    const listener = vi.fn();
+    syncs[1].subscribe(listener);
+    const counters = new InMemoryRunIdCounterStore();
+
+    const created = await createRun(
+      repositories[0],
+      makeValidCreateInput({
+        campaignId: '008',
+        scenarioKeys: ['scenario1', 'scenario2', 'scenario3', 'scenario4', 'scenario5'],
+      }),
+      { today: TODAY, counters },
+    );
+    expect(listener).toHaveBeenCalledTimes(1);
+    listener.mockClear();
+
+    const mutated: CampaignRun = {
+      ...created,
+      revealedEvidenceScenarios1To4: { 1: 'EVD-002', 2: null, 3: null, 4: null },
+    };
+    await repositories[0].put(mutated);
+    expect(listener).toHaveBeenCalledTimes(1);
+    await expect(repositories[1].get(created.runId)).resolves.toMatchObject({
+      revealedEvidenceScenarios1To4: { 1: 'EVD-002', 2: null, 3: null, 4: null },
+    });
+
+    for (const sync of syncs) sync.close();
+  });
+
   it('assigns distinct canonical ids when two tabs create for the same combination concurrently', async () => {
     const { factory } = createChannelHarness();
     const [firstSync, secondSync] = createTabPair(channelName, factory);

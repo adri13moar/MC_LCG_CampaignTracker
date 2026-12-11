@@ -107,6 +107,8 @@ only in Expert campaign difficulty) is inherited from
 #### Campaign Status
 
 - FR-20: WHILE the campaign `status` is `"ABANDONED"`, THE SYSTEM SHALL keep it `"ABANDONED"` regardless of scenario statuses (explicit abandonment always wins over the derived `COMPLETED`/`IN_PROGRESS`).
+- FR-26: IF scenario 5 is marked `FAILED` in an `EXPERT` run, THEN THE SYSTEM SHALL set the campaign `status` to `"LOST"` and `endDate` to the current date.
+- FR-27: IF scenario 5 is marked `FAILED` in a `NORMAL` run, THEN THE SYSTEM SHALL set the scenario to `FAILED`, keep the campaign `status` as `"IN_PROGRESS"`, and allow the scenario to be retried (`FAILED` → `CURRENT`).
 
 #### Deduction Grid Calculation
 
@@ -150,6 +152,8 @@ only in Expert campaign difficulty) is inherited from
 - **Scenario reversion cascade:** If a scenario 1-4 is reverted while scenario 5 is `SUCCESSFUL`, scenario 5's status also reverts to `CURRENT` (per base spec rules), its fields are unlocked, `assignedEvidence` is cleared, and the "Añadir carta" button resets. If scenario 5 was `CURRENT` at the time, it stays `CURRENT` — but marking it `SUCCESSFUL` is gated by FR-14 (all scenarios 1-4 must be `SUCCESSFUL`). If the campaign had already been set `COMPLETED` by scenario 5, reverting scenario 5 (cascade or direct) resets the campaign to `IN_PROGRESS` and clears `endDate`. The reverted scenario 1-4 loses its accumulated card. All affected scenarios must re-complete required fields.
 - **Scenario 5 button + scenario 1-4 revert:** If the Scenario 5 button was used (cards added) and a scenario 1-4 subsequently reverts while scenario 5 is `SUCCESSFUL`, the base spec cascade forces scenario 5 to `CURRENT` (per FR-17), which clears `assignedEvidence` (cards return to the pool) and resets the button to 0 presses. The reverted scenario 1-4 also returns its card to the pool. All affected scenarios must re-complete required fields.
 - **Campaign abandonment:** The grids remain viewable with the last calculated state; every non-`SUCCESSFUL` scenario becomes `PENDING` (per common spec reversion rules). The accumulated evidence section locks all revealed cards (no new reveal slots: only already-`SUCCESSFUL` scenarios keep their locked slots; `PENDING` ones are hidden). Scenario 5 reverts to `PENDING` if it was `CURRENT`, clearing `guessedMole` and `assignedEvidence`.
+- **Expert final defeat:** Marking scenario 5 `FAILED` in an `EXPERT` run ends the campaign as `LOST` and sets `endDate` (FR-26).
+- **Normal final defeat:** Marking scenario 5 `FAILED` in a `NORMAL` run keeps the campaign `IN_PROGRESS`; the scenario can be retried (FR-27).
 - **Reveal permanence:** Once the mole is revealed (`moleRevealed` `true`), it stays visible even if the deduction changes later.
 - **Concurrent tabs:** Evidence reveals and the mole outcome in one tab must be reflected in other tabs (via `BroadcastChannel`, per the common contract).
 
@@ -162,7 +166,7 @@ only in Expert campaign difficulty) is inherited from
 
 ### Completion Criteria
 
-- All FRs (FR-1 through FR-25) have passing unit tests.
+- All FRs (FR-1 through FR-27) have passing unit tests.
 - Grid calculation logic is tested with various evidence accumulation combinations, including rows shared across director grids.
 - Scenario 5 validation (`guessedMole` required; 0-2 assigned cards accepted) is tested.
 - Evidence is not a gate for marking scenarios 1-4 successful (tested).
@@ -171,6 +175,8 @@ only in Expert campaign difficulty) is inherited from
 - Campaign creation initializes `moleTruth`, `moleRevealed`, and all scenario 5 fields correctly (tested).
 - Accumulated evidence section shows correct slots, reveal buttons, and card display (tested).
 - Scenario reversion removes accumulated cards, returns them to the pool, and resets Scenario 5 button (tested).
+- The Expert scenario 5 defeat sets `LOST` and `endDate` (FR-26, tested).
+- The Normal scenario 5 defeat stays `IN_PROGRESS` and is retryable (FR-27, tested).
 - Explicit `ABANDONED` wins over the derived status (tested).
 - All user-facing messages are in Spanish (Spain).
 

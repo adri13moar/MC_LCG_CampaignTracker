@@ -28,6 +28,7 @@ const POLICIES: Readonly<Record<string, CampaignScenarioPolicy>> = Object.freeze
   '002': PERMISSIVE_POLICY,
   '003': RETRYABLE_POLICY,
   '004': PERMISSIVE_POLICY,
+  '008': PERMISSIVE_POLICY,
 });
 
 export function campaignScenarioPolicy(campaignId: string): CampaignScenarioPolicy {

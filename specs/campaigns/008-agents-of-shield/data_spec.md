@@ -21,7 +21,7 @@ All technical keys, code variables, and schema types are defined in **English**,
 - **Source document:** `.sources/campaigns/008-agents-of-shield/` — English rulebook `mc50_rulebook.pdf` and campaign log `shield-campaign-log-insert.pdf`.
 - The campaign has 5 scenarios played in order.
 - Victory or defeat of each scenario is determined and recorded manually by the player. No automatic calculation is performed.
-- The campaign `status` is derived automatically from scenario statuses: if all scenarios are `SUCCESSFUL`, the campaign status becomes `"COMPLETED"`. If at least one scenario is `CURRENT`, the status is `"IN_PROGRESS"`. If no scenario is `CURRENT` and not all are `SUCCESSFUL` (e.g., all `PENDING`/`FAILED`), the status is also `"IN_PROGRESS"`. An explicit player `"ABANDONED"` action always wins over the derived status: the run stays `"ABANDONED"` even if all scenarios end up `SUCCESSFUL`. The derived `COMPLETED` status is never applied while the campaign is `"ABANDONED"`; the ABANDONED state is terminal until the user manually reverts it.
+- The campaign `status` is derived automatically from scenario statuses: if all scenarios are `SUCCESSFUL`, the campaign status becomes `"COMPLETED"`. If at least one scenario is `CURRENT`, the status is `"IN_PROGRESS"`. If no scenario is `CURRENT` and not all are `SUCCESSFUL` (e.g., all `PENDING`/`FAILED`), the status is also `"IN_PROGRESS"`. An explicit player `"ABANDONED"` action always wins over the derived status: the run stays `"ABANDONED"` even if all scenarios end up `SUCCESSFUL`. The derived `COMPLETED` status is never applied while the campaign is `"ABANDONED"`; the ABANDONED state is terminal until the user manually reverts it. A `NORMAL` scenario 5 defeat keeps the campaign `IN_PROGRESS` and is retryable. An `EXPERT` scenario 5 defeat is the exception: it sets the campaign status to `"LOST"` and `endDate` to the current date (FR-26/FR-27).
 - The mole (which board member is the traitor) is determined randomly at run creation: one evidence card per type (MEANS, MOTIVE, OPPORTUNITY) is chosen, mapping to exactly one suspicion row among the 27. This `moleTruth` is persisted hidden in the run, is immutable, and determines the mole for the whole campaign. The app reveals the mole automatically when exactly one suspicion row remains non-eliminated, or when the player records a failed accusation (`scenario5.guessedMole === false`). The reveal is **permanent**: `moleRevealed` is set to `true` and the mole stays visible even if the deduction changes later.
 - Scenario data can be entered while the scenario is `CURRENT`. When a scenario is marked `SUCCESSFUL`, all its scenario-specific fields become locked (no further edits). Reverting the scenario to `PENDING` or `CURRENT` unlocks them again.
 - Per the common spec, on manual `ABANDONED` all scenarios that are not `SUCCESSFUL` are set to `PENDING`. Scenario 5 is never forcibly set to `SUCCESSFUL` on transition (so `guessedMole` is never violated). `COMPLETED` is derived (all scenarios `SUCCESSFUL`), not set manually.
@@ -38,7 +38,7 @@ All technical keys, code variables, and schema types are defined in **English**,
 |---|---|---|
 | Scenario data editability | Evidence reveal slots stay available while a scenario is `SUCCESSFUL`; other scenario fields are locked on `SUCCESSFUL`. | `[OVERRIDE, declared]` |
 | Reversion | Any reversion of a scenario 1-4 returns its evidence card to the pool; reverting Scenario 5 clears `assignedEvidence` and resets the add button. `remainingSecrets` is preserved on `SUCCESSFUL → CURRENT`. | `[OVERRIDE, declared]` |
-| Campaign status | `COMPLETED` is derived when all scenarios are `SUCCESSFUL`; `ABANDONED` always wins over the derived status. | `[BASE RULE, aligned]` |
+| Campaign status | `COMPLETED` is derived when all scenarios are `SUCCESSFUL`; `ABANDONED` always wins over the derived status; a `NORMAL` scenario 5 defeat is retryable, while an `EXPERT` one sets `LOST`. | `[BASE RULE, aligned]` |
 
 ## Contract resolutions (2026-12-10)
 
@@ -175,9 +175,9 @@ export interface AgentsOfShieldCampaignState extends CommonCampaignState {
   campaignName: "Agents of S.H.I.E.L.D."; // Technical key; UI label: "Agentes de S.H.I.E.L.D."
   players: CommonPlayerData[];             // Array length must match playerCount. Players are fixed at creation.
 
-  // NOTE: the inherited `scenarios: Record<string, ScenarioEntry>` map from CommonCampaignState is NOT
-  // used in this campaign. Scenario state (including `status`) is stored solely in the typed members
-  // `scenario1`…`scenario5` below (single source of truth; scenario map keys are `"scenario1"`..`"scenario5"`).
+  // Scenario state is persisted in the inherited `scenarios: Record<string, ScenarioEntry>` map.
+  // The typed `scenario1`…`scenario5` members are compile-time views over the same entries; the map
+  // entry status is authoritative (D-76).
 
   // Mole truth: random 1 card per type chosen at creation; immutable; hidden from UI until revealed.
   moleTruth: MoleTruth;
@@ -437,6 +437,14 @@ In Scenario 4, multiple Thunderbolts can survive (0 to 10). The surviving Thunde
 
 When all scenarios 1-4 are `SUCCESSFUL` and scenario 5 is `CURRENT`, the "Añadir carta de evidencia" button becomes available in the Scenario 5 card. Each press adds one random remaining card from the pool to `scenario5.assignedEvidence`. The button may be pressed up to 2 times. Scenario 5 can be marked `SUCCESSFUL` only when `scenario5.guessedMole` is explicitly set (true or false); assigned cards (0-2) and `scenario5.neededExtraAttempts` are optional records.
 
+#### Final Defeat by Difficulty
+
+When scenario 5 is marked `FAILED`:
+- **`NORMAL`:** the scenario becomes `FAILED`, the campaign remains `IN_PROGRESS`, and the scenario can be retried (`FAILED` → `CURRENT`) per the common retry rule (FR-27).
+- **`EXPERT`:** the campaign `status` becomes `"LOST"` and `endDate` is set to the current date; the run is terminal (FR-26).
+
+The `EXPERT` rule overrides the derived `IN_PROGRESS` status for that terminal state. The `NORMAL` rule keeps the derived status.
+
 #### Required Fields Before Scenario Completion
 
 All scenario-specific fields must be completed before a scenario can be marked as `SUCCESSFUL`. A revealed evidence card is not required (resolution 2026-12-10):
@@ -478,7 +486,7 @@ When scenario 5 reverts from `SUCCESSFUL` to `PENDING` or `CURRENT`:
 
 #### Evidence Reveal Behavior
 
-Evidence is revealed by the player pressing the "Revelar" button in the accumulated section. Each scenario 1-4 that is `CURRENT` (or already `SUCCESSFUL`) provides a reveal slot; the reveal must be completed before the scenario can be marked `SUCCESSFUL` (gate). Scenario 5 provides up to 2 additional reveals via the "Añadir carta" button. The card is randomly assigned from the pool and locked (no re-roll). On scenario reversion, the card is removed from the slot and returned to the pool.
+Evidence is revealed by the player pressing the "Revelar" button in the accumulated section. Each scenario 1-4 that is `CURRENT` (or already `SUCCESSFUL`) provides a reveal slot; the reveal is available while the scenario is `CURRENT` or `SUCCESSFUL` and is not a completion gate (D-77). Scenario 5 provides up to 2 additional reveals via the "Añadir carta" button. The card is randomly assigned from the pool and locked (no re-roll). On scenario reversion, the card is removed from the slot and returned to the pool.
 
 #### Evidence Card Pool
 
@@ -520,7 +528,7 @@ When all scenarios 1-4 are `SUCCESSFUL` and scenario 5 is `CURRENT`, the "Añadi
 - The schema extends `specs/campaigns/data_spec.md` without duplicating common fields.
 - `moleTruth` is randomly chosen at creation, hidden and immutable. The 3 moleTruth cards are excluded from the evidence reveal pool.
 - `remainingSecrets` range validation uses `campaignDifficulty`; initial value is 2 per director.
-- Scenarios 1-4 evidence is a required gate for marking `SUCCESSFUL`: revealed in the accumulated section via "Revelar" buttons while the scenario is `CURRENT` (before marking SUCCESSFUL).
+- Scenarios 1-4 evidence is not a completion gate; it is revealed in the accumulated section via "Revelar" buttons while the scenario is `CURRENT` or `SUCCESSFUL`, and it feeds the deduction grids and final accusation (D-77).
 - Scenario 5 requires `guessedMole` set (true/false); `assignedEvidence` is capped at 0-2 via the "Añadir carta" button and `neededExtraAttempts` is optional.
 - Scenario 4 Thunderbolt selection supports multiple survivors (0-10) and excludes JOLT.
 - All scenario-specific fields are locked when a scenario becomes `SUCCESSFUL`.

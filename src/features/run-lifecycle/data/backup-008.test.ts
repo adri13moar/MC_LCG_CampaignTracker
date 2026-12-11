@@ -77,4 +77,41 @@ describe('campaign 008 backup preservation and validation', () => {
     expect(duplicated.moleTruth).toEqual(source.moleTruth);
     expect(duplicated.scenarios).toEqual(source.scenarios);
   });
+
+  it('rejects duplicate evidence, invalid scenario fields and invalid guessedMole', () => {
+    const duplicate = structuredClone(run008());
+    duplicate.revealedEvidenceScenarios1To4 = { 1: 'EVD-002', 2: 'EVD-002', 3: null, 4: null };
+    expect(isValidRun(duplicate)).toBe(false);
+
+    const negativeThreat = structuredClone(run008());
+    negativeThreat.scenarios.scenario1.totalThreat = -1;
+    expect(isValidRun(negativeThreat)).toBe(false);
+
+    const captives = structuredClone(run008());
+    captives.scenarios.scenario2.rescuedCaptives = 5;
+    expect(isValidRun(captives)).toBe(false);
+
+    const thunderbolts = structuredClone(run008());
+    thunderbolts.scenarios.scenario4.survivingThunderbolts = ['JOLT'] as never;
+    expect(isValidRun(thunderbolts)).toBe(false);
+
+    const guessed = structuredClone(run008());
+    (guessed.scenarios.scenario5 as unknown as { guessedMole: unknown }).guessedMole = 'yes';
+    expect(isValidRun(guessed)).toBe(false);
+
+    const assigned = structuredClone(run008());
+    assigned.scenarios.scenario5.assignedEvidence = ['EVD-002', 'EVD-002'];
+    expect(isValidRun(assigned)).toBe(false);
+  });
+
+  it('rejects a secret above the difficulty maximum', () => {
+    const normal = structuredClone(run008());
+    normal.remainingSecrets![1]!.medicalDirector = 4;
+    expect(isValidRun(normal)).toBe(false);
+
+    const expert = structuredClone(run008());
+    expert.campaignDifficulty = 'EXPERT';
+    expert.remainingSecrets![1]!.medicalDirector = 3;
+    expect(isValidRun(expert)).toBe(false);
+  });
 });

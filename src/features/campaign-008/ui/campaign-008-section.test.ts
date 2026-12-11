@@ -143,4 +143,21 @@ describe('campaign 008 section', () => {
     await vi.waitFor(() => expect(save).toHaveBeenCalledTimes(1));
     expect(save.mock.calls[0][0].moleRevealed).toBe(true);
   });
+
+  it('renders the complete inconsistency message when every row is eliminated', () => {
+    const run = run008({
+      scenarios: {
+        scenario1: { status: 'SUCCESSFUL' },
+        scenario2: { status: 'SUCCESSFUL' },
+        scenario3: { status: 'SUCCESSFUL' },
+        scenario4: { status: 'SUCCESSFUL' },
+        scenario5: { status: 'CURRENT', guessedMole: null, assignedEvidence: [] },
+      },
+    });
+    run.revealedEvidenceScenarios1To4 = { 1: 'EVD-001', 2: 'EVD-002', 3: 'EVD-003', 4: 'EVD-004' };
+    run.scenarios.scenario5.assignedEvidence = ['EVD-005', 'EVD-006', 'EVD-007', 'EVD-008', 'EVD-009'];
+    const { section } = setup(run);
+    section.render(run, false);
+    expect(section.element.textContent).toContain('Inconsistencia completa');
+  });
 });

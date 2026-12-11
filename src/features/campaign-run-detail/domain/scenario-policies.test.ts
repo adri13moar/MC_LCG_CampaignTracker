@@ -99,6 +99,24 @@ function final002(difficulty: Difficulty): CampaignRun {
   });
 }
 
+function final008(difficulty: Difficulty): CampaignRun {
+  return makeValidRun({
+    campaignId: '008',
+    campaignDifficulty: difficulty,
+    scenarioDifficulty: difficulty,
+    players: [
+      { playerNumber: 1, ...makeValidExpertPlayer({ currentHp: difficulty === 'EXPERT' ? 10 : null }) },
+    ],
+    scenarios: {
+      scenario1: { status: 'SUCCESSFUL' },
+      scenario2: { status: 'SUCCESSFUL' },
+      scenario3: { status: 'SUCCESSFUL' },
+      scenario4: { status: 'SUCCESSFUL' },
+      scenario5: { status: 'CURRENT', guessedMole: true },
+    },
+  });
+}
+
 describe('policy-driven campaign scenario results', () => {
   it.each(['001', '004'] as const)('advances and completes campaign %s', (campaignId) => {
     const advanced = recordCampaignScenarioResult(campaignRun(campaignId), 'scenario1', 'SUCCESSFUL', TODAY);
@@ -309,5 +327,29 @@ describe('campaign 003 result policy', () => {
         error: 'FAILED_NOT_ALLOWED',
       });
     }
+  });
+});
+
+describe('campaign 008 result policy', () => {
+  it('sets LOST for the Expert final defeat', () => {
+    const result = recordCampaignScenarioResult(final008('EXPERT'), 'scenario5', 'FAILED', TODAY);
+    expect(result.ok).toBe(true);
+    if (!result.ok) return;
+    expect(result.run.scenarios.scenario5.status).toBe('FAILED');
+    expect(result.run.status).toBe('LOST');
+    expect(result.run.endDate).toBe(TODAY);
+  });
+
+  it('keeps the Normal final defeat retryable', () => {
+    const result = recordCampaignScenarioResult(final008('NORMAL'), 'scenario5', 'FAILED', TODAY);
+    expect(result.ok).toBe(true);
+    if (!result.ok) return;
+    expect(result.run.scenarios.scenario5.status).toBe('FAILED');
+    expect(result.run.status).toBe('IN_PROGRESS');
+    expect(result.run.endDate).toBeNull();
+
+    const retried = retryFailedScenario(result.run, 'scenario5');
+    expect(retried.ok).toBe(true);
+    if (retried.ok) expect(retried.run.scenarios.scenario5.status).toBe('CURRENT');
   });
 });

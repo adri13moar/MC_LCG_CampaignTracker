@@ -9,7 +9,7 @@
 - Creation initializes the hidden truth through an injectable RNG in `createRun`.
 - Run-level section: accumulated evidence, secrets matrix, deduction grids, scenario-specific
   controls and the mole outcome; scenario rows expose reversion actions and required-field gates.
-- Shared result policy remains strict for the Expert Zemo defeat.
+- Shared result policy uses the permissive Normal retry and strict Expert defeat for Zemo (008 FR-26/FR-27).
 
 ## 2. File layout
 
@@ -43,6 +43,8 @@
 | D-79 | Required fields and scenario 5 accusation gate. |
 | D-80 | Derived grids and permanent reveal. |
 | D-81 | Reversion and `ABANDONED` precedence. |
+| D-85 | Expert Zemo defeat sets `LOST` and `endDate` (008 FR-26). |
+| D-86 | Normal Zemo defeat is retryable and keeps `IN_PROGRESS` (008 FR-27). |
 
 ## 5. Risks and mitigations
 

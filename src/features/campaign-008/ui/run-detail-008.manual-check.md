@@ -8,8 +8,8 @@ Open `http://localhost:5173/`, choose campaign `008` and use `Nueva partida` or 
 
 ## Automated verification already performed
 
-- [x] `npm run test:ci` — 105 files and 850 tests passed, including the 008 catalogs, field, mole,
-  evidence, secrets, scenario field, reversion, section, detail, creation and backup suites.
+- [x] `npm run test:ci` — the 008 catalogs, field, mole, evidence, secrets, scenario field, reversion,
+  section, detail, creation, backup and tab-sync suites passed.
 - [x] `npx tsc -b` — TypeScript project references passed.
 - [x] `npm run lint`, `npm run lint:tokens` and `npm run verify:docs` passed.
 - [x] `npm run build` passed.
@@ -40,7 +40,8 @@ legibility, screen reader, a forced save failure and multi-tab synchronization.
 - [ ] Evidence is unique, locked and returned to the pool on reversion.
 - [ ] Scenario 5 adds up to two cards and requires the accusation.
 - [ ] Scenario fields and secrets gate completion and reset correctly.
-- [ ] The mole is revealed at one remaining row or a failed accusation, permanently.
+- [x] The mole is revealed at one remaining row or a failed accusation, permanently.
+- [ ] A Normal Zemo defeat is retryable; an Expert Zemo defeat sets `LOST`.
 - [ ] `ABANDONED` wins over the derived status.
 
 ## Persistence and lifecycle
