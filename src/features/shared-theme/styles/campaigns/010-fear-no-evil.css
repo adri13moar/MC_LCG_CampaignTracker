@@ -42,8 +42,19 @@
 
   --campaign-primary: #A4161A;
   --campaign-secondary: #E07A1F;
+  --campaign-accent: #8A5A2B;
   --campaign-surface: #1B1B1B;
+  --campaign-background: #0E0E0E;
+  --campaign-text: #EDE6DA;
   --rule: #3A3331;
+
+  --font-subhead: 'Oswald', 'Arial Narrow', sans-serif;
+  --font-body: 'Inter', system-ui, sans-serif;
+  --font-mono: 'JetBrains Mono', Consolas, monospace;
+
+  --shadow-bugle-card: 0 3px 12px rgba(0, 0, 0, 0.55);
+  --shadow-bugle-card-hover: 0 6px 18px rgba(0, 0, 0, 0.6);
+  --shadow-bugle-extra: 0 0 0 2px rgba(224, 122, 31, 0.45);
 }
 
 [data-campaign-id="010"] {

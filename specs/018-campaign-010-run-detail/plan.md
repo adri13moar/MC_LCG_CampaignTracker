@@ -43,6 +43,7 @@
 | D-84 | Villain required before completion only. |
 | D-87 | Villain draw before the first attempt; freeze afterwards. |
 | D-88 | Expert failure: message and `FAILED`, no extra advance. |
+| D-89 | Terminal runs stay read-only; attempts are edited after `Reabrir`. |
 
 ## 5. Risks and mitigations
 

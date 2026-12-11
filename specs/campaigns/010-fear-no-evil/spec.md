@@ -65,7 +65,7 @@ Players (1 to 4), the group playing the Campaign Run, and the system that enforc
 - FR-7: WHEN `kingpin.isDefeated` is set to `true`, THEN THE SYSTEM SHALL transition campaign `status` to `"COMPLETED"` and set `endDate` to the current date.
 - FR-8: WHEN a scenario's `isCompleted` is reverted to `false` OR a `FAILED` scenario is retried via `attemptState` (e.g., back to `ATTEMPT_2`), AND the Kingpin lock condition is no longer met, THEN THE SYSTEM SHALL automatically reset `kingpin.isDefeated` to `false`.
 - FR-9: WHEN the player records `trustEstablished == true` AND `maryDefeated == false`, THEN THE SYSTEM SHALL indicate that Typhoid Mary is gained as an ally (Campaign Rule 13).
-- FR-10: WHEN playing on Expert difficulty and a scenario is marked `FAILED`, THEN THE SYSTEM SHALL display an informational message: "Registra el progreso de {scenario} en el registro de campaña" (where `{scenario}` is the scenario's Spanish display name) AND advance the scenario's `attemptState` by 1 step (e.g., `ATTEMPT_1` → `ATTEMPT_2`). This automatic advance is separate from the randomizer's automatic increment.
+- FR-10: WHEN playing on Expert difficulty and a scenario is marked `FAILED`, THEN THE SYSTEM SHALL display an informational message: "Registra el progreso de {scenario} en el registro de campaña" (where `{scenario}` is the scenario's Spanish display name). Recording the failure already sets `attemptState` to `FAILED`; no additional automatic advance is applied (D-88).
 - FR-11: WHEN the user manually edits `attemptState` to retry a `FAILED` scenario, THEN THE SYSTEM SHALL allow the change (error correction override).
 - FR-12: WHEN the villain selection mode is `RANDOM`, THEN THE SYSTEM SHALL assign villains to `assignedVillain == null` scenarios randomly among the remaining free villains ("Sortear Villano"). Manual selection from the free pool remains available as an override.
 - FR-13: AFTER the villain selection mode is chosen at run creation, THEN THE SYSTEM SHALL keep it immutable for the duration of the run.
@@ -84,7 +84,7 @@ Players (1 to 4), the group playing the Campaign Run, and the system that enforc
 - **Villain frozen on first attempt:** `assignedVillain` freezes when `attemptState` transitions from `"NONE"`. Retries keep the same villain.
 - **Kingpin re-lock:** If any scenario's `isCompleted` is reverted, or a `FAILED` scenario is retried via `attemptState`, and the lock condition is no longer met, `kingpin.isDefeated` resets to `false`.
 - **Mary checkboxes independent:** Both `trustEstablished` and `maryDefeated` can be checked simultaneously. Campaign Rule 13 uses their combination.
-- **Expert defeat progression:** In Expert difficulty, when a scenario is marked `FAILED`, the system displays an informational message to register the progress in the physical campaign log and advances `attemptState` by 1 step (separate from the randomizer's increment). The user may also manually edit `attemptState` to retry.
+- **Expert defeat progression:** In Expert difficulty, when a scenario is marked `FAILED`, the system displays an informational message to register the progress in the physical campaign log. The recorded failure is the progress; no additional `attemptState` advance is applied (D-88). The user may also manually edit `attemptState` to retry.
 - **Villain selection mode:** Chosen at run creation (`ORDER` or `RANDOM`), immutable afterwards. In `ORDER` mode the system suggests rulebook list order with a free choice when only 2 villains remain; in `RANDOM` mode villains are drawn randomly among the remaining free ones. In both modes, manually picking a villain from the free pool is allowed until the first attempt freezes it.
 - **Randomizer empty pool:** Button disabled when all scenarios are `isCompleted` or `FAILED`.
 - **Completed cannot be FAILED** (either direction): A scenario with `isCompleted == true` cannot be set to `FAILED`, and a `FAILED` scenario cannot be marked `isCompleted` (FR-6/FR-8).
@@ -107,7 +107,7 @@ Players (1 to 4), the group playing the Campaign Run, and the system that enforc
 - Villain selection mode is chosen at creation and immutable (FR-13); `ORDER` mode follows list order with a free choice between the last 2 (FR-5), `RANDOM` mode randomizes among free villains (FR-12).
 - Kingpin unlock/lock conditions work correctly (FR-6, FR-7, FR-8), including re-lock on `FAILED` retry and on `isCompleted` revert.
 - Mary checkboxes are independent; Rule 13 combination is documented (FR-9).
-- Expert defeat progression displays informational message and auto-advances `attemptState` (FR-10).
+- Expert defeat progression displays the informational message without an extra `attemptState` advance (FR-10, D-88).
 - `FAILED`/`isCompleted` are mutually exclusive per scenario; campaign reversion preserves scenario data.
 - All user-facing messages are in Spanish (Spain).
 
@@ -122,6 +122,6 @@ Players (1 to 4), the group playing the Campaign Run, and the system that enforc
 |---|---|
 | Implementation | Complete (`018-campaign-010-run-detail`) |
 | Implemented by | `018-campaign-010-run-detail` |
-| Pending verification | 018 T023 manual visual and accessibility checks |
+| Pending verification | — |
 | Last reviewed | 2026-12-11 |
 <!-- END GENERATED: implementation-status -->

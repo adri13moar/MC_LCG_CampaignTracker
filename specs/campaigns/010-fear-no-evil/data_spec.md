@@ -74,6 +74,8 @@ The following resolutions supersede conflicting sentences elsewhere in this docu
 - Marking a scenario `FAILED` in Expert records `FAILED` and shows the localized progress message;
   no additional automatic advance is applied (D-88).
 - Removed card names are trimmed, non-empty, unique by `(type, name)` and at most 100 characters.
+- The shared run lifecycle governs terminal runs: they open read-only, so attempts are edited after
+  `Reabrir` (D-89). This is the standard F004/F005 lifecycle, not a 010 exception.
 - The missing-progress message uses the scenario's Spanish display name.
 
 ## 2. Needs
@@ -277,7 +279,7 @@ condition is no longer met, `kingpin.isDefeated` is automatically reset to
 | `removedCards` | `RemovedCard[]` | Dynamic list of allies and supports removed from the campaign. | "Aliados y Apoyos eliminados de la campaña" | Dynamic list: each entry has a dropdown (Aliado/Apoyo) + text field (nombre) |
 
 Each entry is an object `{ type: "ALLY" | "SUPPORT", name: string }`. `name` is
-trimmed, non-empty, and at most 200 characters; the pair `(type, name)` must be
+trimmed, non-empty, and at most 100 characters; the pair `(type, name)` must be
 unique within `removedCards` (duplicates are rejected at save and at import).
 
 #### Mary Outcome Checkboxes ("Resultado de María")
@@ -334,9 +336,10 @@ Expert campaign difficulty in this campaign.
 
 #### Attempt State Editability
 
-`attemptState` is editable directly by the user at any time (including after
-the campaign ends). The user can mark any checkbox (1, 2, Fracasado) directly;
-unmarking all three sets the value to `NONE`.
+`attemptState` is editable directly by the user while the run is `IN_PROGRESS` and the scenario is
+not completed. The user can mark any checkbox (1, 2, Fracasado) directly; unmarking all three sets
+the value to `NONE`. Terminal runs follow the shared lifecycle: they open read-only and must be
+reopened with `Reabrir` before attempts can be edited (D-89).
 
 #### Completion Blocks `FAILED` (mutual exclusivity)
 

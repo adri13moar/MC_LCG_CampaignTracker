@@ -5,6 +5,7 @@ function isRecord(value: unknown): value is Record<string, unknown> {
 }
 
 const VILLAINS = new Set(VILLAIN_KEYS);
+const SCENARIO_KEYS = new Set(CAMPAIGN_010_SCENARIO_KEYS);
 const ATTEMPTS = new Set(['NONE', 'ATTEMPT_1', 'ATTEMPT_2', 'FAILED']);
 
 function validRemovedCards(value: unknown): boolean {
@@ -16,7 +17,7 @@ function validRemovedCards(value: unknown): boolean {
     if (card.type !== 'ALLY' && card.type !== 'SUPPORT') return false;
     if (typeof card.name !== 'string') return false;
     const name = card.name.trim();
-    if (name === '' || name.length > 100) return false;
+    if (name === '' || name.length > 100 || card.name !== name) return false;
     const key = `${card.type}:${name}`;
     if (seen.has(key)) return false;
     seen.add(key);
@@ -35,10 +36,12 @@ export function isValidCampaign010Fields(value: unknown): boolean {
   const scenarios = value.scenarios;
   if (scenarios !== undefined) {
     if (!isRecord(scenarios)) return false;
+    const scenarioKeys = Object.keys(scenarios);
+    if (scenarioKeys.length !== CAMPAIGN_010_SCENARIO_KEYS.length) return false;
+    if (scenarioKeys.some((key) => !SCENARIO_KEYS.has(key))) return false;
     const villains = new Set<string>();
     for (const key of CAMPAIGN_010_SCENARIO_KEYS) {
       const entry = scenarios[key];
-      if (entry === undefined) continue;
       if (!isRecord(entry)) return false;
       if (entry.isCompleted !== undefined && typeof entry.isCompleted !== 'boolean') return false;
       if (entry.attemptState !== undefined && !ATTEMPTS.has(entry.attemptState as string)) return false;

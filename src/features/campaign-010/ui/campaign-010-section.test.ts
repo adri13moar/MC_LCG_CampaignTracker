@@ -77,6 +77,7 @@ describe('campaign 010 section', () => {
     expect(
       section.element.querySelector('[data-field="villain-mode"]')?.textContent,
     ).toContain('Orden reglamento');
+    expect(section.element.querySelector('h2')?.textContent).toContain('Escenarios y villanos');
     expect(
       section.element.querySelector('[data-role="campaign-010-scenario"][data-scenario="scenario205"]')
         ?.textContent,
@@ -165,6 +166,55 @@ describe('campaign 010 section', () => {
     expect(readScenario(save.mock.calls[1][0], 'scenario205').isCompleted).toBe(true);
   });
 
+  it('limits the villain draw to scenarios without an assigned villain', () => {
+    const assigned = assignVillain(run010(), 'scenario205', 'HAMMERHEAD');
+    if (!assigned.ok) throw new Error(assigned.error);
+    const { section } = setup(assigned.run);
+
+    const assignedDraw = scenarioRow(section, 'scenario205').querySelector<HTMLButtonElement>(
+      '[data-action="draw-villain"]',
+    );
+    const freeDraw = scenarioRow(section, 'scenario206').querySelector<HTMLButtonElement>(
+      '[data-action="draw-villain"]',
+    );
+    expect(assignedDraw?.disabled).toBe(true);
+    expect(freeDraw?.disabled).toBe(false);
+  });
+
+  it('toggles an attempt off across rapid clicks before persistence resolves', async () => {
+    const run = run010();
+    const pendingSaves: Array<(value: boolean) => void> = [];
+    const save = vi.fn(
+      (next: CampaignRun) =>
+        new Promise<boolean>((resolve) => {
+          void next;
+          pendingSaves.push(resolve);
+        }),
+    );
+    const section = createCampaign010Section({
+      save,
+      notify: vi.fn(),
+      today: '2026-12-10',
+      random: () => 0,
+    });
+    section.render(run, false);
+
+    const attempt = scenarioRow(section, 'scenario205').querySelector<HTMLButtonElement>(
+      '[data-attempt="ATTEMPT_1"]',
+    );
+    if (attempt === null) throw new Error('Missing attempt button');
+    attempt.click();
+    attempt.click();
+
+    await vi.waitFor(() => expect(pendingSaves).toHaveLength(1));
+    pendingSaves[0](true);
+    await vi.waitFor(() => expect(pendingSaves).toHaveLength(2));
+    pendingSaves[1](true);
+    await vi.waitFor(() => expect(save).toHaveBeenCalledTimes(2));
+
+    expect(readScenario(save.mock.calls[1][0], 'scenario205').attemptState).toBe('NONE');
+  });
+
   it('advances two scenarios with Generar Escenarios', async () => {
     let run = run010();
     for (const scenario of CAMPAIGN_010_SCENARIOS) {
@@ -187,7 +237,7 @@ describe('campaign 010 section', () => {
     expect(advanced).toHaveLength(2);
   });
 
-  it('shows the Expert progress message when a scenario fails', () => {
+  it('shows the Expert progress message when a scenario fails', async () => {
     const run = run010({ campaignDifficulty: 'EXPERT' });
     const assigned = assignVillain(run, 'scenario205', 'HAMMERHEAD');
     if (!assigned.ok) throw new Error(assigned.error);
@@ -197,9 +247,33 @@ describe('campaign 010 section', () => {
       .querySelector<HTMLButtonElement>('[data-attempt="FAILED"]')
       ?.click();
 
-    expect(notify).toHaveBeenCalledWith(
-      'Registra el progreso de Robo al Museo de Arte en el registro de campaña.',
+    await vi.waitFor(() =>
+      expect(notify).toHaveBeenCalledWith(
+        'Registra el progreso de Robo al Museo de Arte en el registro de campaña.',
+      ),
     );
+  });
+
+  it('announces the Expert message only after a successful save', async () => {
+    const run = run010({ campaignDifficulty: 'EXPERT' });
+    const assigned = assignVillain(run, 'scenario205', 'HAMMERHEAD');
+    if (!assigned.ok) throw new Error(assigned.error);
+    const save = vi.fn(async () => false);
+    const notify = vi.fn();
+    const section = createCampaign010Section({
+      save,
+      notify,
+      today: '2026-12-10',
+      random: () => 0,
+    });
+    section.render(assigned.run, false);
+
+    scenarioRow(section, 'scenario205')
+      .querySelector<HTMLButtonElement>('[data-attempt="FAILED"]')
+      ?.click();
+
+    await vi.waitFor(() => expect(save).toHaveBeenCalledTimes(1));
+    expect(notify).not.toHaveBeenCalled();
   });
 
   it('unlocks Kingpin only at the end and records the victory date', async () => {
@@ -269,6 +343,89 @@ describe('campaign 010 section', () => {
     section.element.querySelector<HTMLButtonElement>('[data-action="remove-card"]')?.click();
     await vi.waitFor(() => expect(save).toHaveBeenCalledTimes(2));
     expect(save.mock.calls[1][0].removedCards).toEqual([]);
+  });
+
+  it('lists the five villains and marks the assigned ones', () => {
+    const assigned = assignVillain(run010(), 'scenario205', 'HAMMERHEAD');
+    if (!assigned.ok) throw new Error(assigned.error);
+    const { section } = setup(assigned.run);
+
+    const list = section.element.querySelector('[data-role="villain-list"]');
+    if (list === null) throw new Error('Missing villain list');
+    const entries = [...list.querySelectorAll<HTMLElement>('[data-role="villain-list-entry"]')];
+    expect(entries).toHaveLength(5);
+
+    const assignedEntry = entries.find((entry) => entry.dataset.villain === 'HAMMERHEAD');
+    expect(assignedEntry?.dataset.assigned).toBe('true');
+    expect(assignedEntry?.textContent).toContain('Cabeza de Martillo');
+    expect(assignedEntry?.textContent).toContain('Asignado');
+    expect(assignedEntry?.getAttribute('aria-label')).toContain('Robo al Museo de Arte');
+
+    const freeEntry = entries.find((entry) => entry.dataset.villain === 'BULLSEYE');
+    expect(freeEntry?.dataset.assigned).toBe('false');
+    expect(freeEntry?.textContent).toContain('Libre');
+  });
+
+  it('groups each scenario and gives its controls an accessible name', () => {
+    const assigned = assignVillain(run010(), 'scenario205', 'HAMMERHEAD');
+    if (!assigned.ok) throw new Error(assigned.error);
+    const { section } = setup(assigned.run);
+    const row = scenarioRow(section, 'scenario205');
+
+    expect(row.getAttribute('role')).toBe('group');
+    const labelledBy = row.getAttribute('aria-labelledby');
+    if (labelledBy === null) throw new Error('Missing accessible group label');
+    const groupLabel = row.querySelector<HTMLElement>(`[id="${labelledBy}"]`);
+    expect(groupLabel?.textContent).toContain('Robo al Museo de Arte');
+
+    const villain = row.querySelector('[data-role="villain-select"]') as HTMLSelectElement;
+    expect(villain.getAttribute('aria-label')).toContain('Robo al Museo de Arte');
+    expect([...villain.options].map((option) => option.value)).not.toContain('');
+    expect(villain.value).toBe('HAMMERHEAD');
+    const attempt = row.querySelector('[data-attempt="ATTEMPT_1"]');
+    expect(attempt?.getAttribute('aria-label')).toContain('Intento 1');
+    expect(attempt?.getAttribute('aria-label')).toContain('Robo al Museo de Arte');
+    const draw = row.querySelector('[data-action="draw-villain"]');
+    expect(draw?.getAttribute('aria-label')).toContain('Robo al Museo de Arte');
+    const completed = row.querySelector('[data-role="scenario-completed"]');
+    expect(completed?.getAttribute('aria-label')).toContain('Completado');
+    expect(completed?.getAttribute('aria-label')).toContain('Robo al Museo de Arte');
+  });
+
+  it('labels the removed-card inputs and names each remove action', () => {
+    const run = run010();
+    run.removedCards = [{ type: 'ALLY', name: 'Rictor' }];
+    const { section } = setup(run);
+
+    const remove = section.element.querySelector<HTMLButtonElement>('[data-action="remove-card"]');
+    expect(remove?.getAttribute('aria-label')).toContain('Rictor');
+
+    const type = section.element.querySelector<HTMLElement>('[data-role="removed-card-type"]');
+    const name = section.element.querySelector<HTMLElement>('[data-role="removed-card-name"]');
+    if (type === null || name === null) throw new Error('Missing removed-card inputs');
+    expect(section.element.querySelector(`label[for="${type.id}"]`)?.textContent).toContain('Tipo');
+    expect(section.element.querySelector(`label[for="${name.id}"]`)?.textContent).toContain('Nombre');
+  });
+
+  it('disables the randomizer with a caption when no scenario is available', () => {
+    const run = completeAllScenarios(run010());
+    const { section } = setup(run);
+
+    const randomizer = section.element.querySelector<HTMLButtonElement>(
+      '[data-action="scenario-randomizer"]',
+    );
+    expect(randomizer?.disabled).toBe(true);
+    expect(section.element.querySelector('[data-field="randomizer-empty"]')?.textContent).toContain(
+      'No quedan escenarios',
+    );
+  });
+
+  it('labels each card with its scenario edition number', () => {
+    const { section } = setup(run010());
+    expect(
+      scenarioRow(section, 'scenario205').querySelector('[data-field="scenario-edition"]')
+        ?.textContent,
+    ).toContain('205');
   });
 
   it('locks every control in a terminal run', () => {

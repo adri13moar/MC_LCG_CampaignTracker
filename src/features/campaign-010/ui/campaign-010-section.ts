@@ -96,7 +96,10 @@ export function createCampaign010Section(deps: Campaign010SectionDeps): Campaign
   let currentRun: CampaignRun | undefined;
   let pending: Promise<void> = Promise.resolve();
 
-  function commit(operation: (run: CampaignRun) => SectionResult): void {
+  function commit(
+    operation: (run: CampaignRun) => SectionResult,
+    onSaved?: (run: CampaignRun) => void,
+  ): void {
     pending = pending
       .then(async () => {
         const run = currentRun;
@@ -117,12 +120,14 @@ export function createCampaign010Section(deps: Campaign010SectionDeps): Campaign
           return;
         }
         currentRun = result.run;
+        onSaved?.(result.run);
       })
       .catch(() => undefined);
   }
 
   function appendScenarioRow(run: CampaignRun, key: string, readOnly: boolean): HTMLElement {
     const definition = CAMPAIGN_010_SCENARIOS.find((scenario) => scenario.key === key);
+    const name = definition?.name ?? key;
     const state = readScenario(run, key);
     const terminal = readOnly || run.status !== 'IN_PROGRESS';
     const frozen = state.attemptState !== 'NONE';
@@ -130,12 +135,28 @@ export function createCampaign010Section(deps: Campaign010SectionDeps): Campaign
     const row = document.createElement('div');
     row.dataset.role = 'campaign-010-scenario';
     row.dataset.scenario = key;
-    row.append(field('scenario-name', definition?.name ?? key));
+    row.dataset.completed = String(state.isCompleted);
+    row.dataset.failed = String(state.attemptState === 'FAILED');
+    row.setAttribute('role', 'group');
+    row.setAttribute('aria-labelledby', `campaign-010-scenario-name-${key}`);
 
+    const edition = field(
+      'scenario-edition',
+      `Edición de escenario · Nº ${definition?.scenarioId ?? key}`,
+    );
+    const nameField = field('scenario-name', name);
+    nameField.id = `campaign-010-scenario-name-${key}`;
+    row.append(edition, nameField);
+
+    const villainLabel = document.createElement('label');
+    villainLabel.textContent = 'Villano';
+    villainLabel.htmlFor = `campaign-010-villain-${key}`;
     const villainSelect = document.createElement('select');
+    villainSelect.id = `campaign-010-villain-${key}`;
     villainSelect.dataset.role = 'villain-select';
     villainSelect.dataset.scenario = key;
-    villainSelect.append(new Option('Sin villano', ''));
+    villainSelect.setAttribute('aria-label', `Villano de ${name}`);
+    if (state.assignedVillain === null) villainSelect.append(new Option('Sin villano', ''));
     const options = new Set<Villain>(freeVillains(run));
     if (state.assignedVillain !== null) options.add(state.assignedVillain);
     for (const definitionVillain of VILLAINS) {
@@ -149,7 +170,7 @@ export function createCampaign010Section(deps: Campaign010SectionDeps): Campaign
       const villain = villainSelect.value as Villain;
       commit((current) => assignVillain(current, key, villain));
     });
-    row.append(villainSelect);
+    row.append(villainLabel, villainSelect);
 
     const suggestion = suggestedOrder(run);
     if (readVillainMode(run) === 'ORDER' && suggestion !== undefined && state.assignedVillain === null) {
@@ -159,6 +180,7 @@ export function createCampaign010Section(deps: Campaign010SectionDeps): Campaign
     const attempt = document.createElement('fieldset');
     attempt.dataset.role = 'attempt-state';
     attempt.dataset.scenario = key;
+    attempt.setAttribute('aria-label', `Intentos de ${name}`);
     const attemptLegend = document.createElement('legend');
     attemptLegend.textContent = 'Intentos';
     attempt.append(attemptLegend);
@@ -167,17 +189,24 @@ export function createCampaign010Section(deps: Campaign010SectionDeps): Campaign
       button.type = 'button';
       button.dataset.attempt = option.value;
       button.textContent = option.label;
+      const attemptName = option.value === 'FAILED' ? 'Intento fracasado' : `Intento ${option.label}`;
+      button.setAttribute('aria-label', `${attemptName} de ${name}`);
       button.setAttribute('aria-pressed', String(state.attemptState === option.value));
       button.disabled = terminal || state.isCompleted;
       button.addEventListener('click', () => {
-        const value: ScenarioAttemptState =
-          state.attemptState === option.value ? 'NONE' : option.value;
-        const shouldNotify = value === 'FAILED' && run.campaignDifficulty === 'EXPERT';
-        commit((current) => setAttemptState(current, key, value));
-        if (shouldNotify) {
-          const message = expertFailureMessage(run, key);
-          if (message !== undefined) deps.notify(message);
-        }
+        commit(
+          (current) => {
+            const currentAttempt = readScenario(current, key).attemptState;
+            const value: ScenarioAttemptState =
+              currentAttempt === option.value ? 'NONE' : option.value;
+            return setAttemptState(current, key, value);
+          },
+          (saved) => {
+            if (readScenario(saved, key).attemptState !== 'FAILED') return;
+            const message = expertFailureMessage(saved, key);
+            if (message !== undefined) deps.notify(message);
+          },
+        );
       });
       attempt.append(button);
     }
@@ -188,6 +217,7 @@ export function createCampaign010Section(deps: Campaign010SectionDeps): Campaign
     completed.dataset.role = 'scenario-completed';
     completed.dataset.scenario = key;
     completed.checked = state.isCompleted;
+    completed.setAttribute('aria-label', `Completado de ${name}`);
     completed.disabled =
       terminal ||
       state.assignedVillain === null ||
@@ -203,7 +233,9 @@ export function createCampaign010Section(deps: Campaign010SectionDeps): Campaign
 
     const draw = action('draw-villain', 'Sortear Villano');
     draw.dataset.scenario = key;
-    draw.disabled = terminal || frozen || state.isCompleted || freeVillains(run).length === 0;
+    draw.setAttribute('aria-label', `Sortear villano para ${name}`);
+    draw.disabled =
+      terminal || frozen || state.isCompleted || state.assignedVillain !== null || freeVillains(run).length === 0;
     draw.addEventListener('click', () => {
       commit((current) => randomizeVillain(current, key, deps.random));
     });
@@ -215,7 +247,7 @@ export function createCampaign010Section(deps: Campaign010SectionDeps): Campaign
   function render(run: CampaignRun, readOnly: boolean): void {
     currentRun = run;
     element.replaceChildren();
-    element.append(heading(3, 'Escenarios y villanos'));
+    element.append(heading(2, 'Escenarios y villanos'));
     element.append(
       field(
         'villain-mode',
@@ -224,16 +256,54 @@ export function createCampaign010Section(deps: Campaign010SectionDeps): Campaign
     );
 
     const randomizer = action('scenario-randomizer', 'Generar Escenarios');
+    const availableScenarios = randomizerAvailable(run);
     randomizer.disabled =
-      readOnly || run.status !== 'IN_PROGRESS' || randomizerAvailable(run).length === 0;
+      readOnly || run.status !== 'IN_PROGRESS' || availableScenarios.length === 0;
     randomizer.addEventListener('click', () => {
       commit((current) => runScenarioRandomizer(current, deps.random));
     });
     element.append(randomizer);
-
-    for (const scenario of CAMPAIGN_010_SCENARIOS) {
-      element.append(appendScenarioRow(run, scenario.key, readOnly));
+    if (availableScenarios.length === 0) {
+      element.append(field('randomizer-empty', 'No quedan escenarios'));
     }
+
+    const scenarioGrid = document.createElement('div');
+    scenarioGrid.dataset.role = 'scenario-grid';
+    for (const scenario of CAMPAIGN_010_SCENARIOS) {
+      scenarioGrid.append(appendScenarioRow(run, scenario.key, readOnly));
+    }
+    element.append(scenarioGrid);
+
+    const villainList = document.createElement('section');
+    villainList.dataset.role = 'villain-list';
+    villainList.append(heading(3, 'Lista de Villanos'));
+    const assignments = new Map<Villain, string>();
+    for (const scenario of CAMPAIGN_010_SCENARIOS) {
+      const state = readScenario(run, scenario.key);
+      if (state.assignedVillain !== null) assignments.set(state.assignedVillain, scenario.name);
+    }
+    for (const villain of VILLAINS) {
+      const assignedScenario = assignments.get(villain.villain);
+      const entry = document.createElement('div');
+      entry.dataset.role = 'villain-list-entry';
+      entry.dataset.villain = villain.villain;
+      entry.dataset.assigned = String(assignedScenario !== undefined);
+      entry.append(field('villain-name', villain.spanishName));
+      entry.append(
+        field(
+          'villain-state',
+          assignedScenario === undefined ? 'Libre' : `Asignado · ${assignedScenario}`,
+        ),
+      );
+      entry.setAttribute(
+        'aria-label',
+        assignedScenario === undefined
+          ? `${villain.spanishName}, libre`
+          : `${villain.spanishName}, asignado a ${assignedScenario}`,
+      );
+      villainList.append(entry);
+    }
+    element.append(villainList);
 
     const kingpin = document.createElement('fieldset');
     kingpin.dataset.role = 'kingpin';
@@ -284,10 +354,15 @@ export function createCampaign010Section(deps: Campaign010SectionDeps): Campaign
     readRemovedCards(run).forEach((card, index) => {
       const item = document.createElement('li');
       item.dataset.role = 'removed-card';
-      item.textContent = `${card.type === 'ALLY' ? 'Aliado' : 'Apoyo'}: ${card.name}`;
+      const cardLabel = field(
+        'removed-card-label',
+        `${card.type === 'ALLY' ? 'Aliado' : 'Apoyo'}: ${card.name}`,
+      );
+      item.append(cardLabel);
       if (!readOnly && run.status === 'IN_PROGRESS') {
         const remove = action('remove-card', 'Eliminar');
         remove.dataset.index = String(index);
+        remove.setAttribute('aria-label', `Eliminar ${card.name}`);
         remove.addEventListener('click', () => {
           commit((current) => removeRemovedCard(current, index));
         });
@@ -299,19 +374,28 @@ export function createCampaign010Section(deps: Campaign010SectionDeps): Campaign
 
     if (!readOnly && run.status === 'IN_PROGRESS') {
       const type = document.createElement('select');
+      type.id = 'campaign-010-removed-card-type';
       type.dataset.role = 'removed-card-type';
       type.append(new Option('Aliado', 'ALLY'));
       type.append(new Option('Apoyo', 'SUPPORT'));
+      const typeLabel = document.createElement('label');
+      typeLabel.textContent = 'Tipo';
+      typeLabel.htmlFor = type.id;
       const name = document.createElement('input');
+      name.id = 'campaign-010-removed-card-name';
       name.type = 'text';
+      name.maxLength = 100;
       name.dataset.role = 'removed-card-name';
+      const nameLabel = document.createElement('label');
+      nameLabel.textContent = 'Nombre';
+      nameLabel.htmlFor = name.id;
       const add = action('add-card', 'Añadir carta');
       add.addEventListener('click', () => {
         const value = name.value;
         const selectedType = type.value as RemovedCardType;
         commit((current) => addRemovedCard(current, selectedType, value));
       });
-      element.append(type, name, add);
+      element.append(typeLabel, type, nameLabel, name, add);
     }
   }
 

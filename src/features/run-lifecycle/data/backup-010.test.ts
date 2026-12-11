@@ -95,6 +95,22 @@ describe('campaign 010 backup preservation and validation', () => {
     expect(isValidRun(failedAndCompleted)).toBe(false);
   });
 
+  it('discards missing or unknown scenario entries', () => {
+    const missing = structuredClone(run010());
+    delete missing.scenarios.scenario209;
+    expect(isValidRun(missing)).toBe(false);
+
+    const unknown = structuredClone(run010());
+    unknown.scenarios.scenario210 = { status: 'PENDING' };
+    expect(isValidRun(unknown)).toBe(false);
+  });
+
+  it('discards untrimmed removed-card names', () => {
+    const untrimmed = structuredClone(run010());
+    untrimmed.removedCards = [{ type: 'ALLY', name: ' Rictor ' }];
+    expect(isValidRun(untrimmed)).toBe(false);
+  });
+
   it('discards invalid Kingpin, Mary and removed-card shapes', () => {
     const invalidKingpin = structuredClone(run010());
     invalidKingpin.kingpin = { isDefeated: 'yes' as never };

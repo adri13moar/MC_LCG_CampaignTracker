@@ -61,7 +61,7 @@ is implemented and what verification remains. It does not define campaign rules.
 | `007` | Not implemented | — | — |
 | `008` | Complete (`017-campaign-008-run-detail`) | `017-campaign-008-run-detail` | 017 T030 manual visual and accessibility checks |
 | `009` | Not implemented | — | — |
-| `010` | Complete (`018-campaign-010-run-detail`) | `018-campaign-010-run-detail` | 018 T023 manual visual and accessibility checks |
+| `010` | Complete (`018-campaign-010-run-detail`) | `018-campaign-010-run-detail` | — |
 | `101` | Not implemented | — | — |
 | `102` | Not implemented | — | — |
 <!-- END GENERATED: implementation-coverage -->

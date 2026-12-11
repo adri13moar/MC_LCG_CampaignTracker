@@ -1,25 +1,132 @@
-/* Campaign 010 non-linear scenarios, villains, Kingpin, Mary and removed cards. */
+/* Campaign 010 non-linear scenarios, villains, Kingpin, Mary and removed cards.
+   Daily Bugle identity: newspaper rules, press seals and wanted-poster entries. */
+
 [data-role="campaign-010-section"] {
   display: grid;
-  gap: var(--space-3);
-  padding: var(--space-3);
-  border: 1px solid var(--surface-border);
-  border-radius: var(--radius-md);
-  background-color: var(--surface-card);
+  gap: var(--space-4);
+  padding: var(--space-4);
+  border: 1px solid var(--rule);
+  border-radius: 0;
+  background-color: var(--campaign-background);
+  color: var(--campaign-text);
+  font-family: var(--font-body);
 }
 
-[data-role="campaign-010-section"] h3,
-[data-role="kingpin"] {
+[data-role="campaign-010-section"] h2,
+[data-role="campaign-010-section"] h3 {
   margin: 0;
+  padding-bottom: var(--space-1);
+  border-bottom: 2px solid var(--rule);
+  color: var(--campaign-text);
+  font-family: var(--font-subhead);
+  font-size: 1rem;
+  font-weight: 600;
+  letter-spacing: 0.08em;
+  text-transform: uppercase;
+}
+
+[data-role="campaign-010-section"] h2 {
+  font-size: 1.15rem;
+}
+
+[data-field="villain-mode"] {
+  color: var(--text-secondary);
+  font-family: var(--font-mono);
+  font-size: 0.85rem;
+}
+
+/* The inflatable EXTRA banner doubles as the scenario randomizer. */
+[data-action="scenario-randomizer"] {
+  min-height: 48px;
+  border: 1px solid var(--campaign-secondary);
+  border-radius: 0;
+  background-color: var(--campaign-secondary);
+  color: var(--campaign-background);
+  font-family: var(--font-display);
+  font-size: 1.45rem;
+  letter-spacing: 0.04em;
+  box-shadow: var(--shadow-bugle-extra);
+  transition: transform 120ms ease;
+}
+
+[data-action="scenario-randomizer"]:hover:not(:disabled) {
+  transform: translateY(-1px);
+}
+
+[data-action="scenario-randomizer"]:disabled {
+  border-color: var(--rule);
+  background-color: var(--surface-input);
+  color: var(--text-muted);
+  box-shadow: none;
+  transform: none;
+}
+
+[data-field="randomizer-empty"] {
+  color: var(--text-muted);
+  font-family: var(--font-body);
+  font-size: 0.85rem;
+}
+
+[data-role="scenario-grid"] {
+  display: grid;
+  gap: var(--space-3);
 }
 
 [data-role="campaign-010-scenario"] {
   display: grid;
   gap: var(--space-2);
-  padding: var(--space-2);
-  border: 1px solid var(--surface-border);
-  border-radius: var(--radius-sm);
-  background-color: var(--surface-elevated);
+  padding: var(--space-3);
+  border: 1px solid var(--rule);
+  border-radius: 0;
+  background-color: var(--campaign-surface);
+  box-shadow: var(--shadow-bugle-card);
+  color: var(--campaign-text);
+  overflow-wrap: anywhere;
+}
+
+[data-role="campaign-010-scenario"]:hover {
+  box-shadow: var(--shadow-bugle-card-hover);
+}
+
+[data-role="campaign-010-scenario"][data-completed="true"] {
+  border-color: var(--color-success);
+}
+
+[data-role="campaign-010-scenario"][data-failed="true"] {
+  border-color: var(--campaign-primary);
+}
+
+[data-field="scenario-edition"] {
+  color: var(--campaign-secondary);
+  font-family: var(--font-subhead);
+  font-size: 0.72rem;
+  font-weight: 600;
+  letter-spacing: 0.12em;
+  text-transform: uppercase;
+}
+
+[data-field="scenario-name"] {
+  color: var(--campaign-text);
+  font-family: var(--font-display);
+  font-size: 2rem;
+  font-weight: 400;
+  line-height: 1.02;
+  letter-spacing: 0.02em;
+}
+
+[data-role="campaign-010-scenario"] label,
+[data-role="campaign-010-section"] > label,
+[data-role="kingpin"] label {
+  display: flex;
+  flex-wrap: wrap;
+  gap: var(--space-2);
+  align-items: center;
+  min-height: 44px;
+  color: var(--campaign-text);
+  font-family: var(--font-subhead);
+  font-size: 0.82rem;
+  letter-spacing: 0.04em;
+  text-transform: uppercase;
 }
 
 [data-role="campaign-010-scenario"] select,
@@ -28,6 +135,41 @@
 [data-role="campaign-010-section"] > select {
   min-height: 44px;
   max-width: 100%;
+  border: 1px solid var(--rule);
+  border-radius: 0;
+  background-color: var(--campaign-surface);
+  color: var(--campaign-text);
+  font-family: var(--font-body);
+}
+
+[data-role="campaign-010-scenario"] input[type="text"],
+[data-role="campaign-010-section"] > input[type="text"] {
+  padding: 0 var(--space-2);
+}
+
+[data-role="campaign-010-scenario"] input[type="checkbox"],
+[data-role="kingpin"] input[type="checkbox"],
+[data-role="campaign-010-section"] > label input[type="checkbox"] {
+  width: 20px;
+  height: 20px;
+  accent-color: var(--campaign-secondary);
+}
+
+[data-role="campaign-010-scenario"][data-completed="true"] [data-role="scenario-completed"] {
+  accent-color: var(--color-success);
+}
+
+[data-role="campaign-010-scenario"] label:has([data-role="scenario-completed"]:checked) {
+  padding: 0 var(--space-2);
+  border: 1px solid var(--color-success);
+  background-color: color-mix(in srgb, var(--color-success) 18%, transparent);
+}
+
+[data-field="villain-suggestion"],
+[data-field="kingpin-locked"] {
+  color: var(--text-secondary);
+  font-family: var(--font-body);
+  font-size: 0.85rem;
 }
 
 [data-role="attempt-state"] {
@@ -41,17 +183,24 @@
 
 [data-role="attempt-state"] legend {
   padding: 0;
-  font-size: 0.85rem;
   color: var(--text-secondary);
+  font-family: var(--font-subhead);
+  font-size: 0.82rem;
+  letter-spacing: 0.04em;
+  text-transform: uppercase;
 }
 
 [data-role="attempt-state"] button {
+  flex: 1 1 0;
   min-height: 44px;
   min-width: 44px;
-  border: 1px solid var(--surface-border);
+  border: 1px solid var(--rule);
   border-radius: 0;
-  background-color: var(--surface-input);
-  color: var(--text-primary);
+  background-color: var(--campaign-surface);
+  color: var(--campaign-text);
+  font-family: var(--font-mono);
+  font-size: 0.9rem;
+  font-weight: 600;
 }
 
 [data-role="attempt-state"] button[aria-pressed="true"] {
@@ -59,18 +208,86 @@
   background-color: var(--surface-elevated);
 }
 
-[data-role="campaign-010-scenario"] label,
-[data-role="campaign-010-section"] > label,
-[data-role="kingpin"] label {
-  display: flex;
-  gap: var(--space-2);
-  align-items: center;
-  min-height: 44px;
+[data-role="attempt-state"] button[data-attempt="FAILED"] {
+  text-transform: uppercase;
 }
 
-[data-field="villain-suggestion"],
-[data-field="kingpin-locked"] {
+[data-role="attempt-state"] button[data-attempt="FAILED"][aria-pressed="true"] {
+  border-color: var(--campaign-primary);
+  background-color: var(--campaign-primary);
+  color: var(--color-white);
+}
+
+[data-action="draw-villain"] {
+  min-height: 44px;
+  border: 1px solid var(--campaign-secondary);
+  border-radius: 0;
+  background-color: var(--campaign-surface);
+  color: var(--campaign-text);
+  font-family: var(--font-subhead);
+  font-size: 0.82rem;
+  letter-spacing: 0.06em;
+  text-transform: uppercase;
+}
+
+[data-action="draw-villain"]:disabled {
+  border-color: var(--rule);
+  color: var(--text-muted);
+}
+
+/* Wanted-poster villain list. */
+[data-role="villain-list"] {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(15rem, 1fr));
+  gap: var(--space-2);
+  padding: var(--space-3);
+  border: 1px solid var(--campaign-accent);
+  border-radius: 0;
+  background-color: var(--campaign-surface);
+}
+
+[data-role="villain-list"] h3 {
+  grid-column: 1 / -1;
+  border-bottom-color: var(--campaign-accent);
+  color: var(--campaign-secondary);
+}
+
+[data-role="villain-list-entry"] {
+  display: grid;
+  gap: var(--space-1);
+  padding: var(--space-2);
+  border: 1px solid var(--rule);
+  border-radius: 0;
+  background-color: var(--campaign-background);
+}
+
+[data-role="villain-list-entry"][data-assigned="true"] {
+  opacity: 0.65;
+}
+
+[data-role="villain-list-entry"] [data-field="villain-name"] {
+  color: var(--campaign-text);
+  font-family: var(--font-subhead);
+  font-size: 0.95rem;
+  font-weight: 600;
+  letter-spacing: 0.05em;
+  text-transform: uppercase;
+}
+
+[data-role="villain-list-entry"] [data-field="villain-state"] {
+  justify-self: start;
+  padding: 0 var(--space-1);
   color: var(--text-secondary);
+  font-family: var(--font-mono);
+  font-size: 0.72rem;
+}
+
+[data-role="villain-list-entry"][data-assigned="true"] [data-field="villain-state"] {
+  background-color: var(--campaign-primary);
+  color: var(--color-white);
+  font-weight: 600;
+  letter-spacing: 0.08em;
+  text-transform: uppercase;
 }
 
 [data-role="kingpin"] {
@@ -78,10 +295,19 @@
   flex-wrap: wrap;
   gap: var(--space-2);
   align-items: center;
-  padding: var(--space-2);
-  border: 1px solid var(--surface-border);
-  border-radius: var(--radius-sm);
-  background-color: var(--surface-input);
+  margin: 0;
+  padding: var(--space-3);
+  border: 1px solid var(--campaign-accent);
+  border-radius: 0;
+  background-color: var(--campaign-surface);
+}
+
+[data-role="kingpin"] legend {
+  padding: 0 var(--space-1);
+  color: var(--campaign-text);
+  font-family: var(--font-display);
+  font-size: 1.4rem;
+  letter-spacing: 0.03em;
 }
 
 [data-role="kingpin"] label,
@@ -89,6 +315,7 @@
   min-height: 44px;
 }
 
+/* Classified ads: removed allies and supports. */
 [data-role="removed-cards"] {
   display: grid;
   gap: var(--space-2);
@@ -104,13 +331,60 @@
   align-items: center;
   justify-content: space-between;
   padding: var(--space-2);
-  border: 1px solid var(--surface-border);
-  border-radius: var(--radius-sm);
-  background-color: var(--surface-input);
+  border: 1px solid var(--rule);
+  border-radius: 0;
+  background-color: var(--campaign-surface);
+}
+
+[data-field="removed-card-label"] {
+  color: var(--text-secondary);
+  font-family: var(--font-body);
+  text-decoration: line-through;
+}
+
+[data-action="remove-card"] {
+  min-height: 44px;
+  border: 1px solid var(--rule);
+  border-radius: 0;
+  background-color: var(--campaign-surface);
+  color: var(--campaign-text);
+  font-family: var(--font-subhead);
+  font-size: 0.78rem;
+  letter-spacing: 0.04em;
+  text-transform: uppercase;
+}
+
+[data-role="campaign-010-section"] > label {
+  color: var(--text-secondary);
+}
+
+[data-action="add-card"] {
+  min-height: 44px;
+  border: 1px solid var(--campaign-secondary);
+  border-radius: 0;
+  background-color: var(--campaign-secondary);
+  color: var(--campaign-background);
+  font-family: var(--font-subhead);
+  font-size: 0.82rem;
+  letter-spacing: 0.04em;
+  text-transform: uppercase;
+}
+
+@media (min-width: 40rem) {
+  [data-role="scenario-grid"] {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+  }
 }
 
 @media (max-width: 48rem) {
-  [data-role="campaign-010-scenario"] select {
+  [data-role="campaign-010-scenario"] select,
+  [data-role="campaign-010-scenario"] input[type="text"],
+  [data-role="campaign-010-section"] > select,
+  [data-role="campaign-010-section"] > input[type="text"] {
     width: 100%;
+  }
+
+  [data-field="scenario-name"] {
+    font-size: 1.65rem;
   }
 }

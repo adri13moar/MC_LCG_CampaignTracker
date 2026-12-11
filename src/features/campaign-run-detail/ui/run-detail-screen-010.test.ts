@@ -181,7 +181,9 @@ describe('campaign 010 run detail', () => {
 
     required(element, '[data-action="reopen"]').click();
     await vi.waitFor(async () => {
-      expect((await repository.get(RUN_ID))?.status).toBe('IN_PROGRESS');
+      const stored = await repository.get(RUN_ID);
+      expect(stored?.status).toBe('IN_PROGRESS');
+      expect(stored?.kingpin).toEqual({ isDefeated: false });
     });
     await vi.waitFor(() => {
       expect(element.querySelector('[data-action="abandon"]')).not.toBeNull();
@@ -216,8 +218,10 @@ describe('campaign 010 run detail', () => {
       '[data-role="campaign-010-scenario"][data-scenario="scenario205"] [data-attempt="FAILED"]',
     ).click();
 
-    expect(notify).toHaveBeenCalledWith(
-      'Registra el progreso de Robo al Museo de Arte en el registro de campaña.',
+    await vi.waitFor(() =>
+      expect(notify).toHaveBeenCalledWith(
+        'Registra el progreso de Robo al Museo de Arte en el registro de campaña.',
+      ),
     );
     await vi.waitFor(async () => {
       expect((await repository.get(RUN_ID))?.scenarios.scenario205?.attemptState).toBe('FAILED');

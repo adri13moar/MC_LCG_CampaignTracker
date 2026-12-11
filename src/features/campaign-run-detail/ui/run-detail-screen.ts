@@ -28,6 +28,7 @@ import { createCampaign005Section } from '../../campaign-005/ui/campaign-005-sec
 import { createCampaign006Section } from '../../campaign-006/ui/campaign-006-section';
 import { createCampaign008Section } from '../../campaign-008/ui/campaign-008-section';
 import { createCampaign010Section } from '../../campaign-010/ui/campaign-010-section';
+import { reopenCampaign010Run } from '../../campaign-010/domain/kingpin';
 import { campaign002ResultGuard } from '../../campaign-002/domain/scenario-data';
 import { normalizeCampaign002Run } from '../../campaign-002/domain/run-fields';
 import { campaignScenarioPolicy } from '../domain/scenario-policies';
@@ -743,7 +744,11 @@ export function createRunDetailScreen(deps: RunDetailDeps): RunDetailScreen {
     if (run === undefined) return;
 
     try {
-      await withRetry(() => changeStatus(deps.repository, run, next, deps.today));
+      if (run.campaignId === '010' && next === 'IN_PROGRESS') {
+        await withRetry(() => reopenCampaign010Run(deps.repository, run));
+      } else {
+        await withRetry(() => changeStatus(deps.repository, run, next, deps.today));
+      }
       await load();
     } catch {
       deps.notify(SAVE_ERROR_MESSAGE);

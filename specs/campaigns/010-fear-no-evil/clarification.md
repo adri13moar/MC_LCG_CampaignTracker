@@ -64,7 +64,7 @@ All applied corrections:
   `data_spec.md` updated (aspect editable in all difficulties).
 - **[MINOR 1.1]** Context wording corrected ("5 fixed scenarios… plus Kingpin").
 - **[MINOR 1.2]** FR-3 makes `ATTEMPT_2`→`FAILED` explicit (cap).
-- **[MINOR 1.3]** `RemovedCard` validated (trim, non-empty, max 200 chars, no duplicates).
+- **[MINOR 1.3]** `RemovedCard` validated (trim, non-empty, max 100 chars, no duplicates).
 - **[MINOR 1.4]** Message placeholder to the `{scenario}` convention with ES name.
 - **[MAJOR 3.1]** Kingpin re-lock also when retrying a `FAILED` scenario.
 - **[MINOR 3.2]** `FAILED`/`isCompleted` mutually exclusive (both directions).

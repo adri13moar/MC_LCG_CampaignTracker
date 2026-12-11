@@ -1,4 +1,5 @@
 import type { CampaignRun } from '../../run-lifecycle/domain/campaign-run';
+import type { RunRepository } from '../../run-lifecycle/data/run-repository';
 import { kingpinUnlocked, readKingpinDefeated } from './run-fields';
 
 export type KingpinError = 'RUN_NOT_IN_PROGRESS' | 'KINGPIN_LOCKED';
@@ -32,5 +33,23 @@ export function relockKingpin(run: CampaignRun): CampaignRun {
   next.kingpin = { isDefeated: false };
   next.status = 'IN_PROGRESS';
   next.endDate = null;
+  return next;
+}
+
+/** Reopens a terminal 010 run: the Kingpin victory is cleared with the status revert. */
+export async function reopenCampaign010Run(
+  repository: RunRepository,
+  run: CampaignRun,
+): Promise<CampaignRun> {
+  if (run.status === 'IN_PROGRESS') {
+    throw new Error('La partida ya está en curso.');
+  }
+
+  const next = structuredClone(run);
+  next.status = 'IN_PROGRESS';
+  next.endDate = null;
+  next.kingpin = { isDefeated: false };
+
+  await repository.put(next);
   return next;
 }

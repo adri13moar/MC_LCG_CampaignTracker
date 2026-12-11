@@ -147,3 +147,4 @@ Reward/penalty card mechanics, visual redesign, shared-engine refactoring, schem
 | D-84 | A villain is required before completing a scenario; attempts and the randomizer use the campaign pool. |
 | D-87 | `Sortear Villano` fills an unassigned scenario before the first attempt; the villain freezes afterwards. |
 | D-88 | Expert failure records `FAILED` and shows the message; no extra automatic advance. |
+| D-89 | Terminal runs keep the shared read-only lifecycle; attempts are edited after `Reabrir`. |

@@ -2,15 +2,15 @@
 
 ## Block 1 — Catalog, fields and non-linear state (F018-FR-002–F018-FR-014)
 
-- [x] T001 `[R]` Test the five scenario/villain catalogs and readers in `catalogs.test.ts` / `run-fields.test.ts`.
+- [x] T001 `[R]` Test the five scenario/villain catalogs and readers in `state.test.ts`.
 - [x] T002 `[G]` Implement `catalogs.ts`, `run-fields.ts` and the `010` registry entry.
 - [x] T003 `[R]` Test villain uniqueness, ORDER suggestions, random assignment, freezing, attempts, completion and the scenario randomizer in `state.test.ts`.
 - [x] T004 `[G]` Implement `state.ts`.
-- [x] T005 `[R]` Test Kingpin lock/defeat/re-lock and status in `kingpin.test.ts`.
+- [x] T005 `[R]` Test Kingpin lock/defeat/re-lock and status in `state.test.ts`.
 - [x] T006 `[G]` Implement `kingpin.ts`.
-- [x] T007 `[R]` Test Mary flags, removed cards and Expert failure message data in `extras.test.ts`.
+- [x] T007 `[R]` Test Mary flags, removed cards and Expert failure message data in `state.test.ts`.
 - [x] T008 `[G]` Implement `extras.ts`.
-- [x] T009 `[R]` Test import validation and the backup round trip in `validation.test.ts` / `backup-010.test.ts`.
+- [x] T009 `[R]` Test import validation and the backup round trip in `backup-010.test.ts`.
 - [x] T010 `[G]` Implement `validation.ts` and register it.
 
 ## Block 2 — Creation mode and initializer (F018-FR-003)
@@ -34,6 +34,7 @@
 - [x] T021 `[V]` Record the browser checklist and update the index/docs.
 - [x] T022 `[V]` Run `verify:docs`, `build`, `lint` and `test:ci`.
 
-- [ ] T023 `[V]` Complete the remaining manual visual and accessibility pass: full legibility,
+- [x] T023 `[V]` Complete the remaining manual visual and accessibility pass: full legibility,
       keyboard focus order, screen reader labels, a forced save failure, multi-tab synchronization
-      and duplication/import through the browser.
+      and browser duplication. Import stays covered by `backup-010.test.ts` because the app has no
+      import UI.
