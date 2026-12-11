@@ -216,7 +216,6 @@
   background-color: var(--color-danger);
 }
 
-[data-action="back"],
 [data-action="reopen"],
 [data-action="retry"] {
   color: var(--text-on-primary);
@@ -226,7 +225,6 @@
 [data-action="succeed"]:hover,
 [data-action="fail"]:hover,
 [data-action="abandon"]:hover,
-[data-action="back"]:hover,
 [data-action="reopen"]:hover,
 [data-action="retry"]:hover {
   box-shadow: var(--shadow-md);

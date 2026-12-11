@@ -55,7 +55,6 @@ function depsFor(repository: RunDetailDeps['repository'], tabSync: TabSync): Run
     runId: RUN_ID,
     repository,
     today: TODAY,
-    onBack: vi.fn(),
     notify: vi.fn(),
     confirm: vi.fn(() => true),
     tabSync,

@@ -80,7 +80,6 @@ function createDeps(
     runId: RUN_ID,
     repository,
     today: TODAY,
-    onBack: vi.fn(),
     notify: vi.fn(),
     confirm: vi.fn(() => true),
     campaignName: 'Fear No Evil',

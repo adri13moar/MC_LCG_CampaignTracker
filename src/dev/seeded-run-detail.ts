@@ -16,7 +16,6 @@ export interface SeededRunDetailDeps {
   tabSync: TabSync;
   runId: string;
   today: string;
-  onBack: () => void;
   confirm?: (message: string) => boolean;
   campaignName?: string;
   coverUrl?: string;
@@ -53,7 +52,6 @@ export function mountSeededRunDetail(deps: SeededRunDetailDeps): SeededRunDetail
       runId: deps.runId,
       repository: deps.repository,
       today: deps.today,
-      onBack: deps.onBack,
       notify: (message) => {
         deps.status.textContent = message;
       },

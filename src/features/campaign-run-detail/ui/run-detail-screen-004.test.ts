@@ -83,7 +83,6 @@ function createDeps(
     runId: RUN_ID,
     repository,
     today: TODAY,
-    onBack: vi.fn(),
     notify: vi.fn(),
     confirm: vi.fn(() => true),
     campaignName: 'Motivos Siniestros',
@@ -133,12 +132,6 @@ describe('campaign 004 run detail entry and data integrity', () => {
     expect(await repository.get(RUN_ID)).toEqual(before);
   });
 
-  it('returns through Volver', async () => {
-    const { deps, element } = await mountRun(run004());
-    required(element, '[data-action="back"]').click();
-    expect(deps.onBack).toHaveBeenCalledOnce();
-  });
-
   it('shows an unsupported state instead of another campaign labels or controls', async () => {
     const run = run004({ campaignId: '007' });
     const { element } = await mountRun(run);
@@ -149,7 +142,7 @@ describe('campaign 004 run detail entry and data integrity', () => {
     );
     expect(element.querySelector('[data-role="scenario-row"]')).toBeNull();
     expect(element.querySelector('[data-role="notes"]')).toBeNull();
-    expect(required(element, '[data-action="back"]')).toBeTruthy();
+    expect(element.querySelector('[data-action="back"]')).toBeNull();
   });
 
   it('reports missing or extra stored scenario keys without dropping data', async () => {
