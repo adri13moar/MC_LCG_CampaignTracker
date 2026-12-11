@@ -20,6 +20,7 @@ import './features/campaign-006/ui/campaign-006.css'
 import './features/campaign-008/ui/campaign-008.css'
 import './features/campaign-010/ui/campaign-010.css'
 import './features/campaign-run-creation/ui/run-creation.css'
+import './features/navigation-shell/ui/navigation-shell.css'
 
 import { App } from './App.ts'
 
