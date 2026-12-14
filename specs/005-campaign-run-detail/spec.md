@@ -251,3 +251,4 @@ the campaign or common artifact wins.
 - **D-22**: Persist `Notas de campaña` as optional run data and preserve it in duplication and backup flows.
 - **D-23**: Defer campaign-001 draft mechanics to a later feature; this spec covers only common progress, Expert defeat, and notes.
 - **D-110**: The run summary also shows the completed-scenario count defined by spec 024.
+- **D-112**: The run detail banner reuses the campaign name and cover (or placeholder) from the catalog so it matches the per-campaign run list banner defined by spec 003.

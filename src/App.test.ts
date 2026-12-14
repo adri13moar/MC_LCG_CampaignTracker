@@ -1381,3 +1381,44 @@ describe('App navigation shell state coverage', () => {
     resolveAllRuns([]);
   });
 });
+
+describe('campaign banner consistency', () => {
+  const campaignName = 'La Tiranía de Cráneo Rojo';
+
+  function expectCampaignBanner(app: HTMLElement): void {
+    const header = required(app, '[data-role="campaign-header"]');
+    const cover = required(header, 'img[data-role="campaign-header-cover"]');
+    expect(cover.getAttribute('src')).toMatch(/\/campaigns\/001\/cover\.webp$/);
+    expect(cover.getAttribute('alt')).toBe(campaignName);
+    expect((required(header, '[data-role="campaign-header-name"]').textContent ?? '').trim()).toBe(
+      campaignName,
+    );
+    expect(header.querySelector('[data-role="campaign-header-cover-placeholder"]')).toBeNull();
+  }
+
+  it('renders the same campaign banner in run detail from the campaign flow', async () => {
+    const app = App(createDeps());
+    mounted = app;
+    document.body.append(app);
+
+    await openCampaignSelection(app);
+    required(app, '[data-action="select-campaign"]').click();
+    await vi.waitFor(() => expect(app.querySelector('[data-action="enter"]')).not.toBeNull());
+    required(app, '[data-action="enter"]').click();
+    await vi.waitFor(() => expect(app.querySelector('[data-role="run-summary"]')).not.toBeNull());
+
+    expectCampaignBanner(app);
+  });
+
+  it('renders the same campaign banner in run detail from Mis partidas', async () => {
+    const app = App(createDeps());
+    mounted = app;
+    document.body.append(app);
+
+    await openMyRuns(app);
+    required(app, '[data-action="enter"]').click();
+    await vi.waitFor(() => expect(app.querySelector('[data-role="run-summary"]')).not.toBeNull());
+
+    expectCampaignBanner(app);
+  });
+});

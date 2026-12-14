@@ -175,6 +175,7 @@ function renderRunCard(run: CampaignRun, handlers: RunCardHandlers): HTMLLIEleme
 
 export function createRunSelectionScreen(deps: RunSelectionDeps): RunSelectionScreen {
   const element = document.createElement('section');
+  element.dataset.role = 'run-selection';
   applyCampaignTheme(element, { kind: 'run-selection', campaignId: deps.campaignId });
 
   const state: ScreenState = {

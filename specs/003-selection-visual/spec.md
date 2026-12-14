@@ -161,7 +161,9 @@ per-campaign `visual_spec.md` or campaign CSS override.
 - **RV-8**: THE SYSTEM SHALL display a themed campaign header with the cover
   (or placeholder), the campaign name and the complete visual identity of that
   campaign according to its `visual_spec.md` (background gradient, display font,
-  bottom border with accent color, visual signature as watermark).
+  bottom border with accent color, visual signature as watermark). The header is
+  identical on the per-campaign run list and on the run detail, and spans the
+  shared content column edge-to-edge (D-112).
 - **RV-9**: THE SYSTEM SHALL present the runs as cards stacked in a single
   column (vertical list), prioritizing mobile readability.
 - **RV-10**: Each run card SHALL display the key data — start date, number
@@ -269,3 +271,4 @@ per-campaign `visual_spec.md` or campaign CSS override.
 | D-16 | No `visual_spec.md` means neutral tokens and no watermark. |
 | D-17 | Many runs use simple vertical scroll; no pagination or infinite loading. |
 | D-18 | `prefers-reduced-motion` disables entrance and transition animations. |
+| D-112 | The campaign header looks the same on the per-campaign run list and the run detail: same cover or placeholder, campaign name, watermark and shared content column, with the banner spanning the column edge-to-edge. |

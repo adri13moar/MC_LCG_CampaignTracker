@@ -12,9 +12,18 @@
   max-width: 960px;
   min-height: 100vh;
   margin-inline: auto;
-  padding: var(--space-4);
+  padding-block: var(--space-4);
   color: var(--text-primary);
   background-color: var(--surface-base);
+}
+
+/* The banner spans the column edge-to-edge; the rest keeps the page inset. */
+[data-role="run-detail"] > :not([data-role="campaign-header"]) {
+  margin-inline: var(--space-4);
+}
+
+[data-role="run-detail"][data-state="ready"] {
+  padding-block-start: 0;
 }
 
 /* --- Loading and message surfaces --- */
@@ -365,7 +374,11 @@
 
 @media (max-width: 480px) {
   [data-role="run-detail"] {
-    padding: var(--space-2);
+    padding-block: var(--space-2);
+  }
+
+  [data-role="run-detail"] > :not([data-role="campaign-header"]) {
+    margin-inline: var(--space-2);
   }
 
   [data-role="player-entry"] > * {

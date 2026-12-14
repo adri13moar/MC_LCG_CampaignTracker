@@ -61,7 +61,9 @@ export function App(overrides: Partial<AppDeps> = {}): HTMLElement {
   let view: AppView = 'main-menu';
   let campaignId: string | undefined;
   let campaignName: string | undefined;
+  let campaignCoverUrl: string | undefined;
   let detailCampaignId: string | undefined;
+  let detailRequestId = 0;
   let navigationPending = false;
   let backPending = false;
   let activeDetail: RunDetailScreen | undefined;
@@ -118,6 +120,7 @@ export function App(overrides: Partial<AppDeps> = {}): HTMLElement {
     clearActiveDetail();
     campaignId = undefined;
     campaignName = undefined;
+    campaignCoverUrl = undefined;
     detailCampaignId = undefined;
     setView('main-menu');
     shell.setView({ view: 'main-menu' });
@@ -134,6 +137,7 @@ export function App(overrides: Partial<AppDeps> = {}): HTMLElement {
     if (view === 'campaign-selection') return;
     clearActiveDetail();
     campaignName = undefined;
+    campaignCoverUrl = undefined;
     detailCampaignId = undefined;
     setView('campaign-selection');
     shell.setView({ view: 'campaign-selection' });
@@ -151,13 +155,16 @@ export function App(overrides: Partial<AppDeps> = {}): HTMLElement {
     clearActiveDetail();
     campaignId = undefined;
     campaignName = undefined;
+    campaignCoverUrl = undefined;
     detailCampaignId = undefined;
     setView('my-runs');
     shell.setView({ view: 'my-runs' });
     const screen = createMyRunsScreen({
       repository: deps.repository,
       loadCatalog: deps.loadCatalog,
-      onEnterRun: (run, resolvedCampaignName) => showRunDetail(run, resolvedCampaignName),
+      onEnterRun: (run, resolvedCampaignName) => {
+        void showRunDetail(run, resolvedCampaignName);
+      },
       onOpenCampaigns: () => showCampaignSelection(),
     });
     shell.content.replaceChildren(screen.element);
@@ -170,6 +177,7 @@ export function App(overrides: Partial<AppDeps> = {}): HTMLElement {
     clearActiveDetail();
     campaignId = undefined;
     campaignName = undefined;
+    campaignCoverUrl = undefined;
     detailCampaignId = undefined;
     setView('statistics');
     shell.setView({ view: 'statistics' });
@@ -189,6 +197,7 @@ export function App(overrides: Partial<AppDeps> = {}): HTMLElement {
       clearActiveDetail();
       detailCampaignId = undefined;
       campaignId = id;
+      campaignCoverUrl = undefined;
       setView('run-selection');
 
       let metadata: { campaignName?: string; coverUrl?: string } = {};
@@ -207,6 +216,7 @@ export function App(overrides: Partial<AppDeps> = {}): HTMLElement {
       if (view !== 'run-selection' || campaignId !== id) return;
 
       campaignName = metadata.campaignName;
+      campaignCoverUrl = metadata.coverUrl;
       shell.setView({ view: 'run-selection', campaignName: metadata.campaignName });
 
       const screen = createRunSelectionScreen({
@@ -217,7 +227,9 @@ export function App(overrides: Partial<AppDeps> = {}): HTMLElement {
         onCreateRun: (id) => {
           void showRunCreation(id);
         },
-        onEnterRun: (run: CampaignRun) => showRunDetail(run),
+        onEnterRun: (run: CampaignRun) => {
+          void showRunDetail(run);
+        },
         confirm: deps.confirm,
         notify: deps.notify,
         ...metadata,
@@ -258,7 +270,9 @@ export function App(overrides: Partial<AppDeps> = {}): HTMLElement {
       scenarioKeys: definitions?.map((scenario) => scenario.key) ?? [],
       repository: deps.repository,
       counters: deps.counters,
-      onCreated: (run) => showRunDetail(run),
+      onCreated: (run) => {
+        void showRunDetail(run);
+      },
       onCancel: () => {
         void showCampaignRuns(id);
       },
@@ -268,15 +282,49 @@ export function App(overrides: Partial<AppDeps> = {}): HTMLElement {
     orientToView();
   }
 
-  function showRunDetail(
+  async function showRunDetail(
     run: CampaignRun,
     resolvedCampaignName: string | undefined = campaignName,
-  ): void {
+  ): Promise<void> {
     clearActiveDetail();
+    const requestId = ++detailRequestId;
     detailCampaignId = run.campaignId;
     campaignName = resolvedCampaignName;
     setView('run-detail');
     shell.setView({ view: 'run-detail', campaignName });
+
+    let metadata: { campaignName?: string; coverUrl?: string } = {};
+    if (campaignId === run.campaignId && campaignCoverUrl !== undefined) {
+      // The run list already resolved this campaign's banner, so reuse it instead of reloading.
+      metadata = { campaignName: resolvedCampaignName, coverUrl: campaignCoverUrl };
+    } else {
+      try {
+        const catalog = await deps.loadCatalog();
+        const entry = catalog.find((candidate) => candidate.campaignId === run.campaignId);
+        if (entry !== undefined) {
+          metadata = {
+            campaignName: trimmedName(entry.campaignSpanishName),
+            coverUrl: entry.coverUrl,
+          };
+        }
+      } catch {
+        metadata = {};
+      }
+    }
+
+    if (
+      requestId !== detailRequestId ||
+      view !== 'run-detail' ||
+      detailCampaignId !== run.campaignId
+    ) {
+      return;
+    }
+
+    const bannerName = metadata.campaignName ?? resolvedCampaignName;
+    if (bannerName !== campaignName) {
+      campaignName = bannerName;
+      shell.setView({ view: 'run-detail', campaignName: bannerName });
+    }
 
     const screen = createRunDetailScreen({
       runId: run.runId,
@@ -285,6 +333,8 @@ export function App(overrides: Partial<AppDeps> = {}): HTMLElement {
       notify: deps.notify,
       confirm: deps.confirm,
       tabSync: deps.tabSync,
+      campaignName: bannerName,
+      coverUrl: metadata.coverUrl,
     });
     activeDetail = screen;
     shell.content.replaceChildren(screen.element);

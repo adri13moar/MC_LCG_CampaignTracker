@@ -4,6 +4,13 @@
    and state surfaces. No navigation behavior here.
    ============================================ */
 
+/* Both campaign screens share the same content column so the banner matches. */
+[data-role="run-selection"] {
+  width: 100%;
+  max-width: 960px;
+  margin-inline: auto;
+}
+
 /* --- Themed campaign header --- */
 
 [data-role="campaign-header"] {
