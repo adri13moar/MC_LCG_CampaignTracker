@@ -102,7 +102,7 @@ export function validateManifest(manifest) {
     if (!Array.isArray(entry.pendingVerification)) {
       errors.push(`${label}: pendingVerification must be an array`)
     }
-    if (!Array.isArray(entry.decisions) || entry.decisions.some((id) => !/^D-[0-9]{2}$/.test(id))) {
+    if (!Array.isArray(entry.decisions) || entry.decisions.some((id) => !/^D-[0-9]{2,3}$/.test(id))) {
       errors.push(`${label}: decisions must be an array of D-NN identifiers`)
     }
     if (!/^[0-9]{4}-[0-9]{2}-[0-9]{2}$/.test(entry.lastReviewed ?? '')) {

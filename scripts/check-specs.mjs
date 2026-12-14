@@ -133,7 +133,7 @@ function collectDecisionIds() {
   for (const file of readdirSync(SPECS_DIR)) {
     if (!/^decisions-.*\.md$/.test(file)) continue
     const text = readFileSync(join(SPECS_DIR, file), 'utf8')
-    for (const match of text.matchAll(/^\|\s*(D-[0-9]{2})\s*\|/gm)) {
+    for (const match of text.matchAll(/^\|\s*(D-[0-9]{2,3})\s*\|/gm)) {
       ids.add(match[1])
     }
   }

@@ -9,11 +9,11 @@ without introducing a router (D-04, D-20).
 The application currently opens on the campaign selection, so the player has no top-level
 destination chooser and the campaign list doubles as the root view. This feature adds a main
 menu that becomes the new root, preceding the campaign selection. The menu offers three entries
-in a fixed order: `Mis partidas` and `Estadísticas`, whose features are not specified yet and
-therefore stay disabled with a visible `Próximamente` state, and `Campañas`, which opens the
-existing campaign selection. The feature reuses the in-memory navigation model and the existing
-navigation shell, and amends the shell contract so the campaign selection gains a return path
-to the menu and the trail starts at the new root.
+in a fixed order. `Mis partidas` opens the cross-campaign run list defined by spec 022,
+`Estadísticas` opens the dashboard defined by spec 023, and `Campañas` opens the existing
+campaign selection. The feature reuses the in-memory navigation model and the existing navigation
+shell, and amends the shell contract so the campaign selection gains a return path to the menu
+and the trail starts at the new root.
 
 ## 2. Needs
 
@@ -21,7 +21,7 @@ to the menu and the trail starts at the new root.
 
 - Campaign Tracker player opening the application with mouse, touch or keyboard.
 - Assistive-technology user (screen reader or keyboard-only) who needs to discover every menu
-  entry, including the unavailable ones, and know how to leave the campaign list.
+  entry and where each one leads, and know how to leave the campaign list.
 
 ### User stories
 
@@ -29,10 +29,10 @@ to the menu and the trail starts at the new root.
   between my runs, statistics and the campaign list.
 - US2 (P1): As a player I want the campaign list to have a way back to the menu so that I can
   switch to another section without reloading the app.
-- US3 (P2): As a player I want to see which sections are not available yet so that I do not
-  expect them to work.
-- US4 (P2): As a keyboard or screen-reader user I want the menu entries to be reachable,
-  announced and clearly marked when unavailable.
+- US3 (P2): As a player I want every menu section to lead somewhere so that the menu is not
+  decorative.
+- US4 (P2): As a keyboard or screen-reader user I want the menu entries to be reachable and
+  announced, with their destination clear.
 
 ## 3. User scenarios and testing
 
@@ -79,43 +79,43 @@ then activate the shell back control and verify the main menu with the trail res
    list and then returns, **Then** the trail on the campaign list is `Inicio › Campañas` and the
    menu is reachable in one back step from it.
 
-### User Story 3 — Unavailable sections are visible (Priority: P2)
+### User Story 3 — Every section is available (Priority: P2)
 
-`Mis partidas` and `Estadísticas` appear as disabled entries until their features exist.
+All three menu entries lead to a real destination.
 
-**Why this priority**: The player must not mistake a missing feature for a broken control.
+**Why this priority**: The menu contract is complete only when no reserved entry is left without
+a view.
 
-**Independent Test**: Activate each disabled entry by pointer and keyboard and verify nothing
-changes; verify the screen reader exposes the label and the unavailable state.
+**Independent Test**: Activate each entry and verify its view, trail and back control.
 
 **Acceptance scenarios**:
 
-1. **Given** the main menu is shown, **When** the entries render, **Then** `Mis partidas` and
-   `Estadísticas` are shown as disabled cards with the visible text `Próximamente`.
-2. **Given** a disabled entry, **When** the player activates it by pointer, keyboard or assistive
-   technology, **Then** the view, the trail and the URL do not change.
-3. **Given** a disabled entry, **When** a screen reader reaches it, **Then** its accessible name
-   includes its label and its unavailable state.
-4. **Given** the player returns from the campaign flow, **When** the menu renders again, **Then**
-   both entries are still disabled and nothing about their state has been persisted.
+1. **Given** the main menu is shown, **When** the entries render, **Then** `Mis partidas`,
+   `Estadísticas` and `Campañas` are all enabled.
+2. **Given** the main menu is shown, **When** the player activates `Mis partidas`, **Then** the
+   cross-campaign run list is shown with the trail `Inicio › Mis partidas`.
+3. **Given** the main menu is shown, **When** the player activates `Estadísticas`, **Then** the
+   statistics dashboard is shown with the trail `Inicio › Estadísticas`.
+4. **Given** either destination is shown, **When** the player activates the shell back control,
+   **Then** the main menu is shown with the trail `Inicio`.
 
 ### User Story 4 — Orientation and accessibility (Priority: P2)
 
-Every transition between the menu and the campaign list leaves the player oriented.
+Every transition between the menu and one of its destinations leaves the player oriented.
 
 **Why this priority**: The new root adds a navigation step, so focus and announcement must not be
 lost when crossing it.
 
-**Independent Test**: Navigate menu → campaigns → menu using only the keyboard and verify focus
-lands inside the new view and the trail is announced after each change.
+**Independent Test**: Navigate from the menu to each destination and back using only the keyboard
+and verify focus lands inside the new view and the trail is announced after each change.
 
 **Acceptance scenarios**:
 
-1. **Given** any transition between the main menu and the campaign selection, **When** the new
+1. **Given** any transition between the main menu and one of its destinations, **When** the new
    view renders, **Then** keyboard focus is at the start of the new view content.
-2. **Given** any transition between the main menu and the campaign selection, **When** the new
+2. **Given** any transition between the main menu and one of its destinations, **When** the new
    view renders, **Then** the active trail is announced to assistive technology.
-3. **Given** the main menu, **When** the player reaches `Campañas` by keyboard, **Then** it can be
+3. **Given** the main menu, **When** the player reaches an entry by keyboard, **Then** it can be
    activated with Enter or Space and shows a visible focus indicator.
 4. **Given** the main menu, **When** it is traversed with a screen reader, **Then** the three
    entries are exposed inside a navigation region named `Menú principal`.
@@ -129,8 +129,6 @@ lands inside the new view and the trail is announced after each change.
 - The player uses browser back or forward: no history entry exists and the URL never changes.
 - The player reloads while on the campaign selection: the main menu is shown, not the campaign
   selection.
-- A disabled entry is activated repeatedly: nothing happens and no feedback beyond its existing
-  `Próximamente` state is produced.
 - The main menu is shown at 320 CSS px width: all three entries remain fully visible and usable
   without horizontal scrolling.
 - The PWA update banner is present: it does not overlap or hide the menu entries.
@@ -150,40 +148,36 @@ lands inside the new view and the trail is announced after each change.
 - **F021-FR-006**: WHEN the player activates the shell back control on the campaign selection,
   THE SYSTEM SHALL show the main menu.
 - **F021-FR-007**: THE SYSTEM SHALL NOT offer a shell back control on the main menu.
-- **F021-FR-008**: WHILE `Mis partidas` has no specified destination, THE SYSTEM SHALL render its
-  entry as disabled with the visible text `Próximamente`.
-- **F021-FR-009**: WHILE `Estadísticas` has no specified destination, THE SYSTEM SHALL render its
-  entry as disabled with the visible text `Próximamente`.
-- **F021-FR-010**: WHEN the player activates a disabled entry by pointer, keyboard or assistive
-  technology, THE SYSTEM SHALL NOT change the view, the trail or the URL.
-- **F021-FR-011**: THE SYSTEM SHALL expose each disabled entry with an accessible name that
-  includes its label and its unavailable state.
+- **F021-FR-008**: WHEN the player activates `Mis partidas`, THE SYSTEM SHALL show the
+  cross-campaign run list defined by spec 022.
+- **F021-FR-009**: WHEN the player activates `Estadísticas`, THE SYSTEM SHALL show the statistics
+  dashboard defined by spec 023.
+- **F021-FR-010**: THE SYSTEM SHALL render every menu entry as available.
+- **F021-FR-011**: THE SYSTEM SHALL expose each entry with an accessible name equal to its visible
+  label.
 - **F021-FR-012**: THE SYSTEM SHALL expose the three entries inside a navigation region named
   `Menú principal`.
 - **F021-FR-013**: THE SYSTEM SHALL render a level-one heading with the application name
   `Rastreador de Campañas de Marvel Champions`.
-- **F021-FR-014**: THE SYSTEM SHALL keep `Campañas` operable with Enter and Space.
+- **F021-FR-014**: THE SYSTEM SHALL keep every menu entry operable with Enter and Space.
 - **F021-FR-015**: WHEN a view change completes, THE SYSTEM SHALL move keyboard focus to the start
   of the new view content.
 - **F021-FR-016**: WHEN a view change completes, THE SYSTEM SHALL announce the active trail to
   assistive technology.
 - **F021-FR-017**: THE SYSTEM SHALL NOT change the document URL or create browser history
-  entries when navigating between the main menu and the campaign selection.
+  entries when navigating between the main menu and any of its destinations.
 - **F021-FR-018**: WHEN the player returns to the main menu, THE SYSTEM SHALL show it at the top.
-- **F021-FR-019**: IF the player activates `Campañas` again before the campaign selection is
-  shown, THEN THE SYSTEM SHALL ignore the repeated activation and SHALL NOT mount duplicate
-  views.
+- **F021-FR-019**: IF the player activates an entry again before its destination is shown, THEN
+  THE SYSTEM SHALL ignore the repeated activation and SHALL NOT mount duplicate views.
 - **F021-FR-020**: THE SYSTEM SHALL render the main menu without loading the campaign catalog.
-- **F021-FR-021**: THE SYSTEM SHALL NOT enable `Mis partidas` or `Estadísticas` until a
-  specification defines their destination.
+- **F021-FR-021**: THE SYSTEM SHALL NOT show the `Próximamente` status on any menu entry.
 
 ### Non-functional requirements
 
 - Mobile-first: the menu remains fully usable at 320 CSS px width and every entry keeps a touch
   target of at least 44 by 44 CSS px.
-- Accessibility: every entry is reachable by keyboard with a visible focus indicator; the
-  unavailable state is exposed in text and not by color alone; the navigation region has the
-  accessible name `Menú principal`.
+- Accessibility: every entry is reachable by keyboard with a visible focus indicator, exposes its
+  label as its accessible name and lives inside the navigation region named `Menú principal`.
 - Navigation is not delayed by animation.
 - No new runtime dependency is introduced.
 - All player-facing menu text is in European Spanish; campaign names come from the catalog as
@@ -191,29 +185,26 @@ lands inside the new view and the trail is announced after each change.
 
 ## 5. Key entities
 
-- **View**: main menu, campaign selection, run selection, run creation or run detail. The main
-  menu is the root; the campaign selection returns to it; the deeper views keep the return
-  targets defined by spec 020. View state is ephemeral.
-- **Menu entry**: one of the three cards. It has a label, an availability state (available or
-  not yet implemented) and, only when available, a destination view. `Campañas` is available and
-  points to the campaign selection; `Mis partidas` and `Estadísticas` are not yet implemented and
-  have no destination.
+- **View**: main menu, cross-campaign run list, statistics dashboard, campaign selection, run
+  selection, run creation or run detail. The main menu is the root; the cross-campaign run list
+  and the statistics dashboard return to it; the campaign selection returns to it; the deeper
+  campaign views keep the return targets defined by spec 020. View state is ephemeral.
+- **Menu entry**: one of the three cards. It has a label and a destination view. `Mis partidas`
+  points to the cross-campaign run list defined by spec 022, `Estadísticas` points to the
+  statistics dashboard defined by spec 023, and `Campañas` points to the campaign selection.
 - **Trail**: ordered, read-only list of levels. Root level `Inicio`; the campaign selection
   appends `Campañas`; deeper levels keep the campaign and leaf levels defined by spec 020. It is
   never persisted and never represented in the URL.
 - **Focus target**: the element that receives focus after a view change, derived from the
   rendered view.
-- **Unavailable state**: a non-persistent presentation state of an entry with no destination;
-  it is defined by the specification of its feature, not by stored user data.
-
 ## 6. Success criteria
 
 - Every functional requirement is covered by an automated test that fails before the
   implementation and passes after it.
-- A keyboard-only round trip from the main menu to the campaign selection and back completes
-  without losing focus.
-- A screen-reader pass announces the trail after each transition and reads both disabled entries
-  with their label and unavailable state.
+- A keyboard-only round trip from the main menu to each destination and back completes without
+  losing focus.
+- A screen-reader pass announces the trail after each transition and reads all three entries with
+  their labels.
 - A manual check at mobile, tablet and desktop widths shows a usable menu with no overlap or
   horizontal scrolling.
 - Reloading the application shows the main menu, and no navigation step changes the URL or adds
@@ -228,9 +219,8 @@ lands inside the new view and the trail is announced after each change.
   new visual identity is introduced by this feature.
 - The campaign selection reached from the menu is the existing screen without content changes;
   only its navigation shell context changes.
-- The disabled entries are rendered as action cards but remain reachable by keyboard so their
-  unavailable state is perceivable; they are not removed from the accessibility tree.
-- `Próximamente` is the only status text for the unavailable entries.
+- Every menu entry is available and points to the destination defined by its feature spec.
+- `Mis partidas` is enabled by spec 022 and `Estadísticas` by spec 023.
 - The main menu adds no persisted data of its own.
 - No animation is required between the menu and the campaign selection.
 
@@ -238,6 +228,8 @@ lands inside the new view and the trail is announced after each change.
 
 - `specs/020-navigation-shell/spec.md` for the shell, the trail and focus behaviour, amended by
   this feature so the root moves from `Campañas` to `Inicio`.
+- `specs/022-my-runs/spec.md` for the `Mis partidas` destination enabled by this amendment.
+- `specs/023-statistics/spec.md` for the `Estadísticas` destination enabled by this amendment.
 - `specs/001-campaign-selection/spec.md` for the campaign selection destination and the no-router
   rule (D-04).
 - `src/App.ts` for the in-memory view state and the existing screen factories.
@@ -247,9 +239,8 @@ lands inside the new view and the trail is announced after each change.
 
 ## 9. Out of scope
 
-- The `Mis partidas` view and its cross-campaign run list content.
-- The `Estadísticas` view and any statistics or metrics.
-- Enabling the two unavailable entries or defining their destinations.
+- The content of the `Mis partidas` and `Estadísticas` views, defined by specs 022 and 023.
+- Menu entry placeholder or unavailable states.
 - A persistent bottom navigation bar, sidebar, drawer or hamburger menu.
 - A router, URL segments, deep links or hash navigation (D-04, D-20).
 - Browser back and forward handling, and any history entry creation.
@@ -265,6 +256,8 @@ lands inside the new view and the trail is announced after each change.
 | ID | Effect on this spec |
 |---|---|
 | D-95 | The main menu becomes the application root and precedes the campaign selection; reload lands on `Inicio` and the campaign selection gains a back control to it. |
-| D-96 | The menu presents three action cards in the order `Mis partidas`, `Estadísticas`, `Campañas`; only `Campañas` is navigable in this iteration. |
-| D-97 | `Mis partidas` and `Estadísticas` render as disabled cards with a visible and accessible `Próximamente` state and no destination until their features are specified. |
+| D-96 | The menu presents three action cards in the order `Mis partidas`, `Estadísticas`, `Campañas`; `Campañas` is navigable, `Mis partidas` is enabled by spec 022 and `Estadísticas` by spec 023. |
+| D-97 | The initial disabled placeholders are superseded: `Mis partidas` is enabled by spec 022 (D-99) and `Estadísticas` by spec 023 (D-104), so no entry remains unavailable. |
 | D-98 | Spec 020 is amended so the shell contract reflects the new root: `Inicio` trail, back control on the campaign selection and reload landing on the main menu. |
+| D-99 | `Mis partidas` becomes an available destination defined by spec 022. |
+| D-104 | `Estadísticas` becomes an available destination defined by spec 023; the menu keeps no unavailable entry. |

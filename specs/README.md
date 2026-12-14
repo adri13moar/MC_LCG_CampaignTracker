@@ -31,6 +31,8 @@ This directory contains two specification trees with different purposes. Some nu
 | `019-campaign-007-run-detail/` | Campaign 007 run detail: side-mission assignment and results, Overseer defeats and the mission-gated Scenario 5 outcome. |
 | `020-navigation-shell/` | Persistent navigation shell across views: back control, read-only trail, focus and announcement on view change. |
 | `021-main-menu/` | Main menu root with `Mis partidas`, `Estadísticas` and `Campañas`; disabled placeholders and the new `Inicio` trail root. |
+| `022-my-runs/` | Cross-campaign run list from `Mis partidas`: flat date-ordered cards, status and campaign filters, loading/error/empty states. |
+| `023-statistics/` | Read-only all-history dashboard from `Estadísticas`: global figures, campaign status table, player/hero/aspect/difficulty tables and recent runs. |
 
 **Typical artifacts:** `spec.md` (WHAT/WHY, acceptance criteria), `clarification.md` (QA review; historical/non-normative unless promoted by a decision or spec update), and, when planned, `plan.md`, `tasks.md`, and evidence/analysis artifacts.
 
@@ -76,3 +78,5 @@ This directory contains two specification trees with different purposes. Some nu
 - [`decisions-2026-12-09-campaign-004-reputation.md`](./decisions-2026-12-09-campaign-004-reputation.md) — decisions D-41…D-47 for feature 011, the campaign 004 reputation, assets and reversion slice.
 - [`decisions-2026-12-10-campaign-run-creation.md`](./decisions-2026-12-10-campaign-run-creation.md) — decisions D-48…D-53 for feature 012, the campaign run creation flow.
 - [`decisions-2026-12-11-main-menu.md`](./decisions-2026-12-11-main-menu.md) — decisions D-95…D-98 for feature 021, the main menu root and the amendment to feature 020.
+- [`decisions-2026-12-14-my-runs.md`](./decisions-2026-12-14-my-runs.md) — decisions D-99…D-103 for feature 022, the cross-campaign `Mis partidas` list.
+- [`decisions-2026-12-14-statistics.md`](./decisions-2026-12-14-statistics.md) — decisions D-104…D-109 for feature 023, the `Estadísticas` dashboard.
