@@ -4,6 +4,7 @@ import { withRetry } from '../../run-lifecycle/data/run-repository';
 import type { TabSync } from '../../run-lifecycle/data/tab-sync';
 import { abandonRun, changeStatus, enterRun } from '../../run-lifecycle/domain/lifecycle';
 import { formatScenarioProgress } from '../../run-lifecycle/domain/run-progress';
+import { createCampaignHeader } from '../../shared-theme/ui/campaign-header';
 import { applyCampaignTheme } from '../../shared-theme/theme/campaign-theme';
 import { getHeroByHeroeId } from '../data/hero-catalog';
 import { findScenarioKeyIssue, getCampaignScenarioDefinitions } from '../domain/scenario-definitions';
@@ -199,48 +200,6 @@ export function createRunDetailScreen(deps: RunDetailDeps): RunDetailScreen {
   const unsubscribeTabSync = deps.tabSync.subscribe(() => {
     void load();
   });
-
-  function createCampaignHeader(): HTMLElement {
-    const header = document.createElement('header');
-    header.dataset.role = 'campaign-header';
-
-    const name = deps.campaignName ?? deps.runId;
-
-    if (deps.coverUrl === undefined) {
-      const placeholder = document.createElement('span');
-      placeholder.dataset.role = 'campaign-header-cover-placeholder';
-      placeholder.dataset.field = 'cover-placeholder';
-      placeholder.setAttribute('aria-hidden', 'true');
-      placeholder.textContent = name;
-      header.append(placeholder);
-    } else {
-      const cover = document.createElement('img');
-      cover.dataset.role = 'campaign-header-cover';
-      cover.dataset.field = 'cover';
-      cover.setAttribute('src', deps.coverUrl);
-      cover.setAttribute('alt', name);
-      cover.addEventListener(
-        'error',
-        () => {
-          const placeholder = document.createElement('span');
-          placeholder.dataset.role = 'campaign-header-cover-placeholder';
-          placeholder.dataset.field = 'cover-placeholder';
-          placeholder.setAttribute('aria-hidden', 'true');
-          placeholder.textContent = name;
-          cover.replaceWith(placeholder);
-        },
-        { once: true },
-      );
-      header.append(cover);
-    }
-
-    const heading = document.createElement('h1');
-    heading.dataset.role = 'campaign-header-name';
-    heading.dataset.field = 'campaign-name';
-    heading.textContent = name;
-    header.append(heading);
-    return header;
-  }
 
   function renderLoading(): void {
     element.dataset.state = 'loading';
@@ -580,7 +539,11 @@ export function createRunDetailScreen(deps: RunDetailDeps): RunDetailScreen {
     }
 
     const content: HTMLElement[] = [
-      createCampaignHeader(),
+      createCampaignHeader({
+        campaignName: deps.campaignName,
+        coverUrl: deps.coverUrl,
+        fallbackName: deps.runId,
+      }),
       summary,
       createPlayerPanel(run, readOnly),
     ];

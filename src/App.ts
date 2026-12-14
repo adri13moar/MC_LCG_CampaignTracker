@@ -245,26 +245,31 @@ export function App(overrides: Partial<AppDeps> = {}): HTMLElement {
   async function showRunCreation(id: string): Promise<void> {
     clearActiveDetail();
     campaignId = id;
+    campaignCoverUrl = undefined;
     setView('run-creation');
 
     let name: string | undefined;
+    let coverUrl: string | undefined;
     try {
       const catalog = await deps.loadCatalog();
-      name = trimmedName(
-        catalog.find((entry) => entry.campaignId === id)?.campaignSpanishName,
-      );
+      const entry = catalog.find((candidate) => candidate.campaignId === id);
+      name = trimmedName(entry?.campaignSpanishName);
+      coverUrl = entry?.coverUrl;
     } catch {
       name = undefined;
+      coverUrl = undefined;
     }
     if (view !== 'run-creation' || campaignId !== id) return;
 
     campaignName = name;
+    campaignCoverUrl = coverUrl;
     shell.setView({ view: 'run-creation', campaignName: name });
 
     const definitions = getCampaignScenarioDefinitions(id);
     const screen = createRunCreationScreen({
       campaignId: id,
       campaignName: name,
+      coverUrl,
       today: deps.today,
       heroCatalog: HERO_CATALOG,
       scenarioKeys: definitions?.map((scenario) => scenario.key) ?? [],
@@ -295,7 +300,7 @@ export function App(overrides: Partial<AppDeps> = {}): HTMLElement {
 
     let metadata: { campaignName?: string; coverUrl?: string } = {};
     if (campaignId === run.campaignId && campaignCoverUrl !== undefined) {
-      // The run list already resolved this campaign's banner, so reuse it instead of reloading.
+      // The campaign screen already resolved its banner, so reuse it instead of reloading.
       metadata = { campaignName: resolvedCampaignName, coverUrl: campaignCoverUrl };
     } else {
       try {

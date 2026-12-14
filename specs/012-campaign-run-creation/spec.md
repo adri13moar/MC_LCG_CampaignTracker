@@ -309,8 +309,9 @@ identifier contract. If a sentence below restates a rule, the referenced artifac
 - **F012-FR-004**: THE SYSTEM SHALL treat a campaign as playable when the application has its
   ordered scenario definitions and a run detail view; at this iteration the playable campaigns
   are `001` and `004`.
-- **F012-FR-005**: WHEN the run creation screen opens, THE SYSTEM SHALL show the campaign's
-  Spanish name as the screen context.
+- **F012-FR-005**: WHEN the run creation screen opens, THE SYSTEM SHALL show the Spec 003
+  campaign banner (cover or placeholder, campaign name and watermark) above the
+  `Nueva partida` heading, with the campaign's Spanish name supplying the context.
 - **F012-FR-006**: WHEN the run creation screen opens, THE SYSTEM SHALL move focus to the
   `Nueva partida` heading.
 - **F012-FR-007**: THE SYSTEM SHALL reach the run creation screen only through `Nueva partida`;
@@ -596,5 +597,6 @@ These are the applicable presentation, language, accessibility and platform cons
 | D-51 | The creation form contains only the start date, player count, both difficulties and the player roster. Notes and initial HP are absent; `EXPERT` HP is initialized from the hero catalog's printed HP. |
 | D-52 | Duplication uses the same canonical identifier generator and counter as creation, so every new run follows the shared contract. |
 | D-53 | Validation runs on submit, then live for fields that already failed; `Crear partida` stays enabled until a save is in flight. |
+| D-112 | Run creation reuses the shared Spec 003 campaign banner and keeps `Nueva partida` as the single page heading. |
 | 2026-09-18 | Aspects are editable between scenarios in all difficulties; creation requires an aspect for every player. |
 | 2026-09-20 | Duplicated runs preserve status and all other data; only the identifier and start date change. Hero alter ego and printed HP stay live references from the catalog. |

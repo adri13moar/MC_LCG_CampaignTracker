@@ -8,6 +8,7 @@ import {
   DIFFICULTY_LABELS,
   STATUS_LABELS,
 } from '../../run-lifecycle/domain/run-labels';
+import { createCampaignHeader } from '../../shared-theme/ui/campaign-header';
 import { applyCampaignTheme } from '../../shared-theme/theme/campaign-theme';
 import { isPlayableCampaign } from '../../campaign-run-creation/domain/playable-campaigns';
 import { listRunsByCampaignId } from '../data/campaign-run-list-repository';
@@ -186,53 +187,15 @@ export function createRunSelectionScreen(deps: RunSelectionDeps): RunSelectionSc
     failedAction: null,
   };
 
-  function createCampaignHeader(): HTMLElement | undefined {
-    if (deps.campaignName === undefined && deps.coverUrl === undefined) return undefined;
-
-    const name = deps.campaignName ?? deps.campaignId;
-    const header = document.createElement('header');
-    header.dataset.role = 'campaign-header';
-
-    if (deps.coverUrl !== undefined) {
-      const cover = document.createElement('img');
-      cover.dataset.role = 'campaign-header-cover';
-      cover.dataset.field = 'cover';
-      cover.setAttribute('src', deps.coverUrl);
-      cover.setAttribute('alt', name);
-      cover.addEventListener(
-        'error',
-        () => {
-          const placeholder = document.createElement('span');
-          placeholder.dataset.role = 'campaign-header-cover-placeholder';
-          placeholder.dataset.field = 'cover-placeholder';
-          placeholder.setAttribute('aria-hidden', 'true');
-          placeholder.textContent = name;
-          cover.replaceWith(placeholder);
-        },
-        { once: true },
-      );
-      header.append(cover);
-    } else {
-      const placeholder = document.createElement('span');
-      placeholder.dataset.role = 'campaign-header-cover-placeholder';
-      placeholder.dataset.field = 'cover-placeholder';
-      placeholder.setAttribute('aria-hidden', 'true');
-      placeholder.textContent = name;
-      header.append(placeholder);
-    }
-
-    const heading = document.createElement('h1');
-    heading.dataset.role = 'campaign-header-name';
-    heading.dataset.field = 'campaign-name';
-    heading.textContent = name;
-    header.append(heading);
-
-    return header;
-  }
-
   function appendCampaignHeader(): void {
-    const header = createCampaignHeader();
-    if (header !== undefined) element.append(header);
+    if (deps.campaignName === undefined && deps.coverUrl === undefined) return;
+    element.append(
+      createCampaignHeader({
+        campaignName: deps.campaignName,
+        coverUrl: deps.coverUrl,
+        fallbackName: deps.campaignId,
+      }),
+    );
   }
 
   function createNewRunButton(): HTMLButtonElement {

@@ -1421,4 +1421,20 @@ describe('campaign banner consistency', () => {
 
     expectCampaignBanner(app);
   });
+
+  it('renders the same campaign banner in run creation', async () => {
+    const app = App(createDeps());
+    mounted = app;
+    document.body.append(app);
+
+    await openCampaignSelection(app);
+    required(app, '[data-action="select-campaign"]').click();
+    await vi.waitFor(() => expect(app.querySelector('[data-action="new-run"]')).not.toBeNull());
+    required(app, '[data-action="new-run"]').click();
+    await vi.waitFor(() =>
+      expect(app.querySelector('[data-role="creation-heading"]')).not.toBeNull(),
+    );
+
+    expectCampaignBanner(app);
+  });
 });

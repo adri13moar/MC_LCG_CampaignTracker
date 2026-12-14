@@ -119,6 +119,37 @@ describe('createRunCreationScreen rendering', () => {
     expect(header.querySelector('[data-action="cancel"]')).toBeNull();
   });
 
+  it('renders the shared campaign banner with the catalog cover', () => {
+    const screen = createRunCreationScreen(
+      createDeps({ coverUrl: '/campaigns/001/cover.webp' }),
+    );
+    mount(screen.element);
+
+    const header = required(screen.element, '[data-role="campaign-header"]');
+    const cover = required(header, 'img[data-role="campaign-header-cover"]');
+    expect(cover.getAttribute('src')).toBe('/campaigns/001/cover.webp');
+    expect(cover.getAttribute('alt')).toBe('La Tiranía de Cráneo Rojo');
+    expect(required(header, '[data-role="campaign-header-name"]').textContent).toBe(
+      'La Tiranía de Cráneo Rojo',
+    );
+    expect(required(screen.element, '[data-role="creation-heading"]').textContent).toBe(
+      'Nueva partida',
+    );
+    expect(screen.element.querySelectorAll('h1')).toHaveLength(1);
+  });
+
+  it('falls back to the banner placeholder when no cover is provided', () => {
+    const screen = createRunCreationScreen(createDeps());
+    mount(screen.element);
+
+    const header = required(screen.element, '[data-role="campaign-header"]');
+    expect(header.querySelector('img[data-role="campaign-header-cover"]')).toBeNull();
+    expect(
+      required(header, '[data-role="campaign-header-cover-placeholder"]').textContent,
+    ).toBe('La Tiranía de Cráneo Rojo');
+    expect(screen.element.querySelectorAll('h1')).toHaveLength(1);
+  });
+
   it('places the cancel action directly after the create action', () => {
     const screen = createRunCreationScreen(createDeps());
     mount(screen.element);

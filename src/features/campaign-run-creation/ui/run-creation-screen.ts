@@ -4,6 +4,7 @@ import type { RunIdCounterStore } from '../../run-lifecycle/data/run-id-counter'
 import type { RunRepository } from '../../run-lifecycle/data/run-repository';
 import type { CampaignRun, HeroAspect } from '../../run-lifecycle/domain/campaign-run';
 import { createRun } from '../../run-lifecycle/domain/lifecycle';
+import { createCampaignHeader } from '../../shared-theme/ui/campaign-header';
 import { ASPECT_VISUALS, applyCampaignTheme } from '../../shared-theme/theme/campaign-theme';
 import type {
   CreationDraft,
@@ -22,6 +23,7 @@ import {
 export interface RunCreationDeps {
   campaignId: string;
   campaignName?: string;
+  coverUrl?: string;
   today: string;
   heroCatalog: readonly HeroCatalogEntry[];
   scenarioKeys: readonly string[];
@@ -96,13 +98,17 @@ export function createRunCreationScreen(deps: RunCreationDeps): RunCreationScree
   let saving = false;
   let cancelled = false;
 
-  const header = createElement('header', 'creation-header');
-  const campaignName = createElement('p', 'creation-campaign');
-  campaignName.textContent = deps.campaignName ?? deps.campaignId;
+  const banner = createCampaignHeader({
+    campaignName: deps.campaignName,
+    coverUrl: deps.coverUrl,
+    fallbackName: deps.campaignId,
+    headingTag: 'p',
+  });
+  const header = createElement('div', 'creation-header');
   const heading = createElement('h1', 'creation-heading');
   heading.tabIndex = -1;
   heading.textContent = HEADING_LABEL;
-  header.append(campaignName, heading);
+  header.append(heading);
 
   const cancelButton = createElement('button');
   cancelButton.type = 'button';
@@ -134,7 +140,7 @@ export function createRunCreationScreen(deps: RunCreationDeps): RunCreationScree
   actions.append(createButton, cancelButton);
 
   form.append(generalFields, playersContainer, status, creationError, actions);
-  element.append(header, form);
+  element.append(banner, header, form);
 
   function createField(
     labelText: string,
