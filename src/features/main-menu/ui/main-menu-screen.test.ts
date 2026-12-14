@@ -15,21 +15,47 @@ const ENTRY_LABELS = {
 
 const ENTRY_ACTIONS = ['open-runs', 'open-statistics', 'open-campaigns'] as const;
 
-const UNAVAILABLE_ACTIONS = ['open-runs', 'open-statistics'] as const;
-
 let mounted: HTMLElement | null = null;
 
-type SelectCampaignsSpy = ReturnType<typeof vi.fn<() => void>>;
+type SelectSpy = ReturnType<typeof vi.fn<() => void>>;
+
+type HandlerName = 'onSelectRuns' | 'onSelectStatistics' | 'onSelectCampaigns';
 
 interface TestMainMenu {
   readonly screen: MainMenuScreen;
-  readonly onSelectCampaigns: SelectCampaignsSpy;
+  readonly onSelectRuns: SelectSpy;
+  readonly onSelectCampaigns: SelectSpy;
+  readonly onSelectStatistics: SelectSpy;
 }
 
+const ENTRY_HANDLERS: {
+  readonly action: (typeof ENTRY_ACTIONS)[number];
+  readonly handler: HandlerName;
+}[] = [
+  { action: 'open-runs', handler: 'onSelectRuns' },
+  { action: 'open-statistics', handler: 'onSelectStatistics' },
+  { action: 'open-campaigns', handler: 'onSelectCampaigns' },
+];
+
+const HANDLER_NAMES: HandlerName[] = ['onSelectRuns', 'onSelectStatistics', 'onSelectCampaigns'];
+
 function createTestMainMenu(): TestMainMenu {
+  const onSelectRuns = vi.fn<() => void>();
+  const onSelectStatistics = vi.fn<() => void>();
   const onSelectCampaigns = vi.fn<() => void>();
-  const deps: MainMenuScreenDeps = { onSelectCampaigns };
-  return { screen: createMainMenuScreen(deps), onSelectCampaigns };
+
+  const deps: MainMenuScreenDeps = {
+    onSelectRuns,
+    onSelectStatistics,
+    onSelectCampaigns,
+  };
+
+  return {
+    screen: createMainMenuScreen(deps),
+    onSelectRuns,
+    onSelectCampaigns,
+    onSelectStatistics,
+  };
 }
 
 function mount(element: HTMLElement): void {
@@ -115,64 +141,76 @@ describe('createMainMenuScreen structure', () => {
   });
 });
 
-describe('createMainMenuScreen unavailable entries', () => {
-  it('marks Mis partidas and Estadísticas as unavailable with visible Próximamente status', () => {
+describe('createMainMenuScreen entries', () => {
+  it.each([...ENTRY_ACTIONS])('keeps %s enabled and free of a Próximamente status', (action) => {
     const { screen } = createTestMainMenu();
     mount(screen.element);
 
-    for (const action of UNAVAILABLE_ACTIONS) {
-      const entry = entryOf(screen.element, action);
+    const entry = entryOf(screen.element, action);
 
-      expect(entry.getAttribute('aria-disabled')).toBe('true');
-      expect(entry.disabled).toBe(false);
-      expect(textOf(entry)).toContain(ENTRY_LABELS[action]);
-      expect(textOf(entry)).toContain(UNAVAILABLE_STATUS_TEXT);
-
-      const accessible = accessibleName(entry);
-      expect(accessible).toContain(ENTRY_LABELS[action]);
-      expect(accessible).toContain(UNAVAILABLE_STATUS_TEXT);
-    }
-  });
-
-  it('does not invoke onSelectCampaigns when an unavailable entry is activated', () => {
-    const { screen, onSelectCampaigns } = createTestMainMenu();
-    mount(screen.element);
-
-    for (const action of UNAVAILABLE_ACTIONS) {
-      entryOf(screen.element, action).click();
-
-      expect(onSelectCampaigns).not.toHaveBeenCalled();
-      expect(entryOf(screen.element, action).getAttribute('aria-disabled')).toBe('true');
-    }
-  });
-
-  it('keeps all three entries keyboard-focusable', () => {
-    const { screen } = createTestMainMenu();
-    mount(screen.element);
-
-    for (const action of ENTRY_ACTIONS) {
-      const entry = entryOf(screen.element, action);
-      expect(entry.disabled).toBe(false);
-      expect(entry.tabIndex).toBe(0);
-    }
-  });
-});
-
-describe('createMainMenuScreen campaigns entry', () => {
-  it('opens the campaign selection when Campañas is activated', () => {
-    const { screen, onSelectCampaigns } = createTestMainMenu();
-    mount(screen.element);
-
-    const entry = entryOf(screen.element, 'open-campaigns');
-    expect(textOf(entry)).toContain(ENTRY_LABELS['open-campaigns']);
+    expect(textOf(entry)).toContain(ENTRY_LABELS[action]);
     expect(textOf(entry)).not.toContain(UNAVAILABLE_STATUS_TEXT);
     expect([null, 'false']).toContain(entry.getAttribute('aria-disabled'));
     expect(entry.disabled).toBe(false);
     expect(entry.tabIndex).toBe(0);
+  });
 
-    entry.click();
+  it.each([...ENTRY_HANDLERS])(
+    'calls only $handler exactly once when $action is activated',
+    ({ action, handler }) => {
+      const menu = createTestMainMenu();
+      const spies: Record<HandlerName, SelectSpy> = {
+        onSelectRuns: menu.onSelectRuns,
+        onSelectStatistics: menu.onSelectStatistics,
+        onSelectCampaigns: menu.onSelectCampaigns,
+      };
+      mount(menu.screen.element);
 
-    expect(onSelectCampaigns).toHaveBeenCalledTimes(1);
-    expect(onSelectCampaigns).toHaveBeenCalledWith();
+      entryOf(menu.screen.element, action).click();
+
+      expect(spies[handler]).toHaveBeenCalledTimes(1);
+      expect(spies[handler]).toHaveBeenCalledWith();
+
+      for (const other of HANDLER_NAMES) {
+        if (other !== handler) expect(spies[other]).not.toHaveBeenCalled();
+      }
+    },
+  );
+
+  it('keeps the entries keyboard-focusable in order with their accessible menu labels', () => {
+    const { screen } = createTestMainMenu();
+    mount(screen.element);
+
+    const nav = required(screen.element, '[data-role="main-menu-nav"]');
+    expect(nav.getAttribute('aria-label')).toBe(NAV_LABEL);
+    expect(textOf(screen.element)).not.toContain(UNAVAILABLE_STATUS_TEXT);
+
+    const entries = Array.from(nav.querySelectorAll<HTMLButtonElement>('button'));
+    expect(entries.map((entry) => textOf(entry).trim())).toEqual([
+      ENTRY_LABELS['open-runs'],
+      ENTRY_LABELS['open-statistics'],
+      ENTRY_LABELS['open-campaigns'],
+    ]);
+
+    for (const entry of entries) {
+      expect(entry.disabled).toBe(false);
+      expect(entry.tabIndex).toBe(0);
+
+      const action = entry.dataset.action as (typeof ENTRY_ACTIONS)[number];
+      expect(accessibleName(entry)).toContain(ENTRY_LABELS[action]);
+    }
+  });
+
+  it('declares the statistics handler as a required dependency', () => {
+    const onSelectRuns = vi.fn<() => void>();
+    const onSelectCampaigns = vi.fn<() => void>();
+
+    // F023-FR-001: the statistics entry has a destination, so its handler is required.
+    // The directive is unused while `onSelectStatistics` stays optional in the deps type.
+    // @ts-expect-error the statistics handler is a required menu dependency.
+    const deps: MainMenuScreenDeps = { onSelectRuns, onSelectCampaigns };
+
+    expect(deps.onSelectRuns).toBe(onSelectRuns);
+    expect(deps.onSelectCampaigns).toBe(onSelectCampaigns);
   });
 });

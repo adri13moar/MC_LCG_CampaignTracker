@@ -1,6 +1,8 @@
 import { manifestData } from '../../../pwa/manifest-data';
 
 export interface MainMenuScreenDeps {
+  readonly onSelectRuns: () => void;
+  readonly onSelectStatistics: () => void;
   readonly onSelectCampaigns: () => void;
 }
 
@@ -9,20 +11,21 @@ export interface MainMenuScreen {
 }
 
 const NAV_LABEL = 'Menú principal';
-const UNAVAILABLE_STATUS_LABEL = 'Próximamente';
 
 type MenuAction = 'open-runs' | 'open-statistics' | 'open-campaigns';
+
+type MenuHandler = keyof MainMenuScreenDeps;
 
 interface MenuEntry {
   readonly action: MenuAction;
   readonly label: string;
-  readonly available: boolean;
+  readonly handler: MenuHandler;
 }
 
 const MENU_ENTRIES: readonly MenuEntry[] = [
-  { action: 'open-runs', label: 'Mis partidas', available: false },
-  { action: 'open-statistics', label: 'Estadísticas', available: false },
-  { action: 'open-campaigns', label: 'Campañas', available: true },
+  { action: 'open-runs', label: 'Mis partidas', handler: 'onSelectRuns' },
+  { action: 'open-statistics', label: 'Estadísticas', handler: 'onSelectStatistics' },
+  { action: 'open-campaigns', label: 'Campañas', handler: 'onSelectCampaigns' },
 ];
 
 function createMenuEntry(
@@ -42,17 +45,8 @@ function createMenuEntry(
   label.textContent = entry.label;
   button.append(label);
 
-  if (entry.available) {
-    button.addEventListener('click', () => deps.onSelectCampaigns());
-  } else {
-    // aria-disabled keeps the entry focusable and still exposes the status text.
-    button.setAttribute('aria-disabled', 'true');
-
-    const status = document.createElement('span');
-    status.className = 'main-menu__status';
-    status.textContent = UNAVAILABLE_STATUS_LABEL;
-    button.append(status);
-  }
+  const handler = deps[entry.handler];
+  button.addEventListener('click', () => handler());
 
   item.append(button);
   return item;

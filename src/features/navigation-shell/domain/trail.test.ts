@@ -44,6 +44,46 @@ describe('buildTrail', () => {
     expect(currentOf(named)).toEqual([false, true]);
   });
 
+  it('renders Inicio as the root and Mis partidas as the current level for my runs', () => {
+    const levels = buildTrail({ view: 'my-runs' });
+
+    expect(levels).toHaveLength(2);
+    expect(levels).toEqual([
+      { label: 'Inicio', kind: 'root', current: false },
+      { label: 'Mis partidas', kind: 'view', current: true },
+    ]);
+  });
+
+  it('ignores the campaign name for my runs', () => {
+    const unnamed: TrailInput = { view: 'my-runs' };
+    const named: TrailInput = { view: 'my-runs', campaignName: CAMPAIGN_NAME };
+
+    expect(buildTrail(named)).toEqual(buildTrail(unnamed));
+    expect(labelsOf(named)).toEqual(['Inicio', 'Mis partidas']);
+    expect(kindsOf(named)).toEqual(['root', 'view']);
+    expect(currentOf(named)).toEqual([false, true]);
+  });
+
+  it('renders Inicio as the root and Estadísticas as the current level for statistics', () => {
+    const levels = buildTrail({ view: 'statistics' });
+
+    expect(levels).toHaveLength(2);
+    expect(levels).toEqual([
+      { label: 'Inicio', kind: 'root', current: false },
+      { label: 'Estadísticas', kind: 'view', current: true },
+    ]);
+  });
+
+  it('ignores the campaign name for statistics', () => {
+    const unnamed: TrailInput = { view: 'statistics' };
+    const named: TrailInput = { view: 'statistics', campaignName: CAMPAIGN_NAME };
+
+    expect(buildTrail(named)).toEqual(buildTrail(unnamed));
+    expect(labelsOf(named)).toEqual(['Inicio', 'Estadísticas']);
+    expect(kindsOf(named)).toEqual(['root', 'view']);
+    expect(currentOf(named)).toEqual([false, true]);
+  });
+
   it('appends Campañas and the campaign name for run selection and marks the name current', () => {
     const input: TrailInput = { view: 'run-selection', campaignName: CAMPAIGN_NAME };
 
@@ -136,6 +176,14 @@ describe('trailAnnouncement', () => {
     expect(trailAnnouncement(buildTrail({ view: 'campaign-selection' }))).toBe(
       'Inicio, Campañas',
     );
+  });
+
+  it('announces Inicio and Mis partidas for my runs', () => {
+    expect(trailAnnouncement(buildTrail({ view: 'my-runs' }))).toBe('Inicio, Mis partidas');
+  });
+
+  it('announces Inicio and Estadísticas for the statistics view', () => {
+    expect(trailAnnouncement(buildTrail({ view: 'statistics' }))).toBe('Inicio, Estadísticas');
   });
 
   it('joins the trail labels with a comma and a space', () => {

@@ -1,13 +1,12 @@
-import type {
-  CampaignRun,
-  CampaignStatus,
-  Difficulty,
-  HeroAspect,
-  PlayerData,
-} from '../../run-lifecycle/domain/campaign-run';
+import type { CampaignRun, PlayerData } from '../../run-lifecycle/domain/campaign-run';
 import type { RunRepository } from '../../run-lifecycle/data/run-repository';
 import type { RunIdCounterStore } from '../../run-lifecycle/data/run-id-counter';
 import { deleteRun, duplicateRun } from '../../run-lifecycle/domain/lifecycle';
+import {
+  ASPECT_LABELS,
+  DIFFICULTY_LABELS,
+  STATUS_LABELS,
+} from '../../run-lifecycle/domain/run-labels';
 import { applyCampaignTheme } from '../../shared-theme/theme/campaign-theme';
 import { isPlayableCampaign } from '../../campaign-run-creation/domain/playable-campaigns';
 import { listRunsByCampaignId } from '../data/campaign-run-list-repository';
@@ -77,26 +76,6 @@ const SORT_DIRECTION_LABELS: Readonly<Record<SortDirection, string>> = {
   desc: 'Descendente',
 };
 
-const DIFFICULTY_LABELS: Readonly<Record<Difficulty, string>> = {
-  NORMAL: 'Normal',
-  EXPERT: 'Experto',
-};
-
-const STATUS_LABELS: Readonly<Record<CampaignStatus, string>> = {
-  IN_PROGRESS: 'En curso',
-  COMPLETED: 'Completada',
-  ABANDONED: 'Abandonada',
-  LOST: 'Derrotada',
-};
-
-const ASPECT_LABELS: Readonly<Record<HeroAspect, string>> = {
-  LEADERSHIP: 'Liderazgo',
-  JUSTICE: 'Justicia',
-  AGGRESSION: 'Agresión',
-  PROTECTION: 'Protección',
-  POOL: 'Pool',
-};
-
 function createField(field: string, text: string): HTMLSpanElement {
   const element = document.createElement('span');
   element.dataset.field = field;
@@ -116,6 +95,15 @@ function isSortField(value: string): value is SortField {
   return SORT_OPTIONS.some(([field]) => field === value);
 }
 
+/**
+ * Stored aspects are plain strings, so unknown values must keep falling back to
+ * the raw value until they are migrated to the `HeroAspect` union.
+ */
+function aspectLabel(raw: string): string {
+  const labels: Readonly<Record<string, string | undefined>> = ASPECT_LABELS;
+  return labels[raw] ?? raw;
+}
+
 function createHeroEntry(player: PlayerData): HTMLLIElement {
   const entry = document.createElement('li');
   entry.dataset.role = 'hero-entry';
@@ -127,7 +115,7 @@ function createHeroEntry(player: PlayerData): HTMLLIElement {
   const aspectChip = document.createElement('span');
   aspectChip.dataset.role = 'aspect-chip';
   aspectChip.dataset.value = player.aspect;
-  aspectChip.textContent = ASPECT_LABELS[player.aspect];
+  aspectChip.textContent = aspectLabel(player.aspect);
 
   entry.append(name, aspectChip);
   return entry;

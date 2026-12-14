@@ -432,6 +432,37 @@ async function openCampaignSelection(app: HTMLElement): Promise<void> {
   );
 }
 
+// The cross-campaign list loads asynchronously: wait for a card or for a state panel.
+async function openMyRuns(app: HTMLElement): Promise<void> {
+  await vi.waitFor(() =>
+    expect(app.querySelector('[data-action="open-runs"]')).not.toBeNull(),
+  );
+  required(app, '[data-action="open-runs"]').click();
+  await vi.waitFor(() => expect(app.dataset.view).toBe('my-runs'));
+  await vi.waitFor(() =>
+    expect(
+      app.querySelector(
+        '[data-role="run-card"], [data-role="empty-state"], [data-role="no-results"], [data-role="load-error"]',
+      ),
+    ).not.toBeNull(),
+  );
+}
+
+// The dashboard loads asynchronously: wait until it leaves the loading state.
+async function openStatistics(app: HTMLElement): Promise<void> {
+  await vi.waitFor(() =>
+    expect(app.querySelector('[data-action="open-statistics"]')).not.toBeNull(),
+  );
+  required(app, '[data-action="open-statistics"]').click();
+  await vi.waitFor(() => expect(app.dataset.view).toBe('statistics'));
+  await vi.waitFor(() => {
+    const statistics = app.querySelector<HTMLElement>('[data-role="statistics"]');
+    expect(statistics).not.toBeNull();
+    expect(statistics?.dataset.state).not.toBe('loading');
+    expect(['ready', 'empty', 'error']).toContain(statistics?.dataset.state);
+  });
+}
+
 describe('App main menu navigation', () => {
   afterEach(() => {
     vi.restoreAllMocks();
@@ -496,25 +527,6 @@ describe('App main menu navigation', () => {
     expect(announcement()).toBe('Inicio');
   });
 
-  it('keeps the view, the trail and the URL when an unavailable entry is activated', async () => {
-    const app = App(createDeps());
-    mounted = app;
-    document.body.append(app);
-
-    await vi.waitFor(() =>
-      expect(app.querySelector('[data-action="open-campaigns"]')).not.toBeNull(),
-    );
-    const urlBefore = window.location.href;
-
-    for (const action of ['open-runs', 'open-statistics']) {
-      required(app, `[data-action="${action}"]`).click();
-
-      expect(app.dataset.view).toBe('main-menu');
-      expect(trailLabels(app)).toEqual(['Inicio']);
-      expect(window.location.href).toBe(urlBefore);
-    }
-  });
-
   it('mounts a single campaign selection when Campañas is activated twice', async () => {
     const loadCatalog = vi.fn(async () => [...CATALOG]);
     const app = App(createDeps({ loadCatalog }));
@@ -553,6 +565,330 @@ describe('App main menu navigation', () => {
   });
 });
 
+describe('App my runs', () => {
+  afterEach(() => {
+    vi.restoreAllMocks();
+  });
+
+  it('opens my runs from the main menu with its trail, heading, card and focus', async () => {
+    const app = App(createDeps());
+    mounted = app;
+    document.body.append(app);
+
+    await openMyRuns(app);
+
+    expect(app.dataset.view).toBe('my-runs');
+    expect(trailLabels(app)).toEqual(['Inicio', 'Mis partidas']);
+
+    const back = shellBackControl(app);
+    expect(back).not.toBeNull();
+    expect((back?.textContent ?? '').trim()).toBe('Volver');
+
+    const headings = Array.from(app.querySelectorAll('h1'));
+    expect(headings).toHaveLength(1);
+    expect((headings[0]?.textContent ?? '').trim()).toBe('Mis partidas');
+
+    const card = required(app, '[data-role="run-card"]');
+    expect(
+      (required(card, '[data-field="campaign-name"]').textContent ?? '').trim(),
+    ).toBe('La Tiranía de Cráneo Rojo');
+
+    await vi.waitFor(() =>
+      expect(document.activeElement).toBe(app.querySelector('[data-role="view-content"]')),
+    );
+  });
+
+  it('returns to the main menu from my runs with Volver', async () => {
+    const app = App(createDeps());
+    mounted = app;
+    document.body.append(app);
+
+    await openMyRuns(app);
+
+    const back = shellBackControl(app);
+    expect(back).not.toBeNull();
+    expect((back?.textContent ?? '').trim()).toBe('Volver');
+    back?.click();
+
+    await vi.waitFor(() => expect(app.dataset.view).toBe('main-menu'));
+    expect(trailLabels(app)).toEqual(['Inicio']);
+    expect(shellBackControl(app)).toBeNull();
+    expect(app.querySelectorAll('[data-role="main-menu"]')).toHaveLength(1);
+  });
+
+  it('mounts a single my runs view when the entry is activated twice in the same tick', async () => {
+    const app = App(createDeps());
+    mounted = app;
+    document.body.append(app);
+
+    await vi.waitFor(() =>
+      expect(app.querySelector('[data-action="open-runs"]')).not.toBeNull(),
+    );
+    const runs = required(app, '[data-action="open-runs"]');
+    runs.click();
+    runs.click();
+
+    await vi.waitFor(() => expect(app.dataset.view).toBe('my-runs'));
+    await vi.waitFor(() =>
+      expect(app.querySelector('[data-role="run-card"]')).not.toBeNull(),
+    );
+
+    expect(app.querySelectorAll('[data-role="my-runs"]')).toHaveLength(1);
+    expect(app.querySelectorAll('[data-role="view-content"] > *')).toHaveLength(1);
+  });
+
+  it('resets both filters when the view is reopened from the main menu', async () => {
+    const app = App(createDeps());
+    mounted = app;
+    document.body.append(app);
+
+    await openMyRuns(app);
+    setControlValue(required(app, '[data-role="status-filter"]'), 'COMPLETED');
+
+    await vi.waitFor(() =>
+      expect(required(app, '[data-role="my-runs"]').dataset.state).toBe('no-results'),
+    );
+    expect((required(app, '[data-action="clear-filters"]').textContent ?? '').trim()).toBe(
+      'Limpiar filtros',
+    );
+
+    const back = shellBackControl(app);
+    expect(back).not.toBeNull();
+    back?.click();
+    await vi.waitFor(() => expect(app.dataset.view).toBe('main-menu'));
+
+    await openMyRuns(app);
+
+    expect((required(app, '[data-role="status-filter"]') as HTMLSelectElement).value).toBe('ALL');
+    expect((required(app, '[data-role="campaign-filter"]') as HTMLSelectElement).value).toBe(
+      'ALL',
+    );
+    expect(required(app, '[data-role="my-runs"]').dataset.state).toBe('ready');
+    await vi.waitFor(() =>
+      expect(app.querySelector('[data-role="run-card"]')).not.toBeNull(),
+    );
+  });
+
+  it('enters a run and returns to that campaign run list with Volver', async () => {
+    const app = App(createDeps());
+    mounted = app;
+    document.body.append(app);
+
+    await openMyRuns(app);
+    required(app, '[data-action="enter"]').click();
+
+    expect(app.dataset.view).toBe('run-detail');
+    await vi.waitFor(() =>
+      expect(app.querySelector('[data-role="scenario-row"]')).not.toBeNull(),
+    );
+    expect(trailLabels(app)).toEqual([
+      'Inicio',
+      'Campañas',
+      'La Tiranía de Cráneo Rojo',
+      'Partida',
+    ]);
+
+    const back = shellBackControl(app);
+    expect(back).not.toBeNull();
+    back?.click();
+
+    await vi.waitFor(() => expect(app.dataset.view).toBe('run-selection'));
+    await vi.waitFor(() =>
+      expect(trailLabels(app)).toEqual(['Inicio', 'Campañas', 'La Tiranía de Cráneo Rojo']),
+    );
+    await vi.waitFor(() =>
+      expect(app.querySelector('[data-role="run-card"]')).not.toBeNull(),
+    );
+  });
+
+  it('opens the campaign selection from the empty state', async () => {
+    const app = App(createDeps({ repository: new InMemoryRunRepository([]) }));
+    mounted = app;
+    document.body.append(app);
+
+    await openMyRuns(app);
+    await vi.waitFor(() =>
+      expect(app.querySelector('[data-role="empty-state"]')).not.toBeNull(),
+    );
+
+    required(app, '[data-role="my-runs"] [data-action="open-campaigns"]').click();
+
+    await vi.waitFor(() => expect(app.dataset.view).toBe('campaign-selection'));
+    expect(trailLabels(app)).toEqual(['Inicio', 'Campañas']);
+  });
+
+  it('resets the scroll and creates no history entries when reopening my runs', async () => {
+    const scrollTo = vi.spyOn(window, 'scrollTo').mockImplementation(() => undefined);
+    const pushState = vi.spyOn(window.history, 'pushState');
+    const app = App(createDeps());
+    mounted = app;
+    document.body.append(app);
+
+    await openMyRuns(app);
+
+    const back = shellBackControl(app);
+    expect(back).not.toBeNull();
+    back?.click();
+    await vi.waitFor(() => expect(app.dataset.view).toBe('main-menu'));
+
+    await openMyRuns(app);
+
+    await vi.waitFor(() =>
+      expect(scrollTo).toHaveBeenLastCalledWith({ top: 0, left: 0, behavior: 'instant' }),
+    );
+    expect(pushState).not.toHaveBeenCalled();
+  });
+});
+
+describe('App statistics', () => {
+  afterEach(() => {
+    vi.restoreAllMocks();
+  });
+
+  it('opens the dashboard from the main menu with trail, heading, sections and focus', async () => {
+    const app = App(createDeps());
+    mounted = app;
+    document.body.append(app);
+
+    await openStatistics(app);
+
+    expect(app.dataset.view).toBe('statistics');
+    expect(trailLabels(app)).toEqual(['Inicio', 'Estadísticas']);
+
+    const back = shellBackControl(app);
+    expect(back).not.toBeNull();
+    expect((back?.textContent ?? '').trim()).toBe('Volver');
+
+    const headings = Array.from(app.querySelectorAll('h1'));
+    expect(headings).toHaveLength(1);
+    expect((headings[0]?.textContent ?? '').trim()).toBe('Estadísticas');
+
+    const statistics = required(app, '[data-role="statistics"]');
+    const sectionHeadings = Array.from(statistics.querySelectorAll('h2')).map((heading) =>
+      (heading.textContent ?? '').trim(),
+    );
+    expect(sectionHeadings).toHaveLength(7);
+    expect(sectionHeadings.every((label) => label !== '')).toBe(true);
+    expect(new Set(sectionHeadings).size).toBe(7);
+
+    expect(app.querySelectorAll('select')).toHaveLength(0);
+    expect(app.querySelectorAll('input')).toHaveLength(0);
+    expect(app.querySelector('[data-role="filter-bar"]')).toBeNull();
+
+    await vi.waitFor(() =>
+      expect(document.activeElement).toBe(app.querySelector('[data-role="view-content"]')),
+    );
+  });
+
+  it('returns to the main menu from statistics with Volver', async () => {
+    const app = App(createDeps());
+    mounted = app;
+    document.body.append(app);
+
+    await openStatistics(app);
+
+    const back = shellBackControl(app);
+    expect(back).not.toBeNull();
+    expect((back?.textContent ?? '').trim()).toBe('Volver');
+    back?.click();
+
+    await vi.waitFor(() => expect(app.dataset.view).toBe('main-menu'));
+    expect(trailLabels(app)).toEqual(['Inicio']);
+    expect(shellBackControl(app)).toBeNull();
+    expect(app.querySelectorAll('[data-role="main-menu"]')).toHaveLength(1);
+  });
+
+  it('mounts a single statistics view when the entry is activated twice in the same tick', async () => {
+    const app = App(createDeps());
+    mounted = app;
+    document.body.append(app);
+
+    await vi.waitFor(() =>
+      expect(app.querySelector('[data-action="open-statistics"]')).not.toBeNull(),
+    );
+    const statisticsEntry = required(app, '[data-action="open-statistics"]');
+    statisticsEntry.click();
+    statisticsEntry.click();
+
+    await vi.waitFor(() => expect(app.dataset.view).toBe('statistics'));
+    await vi.waitFor(() =>
+      expect(
+        app.querySelector<HTMLElement>('[data-role="statistics"]')?.dataset.state,
+      ).not.toBe('loading'),
+    );
+
+    expect(app.querySelectorAll('[data-role="statistics"]')).toHaveLength(1);
+    expect(app.querySelectorAll('[data-role="view-content"] > *')).toHaveLength(1);
+  });
+
+  it('opens the campaign selection from the statistics empty state', async () => {
+    const app = App(createDeps({ repository: new InMemoryRunRepository([]) }));
+    mounted = app;
+    document.body.append(app);
+
+    await openStatistics(app);
+    await vi.waitFor(() =>
+      expect(app.querySelector('[data-role="empty-state"]')).not.toBeNull(),
+    );
+
+    required(app, '[data-role="statistics"] [data-action="open-campaigns"]').click();
+
+    await vi.waitFor(() => expect(app.dataset.view).toBe('campaign-selection'));
+    expect(trailLabels(app)).toEqual(['Inicio', 'Campañas']);
+  });
+
+  it('resets the scroll and creates no history entries when reopening statistics', async () => {
+    const scrollTo = vi.spyOn(window, 'scrollTo').mockImplementation(() => undefined);
+    const pushState = vi.spyOn(window.history, 'pushState');
+    const app = App(createDeps());
+    mounted = app;
+    document.body.append(app);
+
+    await openStatistics(app);
+
+    const back = shellBackControl(app);
+    expect(back).not.toBeNull();
+    back?.click();
+    await vi.waitFor(() => expect(app.dataset.view).toBe('main-menu'));
+
+    await openStatistics(app);
+
+    await vi.waitFor(() =>
+      expect(scrollTo).toHaveBeenLastCalledWith({ top: 0, left: 0, behavior: 'instant' }),
+    );
+    expect(pushState).not.toHaveBeenCalled();
+  });
+
+  it('keeps the my runs return path intact after visiting statistics', async () => {
+    const app = App(createDeps());
+    mounted = app;
+    document.body.append(app);
+
+    await openMyRuns(app);
+    const runsBack = shellBackControl(app);
+    expect(runsBack).not.toBeNull();
+    runsBack?.click();
+    await vi.waitFor(() => expect(app.dataset.view).toBe('main-menu'));
+
+    await openStatistics(app);
+    const statisticsBack = shellBackControl(app);
+    expect(statisticsBack).not.toBeNull();
+    statisticsBack?.click();
+    await vi.waitFor(() => expect(app.dataset.view).toBe('main-menu'));
+
+    await openMyRuns(app);
+    await vi.waitFor(() =>
+      expect(app.querySelectorAll('[data-role="run-card"]')).toHaveLength(1),
+    );
+
+    expect(app.dataset.view).toBe('my-runs');
+    expect((required(app, '[data-role="status-filter"]') as HTMLSelectElement).value).toBe('ALL');
+    expect((required(app, '[data-role="campaign-filter"]') as HTMLSelectElement).value).toBe(
+      'ALL',
+    );
+  });
+});
+
 describe('App navigation shell return paths', () => {
   it('renders the main menu as the root view without a back control', () => {
     const app = App(createDeps());
@@ -577,13 +913,12 @@ describe('App navigation shell return paths', () => {
       'open-campaigns',
     ]);
 
-    for (const action of ['open-runs', 'open-statistics']) {
-      expect(required(app, `[data-action="${action}"]`).getAttribute('aria-disabled')).toBe('true');
+    for (const action of ['open-runs', 'open-statistics', 'open-campaigns']) {
+      const entry = required(app, `[data-action="${action}"]`) as HTMLButtonElement;
+      expect(['false', null]).toContain(entry.getAttribute('aria-disabled'));
+      expect(entry.disabled).toBe(false);
+      expect((entry.textContent ?? '').trim()).not.toContain('Próximamente');
     }
-
-    const campaigns = required(app, '[data-action="open-campaigns"]') as HTMLButtonElement;
-    expect(campaigns.disabled).toBe(false);
-    expect(campaigns.getAttribute('aria-disabled')).not.toBe('true');
   });
 
   it('returns from the run list to the campaign root through the shell back control', async () => {

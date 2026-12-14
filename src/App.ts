@@ -2,10 +2,12 @@ import { loadCatalog } from './features/campaign-selection/data/campaign-catalog
 import type { CampaignCatalogEntry } from './features/campaign-selection/domain/campaign-catalog';
 import { createCampaignSelectionScreen } from './features/campaign-selection/ui/campaign-selection-screen';
 import { createMainMenuScreen } from './features/main-menu/ui/main-menu-screen';
+import { createMyRunsScreen } from './features/my-runs/ui/my-runs-screen';
 import { createRunDetailScreen } from './features/campaign-run-detail/ui/run-detail-screen';
 import type { RunDetailScreen } from './features/campaign-run-detail/ui/run-detail-screen';
 import { createRunSelectionScreen } from './features/campaign-run-selection/ui/run-selection-screen';
 import { createRunCreationScreen } from './features/campaign-run-creation/ui/run-creation-screen';
+import { createStatisticsScreen } from './features/statistics/ui/statistics-screen';
 import { HERO_CATALOG } from './features/campaign-run-detail/data/hero-catalog';
 import { getCampaignScenarioDefinitions } from './features/campaign-run-detail/domain/scenario-definitions';
 import type { ShellView } from './features/navigation-shell/domain/trail';
@@ -91,6 +93,14 @@ export function App(overrides: Partial<AppDeps> = {}): HTMLElement {
     queueMicrotask(() => {
       backPending = false;
     });
+    if (view === 'my-runs') {
+      showMainMenu();
+      return;
+    }
+    if (view === 'statistics') {
+      showMainMenu();
+      return;
+    }
     if (view === 'campaign-selection') {
       showMainMenu();
       return;
@@ -112,6 +122,8 @@ export function App(overrides: Partial<AppDeps> = {}): HTMLElement {
     setView('main-menu');
     shell.setView({ view: 'main-menu' });
     const screen = createMainMenuScreen({
+      onSelectRuns: () => showMyRuns(),
+      onSelectStatistics: () => showStatistics(),
       onSelectCampaigns: () => showCampaignSelection(),
     });
     shell.content.replaceChildren(screen.element);
@@ -132,6 +144,43 @@ export function App(overrides: Partial<AppDeps> = {}): HTMLElement {
     shell.content.replaceChildren(screen.element);
     void screen.load();
     if (orient) orientToView();
+  }
+
+  function showMyRuns(): void {
+    if (view === 'my-runs') return;
+    clearActiveDetail();
+    campaignId = undefined;
+    campaignName = undefined;
+    detailCampaignId = undefined;
+    setView('my-runs');
+    shell.setView({ view: 'my-runs' });
+    const screen = createMyRunsScreen({
+      repository: deps.repository,
+      loadCatalog: deps.loadCatalog,
+      onEnterRun: (run, resolvedCampaignName) => showRunDetail(run, resolvedCampaignName),
+      onOpenCampaigns: () => showCampaignSelection(),
+    });
+    shell.content.replaceChildren(screen.element);
+    void screen.load();
+    orientToView();
+  }
+
+  function showStatistics(): void {
+    if (view === 'statistics') return;
+    clearActiveDetail();
+    campaignId = undefined;
+    campaignName = undefined;
+    detailCampaignId = undefined;
+    setView('statistics');
+    shell.setView({ view: 'statistics' });
+    const screen = createStatisticsScreen({
+      repository: deps.repository,
+      loadCatalog: deps.loadCatalog,
+      onOpenCampaigns: () => showCampaignSelection(),
+    });
+    shell.content.replaceChildren(screen.element);
+    void screen.load();
+    orientToView();
   }
 
   async function showCampaignRuns(id: string): Promise<void> {
@@ -219,9 +268,13 @@ export function App(overrides: Partial<AppDeps> = {}): HTMLElement {
     orientToView();
   }
 
-  function showRunDetail(run: CampaignRun): void {
+  function showRunDetail(
+    run: CampaignRun,
+    resolvedCampaignName: string | undefined = campaignName,
+  ): void {
     clearActiveDetail();
     detailCampaignId = run.campaignId;
+    campaignName = resolvedCampaignName;
     setView('run-detail');
     shell.setView({ view: 'run-detail', campaignName });
 

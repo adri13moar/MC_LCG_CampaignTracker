@@ -64,23 +64,8 @@
   overflow-wrap: anywhere;
 }
 
-.main-menu__status {
-  color: var(--text-secondary);
-  font-size: var(--text-sm);
-  font-weight: 500;
-}
-
-/* Unavailable entries keep their label, add a visible status and drop the
-   interactive affordances without leaving the keyboard order. */
-.main-menu__card[aria-disabled='true'] {
-  color: var(--text-secondary);
-  background-color: var(--surface-base);
-  box-shadow: var(--shadow-none);
-  cursor: not-allowed;
-}
-
-/* Hover feedback belongs to the enabled entry only. */
-.main-menu__card:not([aria-disabled='true']):hover {
+/* Hover feedback for every entry. */
+.main-menu__card:hover {
   background-color: var(--surface-hover);
   box-shadow: var(--shadow-md);
 }

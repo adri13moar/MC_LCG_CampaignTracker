@@ -30,7 +30,7 @@ This directory contains two specification trees with different purposes. Some nu
 | `018-campaign-010-run-detail/` | Campaign 010 non-linear run detail: villains, attempts, scenario randomizer, Kingpin, Mary, removed cards and playable creation. |
 | `019-campaign-007-run-detail/` | Campaign 007 run detail: side-mission assignment and results, Overseer defeats and the mission-gated Scenario 5 outcome. |
 | `020-navigation-shell/` | Persistent navigation shell across views: back control, read-only trail, focus and announcement on view change. |
-| `021-main-menu/` | Main menu root with `Mis partidas`, `Estadísticas` and `Campañas`; disabled placeholders and the new `Inicio` trail root. |
+| `021-main-menu/` | Main menu root with `Mis partidas`, `Estadísticas` and `Campañas`; initial disabled placeholders (enabled by 022/023) and the new `Inicio` trail root. |
 | `022-my-runs/` | Cross-campaign run list from `Mis partidas`: flat date-ordered cards, status and campaign filters, loading/error/empty states. |
 | `023-statistics/` | Read-only all-history dashboard from `Estadísticas`: global figures, campaign status table, player/hero/aspect/difficulty tables and recent runs. |
 

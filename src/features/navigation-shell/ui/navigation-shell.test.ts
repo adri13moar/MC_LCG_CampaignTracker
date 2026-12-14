@@ -11,6 +11,8 @@ const CAMPAIGNS_LABEL = 'Campañas';
 const CAMPAIGN_NAME = 'Sinister Motives';
 const RUN_DETAIL_LABEL = 'Partida';
 const RUN_CREATION_LABEL = 'Nueva partida';
+const MY_RUNS_LABEL = 'Mis partidas';
+const STATISTICS_LABEL = 'Estadísticas';
 
 let mounted: HTMLElement | null = null;
 
@@ -123,6 +125,30 @@ describe('createNavigationShell back control', () => {
     expect(backControl(shell)).not.toBeNull();
   });
 
+  it('is present on my runs and calls onBack once', () => {
+    const { shell, onBack } = createShell();
+
+    showView(shell, { view: 'my-runs' });
+    const back = required(shell.element, '[data-action="back"]');
+    expect(back).not.toBeNull();
+
+    back.click();
+
+    expect(onBack).toHaveBeenCalledTimes(1);
+  });
+
+  it('is present on statistics and calls onBack once', () => {
+    const { shell, onBack } = createShell();
+
+    showView(shell, { view: 'statistics' });
+    const back = required(shell.element, '[data-action="back"]');
+    expect(back).not.toBeNull();
+
+    back.click();
+
+    expect(onBack).toHaveBeenCalledTimes(1);
+  });
+
   it('is absent during run creation', () => {
     const { shell } = createShell();
 
@@ -157,6 +183,26 @@ describe('createNavigationShell trail', () => {
 
     const levels = trailLevels(shell);
     expect(levels.map(textOf)).toEqual([HOME_LABEL, CAMPAIGNS_LABEL]);
+    expect(levels[0].hasAttribute('aria-current')).toBe(false);
+    expect(levels[1].getAttribute('aria-current')).toBe('page');
+  });
+
+  it('renders the root and Mis partidas as the current level for my runs', () => {
+    const { shell } = createShell();
+    showView(shell, { view: 'my-runs' });
+
+    const levels = trailLevels(shell);
+    expect(levels.map(textOf)).toEqual([HOME_LABEL, MY_RUNS_LABEL]);
+    expect(levels[0].hasAttribute('aria-current')).toBe(false);
+    expect(levels[1].getAttribute('aria-current')).toBe('page');
+  });
+
+  it('renders the root and Estadísticas as the current level for statistics', () => {
+    const { shell } = createShell();
+    showView(shell, { view: 'statistics' });
+
+    const levels = trailLevels(shell);
+    expect(levels.map(textOf)).toEqual([HOME_LABEL, STATISTICS_LABEL]);
     expect(levels[0].hasAttribute('aria-current')).toBe(false);
     expect(levels[1].getAttribute('aria-current')).toBe('page');
   });

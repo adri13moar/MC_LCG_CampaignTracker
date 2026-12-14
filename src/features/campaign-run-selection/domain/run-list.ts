@@ -3,6 +3,7 @@ import type {
   CampaignStatus,
   Difficulty,
 } from '../../run-lifecycle/domain/campaign-run';
+import { ASPECT_LABELS } from '../../run-lifecycle/domain/run-labels';
 
 export type SortField = 'playerCount' | 'startDate' | 'aspect' | 'hero';
 export type SortDirection = 'asc' | 'desc';
@@ -17,14 +18,6 @@ export interface RunListEntry {
   status: CampaignStatus;
 }
 
-const ASPECT_LABELS: Readonly<Record<string, string>> = {
-  LEADERSHIP: 'Liderazgo',
-  JUSTICE: 'Justicia',
-  AGGRESSION: 'Agresión',
-  PROTECTION: 'Protección',
-  POOL: 'Pool',
-};
-
 const LOCALE = 'es';
 const LOCALE_OPTIONS: Intl.CollatorOptions = { sensitivity: 'base', numeric: true };
 
@@ -32,6 +25,15 @@ function firstText(values: readonly string[]): string | undefined {
   const [first] = values;
   if (first === undefined || first === '') return undefined;
   return first;
+}
+
+/**
+ * Stored aspects are plain strings, so unknown values must keep falling back to
+ * the raw value until they are migrated to the `HeroAspect` union.
+ */
+function aspectLabel(raw: string): string {
+  const labels: Readonly<Record<string, string | undefined>> = ASPECT_LABELS;
+  return labels[raw] ?? raw;
 }
 
 function sortValueOf(entry: RunListEntry, field: SortField): string | number | undefined {
@@ -44,7 +46,7 @@ function sortValueOf(entry: RunListEntry, field: SortField): string | number | u
       return firstText(entry.heroNames);
     case 'aspect': {
       const raw = firstText(entry.aspects);
-      return raw === undefined ? undefined : (ASPECT_LABELS[raw] ?? raw);
+      return raw === undefined ? undefined : aspectLabel(raw);
     }
   }
 }

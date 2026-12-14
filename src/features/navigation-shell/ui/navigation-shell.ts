@@ -83,7 +83,9 @@ export function createNavigationShell(deps: NavigationShellDeps): NavigationShel
   function setView(input: TrailInput): void {
     renderTrail(input);
     setBackVisible(
-      input.view === 'campaign-selection' ||
+      input.view === 'my-runs' ||
+        input.view === 'statistics' ||
+        input.view === 'campaign-selection' ||
         input.view === 'run-selection' ||
         input.view === 'run-detail',
     );

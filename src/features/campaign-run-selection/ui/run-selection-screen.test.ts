@@ -813,6 +813,33 @@ describe('createRunSelectionScreen visual hooks', () => {
     const emptyCard = cardFor(screen.element, SORTABLE_RUN_IDS.missingPlayers);
     expect(query(emptyCard, '[data-role="heroes-empty"]')).not.toBeNull();
   });
+
+  it('falls back to the stored aspect value when a legacy run has an unknown aspect', async () => {
+    const legacyRunId = '001-SMPP-MYSTIC-001';
+    const run = makeValidRun({
+      campaignId: SELECTION_CAMPAIGN_ID,
+      runId: legacyRunId,
+      players: [
+        {
+          playerNumber: 1,
+          playerName: 'Ana',
+          heroeId: 'SMPP',
+          heroeName: 'Spider-Man',
+          aspect: 'MYSTIC' as unknown as HeroAspect,
+          currentHp: null,
+        },
+      ],
+    });
+    const repository = new InMemoryRunRepository([run]);
+    const screen = createRunSelectionScreen(createDeps(repository));
+    mount(screen.element);
+
+    await screen.load();
+
+    const chip = required(cardFor(screen.element, legacyRunId), '[data-role="aspect-chip"]');
+    expect(chip.dataset.value).toBe('MYSTIC');
+    expect(textOf(chip)).toBe('MYSTIC');
+  });
 });
 
 describe('createRunSelectionScreen creation availability', () => {

@@ -1,5 +1,7 @@
 export type ShellView =
   | 'main-menu'
+  | 'my-runs'
+  | 'statistics'
   | 'campaign-selection'
   | 'run-selection'
   | 'run-creation'
@@ -17,6 +19,8 @@ export interface TrailInput {
 }
 
 const ROOT_LABEL = 'Inicio';
+const MY_RUNS_LABEL = 'Mis partidas';
+const STATISTICS_LABEL = 'Estadísticas';
 const CAMPAIGNS_LABEL = 'Campañas';
 const RUN_DETAIL_LABEL = 'Partida';
 const RUN_CREATION_LABEL = 'Nueva partida';
@@ -25,6 +29,23 @@ type PendingLevel = Omit<TrailLevel, 'current'>;
 
 export function buildTrail(input: TrailInput): TrailLevel[] {
   const { view, campaignName } = input;
+
+  // My runs is a top-level view: it never nests under Campañas or a campaign.
+  if (view === 'my-runs') {
+    return [
+      { label: ROOT_LABEL, kind: 'root', current: false },
+      { label: MY_RUNS_LABEL, kind: 'view', current: true },
+    ];
+  }
+
+  // Statistics is a top-level view: it never nests under Campañas or a campaign.
+  if (view === 'statistics') {
+    return [
+      { label: ROOT_LABEL, kind: 'root', current: false },
+      { label: STATISTICS_LABEL, kind: 'view', current: true },
+    ];
+  }
+
   const levels: PendingLevel[] = [{ label: ROOT_LABEL, kind: 'root' }];
 
   if (view !== 'main-menu') {
