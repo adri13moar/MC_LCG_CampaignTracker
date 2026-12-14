@@ -14,6 +14,13 @@ import { isPlayableCampaign } from '../../campaign-run-creation/domain/playable-
 import { listRunsByCampaignId } from '../data/campaign-run-list-repository';
 import { buildRunListEntries, sortRunListEntries } from '../domain/run-list';
 import type { RunListEntry, SortDirection, SortField } from '../domain/run-list';
+import { createRunFilterPanel } from '../../run-lifecycle/ui/run-filter-panel';
+import {
+  DEFAULT_RUN_FILTERS,
+  filterRunsByFilters,
+  hasActiveRunFilters,
+} from '../../run-lifecycle/domain/run-filters';
+import type { RunFilters } from '../../run-lifecycle/domain/run-filters';
 
 export interface RunSelectionDeps {
   campaignId: string;
@@ -46,6 +53,7 @@ interface ScreenState {
   entries: RunListEntry[];
   sortField: SortField;
   sortDirection: SortDirection;
+  filters: RunFilters;
   failedAction: { kind: ActionKind; run: CampaignRun } | null;
 }
 
@@ -59,6 +67,7 @@ const DELETE_CONFIRMATION =
 const DELETE_ERROR_MESSAGE = 'No se pudo eliminar la partida. Inténtalo de nuevo.';
 const RETRY_LABEL = 'Reintentar';
 const EMPTY_MESSAGE = 'Aún no hay partidas';
+const NO_RESULTS_MESSAGE = 'No hay partidas que coincidan con los filtros.';
 const NEW_RUN_LABEL = 'Nueva partida';
 const CREATION_UNAVAILABLE_MESSAGE =
   'La creación de partidas para esta campaña aún no está disponible.';
@@ -72,6 +81,7 @@ const SORT_OPTIONS: readonly (readonly [SortField, string])[] = [
   ['startDate', 'Fecha'],
   ['aspect', 'Aspecto'],
   ['hero', 'Héroe'],
+  ['status', 'Estado'],
 ];
 const SORT_DIRECTION_LABELS: Readonly<Record<SortDirection, string>> = {
   asc: 'Ascendente',
@@ -188,6 +198,7 @@ export function createRunSelectionScreen(deps: RunSelectionDeps): RunSelectionSc
     entries: [],
     sortField: DEFAULT_SORT_FIELD,
     sortDirection: DEFAULT_SORT_DIRECTION,
+    filters: DEFAULT_RUN_FILTERS,
     failedAction: null,
   };
 
@@ -337,7 +348,7 @@ export function createRunSelectionScreen(deps: RunSelectionDeps): RunSelectionSc
       applySort();
     });
 
-    return [label, toggle];
+    return state.sortField === 'status' ? [label] : [label, toggle];
   }
 
   function renderReady(): void {
@@ -348,8 +359,24 @@ export function createRunSelectionScreen(deps: RunSelectionDeps): RunSelectionSc
 
     const toolbar = document.createElement('div');
     toolbar.dataset.role = 'run-toolbar';
-    toolbar.append(...createSortControls(), createNewRunButton());
+    toolbar.append(
+      createRunFilterPanel({ filters: state.filters, onChange: applyFilters }),
+      ...createSortControls(),
+      createNewRunButton(),
+    );
     appendCreationAvailability(toolbar);
+
+    if (
+      state.entries.length === 0 &&
+      state.runs.length > 0 &&
+      hasActiveRunFilters(state.filters)
+    ) {
+      const noResults = document.createElement('p');
+      noResults.dataset.role = 'no-results';
+      noResults.textContent = NO_RESULTS_MESSAGE;
+      element.append(toolbar, noResults);
+      return;
+    }
 
     const list = document.createElement('ul');
     list.dataset.role = 'run-list';
@@ -377,12 +404,25 @@ export function createRunSelectionScreen(deps: RunSelectionDeps): RunSelectionSc
     element.append(toolbar, list);
   }
 
-  function applySort(): void {
-    state.entries = sortRunListEntries(
-      buildRunListEntries(state.runs, deps.campaignId),
+  function computeEntries(): RunListEntry[] {
+    return sortRunListEntries(
+      buildRunListEntries(
+        filterRunsByFilters(state.runs, state.filters),
+        deps.campaignId,
+      ),
       state.sortField,
       state.sortDirection,
     );
+  }
+
+  function applySort(): void {
+    state.entries = computeEntries();
+    renderReady();
+  }
+
+  function applyFilters(filters: RunFilters): void {
+    state.filters = filters;
+    state.entries = computeEntries();
     renderReady();
   }
 
@@ -443,17 +483,13 @@ export function createRunSelectionScreen(deps: RunSelectionDeps): RunSelectionSc
     try {
       const runs = await listRunsByCampaignId(deps.repository, deps.campaignId);
       state.runs = runs;
-      state.entries = sortRunListEntries(
-        buildRunListEntries(runs, deps.campaignId),
-        state.sortField,
-        state.sortDirection,
-      );
+      state.entries = computeEntries();
     } catch {
       renderError();
       return;
     }
 
-    if (state.entries.length === 0) {
+    if (state.runs.length === 0) {
       renderEmpty();
       return;
     }

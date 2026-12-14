@@ -47,6 +47,7 @@ const TIE_GROUPS: Record<SortField, readonly (readonly [string, string])[]> = {
     [IDS.earlyLeadership, IDS.earlyLeadershipTie],
     [IDS.lateJustice, IDS.midJusticeTie],
   ],
+  status: [],
 };
 
 function idsOf(entries: readonly RunListEntry[]): string[] {
@@ -325,5 +326,26 @@ describe('sortRunListEntries', () => {
         }
       }
     }
+  });
+
+  it('sorts by status in the fixed current, completed, failed, abandoned order regardless of direction', () => {
+    const entries = buildRunListEntries(
+      [
+        makeTwoPlayerRun({ runId: '001-STATUS-ABANDONED', status: 'ABANDONED' }),
+        makeTwoPlayerRun({ runId: '001-STATUS-LOST', status: 'LOST' }),
+        makeTwoPlayerRun({ runId: '001-STATUS-IN-PROGRESS', status: 'IN_PROGRESS' }),
+        makeTwoPlayerRun({ runId: '001-STATUS-COMPLETED', status: 'COMPLETED' }),
+      ],
+      SELECTION_CAMPAIGN_ID,
+    );
+    const expected = [
+      '001-STATUS-IN-PROGRESS',
+      '001-STATUS-COMPLETED',
+      '001-STATUS-LOST',
+      '001-STATUS-ABANDONED',
+    ];
+
+    expect(sortedIds(entries, 'status', 'asc')).toEqual(expected);
+    expect(sortedIds(entries, 'status', 'desc')).toEqual(expected);
   });
 });

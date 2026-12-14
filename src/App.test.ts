@@ -659,10 +659,11 @@ describe('App my runs', () => {
 
     await openMyRuns(app);
 
-    expect((required(app, '[data-role="status-filter"]') as HTMLSelectElement).value).toBe('ALL');
-    expect((required(app, '[data-role="campaign-filter"]') as HTMLSelectElement).value).toBe(
-      'ALL',
-    );
+    expect((required(app, '[data-role="status-filter"]') as HTMLSelectElement).value).toBe('');
+    expect(
+      (required(app, '[data-role="player-count-filter"]') as HTMLSelectElement).value,
+    ).toBe('');
+    expect((required(app, '[data-role="aspect-filter"]') as HTMLSelectElement).value).toBe('');
     expect(required(app, '[data-role="my-runs"]').dataset.state).toBe('ready');
     await vi.waitFor(() =>
       expect(app.querySelector('[data-role="run-card"]')).not.toBeNull(),
@@ -882,10 +883,11 @@ describe('App statistics', () => {
     );
 
     expect(app.dataset.view).toBe('my-runs');
-    expect((required(app, '[data-role="status-filter"]') as HTMLSelectElement).value).toBe('ALL');
-    expect((required(app, '[data-role="campaign-filter"]') as HTMLSelectElement).value).toBe(
-      'ALL',
-    );
+    expect((required(app, '[data-role="status-filter"]') as HTMLSelectElement).value).toBe('');
+    expect(
+      (required(app, '[data-role="player-count-filter"]') as HTMLSelectElement).value,
+    ).toBe('');
+    expect((required(app, '[data-role="aspect-filter"]') as HTMLSelectElement).value).toBe('');
   });
 });
 

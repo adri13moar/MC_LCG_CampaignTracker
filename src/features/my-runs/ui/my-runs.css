@@ -11,9 +11,9 @@
   flex-direction: column;
   gap: var(--space-5);
   width: 100%;
-  max-width: calc(var(--space-12) * 12);
+  max-width: 960px;
   margin-inline: auto;
-  padding: var(--space-6) var(--space-4);
+  padding: var(--space-6) 0;
 }
 
 /* The shared campaign-loading grid must not reflow this screen's heading. */
@@ -30,6 +30,7 @@
   font-weight: 700;
   line-height: 1.2;
   overflow-wrap: anywhere;
+  padding-inline: var(--space-4);
 }
 
 .my-runs__content {
@@ -45,10 +46,19 @@
   display: flex;
   flex-wrap: wrap;
   gap: var(--space-3) var(--space-4);
+  margin-inline: var(--space-4);
   padding: var(--space-3) var(--space-4);
   background-color: var(--surface-header);
   border: 1px solid var(--surface-border);
   border-radius: var(--radius-lg);
+}
+
+[data-role="my-runs"] [data-role="filter-bar"] > [data-role="run-filter-panel"] {
+  flex: 1 1 auto;
+}
+
+[data-role="my-runs"] [data-role="run-list"] {
+  background-color: var(--surface-header);
 }
 
 [data-role="my-runs"] [data-role="filter-bar"] label {
@@ -161,7 +171,7 @@
 
 @media (min-width: 640px) {
   .my-runs {
-    padding: var(--space-8) var(--space-6);
+    padding-block: var(--space-8);
   }
 
   .my-runs__title {

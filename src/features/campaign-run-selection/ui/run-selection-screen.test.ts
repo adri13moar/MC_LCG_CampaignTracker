@@ -720,6 +720,7 @@ describe('createRunSelectionScreen sort controls', () => {
       ['startDate', 'Fecha'],
       ['aspect', 'Aspecto'],
       ['hero', 'Héroe'],
+      ['status', 'Estado'],
     ]);
 
     const toggle = required(toolbar, SORT_DIRECTION_SELECTOR);
@@ -766,6 +767,175 @@ describe('createRunSelectionScreen sort controls', () => {
     select.dispatchEvent(new Event('change', { bubbles: true }));
 
     expect(visibleIdsOf(screen.element)).toEqual(HERO_DESC);
+  });
+
+  it('sorts by the fixed status order and hides the direction toggle while status is selected', async () => {
+    const runs = [
+      makeTwoPlayerRun({
+        runId: STATUS_RUN_IDS.IN_PROGRESS,
+        status: 'IN_PROGRESS',
+        startDate: '2026-11-05',
+      }),
+      makeTwoPlayerRun({
+        runId: STATUS_RUN_IDS.COMPLETED,
+        status: 'COMPLETED',
+        startDate: '2026-11-08',
+      }),
+      makeTwoPlayerRun({
+        runId: STATUS_RUN_IDS.LOST,
+        status: 'LOST',
+        startDate: '2026-11-02',
+      }),
+      makeTwoPlayerRun({
+        runId: STATUS_RUN_IDS.ABANDONED,
+        status: 'ABANDONED',
+        startDate: '2026-11-10',
+      }),
+    ];
+    const screen = createRunSelectionScreen(createDeps(new InMemoryRunRepository(runs)));
+    mount(screen.element);
+
+    await screen.load();
+
+    const select = sortFieldSelectOf(screen.element);
+    select.value = 'status';
+    select.dispatchEvent(new Event('change', { bubbles: true }));
+
+    expect(visibleIdsOf(screen.element)).toEqual([
+      STATUS_RUN_IDS.IN_PROGRESS,
+      STATUS_RUN_IDS.COMPLETED,
+      STATUS_RUN_IDS.LOST,
+      STATUS_RUN_IDS.ABANDONED,
+    ]);
+    expect(query(screen.element, '[data-role="sort-direction-toggle"]')).toBeNull();
+
+    const restoredSelect = sortFieldSelectOf(screen.element);
+    restoredSelect.value = 'startDate';
+    restoredSelect.dispatchEvent(new Event('change', { bubbles: true }));
+
+    expect(query(screen.element, '[data-role="sort-direction-toggle"]')).not.toBeNull();
+    expect(visibleIdsOf(screen.element)).toEqual([
+      STATUS_RUN_IDS.ABANDONED,
+      STATUS_RUN_IDS.COMPLETED,
+      STATUS_RUN_IDS.IN_PROGRESS,
+      STATUS_RUN_IDS.LOST,
+    ]);
+  });
+});
+
+describe('createRunSelectionScreen filters', () => {
+  function filterPanelOf(root: HTMLElement): HTMLElement {
+    return required(root, '[data-role="run-toolbar"] [data-role="run-filter-panel"]');
+  }
+
+  function filterSelectOf(root: HTMLElement, role: string): HTMLSelectElement {
+    const select = query(filterPanelOf(root), `select[data-role="${role}"]`);
+    if (!(select instanceof HTMLSelectElement)) {
+      throw new Error(`Expected select[data-role="${role}"] inside the filter panel`);
+    }
+    return select;
+  }
+
+  function selectFilterValue(root: HTMLElement, role: string, value: string): void {
+    const select = filterSelectOf(root, role);
+    select.value = value;
+    select.dispatchEvent(new Event('change', { bubbles: true }));
+  }
+
+  function visibleIdsOf(root: HTMLElement): string[] {
+    return idsOf(queryAll(root, '[data-role="run-card"]'));
+  }
+
+  it('renders the filter panel in the run toolbar with every filter defaulting to all', async () => {
+    const repository = new InMemoryRunRepository(makeSortableRuns());
+    const screen = createRunSelectionScreen(createDeps(repository));
+    mount(screen.element);
+
+    await screen.load();
+
+    const toolbar = required(screen.element, '[data-role="run-toolbar"]');
+    const panel = required(toolbar, '[data-role="run-filter-panel"]');
+    expect(query(panel, 'select[data-role="player-count-filter"]')).not.toBeNull();
+    expect(query(panel, 'select[data-role="status-filter"]')).not.toBeNull();
+    expect(query(panel, 'select[data-role="aspect-filter"]')).not.toBeNull();
+    expect(filterSelectOf(screen.element, 'player-count-filter').value).toBe('');
+    expect(filterSelectOf(screen.element, 'status-filter').value).toBe('');
+    expect(filterSelectOf(screen.element, 'aspect-filter').value).toBe('');
+  });
+
+  it('filters runs by player count', async () => {
+    const repository = new InMemoryRunRepository(makeSortableRuns());
+    const screen = createRunSelectionScreen(createDeps(repository));
+    mount(screen.element);
+
+    await screen.load();
+
+    selectFilterValue(screen.element, 'player-count-filter', '2');
+
+    expect(visibleIdsOf(screen.element).slice().sort()).toEqual(
+      [SORTABLE_RUN_IDS.earlyLeadership, SORTABLE_RUN_IDS.earlyLeadershipTie].sort(),
+    );
+  });
+
+  it('filters runs by aspect across every player in the run', async () => {
+    const repository = new InMemoryRunRepository(makeSortableRuns());
+    const screen = createRunSelectionScreen(createDeps(repository));
+    mount(screen.element);
+
+    await screen.load();
+
+    selectFilterValue(screen.element, 'aspect-filter', 'JUSTICE');
+
+    expect(visibleIdsOf(screen.element).slice().sort()).toEqual(
+      [
+        SORTABLE_RUN_IDS.lateJustice,
+        SORTABLE_RUN_IDS.midJusticeTie,
+        SORTABLE_RUN_IDS.latePool,
+        SORTABLE_RUN_IDS.lateAggression,
+      ].sort(),
+    );
+  });
+
+  it('combines filters with AND and shows the no-results state when nothing matches', async () => {
+    const repository = new InMemoryRunRepository(makeSortableRuns());
+    const screen = createRunSelectionScreen(createDeps(repository));
+    mount(screen.element);
+
+    await screen.load();
+
+    selectFilterValue(screen.element, 'player-count-filter', '4');
+    selectFilterValue(screen.element, 'aspect-filter', 'JUSTICE');
+
+    expect(visibleIdsOf(screen.element).slice().sort()).toEqual(
+      [SORTABLE_RUN_IDS.lateJustice, SORTABLE_RUN_IDS.lateAggression].sort(),
+    );
+
+    selectFilterValue(screen.element, 'status-filter', 'COMPLETED');
+
+    expect(visibleIdsOf(screen.element)).toEqual([]);
+    expect(textOf(required(screen.element, '[data-role="no-results"]'))).toContain(
+      'No hay partidas que coincidan con los filtros.',
+    );
+  });
+
+  it('filters runs by each campaign status', async () => {
+    const runs = STATUSES.map((status) =>
+      makeTwoPlayerRun({
+        runId: STATUS_RUN_IDS[status],
+        status,
+        startDate: '2026-11-05',
+      }),
+    );
+    const screen = createRunSelectionScreen(createDeps(new InMemoryRunRepository(runs)));
+    mount(screen.element);
+
+    await screen.load();
+
+    for (const status of STATUSES) {
+      selectFilterValue(screen.element, 'status-filter', status);
+
+      expect(visibleIdsOf(screen.element), status).toEqual([STATUS_RUN_IDS[status]]);
+    }
   });
 });
 

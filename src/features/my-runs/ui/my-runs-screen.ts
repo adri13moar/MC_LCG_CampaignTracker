@@ -1,26 +1,22 @@
 import type { CampaignCatalogEntry } from '../../campaign-selection/domain/campaign-catalog';
 import type { RunRepository } from '../../run-lifecycle/data/run-repository';
-import { CAMPAIGN_STATUSES } from '../../run-lifecycle/domain/campaign-run';
-import type {
-  CampaignRun,
-  CampaignStatus,
-  PlayerData,
-} from '../../run-lifecycle/domain/campaign-run';
+import type { CampaignRun, PlayerData } from '../../run-lifecycle/domain/campaign-run';
+import type { RunFilters } from '../../run-lifecycle/domain/run-filters';
 import { formatScenarioProgress } from '../../run-lifecycle/domain/run-progress';
 import {
   ASPECT_LABELS,
   DIFFICULTY_LABELS,
   STATUS_LABELS,
 } from '../../run-lifecycle/domain/run-labels';
+import { createRunFilterPanel } from '../../run-lifecycle/ui/run-filter-panel';
 import {
   DEFAULT_MY_RUN_FILTERS,
-  buildCampaignFilterOptions,
   buildMyRunEntries,
   filterMyRunEntries,
   hasActiveFilters,
   sortMyRunEntries,
 } from '../domain/my-run-list';
-import type { MyRunEntry, MyRunFilters, StatusFilter } from '../domain/my-run-list';
+import type { MyRunEntry } from '../domain/my-run-list';
 
 export interface MyRunsScreenDeps {
   readonly repository: RunRepository;
@@ -36,20 +32,11 @@ export interface MyRunsScreen {
 
 interface ScreenState {
   entries: MyRunEntry[];
-  filters: MyRunFilters;
-}
-
-interface FilterOption {
-  readonly value: string;
-  readonly label: string;
+  filters: RunFilters;
 }
 
 const HEADING_TEXT = 'Mis partidas';
 const SKELETON_COUNT = 3;
-const ALL_OPTION_VALUE = 'ALL';
-const ALL_OPTION_LABEL = 'Todas';
-const STATUS_FILTER_LABEL = 'Estado';
-const CAMPAIGN_FILTER_LABEL = 'Campaña';
 const ENTER_LABEL = 'Entrar';
 const RETRY_LABEL = 'Reintentar';
 const LOAD_ERROR_MESSAGE = 'No se pudo cargar las partidas.';
@@ -59,32 +46,11 @@ const NO_RESULTS_MESSAGE = 'No hay partidas que coincidan con los filtros.';
 const CLEAR_FILTERS_LABEL = 'Limpiar filtros';
 const HEROES_EMPTY_MESSAGE = 'Sin héroes asignados';
 
-const STATUS_FILTER_OPTIONS: readonly FilterOption[] = [
-  { value: ALL_OPTION_VALUE, label: ALL_OPTION_LABEL },
-  ...CAMPAIGN_STATUSES.map((status) => ({ value: status, label: STATUS_LABELS[status] })),
-];
-
-function isCampaignStatus(value: string): value is CampaignStatus {
-  return CAMPAIGN_STATUSES.some((status) => status === value);
-}
-
-function toStatusFilter(value: string): StatusFilter | null {
-  if (value === ALL_OPTION_VALUE) return ALL_OPTION_VALUE;
-  return isCampaignStatus(value) ? value : null;
-}
-
 function createField(field: string, text: string): HTMLSpanElement {
   const element = document.createElement('span');
   element.dataset.field = field;
   element.textContent = text;
   return element;
-}
-
-function createOption(value: string, label: string): HTMLOptionElement {
-  const option = document.createElement('option');
-  option.value = value;
-  option.textContent = label;
-  return option;
 }
 
 function createActionButton(action: string, label: string): HTMLButtonElement {
@@ -93,18 +59,6 @@ function createActionButton(action: string, label: string): HTMLButtonElement {
   button.dataset.action = action;
   button.textContent = label;
   return button;
-}
-
-function createFilterLabel(labelText: string, control: HTMLSelectElement): HTMLLabelElement {
-  const label = document.createElement('label');
-  label.className = 'my-runs__filter';
-
-  const text = document.createElement('span');
-  text.className = 'my-runs__filter-label';
-  text.textContent = labelText;
-
-  label.append(text, control);
-  return label;
 }
 
 /**
@@ -153,8 +107,6 @@ export function createMyRunsScreen(deps: MyRunsScreenDeps): MyRunsScreen {
     filters: { ...DEFAULT_MY_RUN_FILTERS },
   };
 
-  let statusSelect: HTMLSelectElement | null = null;
-  let campaignSelect: HTMLSelectElement | null = null;
   let list: HTMLUListElement | null = null;
   let noResults: HTMLElement | null = null;
 
@@ -162,8 +114,6 @@ export function createMyRunsScreen(deps: MyRunsScreenDeps): MyRunsScreen {
   function beginRender(nextState: string): void {
     element.dataset.state = nextState;
     content.replaceChildren();
-    statusSelect = null;
-    campaignSelect = null;
     list = null;
     noResults = null;
   }
@@ -195,14 +145,19 @@ export function createMyRunsScreen(deps: MyRunsScreenDeps): MyRunsScreen {
       heroList.append(createHeroEntry(player));
     });
 
-    card.append(campaign, status, startDate, playerCount, difficulty, scenariosCompleted, heroList);
+    card.append(campaign, playerCount, difficulty, scenariosCompleted, startDate);
 
+    const heroesRow = document.createElement('div');
+    heroesRow.dataset.role = 'heroes-row';
+    heroesRow.append(heroList);
     if (run.players.length === 0) {
       const heroesEmpty = document.createElement('p');
       heroesEmpty.dataset.role = 'heroes-empty';
       heroesEmpty.textContent = HEROES_EMPTY_MESSAGE;
-      card.append(heroesEmpty);
+      heroesRow.append(heroesEmpty);
     }
+    heroesRow.append(status);
+    card.append(heroesRow);
 
     const actions = document.createElement('div');
     actions.dataset.role = 'run-actions';
@@ -232,10 +187,8 @@ export function createMyRunsScreen(deps: MyRunsScreenDeps): MyRunsScreen {
 
     const clear = createActionButton('clear-filters', CLEAR_FILTERS_LABEL);
     clear.addEventListener('click', () => {
-      state.filters = { ...DEFAULT_MY_RUN_FILTERS };
-      if (statusSelect !== null) statusSelect.value = state.filters.status;
-      if (campaignSelect !== null) campaignSelect.value = state.filters.campaign;
-      applyFilters();
+      state.filters = DEFAULT_MY_RUN_FILTERS;
+      renderReady();
     });
 
     panel.append(message, clear);
@@ -262,45 +215,6 @@ export function createMyRunsScreen(deps: MyRunsScreenDeps): MyRunsScreen {
     }
 
     element.dataset.state = 'ready';
-  }
-
-  function createStatusSelect(): HTMLSelectElement {
-    const select = document.createElement('select');
-    select.dataset.role = 'status-filter';
-    STATUS_FILTER_OPTIONS.forEach(({ value, label }) => {
-      select.append(createOption(value, label));
-    });
-    select.value = state.filters.status;
-    select.addEventListener('change', () => {
-      const status = toStatusFilter(select.value);
-      if (status === null) return;
-      state.filters = { ...state.filters, status };
-      applyFilters();
-    });
-    return select;
-  }
-
-  function createCampaignSelect(): HTMLSelectElement {
-    const select = document.createElement('select');
-    select.dataset.role = 'campaign-filter';
-    select.append(createOption(ALL_OPTION_VALUE, ALL_OPTION_LABEL));
-    buildCampaignFilterOptions(state.entries).forEach(({ value, label }) => {
-      select.append(createOption(value, label));
-    });
-
-    select.value = state.filters.campaign;
-    if (select.value !== state.filters.campaign) {
-      // A reload may remove the campaign the filter pointed at.
-      state.filters = { ...state.filters, campaign: ALL_OPTION_VALUE };
-      select.value = ALL_OPTION_VALUE;
-    }
-
-    select.addEventListener('change', () => {
-      state.filters = { ...state.filters, campaign: select.value };
-      applyFilters();
-    });
-
-    return select;
   }
 
   function renderLoading(): void {
@@ -356,15 +270,17 @@ export function createMyRunsScreen(deps: MyRunsScreenDeps): MyRunsScreen {
   function renderReady(): void {
     beginRender('ready');
 
-    statusSelect = createStatusSelect();
-    campaignSelect = createCampaignSelect();
-
     const filterBar = document.createElement('div');
     filterBar.className = 'my-runs__filter-bar';
     filterBar.dataset.role = 'filter-bar';
     filterBar.append(
-      createFilterLabel(STATUS_FILTER_LABEL, statusSelect),
-      createFilterLabel(CAMPAIGN_FILTER_LABEL, campaignSelect),
+      createRunFilterPanel({
+        filters: state.filters,
+        onChange: (filters) => {
+          state.filters = filters;
+          applyFilters();
+        },
+      }),
     );
 
     list = document.createElement('ul');

@@ -8,8 +8,9 @@ announced by spec 021 and reuses the in-memory navigation contract of spec 020.
 The application can list the runs of one campaign at a time, but the main menu already reserves a
 `Mis partidas` entry whose destination did not exist. This feature defines that destination: a
 single cross-campaign list of every stored campaign run, ordered by start date, with a summary
-card per run and two filters (status and campaign). Opening a card enters the existing run
-detail, and the existing return path to that campaign's run list is preserved. Run creation,
+card per run and the same filter panel as the per-campaign run list, with three filters (player
+count, status and aspect). Opening a card enters the existing run detail, and the existing return
+path to that campaign's run list is preserved. Run creation,
 duplication, deletion and status changes stay in the per-campaign screen. This spec enables the
 `Mis partidas` menu entry; `Estadísticas` is enabled by spec 023.
 
@@ -26,7 +27,8 @@ duplication, deletion and status changes stay in the per-campaign screen. This s
 
 - US1 (P1): As a player I want to see every campaign run in one place so that I can find the one
   I want to continue.
-- US2 (P1): As a player I want to filter by status and campaign so that I can narrow a long list.
+- US2 (P1): As a player I want to filter by player count, status and aspect so that I can narrow
+  a long list.
 - US3 (P2): As a player I want each run to show enough context to recognise it before entering.
 - US4 (P2): As a player I want clear loading, error and empty states so that I know what is
   happening and how to recover.
@@ -63,31 +65,31 @@ by start date descending, with its campaign name on the card.
 
 ### User Story 2 — Filter the list (Priority: P1)
 
-The player narrows the list by status and campaign.
+The player narrows the list with the shared run filter panel: player count, status and aspect.
 
 **Why this priority**: A cross-campaign list grows quickly and becomes hard to scan.
 
-**Independent Test**: Apply each status and each campaign, and both together, and verify the
-visible runs and the no-results state.
+**Independent Test**: Apply each of the three filters individually and together, and verify the
+visible runs, the no-results state and the reset.
 
 **Acceptance scenarios**:
 
-1. **Given** the view opens, **When** the filters render, **Then** `Estado` and `Campaña` both
-   default to `Todas`.
-2. **Given** the status filter, **When** it renders, **Then** it offers `Todas`, `En curso`,
+1. **Given** the view opens, **When** the filters render, **Then** `Jugadores`, `Estado` and
+   `Aspecto` all default to `Todos`.
+2. **Given** the player-count filter, **When** it renders, **Then** it offers `Todos`, `1`, `2`,
+   `3` and `4`.
+3. **Given** the status filter, **When** it renders, **Then** it offers `Todos`, `En curso`,
    `Completada`, `Abandonada` and `Derrotada`.
-3. **Given** the campaign filter, **When** it renders, **Then** it offers `Todas` plus every
-   campaign that has at least one run.
-4. **Given** an active status filter, **When** a campaign is selected, **Then** only runs matching
-   both filters are shown.
-5. **Given** an active status filter, **When** the player inspects the campaign filter, **Then**
-   its options do not change.
+4. **Given** the aspect filter, **When** it renders, **Then** it offers `Todos`, `Liderazgo`,
+   `Justicia`, `Agresión`, `Protección` and `Pool`.
+5. **Given** one or more active filters, **When** the filters are applied, **Then** only runs that
+   match all active filters are shown.
 6. **Given** no run matches the filters, **When** the list renders, **Then** a no-results message
    and `Limpiar filtros` are shown.
-7. **Given** the no-results state, **When** the player activates `Limpiar filtros`, **Then** both
-   filters return to `Todas` and the full list is shown.
+7. **Given** the no-results state, **When** the player activates `Limpiar filtros`, **Then** all
+   three filters return to `Todos` and the full list is shown.
 8. **Given** the player leaves the view and opens it again from the main menu, **When** it
-   renders, **Then** both filters are reset to `Todas`.
+   renders, **Then** all three filters are reset to `Todos`.
 
 ### User Story 3 — Loading, failure and empty states (Priority: P2)
 
@@ -109,8 +111,8 @@ repository and a filtered empty result.
    error state is shown and no identifier is exposed.
 4. **Given** the error state, **When** the player activates `Reintentar` and loading succeeds,
    **Then** the list is shown.
-5. **Given** no run exists in any campaign, **When** the view renders with both filters on
-   `Todas`, **Then** an empty message and an action to open `Campañas` are shown.
+5. **Given** no run exists in any campaign, **When** the view renders with all three filters on
+   `Todos`, **Then** an empty message and an action to open `Campañas` are shown.
 6. **Given** the empty state, **When** the player activates the campaign action, **Then** the
    campaign selection is shown with the trail `Inicio › Campañas`.
 
@@ -131,8 +133,8 @@ names of the filters and cards.
    and the active trail is announced.
 3. **Given** the view, **When** the player activates the shell back control, **Then** the main menu
    is shown with the trail `Inicio`.
-4. **Given** the filters, **When** they are reached by keyboard, **Then** both are operable with
-   the keyboard and expose visible labels.
+4. **Given** the filters, **When** they are reached by keyboard, **Then** all three are operable
+   with the keyboard and expose visible labels.
 5. **Given** a run card, **When** a screen reader reaches it, **Then** its accessible name
    identifies the campaign and the run status.
 6. **Given** the view at 320 CSS px width, **When** it renders, **Then** the list and filters are
@@ -141,7 +143,7 @@ names of the filters and cards.
 ### Edge cases
 
 - A run references a campaign missing from the catalog: the card shows `Campaña no disponible`
-  and remains enterable; the campaign filter groups those runs under that same label.
+  and remains enterable; the three filters still match it by player count, status and aspect.
 - The campaign catalog fails: the view shows the error state with retry and never exposes a raw
   campaign identifier.
 - A run has no heroes or aspects: the per-campaign placeholders are shown.
@@ -173,20 +175,21 @@ names of the filters and cards.
 - **F022-FR-009**: THE SYSTEM SHALL show the status labels `En curso`, `Completada`, `Abandonada`
   and `Derrotada`.
 - **F022-FR-010**: THE SYSTEM SHALL provide a status filter labelled `Estado` with the options
-  `Todas`, `En curso`, `Completada`, `Abandonada` and `Derrotada`, defaulting to `Todas`.
-- **F022-FR-011**: THE SYSTEM SHALL provide a campaign filter labelled `Campaña` with the options
-  `Todas`, each campaign that has at least one run and, when applicable, a single
-  `Campaña no disponible` option for runs whose campaign is missing from the catalog, defaulting
-  to `Todas`.
-- **F022-FR-012**: WHEN both filters are set, THE SYSTEM SHALL show only the runs that match both.
-- **F022-FR-013**: THE SYSTEM SHALL keep the campaign filter options independent of the active
-  status filter.
+  `Todos`, `En curso`, `Completada`, `Abandonada` and `Derrotada`, defaulting to `Todos`
+  (value `''`).
+- **F022-FR-011**: THE SYSTEM SHALL provide a player-count filter labelled `Jugadores` with the
+  options `Todos`, `1`, `2`, `3` and `4`, defaulting to `Todos` (value `''`).
+- **F022-FR-012**: THE SYSTEM SHALL provide an aspect filter labelled `Aspecto` with the options
+  `Todos`, `Liderazgo`, `Justicia`, `Agresión`, `Protección` and `Pool`, defaulting to `Todos`
+  (value `''`).
+- **F022-FR-013**: WHEN one or more filters are active, THE SYSTEM SHALL combine them with AND and
+  show only the runs that match all active filters.
 - **F022-FR-014**: WHEN no run matches the active filters, THE SYSTEM SHALL show a no-results
   message and a `Limpiar filtros` action.
-- **F022-FR-015**: WHEN the player activates `Limpiar filtros`, THE SYSTEM SHALL reset both
-  filters to `Todas`.
-- **F022-FR-016**: WHEN the player opens the view from the main menu, THE SYSTEM SHALL reset both
-  filters to `Todas`.
+- **F022-FR-015**: WHEN the player activates `Limpiar filtros`, THE SYSTEM SHALL reset all three
+  filters to `Todos` (value `''`).
+- **F022-FR-016**: WHEN the player opens the view from the main menu, THE SYSTEM SHALL reset all
+  three filters to `Todos` (value `''`).
 - **F022-FR-017**: WHILE the runs are loading, THE SYSTEM SHALL show skeleton placeholders.
 - **F022-FR-018**: IF loading the runs fails, THEN THE SYSTEM SHALL show an error message and a
   `Reintentar` action.
@@ -205,7 +208,7 @@ names of the filters and cards.
   label it `Campaña no disponible` and keep it enterable.
 - **F022-FR-026**: WHEN the view renders, THE SYSTEM SHALL move keyboard focus to the start of the
   content and announce the active trail.
-- **F022-FR-027**: THE SYSTEM SHALL expose both filters with visible labels and full keyboard
+- **F022-FR-027**: THE SYSTEM SHALL expose all three filters with visible labels and full keyboard
   operation.
 - **F022-FR-028**: THE SYSTEM SHALL expose each run card as an activatable control whose
   accessible name identifies the campaign and the run status.
@@ -227,8 +230,9 @@ names of the filters and cards.
 
 - **Run list entry**: one stored campaign run together with its campaign display name, used to
   render one card. The run data is owned by the run lifecycle contract.
-- **Filters**: the active status (`Todas` or one status) and the active campaign (`Todas` or one
-  campaign that has runs). They are ephemeral and never persisted.
+- **Filters**: the active player count (`Todos` or one count from 1 to 4), status (`Todos` or one
+  status) and aspect (`Todos` or one aspect), managed by the shared run filter panel. They are
+  ephemeral and never persisted.
 - **Card**: the activatable summary of one run, drawn from the same fields and placeholders as the
   per-campaign run list.
 - **Empty states**: distinct presentations for no runs at all, no runs matching the filters, and a
@@ -240,8 +244,8 @@ names of the filters and cards.
 
 - Every functional requirement is covered by an automated test that fails before the
   implementation and passes after it.
-- A keyboard-only pass opens the view, changes both filters, clears them, opens a card and leaves
-  the detail without losing focus.
+- A keyboard-only pass opens the view, changes all three filters, clears them, opens a card and
+  leaves the detail without losing focus.
 - A screen-reader pass announces the trail and reads the filters and card names.
 - A manual check at mobile, tablet and desktop widths shows a usable list with no horizontal
   scrolling.
@@ -256,7 +260,6 @@ names of the filters and cards.
 - The list has no sort controls and no pagination; the expected number of runs fits a single
   scrollable page.
 - Filters are ephemeral and reset whenever the view is opened from the main menu.
-- The campaign filter lists only campaigns that currently have at least one run.
 - Runs with no heroes or aspects reuse the placeholders already defined by spec 002.
 - `Mis partidas` becomes available with this feature; `Estadísticas` is enabled by spec 023.
 - Cross-tab live refresh is not required; the view reads data when it opens and on retry.
@@ -290,7 +293,7 @@ names of the filters and cards.
 |---|---|
 | D-99 | `Mis partidas` becomes an available main-menu entry and shows a cross-campaign run list. |
 | D-100 | The list is flat and ordered by start date descending, with a deterministic tie-breaker. |
-| D-101 | Two single-select filters (`Estado`, `Campaña`) combine with AND and default to `Todas`. |
+| D-101 | Three single-select filters (`Jugadores`, `Estado`, `Aspecto`) combine with AND and default to `Todos`. |
 | D-102 | Each card shows the full summary: campaign, status, date, players, heroes, aspects and difficulty. |
 | D-103 | Opening a run keeps the spec 020 return path to that campaign's run list. |
 | D-110 | The card also shows the completed-scenario count in `completed/total` form, per spec 024. |

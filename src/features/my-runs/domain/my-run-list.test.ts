@@ -1,13 +1,11 @@
 import { describe, expect, it } from 'vitest';
 
 import type { CampaignCatalogEntry } from '../../campaign-selection/domain/campaign-catalog';
-import type { CampaignRun } from '../../run-lifecycle/domain/campaign-run';
-import { makeValidRun } from '../../run-lifecycle/domain/test-fixtures';
+import type { CampaignRun, HeroAspect } from '../../run-lifecycle/domain/campaign-run';
+import { makeValidNormalPlayer, makeValidRun } from '../../run-lifecycle/domain/test-fixtures';
 import {
   DEFAULT_MY_RUN_FILTERS,
   UNKNOWN_CAMPAIGN_LABEL,
-  UNKNOWN_CAMPAIGN_OPTION,
-  buildCampaignFilterOptions,
   buildMyRunEntries,
   filterMyRunEntries,
   hasActiveFilters,
@@ -63,7 +61,6 @@ describe('buildMyRunEntries', () => {
       'Campaña no disponible',
     ]);
     expect(UNKNOWN_CAMPAIGN_LABEL).toBe('Campaña no disponible');
-    expect(UNKNOWN_CAMPAIGN_OPTION).toBe('__unknown__');
     expect(buildMyRunEntries([], CATALOG)).toEqual([]);
   });
 });
@@ -101,121 +98,150 @@ describe('sortMyRunEntries', () => {
   });
 });
 
+function makePlayer(
+  playerNumber: number,
+  playerName: string,
+  aspect: HeroAspect,
+) {
+  return {
+    ...makeValidNormalPlayer({ playerName, aspect }),
+    playerNumber,
+  };
+}
+
 describe('filterMyRunEntries', () => {
   const entries = buildMyRunEntries(
     [
-      makeValidRun({ runId: 'run-1', campaignId: '001', status: 'IN_PROGRESS' }),
-      makeValidRun({ runId: 'run-2', campaignId: '001', status: 'COMPLETED' }),
-      makeValidRun({ runId: 'run-3', campaignId: '002', status: 'COMPLETED' }),
-      makeValidRun({ runId: 'run-4', campaignId: '999', status: 'ABANDONED' }),
+      makeValidRun({
+        runId: 'run-1',
+        campaignId: '001',
+        status: 'IN_PROGRESS',
+        playerCount: 1,
+        players: [makePlayer(1, 'Ana', 'LEADERSHIP')],
+      }),
+      makeValidRun({
+        runId: 'run-2',
+        campaignId: '001',
+        status: 'COMPLETED',
+        playerCount: 2,
+        players: [
+          makePlayer(1, 'Ana', 'LEADERSHIP'),
+          makePlayer(2, 'Luis', 'JUSTICE'),
+        ],
+      }),
+      makeValidRun({
+        runId: 'run-3',
+        campaignId: '002',
+        status: 'COMPLETED',
+        playerCount: 1,
+        players: [makePlayer(1, 'Marta', 'AGGRESSION')],
+      }),
+      makeValidRun({
+        runId: 'run-4',
+        campaignId: '999',
+        status: 'ABANDONED',
+        playerCount: 2,
+        players: [
+          makePlayer(1, 'Ana', 'PROTECTION'),
+          makePlayer(2, 'Luis', 'LEADERSHIP'),
+        ],
+      }),
     ],
     CATALOG,
   );
 
-  it('returns every entry when both filters are ALL', () => {
-    const all = filterMyRunEntries(entries, { status: 'ALL', campaign: 'ALL' });
+  it('returns every entry when all filters are null', () => {
+    const all = filterMyRunEntries(entries, { playerCount: null, status: null, aspect: null });
 
     expect(runIdsOf(all)).toEqual(['run-1', 'run-2', 'run-3', 'run-4']);
   });
 
   it('keeps only the selected status', () => {
-    const completed = filterMyRunEntries(entries, { status: 'COMPLETED', campaign: 'ALL' });
+    const completed = filterMyRunEntries(entries, {
+      playerCount: null,
+      status: 'COMPLETED',
+      aspect: null,
+    });
 
     expect(runIdsOf(completed)).toEqual(['run-2', 'run-3']);
   });
 
-  it('keeps only the selected campaign', () => {
-    const campaign002 = filterMyRunEntries(entries, { status: 'ALL', campaign: '002' });
-
-    expect(runIdsOf(campaign002)).toEqual(['run-3']);
-  });
-
-  it('combines both filters as an intersection', () => {
-    const completed001 = filterMyRunEntries(entries, { status: 'COMPLETED', campaign: '001' });
-    const abandoned001 = filterMyRunEntries(entries, { status: 'ABANDONED', campaign: '001' });
-
-    expect(runIdsOf(completed001)).toEqual(['run-2']);
-    expect(abandoned001).toEqual([]);
-  });
-
-  it('maps the unknown campaign option to entries without a campaign key', () => {
-    const unknown = filterMyRunEntries(entries, {
-      status: 'ALL',
-      campaign: UNKNOWN_CAMPAIGN_OPTION,
+  it('keeps only the selected player count', () => {
+    const onePlayer = filterMyRunEntries(entries, {
+      playerCount: 1,
+      status: null,
+      aspect: null,
+    });
+    const twoPlayers = filterMyRunEntries(entries, {
+      playerCount: 2,
+      status: null,
+      aspect: null,
     });
 
-    expect(runIdsOf(unknown)).toEqual(['run-4']);
-    expect(unknown.map((entry) => entry.campaignKey)).toEqual([null]);
-  });
-});
-
-describe('buildCampaignFilterOptions', () => {
-  it('lists each represented campaign once, sorted by label in Spanish collation', () => {
-    const entries = buildMyRunEntries(
-      [
-        makeValidRun({ runId: 'run-1', campaignId: '003' }),
-        makeValidRun({ runId: 'run-2', campaignId: '001' }),
-        makeValidRun({ runId: 'run-3', campaignId: '002' }),
-        makeValidRun({ runId: 'run-4', campaignId: '002' }),
-      ],
-      CATALOG,
-    );
-
-    expect(buildCampaignFilterOptions(entries)).toEqual([
-      { value: '001', label: 'Génesis Mutante' },
-      { value: '002', label: 'Guardianes de la Galaxia' },
-      { value: '003', label: 'La Sombra del Titán Loco' },
-    ]);
+    expect(runIdsOf(onePlayer)).toEqual(['run-1', 'run-3']);
+    expect(runIdsOf(twoPlayers)).toEqual(['run-2', 'run-4']);
   });
 
-  it('collapses unknown campaigns into a single option placed last', () => {
-    const entries = buildMyRunEntries(
-      [
-        makeValidRun({ runId: 'run-1', campaignId: '999' }),
-        makeValidRun({ runId: 'run-2', campaignId: '001' }),
-        makeValidRun({ runId: 'run-3', campaignId: '777' }),
-      ],
-      CATALOG,
-    );
+  it('keeps runs where at least one player has the selected aspect', () => {
+    const justice = filterMyRunEntries(entries, {
+      playerCount: null,
+      status: null,
+      aspect: 'JUSTICE',
+    });
+    const leadership = filterMyRunEntries(entries, {
+      playerCount: null,
+      status: null,
+      aspect: 'LEADERSHIP',
+    });
+    const protection = filterMyRunEntries(entries, {
+      playerCount: null,
+      status: null,
+      aspect: 'PROTECTION',
+    });
 
-    expect(buildCampaignFilterOptions(entries)).toEqual([
-      { value: '001', label: 'Génesis Mutante' },
-      { value: UNKNOWN_CAMPAIGN_OPTION, label: UNKNOWN_CAMPAIGN_LABEL },
-    ]);
-    expect(buildCampaignFilterOptions([])).toEqual([]);
+    expect(runIdsOf(justice)).toEqual(['run-2']);
+    expect(runIdsOf(leadership)).toEqual(['run-1', 'run-2', 'run-4']);
+    expect(runIdsOf(protection)).toEqual(['run-4']);
   });
 
-  it('builds options from the full entry list, independent of the active status filter', () => {
-    const entries = buildMyRunEntries(
-      [
-        makeValidRun({ runId: 'run-1', campaignId: '001', status: 'IN_PROGRESS' }),
-        makeValidRun({ runId: 'run-2', campaignId: '002', status: 'COMPLETED' }),
-      ],
-      CATALOG,
-    );
-    const options = buildCampaignFilterOptions(entries);
-    const inProgress = filterMyRunEntries(entries, { status: 'IN_PROGRESS', campaign: 'ALL' });
+  it('combines filters with AND', () => {
+    const completedTwoPlayersJustice = filterMyRunEntries(entries, {
+      playerCount: 2,
+      status: 'COMPLETED',
+      aspect: 'JUSTICE',
+    });
+    const completedTwoPlayersProtection = filterMyRunEntries(entries, {
+      playerCount: 2,
+      status: 'COMPLETED',
+      aspect: 'PROTECTION',
+    });
+    const abandonedOnePlayer = filterMyRunEntries(entries, {
+      playerCount: 1,
+      status: 'ABANDONED',
+      aspect: null,
+    });
 
-    // Only campaign '001' is visible, yet '002' stays in the campaign options.
-    expect(runIdsOf(inProgress)).toEqual(['run-1']);
-    expect(options.map((option) => option.value)).toEqual(['001', '002']);
+    expect(runIdsOf(completedTwoPlayersJustice)).toEqual(['run-2']);
+    expect(completedTwoPlayersProtection).toEqual([]);
+    expect(abandonedOnePlayer).toEqual([]);
   });
 });
 
 describe('hasActiveFilters', () => {
-  it('is false only when both filters are ALL', () => {
-    expect(hasActiveFilters({ status: 'ALL', campaign: 'ALL' })).toBe(false);
-    expect(hasActiveFilters({ status: 'COMPLETED', campaign: 'ALL' })).toBe(true);
-    expect(hasActiveFilters({ status: 'ALL', campaign: '001' })).toBe(true);
-    expect(hasActiveFilters({ status: 'COMPLETED', campaign: UNKNOWN_CAMPAIGN_OPTION })).toBe(
-      true,
-    );
+  it('is false when all filters are null', () => {
+    expect(hasActiveFilters({ playerCount: null, status: null, aspect: null })).toBe(false);
+  });
+
+  it('is true when any filter is set', () => {
+    expect(hasActiveFilters({ playerCount: 2, status: null, aspect: null })).toBe(true);
+    expect(hasActiveFilters({ playerCount: null, status: 'COMPLETED', aspect: null })).toBe(true);
+    expect(hasActiveFilters({ playerCount: null, status: null, aspect: 'JUSTICE' })).toBe(true);
   });
 });
 
 describe('DEFAULT_MY_RUN_FILTERS', () => {
-  it('starts with no filters applied', () => {
-    expect(DEFAULT_MY_RUN_FILTERS).toEqual({ status: 'ALL', campaign: 'ALL' });
+  it('starts with all filters set to null', () => {
+    expect(DEFAULT_MY_RUN_FILTERS).toEqual({ playerCount: null, status: null, aspect: null });
     expect(hasActiveFilters(DEFAULT_MY_RUN_FILTERS)).toBe(false);
   });
 });

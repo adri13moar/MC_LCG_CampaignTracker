@@ -3,11 +3,17 @@ import { afterEach, describe, expect, it, vi } from 'vitest';
 import type { CampaignCatalogEntry } from '../../campaign-selection/domain/campaign-catalog';
 import { InMemoryRunRepository } from '../../run-lifecycle/data/run-repository';
 import type { RunRepository } from '../../run-lifecycle/data/run-repository';
-import type { CampaignRun } from '../../run-lifecycle/domain/campaign-run';
+import type {
+  CampaignRun,
+  HeroAspect,
+  PlayerData,
+} from '../../run-lifecycle/domain/campaign-run';
+import { ASPECT_LABELS } from '../../run-lifecycle/domain/run-labels';
 import {
   makeAbandonedRun,
   makeCompletedRun,
   makeLostRun,
+  makeValidNormalPlayer,
   makeValidRun,
 } from '../../run-lifecycle/domain/test-fixtures';
 import { createMyRunsScreen } from './my-runs-screen';
@@ -48,7 +54,10 @@ function cardIds(root: HTMLElement): string[] {
   return queryAll(root, '[data-role="run-card"]').map((card) => card.dataset.runId ?? '');
 }
 
-function select(root: HTMLElement, role: 'status-filter' | 'campaign-filter'): HTMLSelectElement {
+function select(
+  root: HTMLElement,
+  role: 'player-count-filter' | 'status-filter' | 'aspect-filter',
+): HTMLSelectElement {
   const element = query(root, `[data-role="${role}"]`);
   if (!(element instanceof HTMLSelectElement)) {
     throw new Error(`Expected a native <select> for ${role}`);
@@ -86,6 +95,51 @@ function makeBaseRuns(): CampaignRun[] {
 }
 
 const BASE_ORDER = ['run-new', 'run-tie-a', 'run-tie-b', 'run-old'];
+
+const ASPECT_FILTER_ORDER: readonly HeroAspect[] = [
+  'LEADERSHIP',
+  'JUSTICE',
+  'AGGRESSION',
+  'PROTECTION',
+  'POOL',
+];
+
+function makePlayer(playerNumber: number, aspect: HeroAspect): PlayerData {
+  return { ...makeValidNormalPlayer({ aspect }), playerNumber };
+}
+
+function makeFilterRuns(): CampaignRun[] {
+  return [
+    makeValidRun({
+      runId: 'run-single-leadership',
+      startDate: '2026-05-01',
+      playerCount: 1,
+      players: [makePlayer(1, 'LEADERSHIP')],
+    }),
+    makeCompletedRun({
+      runId: 'run-two-justice',
+      startDate: '2026-05-02',
+      playerCount: 2,
+      players: [makePlayer(1, 'LEADERSHIP'), makePlayer(2, 'JUSTICE')],
+    }),
+    makeCompletedRun({
+      runId: 'run-two-aggression',
+      startDate: '2026-05-03',
+      playerCount: 2,
+      players: [makePlayer(1, 'LEADERSHIP'), makePlayer(2, 'AGGRESSION')],
+    }),
+    makeValidRun({
+      runId: 'run-three-justice',
+      startDate: '2026-05-04',
+      playerCount: 3,
+      players: [
+        makePlayer(1, 'LEADERSHIP'),
+        makePlayer(2, 'JUSTICE'),
+        makePlayer(3, 'PROTECTION'),
+      ],
+    }),
+  ];
+}
 
 function createHarness(
   runs: readonly CampaignRun[] = [],
@@ -149,13 +203,18 @@ describe('createMyRunsScreen structure', () => {
     const root = harness.screen.element;
     expect(stateOf(root)).toBe('ready');
 
-    expect(required(root, '[data-role="filter-bar"]')).toBeInstanceOf(HTMLElement);
-    const status = select(root, 'status-filter');
-    const campaign = select(root, 'campaign-filter');
-    expect(status.value).toBe('ALL');
-    expect(campaign.value).toBe('ALL');
+    const filterBar = required(root, '[data-role="filter-bar"]');
+    const panel = required(filterBar, '[data-role="run-filter-panel"]');
+    const playerCount = select(panel, 'player-count-filter');
+    const status = select(panel, 'status-filter');
+    const aspect = select(panel, 'aspect-filter');
+    expect(playerCount.value).toBe('');
+    expect(status.value).toBe('');
+    expect(aspect.value).toBe('');
+    expect(labelTextFor(playerCount)).toBe('Jugadores');
     expect(labelTextFor(status)).toBe('Estado');
-    expect(labelTextFor(campaign)).toBe('Campaña');
+    expect(labelTextFor(aspect)).toBe('Aspecto');
+    expect(query(root, '[data-role="campaign-filter"]')).toBeNull();
 
     const list = required(root, '[data-role="run-list"]');
     expect(list.tagName).toBe('UL');
@@ -240,6 +299,34 @@ describe('createMyRunsScreen structure', () => {
     const justice = required(heroEntries[1], '[data-role="aspect-chip"]');
     expect(justice.dataset.value).toBe('JUSTICE');
     expect(textOf(justice)).toBe('Justicia');
+  });
+
+  it('matches the campaign card layout with the status on the heroes row', async () => {
+    const run = makeValidRun({ runId: 'run-layout', campaignId: '001' });
+    const harness = createHarness([run]);
+    await harness.screen.load();
+
+    const card = required(
+      harness.screen.element,
+      '[data-role="run-card"][data-run-id="run-layout"]',
+    );
+    const fields = Array.from(card.children)
+      .filter(
+        (child): child is HTMLElement =>
+          child instanceof HTMLElement && child.dataset.field !== undefined,
+      )
+      .map((child) => child.dataset.field);
+    expect(fields).toEqual([
+      'campaign-name',
+      'player-count',
+      'difficulty',
+      'scenarios-completed',
+      'start-date',
+    ]);
+
+    const heroesRow = required(card, '[data-role="heroes-row"]');
+    expect(required(heroesRow, '[data-field="status"]').dataset.value).toBe(run.status);
+    expect(required(heroesRow, '[data-role="hero-list"]')).not.toBeNull();
   });
 
   it('falls back to the raw stored value when a legacy run carries an unknown aspect', async () => {
@@ -352,7 +439,7 @@ describe('createMyRunsScreen filters', () => {
     await harness.screen.load();
 
     expect(optionEntries(select(harness.screen.element, 'status-filter'))).toEqual([
-      { value: 'ALL', label: 'Todas' },
+      { value: '', label: 'Todos' },
       { value: 'IN_PROGRESS', label: 'En curso' },
       { value: 'COMPLETED', label: 'Completada' },
       { value: 'ABANDONED', label: 'Abandonada' },
@@ -360,44 +447,53 @@ describe('createMyRunsScreen filters', () => {
     ]);
   });
 
-  it('offers "Todas" plus only the campaigns with runs, sorted by Spanish label', async () => {
+  it('offers "Todos" plus the four player count options in order', async () => {
     const harness = createHarness(makeBaseRuns());
     await harness.screen.load();
 
-    // Campaign '003' exists in the catalog but has no runs, so it is not offered.
-    expect(optionEntries(select(harness.screen.element, 'campaign-filter'))).toEqual([
-      { value: 'ALL', label: 'Todas' },
-      { value: '005', label: 'Génesis Mutante' },
-      { value: '001', label: 'La Tiranía de Cráneo Rojo' },
-      { value: '002', label: 'Los Más Buscados de la Galaxia' },
+    expect(optionEntries(select(harness.screen.element, 'player-count-filter'))).toEqual([
+      { value: '', label: 'Todos' },
+      { value: '1', label: '1' },
+      { value: '2', label: '2' },
+      { value: '3', label: '3' },
+      { value: '4', label: '4' },
     ]);
   });
 
-  it('labels a run with an absent campaign as "Campaña no disponible" and adds one last unknown option', async () => {
+  it('offers all aspect options with their Spanish labels after "Todos"', async () => {
+    const harness = createHarness(makeBaseRuns());
+    await harness.screen.load();
+
+    expect(optionEntries(select(harness.screen.element, 'aspect-filter'))).toEqual([
+      { value: '', label: 'Todos' },
+      ...ASPECT_FILTER_ORDER.map((value) => ({ value, label: ASPECT_LABELS[value] })),
+    ]);
+  });
+
+  it('labels a run with an absent campaign as "Campaña no disponible"', async () => {
     const harness = createHarness([
       makeValidRun({ runId: 'run-known', campaignId: '001', startDate: '2026-02-01' }),
       makeValidRun({ runId: 'run-unknown', campaignId: '999', startDate: '2026-01-15' }),
     ]);
     await harness.screen.load();
 
-    const root = harness.screen.element;
-    const card = required(root, '[data-role="run-card"][data-run-id="run-unknown"]');
+    const card = required(
+      harness.screen.element,
+      '[data-role="run-card"][data-run-id="run-unknown"]',
+    );
     expect(textOf(required(card, '[data-field="campaign-name"]'))).toBe('Campaña no disponible');
-
-    expect(optionEntries(select(root, 'campaign-filter'))).toEqual([
-      { value: 'ALL', label: 'Todas' },
-      { value: '001', label: 'La Tiranía de Cráneo Rojo' },
-      { value: '__unknown__', label: 'Campaña no disponible' },
-    ]);
   });
 
-  it('filters by status without remounting the filter bar, the list or the selects', async () => {
+  it('filters by status without remounting the filter bar, the panel, the list or the selects', async () => {
     const harness = createHarness(makeBaseRuns());
     await harness.screen.load();
 
     const root = harness.screen.element;
+    const filterBar = required(root, '[data-role="filter-bar"]');
+    const panel = required(filterBar, '[data-role="run-filter-panel"]');
+    const playerCount = select(root, 'player-count-filter');
     const status = select(root, 'status-filter');
-    const campaign = select(root, 'campaign-filter');
+    const aspect = select(root, 'aspect-filter');
     const list = required(root, '[data-role="run-list"]');
 
     status.focus();
@@ -405,48 +501,48 @@ describe('createMyRunsScreen filters', () => {
 
     expect(cardIds(root)).toEqual(['run-tie-a', 'run-tie-b']);
     expect(stateOf(root)).toBe('ready');
-    expect(required(root, '[data-role="filter-bar"]')).toBeInstanceOf(HTMLElement);
+    expect(required(root, '[data-role="filter-bar"]')).toBe(filterBar);
+    expect(required(root, '[data-role="run-filter-panel"]')).toBe(panel);
     expect(root.contains(status)).toBe(true);
     expect(required(root, '[data-role="status-filter"]')).toBe(status);
+    expect(required(root, '[data-role="player-count-filter"]')).toBe(playerCount);
+    expect(required(root, '[data-role="aspect-filter"]')).toBe(aspect);
     expect(document.activeElement).toBe(status);
-    expect(required(root, '[data-role="campaign-filter"]')).toBe(campaign);
     expect(required(root, '[data-role="run-list"]')).toBe(list);
   });
 
-  it('combines the campaign and status filters as an intersection', async () => {
-    const harness = createHarness(makeBaseRuns());
+  it('combines the player count, status and aspect filters as an intersection', async () => {
+    const harness = createHarness(makeFilterRuns());
     await harness.screen.load();
 
     const root = harness.screen.element;
-    changeValue(select(root, 'campaign-filter'), '001');
-    expect(cardIds(root)).toEqual(['run-tie-a', 'run-old']);
 
+    changeValue(select(root, 'player-count-filter'), '2');
+    expect(cardIds(root)).toEqual(['run-two-aggression', 'run-two-justice']);
+    expect(stateOf(root)).toBe('ready');
+
+    changeValue(select(root, 'player-count-filter'), '');
+    changeValue(select(root, 'aspect-filter'), 'JUSTICE');
+    expect(cardIds(root)).toEqual(['run-three-justice', 'run-two-justice']);
+    expect(stateOf(root)).toBe('ready');
+
+    changeValue(select(root, 'player-count-filter'), '2');
     changeValue(select(root, 'status-filter'), 'COMPLETED');
-    expect(cardIds(root)).toEqual(['run-tie-a']);
+    expect(cardIds(root)).toEqual(['run-two-justice']);
+    expect(stateOf(root)).toBe('ready');
   });
 
-  it('keeps the campaign filter options unchanged when the status filter changes', async () => {
-    const harness = createHarness(makeBaseRuns());
-    await harness.screen.load();
-
-    const root = harness.screen.element;
-    const before = optionEntries(select(root, 'campaign-filter'));
-
-    changeValue(select(root, 'status-filter'), 'COMPLETED');
-
-    expect(optionEntries(select(root, 'campaign-filter'))).toEqual(before);
-  });
-
-  it('shows the no-results state and "Limpiar filtros" resets both filters', async () => {
+  it('shows the no-results state and "Limpiar filtros" resets all three filters', async () => {
     const harness = createHarness(makeBaseRuns());
     await harness.screen.load();
 
     const root = harness.screen.element;
     changeValue(select(root, 'status-filter'), 'ABANDONED');
-    changeValue(select(root, 'campaign-filter'), '002');
+    changeValue(select(root, 'player-count-filter'), '2');
 
     expect(stateOf(root)).toBe('no-results');
     expect(cardIds(root)).toEqual([]);
+    expect(query(root, '[data-role="no-results"]')).not.toBeNull();
     expect(query(root, '[data-role="filter-bar"]')).not.toBeNull();
 
     const noResults = required(root, '[data-role="no-results"]');
@@ -458,8 +554,9 @@ describe('createMyRunsScreen filters', () => {
     clear.click();
 
     expect(stateOf(root)).toBe('ready');
-    expect(select(root, 'status-filter').value).toBe('ALL');
-    expect(select(root, 'campaign-filter').value).toBe('ALL');
+    expect(select(root, 'player-count-filter').value).toBe('');
+    expect(select(root, 'status-filter').value).toBe('');
+    expect(select(root, 'aspect-filter').value).toBe('');
     expect(cardIds(root)).toEqual(BASE_ORDER);
     expect(harness.onEnterRun).not.toHaveBeenCalled();
     expect(harness.onOpenCampaigns).not.toHaveBeenCalled();
@@ -501,7 +598,8 @@ describe('createMyRunsScreen filters', () => {
     expect(queryAll(root, 'h1')).toHaveLength(1);
     expect(textOf(required(root, 'h1'))).toBe('Mis partidas');
     expect(queryAll(root, '[data-role="filter-bar"]')).toHaveLength(1);
-    expect(queryAll(root, 'select')).toHaveLength(2);
+    expect(queryAll(root, '[data-role="run-filter-panel"]')).toHaveLength(1);
+    expect(queryAll(root, 'select')).toHaveLength(3);
     expect(cardIds(root)).toEqual(['run-newest', ...BASE_ORDER]);
   });
 });

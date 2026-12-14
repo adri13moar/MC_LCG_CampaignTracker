@@ -63,7 +63,7 @@ The player changes the sort field and direction to find a run.
 
 **Acceptance scenarios**:
 
-1. **Given** several runs, **When** the player selects a sort field, **Then** the list orders by player count, `startDate`, aspect or hero (D-07).
+1. **Given** several runs, **When** the player selects a sort field, **Then** the list orders by player count, `startDate`, aspect, hero or `Estado`; sorting by `Estado` follows the fixed order `En curso` → `Completada` → `Derrotada` → `Abandonada` (D-07, D-113).
 2. **Given** a selected field, **When** the player toggles direction, **Then** the order reverses; the default is descending (D-08).
 3. **Given** no runs exist, **When** the screen renders, **Then** the invitation message and `Nueva partida` button are shown (D-09).
 
@@ -81,11 +81,13 @@ The player changes the sort field and direction to find a run.
 - **F002-FR-03**: THE SYSTEM SHALL provide a button to start a new run for the current campaign.
 - **F002-FR-04**: WHEN the user activates "duplicate run", THE SYSTEM SHALL create a new run following the duplication rules defined in Spec 004 (new run ID, start date set to today, all other data deep-copied verbatim including scenario progress and status).
 - **F002-FR-05**: WHEN the user activates "delete run", THE SYSTEM SHALL ask for confirmation and warn that the action cannot be undone unless a backup exists. No runtime detection of backup existence is performed (D-11).
-- **F002-FR-06**: THE SYSTEM SHALL provide a dropdown to select the sort field (player count, `startDate`, aspect, hero; D-07).
-- **F002-FR-07**: THE SYSTEM SHALL provide a button to toggle between ascending and descending sort order, defaulting to descending (D-08).
+- **F002-FR-06**: THE SYSTEM SHALL provide a dropdown to select the sort field (player count, `startDate`, aspect, hero or `Estado`; D-07). Sorting by `Estado` SHALL use the fixed order `IN_PROGRESS`, `COMPLETED`, `LOST`, `ABANDONED` (D-113).
+- **F002-FR-07**: THE SYSTEM SHALL provide a button to toggle between ascending and descending sort order, defaulting to descending (D-08). The direction toggle SHALL apply only to value-based sort fields and SHALL be hidden while sorting by `Estado` (D-113).
 - **F002-FR-08**: IF no runs exist for the campaign, THEN THE SYSTEM SHALL display the invitation message `Aún no hay partidas` next to a prominent `Nueva partida` button (D-09; Spec 003 RV-12).
 - **F002-FR-09**: IF run deletion fails, THEN THE SYSTEM SHALL report the error and allow retrying.
 - **F002-FR-10**: IF run duplication fails, THEN THE SYSTEM SHALL report the error and allow retrying.
+- **F002-FR-11**: THE SYSTEM SHALL show the shared run filter panel with `Jugadores` (`Todos`, 1–4), `Estado` (`Todos` plus the four campaign statuses) and `Aspecto` (`Todos` plus the five aspects); all filters SHALL default to `Todos` and combine with AND (D-113).
+- **F002-FR-12**: WHEN no run matches the active filters, THE SYSTEM SHALL show `No hay partidas que coincidan con los filtros.` while keeping the filter panel available to clear the filters.
 
 ### Non-functional requirements
 
@@ -137,3 +139,4 @@ The player changes the sort field and direction to find a run.
 | D-10 | Deleting the last run stays on run selection with the empty state. |
 | D-11 | Deletion warns about backups without checking whether one exists. |
 | D-110 | The card also shows the completed-scenario count defined by spec 024. |
+| D-113 | The run list shares the `Jugadores`/`Estado`/`Aspecto` filter panel with `Mis partidas` and sorts by `Estado` with the fixed order `En curso → Completada → Derrotada → Abandonada`. |

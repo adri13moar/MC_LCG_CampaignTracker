@@ -5,8 +5,15 @@ import type {
 } from '../../run-lifecycle/domain/campaign-run';
 import { ASPECT_LABELS } from '../../run-lifecycle/domain/run-labels';
 
-export type SortField = 'playerCount' | 'startDate' | 'aspect' | 'hero';
+export type SortField = 'playerCount' | 'startDate' | 'aspect' | 'hero' | 'status';
 export type SortDirection = 'asc' | 'desc';
+
+const STATUS_ORDER: Readonly<Record<CampaignStatus, number>> = {
+  IN_PROGRESS: 0,
+  COMPLETED: 1,
+  LOST: 2,
+  ABANDONED: 3,
+};
 
 export interface RunListEntry {
   runId: string;
@@ -48,6 +55,8 @@ function sortValueOf(entry: RunListEntry, field: SortField): string | number | u
       const raw = firstText(entry.aspects);
       return raw === undefined ? undefined : aspectLabel(raw);
     }
+    case 'status':
+      return STATUS_ORDER[entry.status];
   }
 }
 
@@ -84,7 +93,7 @@ export function sortRunListEntries(
   field: SortField,
   direction: SortDirection = 'desc',
 ): RunListEntry[] {
-  const factor = direction === 'asc' ? 1 : -1;
+  const factor = field === 'status' || direction === 'asc' ? 1 : -1;
 
   return entries
     .map((entry, index) => ({ entry, index }))
