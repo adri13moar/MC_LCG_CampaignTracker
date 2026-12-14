@@ -108,7 +108,30 @@ describe('createRunCreationScreen rendering', () => {
     expect(required(screen.element, '[data-action="create-run"]').textContent).toBe(
       'Crear partida',
     );
-    expect(required(screen.element, '[data-action="cancel"]').textContent).toBe('Cancelar');
+
+    const header = required(screen.element, '[data-role="creation-header"]');
+    const actions = required(screen.element, '[data-role="creation-actions"]');
+    const cancel = required(screen.element, '[data-action="cancel"]');
+    expect(cancel.textContent).toBe('Cancelar');
+    expect(cancel.getAttribute('type')).toBe('button');
+    // The cancel action belongs to the screen header, not to the bottom actions row.
+    expect(actions.querySelector('[data-action="cancel"]')).toBeNull();
+    expect(header.contains(cancel)).toBe(true);
+  });
+
+  it('keeps the header content order: campaign, heading, cancel', () => {
+    const screen = createRunCreationScreen(createDeps());
+    mount(screen.element);
+
+    const header = required(screen.element, '[data-role="creation-header"]');
+    const order = Array.from(
+      header.querySelectorAll<HTMLElement>(
+        '[data-role="creation-campaign"], [data-role="creation-heading"], [data-action="cancel"]',
+      ),
+      (element) => element.dataset.role ?? element.dataset.action,
+    );
+
+    expect(order).toEqual(['creation-campaign', 'creation-heading', 'cancel']);
   });
 
   it('adds the villain mode select only for campaign 010', () => {

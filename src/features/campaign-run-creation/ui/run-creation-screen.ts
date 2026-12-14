@@ -97,12 +97,19 @@ export function createRunCreationScreen(deps: RunCreationDeps): RunCreationScree
   let cancelled = false;
 
   const header = createElement('header', 'creation-header');
+  const headerText = createElement('div', 'creation-header-text');
   const campaignName = createElement('p', 'creation-campaign');
   campaignName.textContent = deps.campaignName ?? deps.campaignId;
   const heading = createElement('h1', 'creation-heading');
   heading.tabIndex = -1;
   heading.textContent = HEADING_LABEL;
-  header.append(campaignName, heading);
+  headerText.append(campaignName, heading);
+
+  const cancelButton = createElement('button');
+  cancelButton.type = 'button';
+  cancelButton.dataset.action = 'cancel';
+  cancelButton.textContent = CANCEL_LABEL;
+  header.append(headerText, cancelButton);
 
   const form = createElement('form', 'creation-form');
   form.noValidate = true;
@@ -126,11 +133,7 @@ export function createRunCreationScreen(deps: RunCreationDeps): RunCreationScree
   createButton.type = 'button';
   createButton.dataset.action = 'create-run';
   createButton.textContent = CREATE_LABEL;
-  const cancelButton = createElement('button', 'cancel-creation');
-  cancelButton.type = 'button';
-  cancelButton.dataset.action = 'cancel';
-  cancelButton.textContent = CANCEL_LABEL;
-  actions.append(createButton, cancelButton);
+  actions.append(createButton);
 
   form.append(generalFields, playersContainer, status, creationError, actions);
   element.append(header, form);
