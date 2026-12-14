@@ -207,6 +207,10 @@ select[data-role="sort-field"] {
   overflow-y: auto;
 }
 
+[data-role="run-selection"] > [data-role="run-list"] {
+  background-color: var(--surface-header);
+}
+
 /* --- Run card: key data, heroes and separated actions --- */
 
 [data-role="run-card"] {
@@ -223,6 +227,10 @@ select[data-role="sort-field"] {
 @media (min-width: 640px) {
   [data-role="run-card"] {
     grid-template-columns: repeat(4, minmax(0, 1fr));
+  }
+
+  [data-role="run-selection"] [data-role="run-card"] {
+    grid-template-columns: repeat(5, minmax(0, 1fr));
   }
 }
 

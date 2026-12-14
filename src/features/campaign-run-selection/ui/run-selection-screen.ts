@@ -161,7 +161,7 @@ function renderRunCard(run: CampaignRun, handlers: RunCardHandlers): HTMLLIEleme
   actions.dataset.role = 'run-actions';
   actions.append(enterButton, duplicateButton, deleteButton);
 
-  card.append(startDate, playerCount, difficulty, status, scenariosCompleted, heroList);
+  card.append(status, playerCount, difficulty, scenariosCompleted, startDate, heroList);
 
   if (run.players.length === 0) {
     const heroesEmpty = document.createElement('p');

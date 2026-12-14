@@ -214,6 +214,31 @@ describe('createRunSelectionScreen run cards', () => {
     }
   });
 
+  it('orders the card summary as status, players, difficulty, scenarios and date', async () => {
+    const repository = new InMemoryRunRepository(makeMixedCampaignRuns());
+    const screen = createRunSelectionScreen(createDeps(repository));
+    mount(screen.element);
+
+    await screen.load();
+
+    const [run] = makeRunsForCampaign(SELECTION_CAMPAIGN_ID);
+    if (run === undefined) throw new Error('Expected a fixture run');
+    const card = cardFor(screen.element, run.runId);
+    const fields = Array.from(card.children)
+      .filter(
+        (child): child is HTMLElement =>
+          child instanceof HTMLElement && child.dataset.field !== undefined,
+      )
+      .map((child) => child.dataset.field);
+    expect(fields).toEqual([
+      'status',
+      'player-count',
+      'difficulty',
+      'scenarios-completed',
+      'start-date',
+    ]);
+  });
+
   it('renders a no-player run with a heroes placeholder and no aspect chips', async () => {
     const run = makeNoPlayerRun();
     const repository = new InMemoryRunRepository([run]);
