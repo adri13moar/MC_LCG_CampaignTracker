@@ -49,4 +49,5 @@ These are pre-existing and not defects of feature 020:
 
 - The run detail `h1` shows the raw run identifier (`001-CAMA-LEADERSHIP-001`) because `App`
   does not pass the campaign name to that screen.
-- Campaign covers currently return 404 and the placeholder gradient is shown.
+- Campaign covers ship at `public/campaigns/{id}/cover.webp` and render; the placeholder gradient
+  remains for missing assets.

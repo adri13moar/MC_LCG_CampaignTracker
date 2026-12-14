@@ -34,7 +34,7 @@ and retry behavior; this checklist covers responsive layout and details that nee
 ## Feature 003 visual checks
 
 - [ ] The campaign grid uses the neutral base theme; no `data-campaign` attribute is present on the screen root.
-- [ ] Cover images and cover placeholders share the same 3/4 aspect slot, so a missing asset does not shift the grid.
+- [ ] Cover images and cover placeholders share the same 1:1 aspect slot, so a missing asset does not shift the grid.
 - [ ] Each missing cover shows the deterministic campaign-color gradient and the Spanish campaign name.
 - [ ] Keyboard focus is visible on every card and on the retry button; mouse hover does not leave a sticky ring.
 - [ ] Skeleton shimmer and card hover transitions stop completely when `prefers-reduced-motion: reduce` is active.

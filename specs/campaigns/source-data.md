@@ -128,3 +128,12 @@ these values from rulebook prose. Exact card-title casing is pending card scans.
 `requiredModularSets` and `recommendedModularSets` are editorial campaign-mode
 lists maintained by the developer. They are intentionally not derived from the
 rulebook's standalone "can be removed" sentences.
+
+## Cover artwork
+
+Each campaign input folder also contains the localized box-cover images
+`cover_en.webp` and `cover_es.webp`, alongside the rulebooks and campaign sheets.
+They are versioned source inputs, not user data. The application currently
+publishes the Spanish cover (`cover_es.webp`) to
+`public/campaigns/{id}/cover.webp` for the nine active catalog campaigns
+(`001`–`008` and `010`); the remaining campaigns' covers are not shipped yet.

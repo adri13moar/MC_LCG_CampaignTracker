@@ -64,14 +64,14 @@
 [data-role="campaign-cover"],
 [data-role="campaign-cover-placeholder"] {
   width: 100%;
-  aspect-ratio: 3 / 4;
+  aspect-ratio: 1 / 1;
   border-radius: var(--radius-md);
   overflow: hidden;
 }
 
 [data-role="campaign-cover"] {
   display: block;
-  object-fit: cover;
+  object-fit: contain;
   background-color: var(--surface-elevated);
 }
 
@@ -113,7 +113,7 @@
 /* --- Loading skeletons --- */
 
 [data-role="campaign-skeleton"] {
-  aspect-ratio: 3 / 4;
+  aspect-ratio: 1 / 1;
   border: 1px solid var(--surface-border);
   border-radius: var(--radius-lg);
   background-color: var(--skeleton-base);

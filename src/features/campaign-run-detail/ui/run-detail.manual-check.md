@@ -204,8 +204,9 @@ Verified in Chromium through `Run detail 004 — Reputation` on 2026-12-09:
 
 - Earlier development seed runs from intermediate feature 007 versions can remain in IndexedDB;
   they are unused by the seeded demos and can be deleted from the main app if they appear there.
-- Cover artwork and identity fonts are not bundled; the preview uses the cover placeholder and
-  fallback font stacks from feature 003.
+- Spanish campaign covers are bundled at `public/campaigns/{id}/cover.webp` for the nine active
+  catalog campaigns; identity fonts are still not bundled, so the fallback font stacks from
+  feature 003 remain in use.
 - Run creation remains out of scope, so `Nueva partida` is still a no-op boundary callback.
 - The themed delete modal is not wired here; confirmation still uses the native synchronous
   dialog from feature 002.
