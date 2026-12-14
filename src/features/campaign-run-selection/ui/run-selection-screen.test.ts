@@ -214,7 +214,7 @@ describe('createRunSelectionScreen run cards', () => {
     }
   });
 
-  it('orders the card summary as status, players, difficulty, scenarios and date', async () => {
+  it('orders the summary as players, difficulty, scenarios and date, with the status on the heroes row', async () => {
     const repository = new InMemoryRunRepository(makeMixedCampaignRuns());
     const screen = createRunSelectionScreen(createDeps(repository));
     mount(screen.element);
@@ -231,12 +231,15 @@ describe('createRunSelectionScreen run cards', () => {
       )
       .map((child) => child.dataset.field);
     expect(fields).toEqual([
-      'status',
       'player-count',
       'difficulty',
       'scenarios-completed',
       'start-date',
     ]);
+
+    const heroesRow = required(card, '[data-role="heroes-row"]');
+    expect(required(heroesRow, '[data-field="status"]').dataset.value).toBe(run.status);
+    expect(required(heroesRow, '[data-role="hero-list"]')).not.toBeNull();
   });
 
   it('renders a no-player run with a heroes placeholder and no aspect chips', async () => {

@@ -161,16 +161,20 @@ function renderRunCard(run: CampaignRun, handlers: RunCardHandlers): HTMLLIEleme
   actions.dataset.role = 'run-actions';
   actions.append(enterButton, duplicateButton, deleteButton);
 
-  card.append(status, playerCount, difficulty, scenariosCompleted, startDate, heroList);
+  card.append(playerCount, difficulty, scenariosCompleted, startDate);
 
+  const heroesRow = document.createElement('div');
+  heroesRow.dataset.role = 'heroes-row';
+  heroesRow.append(heroList);
   if (run.players.length === 0) {
     const heroesEmpty = document.createElement('p');
     heroesEmpty.dataset.role = 'heroes-empty';
     heroesEmpty.textContent = HEROES_EMPTY_MESSAGE;
-    card.append(heroesEmpty);
+    heroesRow.append(heroesEmpty);
   }
+  heroesRow.append(status);
 
-  card.append(actions);
+  card.append(heroesRow, actions);
   return card;
 }
 
