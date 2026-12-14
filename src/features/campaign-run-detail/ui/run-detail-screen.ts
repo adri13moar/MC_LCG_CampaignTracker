@@ -3,6 +3,7 @@ import type { RunRepository } from '../../run-lifecycle/data/run-repository';
 import { withRetry } from '../../run-lifecycle/data/run-repository';
 import type { TabSync } from '../../run-lifecycle/data/tab-sync';
 import { abandonRun, changeStatus, enterRun } from '../../run-lifecycle/domain/lifecycle';
+import { formatScenarioProgress } from '../../run-lifecycle/domain/run-progress';
 import { applyCampaignTheme } from '../../shared-theme/theme/campaign-theme';
 import { getHeroByHeroeId } from '../data/hero-catalog';
 import { findScenarioKeyIssue, getCampaignScenarioDefinitions } from '../domain/scenario-definitions';
@@ -546,6 +547,7 @@ export function createRunDetailScreen(deps: RunDetailDeps): RunDetailScreen {
       createField('start-date', run.startDate),
       createField('difficulty', DIFFICULTY_LABELS[run.campaignDifficulty]),
       createField('player-count', String(run.playerCount)),
+      createField('scenarios-completed', formatScenarioProgress(run)),
     );
 
     const notesLabel = document.createElement('label');

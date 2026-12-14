@@ -33,6 +33,7 @@ This directory contains two specification trees with different purposes. Some nu
 | `021-main-menu/` | Main menu root with `Mis partidas`, `Estadísticas` and `Campañas`; initial disabled placeholders (enabled by 022/023) and the new `Inicio` trail root. |
 | `022-my-runs/` | Cross-campaign run list from `Mis partidas`: flat date-ordered cards, status and campaign filters, loading/error/empty states. |
 | `023-statistics/` | Read-only all-history dashboard from `Estadísticas`: global figures, campaign status table, player/hero/aspect/difficulty tables and recent runs. |
+| `024-run-progress-summary/` | Completed-scenario `x/total` field on run cards and the run detail summary; amends specs 002, 005 and 022. |
 
 **Typical artifacts:** `spec.md` (WHAT/WHY, acceptance criteria), `clarification.md` (QA review; historical/non-normative unless promoted by a decision or spec update), and, when planned, `plan.md`, `tasks.md`, and evidence/analysis artifacts.
 
@@ -80,3 +81,4 @@ This directory contains two specification trees with different purposes. Some nu
 - [`decisions-2026-12-11-main-menu.md`](./decisions-2026-12-11-main-menu.md) — decisions D-95…D-98 for feature 021, the main menu root and the amendment to feature 020.
 - [`decisions-2026-12-14-my-runs.md`](./decisions-2026-12-14-my-runs.md) — decisions D-99…D-103 for feature 022, the cross-campaign `Mis partidas` list.
 - [`decisions-2026-12-14-statistics.md`](./decisions-2026-12-14-statistics.md) — decisions D-104…D-109 for feature 023, the `Estadísticas` dashboard.
+- [`decisions-2026-12-14-run-progress-summary.md`](./decisions-2026-12-14-run-progress-summary.md) — decisions D-110…D-111 for feature 024, the completed-scenario field on run cards and the run summary.

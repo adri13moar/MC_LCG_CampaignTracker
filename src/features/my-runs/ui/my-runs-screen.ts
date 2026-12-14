@@ -6,6 +6,7 @@ import type {
   CampaignStatus,
   PlayerData,
 } from '../../run-lifecycle/domain/campaign-run';
+import { formatScenarioProgress } from '../../run-lifecycle/domain/run-progress';
 import {
   ASPECT_LABELS,
   DIFFICULTY_LABELS,
@@ -186,13 +187,15 @@ export function createMyRunsScreen(deps: MyRunsScreenDeps): MyRunsScreen {
     const difficulty = createField('difficulty', DIFFICULTY_LABELS[run.campaignDifficulty]);
     difficulty.dataset.value = run.campaignDifficulty;
 
+    const scenariosCompleted = createField('scenarios-completed', formatScenarioProgress(run));
+
     const heroList = document.createElement('ul');
     heroList.dataset.role = 'hero-list';
     run.players.forEach((player) => {
       heroList.append(createHeroEntry(player));
     });
 
-    card.append(campaign, status, startDate, playerCount, difficulty, heroList);
+    card.append(campaign, status, startDate, playerCount, difficulty, scenariosCompleted, heroList);
 
     if (run.players.length === 0) {
       const heroesEmpty = document.createElement('p');

@@ -239,6 +239,7 @@ select[data-role="sort-field"] {
 [data-role="run-card"] > [data-field="start-date"]::before { content: 'Fecha de inicio'; }
 [data-role="run-card"] > [data-field="player-count"]::before { content: 'Jugadores'; }
 [data-role="run-card"] > [data-field="difficulty"]::before { content: 'Dificultad'; }
+[data-role="run-card"] > [data-field="scenarios-completed"]::before { content: 'Escenarios superados'; }
 
 [data-field="difficulty"][data-value="EXPERT"] {
   color: var(--color-warning);

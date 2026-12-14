@@ -74,6 +74,15 @@
   font-weight: 600;
 }
 
+[data-role="run-summary"] > [data-field="scenarios-completed"]::before {
+  content: 'Escenarios superados';
+  color: var(--text-secondary);
+  font-size: var(--text-xs);
+  font-weight: 600;
+  letter-spacing: 0.04em;
+  text-transform: uppercase;
+}
+
 /* --- Players --- */
 
 [data-role="player-panel"] {

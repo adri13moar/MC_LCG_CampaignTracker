@@ -82,7 +82,7 @@ The 002 spec does not label priorities explicitly; priorities are recorded here 
 ### Run list behavior
 
 - Filter runs by selected `campaignId`.
-- Display `startDate`, `playerCount`, hero names, aspects, and `campaignDifficulty` (RF-2, D-06).
+- Display `startDate`, `playerCount`, hero names, aspects, `campaignDifficulty` (RF-2, D-06) and the completed-scenario count defined by `specs/024-run-progress-summary/spec.md`.
 - Sort by `playerCount`, `startDate`, `aspect`, or `hero` (RF-6, D-07). Default direction descending (RF-7, D-08).
   - `playerCount`: numeric compare.
   - `startDate`: ISO `YYYY-MM-DD` string compare (lexicographic equals chronological).

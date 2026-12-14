@@ -77,7 +77,7 @@ the modal.
 **Acceptance scenarios**:
 
 1. **Given** several runs, **When** the list renders, **Then** cards stack in one column (RV-9).
-2. **Given** a run card, **When** it renders, **Then** start date, player count, difficulty, status and `Entrar` are visible (RV-10).
+2. **Given** a run card, **When** it renders, **Then** start date, player count, difficulty, status, completed-scenario count and `Entrar` are visible (RV-10).
 3. **Given** players with aspects, **When** hero chips render, **Then** each chip uses the official aspect color and Spanish label; no chip appears without an aspect (RV-11, D-12).
 4. **Given** no runs, **When** the screen renders, **Then** `Aún no hay partidas` and `Nueva partida` are the main action (RV-12).
 5. **Given** a run-list load failure, **When** the screen renders, **Then** an error state with retry appears (RV-13).
@@ -165,7 +165,8 @@ per-campaign `visual_spec.md` or campaign CSS override.
 - **RV-9**: THE SYSTEM SHALL present the runs as cards stacked in a single
   column (vertical list), prioritizing mobile readability.
 - **RV-10**: Each run card SHALL display the key data — start date, number
-  of players, difficulty and status — next to a main "Entrar" button.
+  of players, difficulty, status and completed-scenario count — next to a main
+  "Entrar" button.
 - **RV-11**: THE SYSTEM SHALL display on each card the list of the players' heroes,
   each one accompanied by an aspect chip with its official color:
   "Liderazgo" blue (`#1565C0`), "Agresión" red (`#C62828`), "Protección" green

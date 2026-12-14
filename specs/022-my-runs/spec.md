@@ -53,7 +53,8 @@ by start date descending, with its campaign name on the card.
 3. **Given** two runs share a start date, **When** the list renders, **Then** their relative
    order is deterministic.
 4. **Given** a run card, **When** it renders, **Then** it shows campaign name, status, start date,
-   player count, hero names, aspects and campaign difficulty.
+   player count, hero names, aspects, campaign difficulty and the completed-scenario count required
+   by spec 024 (`3/5` form).
 5. **Given** a run without heroes or aspects, **When** its card renders, **Then** the card shows
    the same empty-value placeholders as the per-campaign run list.
 6. **Given** the player activates a run card, **When** the detail opens, **Then** the shell back
@@ -165,7 +166,8 @@ names of the filters and cards.
 - **F022-FR-006**: THE SYSTEM SHALL order the list by start date descending, with the run
   identifier ascending as the tie-breaker.
 - **F022-FR-007**: Each run card SHALL show the campaign name, status, start date, player count,
-  hero names, aspects and campaign difficulty.
+  hero names, aspects, campaign difficulty and the completed-scenario count defined by
+  `specs/024-run-progress-summary/spec.md` (F024-FR-001–F024-FR-011).
 - **F022-FR-008**: WHEN a run has no heroes or aspects, THE SYSTEM SHALL show the same
   empty-value placeholders as the per-campaign run list.
 - **F022-FR-009**: THE SYSTEM SHALL show the status labels `En curso`, `Completada`, `Abandonada`
@@ -291,3 +293,4 @@ names of the filters and cards.
 | D-101 | Two single-select filters (`Estado`, `Campaña`) combine with AND and default to `Todas`. |
 | D-102 | Each card shows the full summary: campaign, status, date, players, heroes, aspects and difficulty. |
 | D-103 | Opening a run keeps the spec 020 return path to that campaign's run list. |
+| D-110 | The card also shows the completed-scenario count in `completed/total` form, per spec 024. |

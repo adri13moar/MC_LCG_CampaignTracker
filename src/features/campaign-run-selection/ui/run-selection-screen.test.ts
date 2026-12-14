@@ -111,10 +111,11 @@ function idsOf(cards: readonly HTMLElement[]): string[] {
   return cards.map((card) => card.dataset.runId ?? '');
 }
 
-function expectCardFields(card: HTMLElement, run: CampaignRun): void {
+function expectCardFields(card: HTMLElement, run: CampaignRun, expectedProgress: string): void {
   expect(card.dataset.runId).toBe(run.runId);
   expect(textOf(required(card, '[data-field="start-date"]'))).toBe(run.startDate);
   expect(textOf(required(card, '[data-field="player-count"]'))).toBe(String(run.playerCount));
+  expect(textOf(required(card, '[data-field="scenarios-completed"]'))).toBe(expectedProgress);
 
   const difficulty = required(card, '[data-field="difficulty"]');
   expect(difficulty.dataset.value).toBe(run.campaignDifficulty);
@@ -209,7 +210,7 @@ describe('createRunSelectionScreen run cards', () => {
     expect(query(screen.element, `[data-run-id="${OTHER_CAMPAIGN_RUN_ID}"]`)).toBeNull();
 
     for (const run of expectedRuns) {
-      expectCardFields(cardFor(screen.element, run.runId), run);
+      expectCardFields(cardFor(screen.element, run.runId), run, '0/2');
     }
   });
 
@@ -224,7 +225,7 @@ describe('createRunSelectionScreen run cards', () => {
     expect(screen.element.dataset.state).toBe('ready');
 
     const card = cardFor(screen.element, SORTABLE_RUN_IDS.missingPlayers);
-    expectCardFields(card, run);
+    expectCardFields(card, run, '0/2');
     expect(textOf(required(card, '[data-field="start-date"]'))).toBe(MISSING_PLAYER_START_DATE);
     expect(textOf(required(card, '[data-field="player-count"]'))).toBe('0');
     expect(queryAll(required(card, '[data-role="hero-list"]'), '[data-role="hero-entry"]')).toEqual(
@@ -232,6 +233,29 @@ describe('createRunSelectionScreen run cards', () => {
     );
     expect(textOf(required(card, '[data-role="heroes-empty"]'))).toBe('Sin héroes asignados');
     expect(query(card, '[data-role="aspect-chip"]')).toBeNull();
+  });
+
+  it('shows 3/5 when three of the five stored scenarios are successful', async () => {
+    const run = makeValidRun({
+      campaignId: SELECTION_CAMPAIGN_ID,
+      runId: '001-PROGRESS-SUMMARY-001',
+      scenarios: {
+        scenario1: { status: 'SUCCESSFUL' },
+        scenario2: { status: 'SUCCESSFUL' },
+        scenario3: { status: 'SUCCESSFUL' },
+        scenario4: { status: 'CURRENT' },
+        scenario5: { status: 'PENDING' },
+      },
+    });
+    const repository = new InMemoryRunRepository([run]);
+    const screen = createRunSelectionScreen(createDeps(repository));
+    mount(screen.element);
+
+    await screen.load();
+
+    expect(screen.element.dataset.state).toBe('ready');
+    const card = cardFor(screen.element, run.runId);
+    expect(textOf(required(card, '[data-field="scenarios-completed"]'))).toBe('3/5');
   });
 
   it('keeps the empty state when only other campaigns have runs', async () => {
@@ -794,6 +818,7 @@ describe('createRunSelectionScreen visual hooks', () => {
       const card = cardFor(screen.element, STATUS_RUN_IDS[status]);
       const statusField = required(card, `[data-field="status"][data-value="${status}"]`);
       expect(textOf(statusField)).toBe(STATUS_LABELS[status]);
+      expect(textOf(required(card, '[data-field="scenarios-completed"]'))).toBe('0/2');
     }
   });
 

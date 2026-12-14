@@ -2,6 +2,7 @@ import type { CampaignRun, PlayerData } from '../../run-lifecycle/domain/campaig
 import type { RunRepository } from '../../run-lifecycle/data/run-repository';
 import type { RunIdCounterStore } from '../../run-lifecycle/data/run-id-counter';
 import { deleteRun, duplicateRun } from '../../run-lifecycle/domain/lifecycle';
+import { formatScenarioProgress } from '../../run-lifecycle/domain/run-progress';
 import {
   ASPECT_LABELS,
   DIFFICULTY_LABELS,
@@ -132,6 +133,7 @@ function renderRunCard(run: CampaignRun, handlers: RunCardHandlers): HTMLLIEleme
   difficulty.dataset.value = run.campaignDifficulty;
   const status = createField('status', STATUS_LABELS[run.status]);
   status.dataset.value = run.status;
+  const scenariosCompleted = createField('scenarios-completed', formatScenarioProgress(run));
 
   const heroList = document.createElement('ul');
   heroList.dataset.role = 'hero-list';
@@ -158,7 +160,7 @@ function renderRunCard(run: CampaignRun, handlers: RunCardHandlers): HTMLLIEleme
   actions.dataset.role = 'run-actions';
   actions.append(enterButton, duplicateButton, deleteButton);
 
-  card.append(startDate, playerCount, difficulty, status, heroList);
+  card.append(startDate, playerCount, difficulty, status, scenariosCompleted, heroList);
 
   if (run.players.length === 0) {
     const heroesEmpty = document.createElement('p');

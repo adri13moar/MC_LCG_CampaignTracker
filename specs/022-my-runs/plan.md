@@ -140,6 +140,7 @@ implementation. Tasks are tracked in `tasks.md`.
 | D-101 | Two single-select filters combine with AND, default to `Todas` and are ephemeral. |
 | D-102 | Cards show campaign, status, date, players, heroes, aspects and difficulty. |
 | D-103 | Entering a run keeps the spec 020 return path to that campaign's run list. |
+| D-110 | Cards also show the completed-scenario count defined by spec 024. |
 
 ## 5. Risks and mitigations
 

@@ -117,10 +117,33 @@ describe('run detail screen', () => {
     expect(required(element, '[data-field="campaign-name"]').textContent).toBe('La Tiranía de Cráneo Rojo');
     expect(required(element, '[data-field="status"]').textContent).toBe('En curso');
     expect(
+      required(element, '[data-role="run-summary"] [data-field="scenarios-completed"]').textContent,
+    ).toBe('0/5');
+    expect(
       Array.from(element.querySelectorAll('[data-role="scenario-row"]')).map((row) =>
         row.querySelector('[data-field="scenario-name"]')?.textContent,
       ),
     ).toEqual(['Calavera', 'Hombre Absorbente', 'Supervisor', 'Arnim Zola', 'Cráneo Rojo']);
+  });
+
+  it('shows 3/5 in the summary when three of the five stored scenarios are successful', async () => {
+    const run = normalRun();
+    run.scenarios = {
+      scenario1: { status: 'SUCCESSFUL' },
+      scenario2: { status: 'SUCCESSFUL' },
+      scenario3: { status: 'SUCCESSFUL' },
+      scenario4: { status: 'CURRENT' },
+      scenario5: { status: 'PENDING' },
+    };
+    const screen = createRunDetailScreen(createDeps(run));
+    const element = mount(screen);
+
+    await screen.load();
+
+    expect(element.dataset.state).toBe('ready');
+    expect(
+      required(element, '[data-role="run-summary"] [data-field="scenarios-completed"]').textContent,
+    ).toBe('3/5');
   });
 
   it('replaces a failed campaign header cover with a non-blocking placeholder', async () => {

@@ -161,7 +161,7 @@ the campaign or common artifact wins.
 
 ### Header and progress
 
-- **F005-FR-007**: THE SYSTEM SHALL render the themed campaign header defined by Spec 003 RV-8, including campaign name, cover or placeholder, and the run summary: start date, player count, campaign difficulty, and status.
+- **F005-FR-007**: THE SYSTEM SHALL render the themed campaign header defined by Spec 003 RV-8, including campaign name, cover or placeholder, and the run summary: start date, player count, campaign difficulty, status and the completed-scenario count defined by `specs/024-run-progress-summary/spec.md` (F024-FR-001–F024-FR-011).
 - **F005-FR-008**: THE SYSTEM SHALL show run status in European Spanish: `En curso`, `Completada`, `Abandonada`, and `Derrotada`.
 - **F005-FR-009**: THE SYSTEM SHALL display the five campaign-001 scenarios in this order and with these labels: `scenario1` as `Calavera`, `scenario2` as `Hombre Absorbente`, `scenario3` as `Supervisor`, `scenario4` as `Arnim Zola`, and `scenario5` as `Cráneo Rojo` (D-19).
 - **F005-FR-010**: THE SYSTEM SHALL show each scenario status with the labels `Superado`, `Actual`, `Pendiente`, and `Fallido` for `SUCCESSFUL`, `CURRENT`, `PENDING`, and `FAILED` respectively.
@@ -250,3 +250,4 @@ the campaign or common artifact wins.
 - **D-21**: Include Expert HP tracking in the first slice.
 - **D-22**: Persist `Notas de campaña` as optional run data and preserve it in duplication and backup flows.
 - **D-23**: Defer campaign-001 draft mechanics to a later feature; this spec covers only common progress, Expert defeat, and notes.
+- **D-110**: The run summary also shows the completed-scenario count defined by spec 024.

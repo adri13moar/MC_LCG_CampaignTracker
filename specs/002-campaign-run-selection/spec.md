@@ -29,12 +29,12 @@ The player reaches the run selection after choosing a campaign and sees every ru
 
 **Why this priority**: Continuing an existing run is the most frequent action.
 
-**Independent Test**: Open a campaign with several runs and verify that each card shows date, player count, heroes, aspects and campaign difficulty.
+**Independent Test**: Open a campaign with several runs and verify that each card shows date, player count, heroes, aspects, campaign difficulty and the completed-scenario count.
 
 **Acceptance scenarios**:
 
 1. **Given** a campaign has runs, **When** the screen opens, **Then** every run appears in a single-column list.
-2. **Given** a run card, **When** it renders, **Then** it shows start date, player count, hero names, aspects and `campaignDifficulty` (D-06).
+2. **Given** a run card, **When** it renders, **Then** it shows start date, player count, hero names, aspects, `campaignDifficulty` (D-06) and the completed-scenario count defined by `specs/024-run-progress-summary/spec.md` (F024-FR-001–F024-FR-011).
 3. **Given** the run list is loading, **When** the screen renders, **Then** skeleton cards are shown (D-03).
 4. **Given** the run list fails to load, **When** the failure is reported, **Then** an error state offers retry.
 
@@ -77,7 +77,7 @@ The player changes the sort field and direction to find a run.
 ## 4. Functional requirements
 
 - **F002-FR-01**: THE SYSTEM SHALL display all runs belonging to the selected campaign in a list.
-- **F002-FR-02**: Each run entry SHALL display start date, player count, hero names, aspects, and `campaignDifficulty` (the immutable campaign-level value; D-06).
+- **F002-FR-02**: Each run entry SHALL display start date, player count, hero names, aspects, `campaignDifficulty` (the immutable campaign-level value; D-06), and the completed-scenario count defined by `specs/024-run-progress-summary/spec.md` (F024-FR-001–F024-FR-011).
 - **F002-FR-03**: THE SYSTEM SHALL provide a button to start a new run for the current campaign.
 - **F002-FR-04**: WHEN the user activates "duplicate run", THE SYSTEM SHALL create a new run following the duplication rules defined in Spec 004 (new run ID, start date set to today, all other data deep-copied verbatim including scenario progress and status).
 - **F002-FR-05**: WHEN the user activates "delete run", THE SYSTEM SHALL ask for confirmation and warn that the action cannot be undone unless a backup exists. No runtime detection of backup existence is performed (D-11).
@@ -136,3 +136,4 @@ The player changes the sort field and direction to find a run.
 | D-09 | The empty state shows the invitation message and `Nueva partida` button. |
 | D-10 | Deleting the last run stays on run selection with the empty state. |
 | D-11 | Deletion warns about backups without checking whether one exists. |
+| D-110 | The card also shows the completed-scenario count defined by spec 024. |

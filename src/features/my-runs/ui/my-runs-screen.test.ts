@@ -193,6 +193,13 @@ describe('createMyRunsScreen structure', () => {
           currentHp: 9,
         },
       ],
+      scenarios: {
+        scenario1: { status: 'SUCCESSFUL' },
+        scenario2: { status: 'SUCCESSFUL' },
+        scenario3: { status: 'SUCCESSFUL' },
+        scenario4: { status: 'CURRENT' },
+        scenario5: { status: 'PENDING' },
+      },
     });
     const harness = createHarness([run]);
     await harness.screen.load();
@@ -215,6 +222,8 @@ describe('createMyRunsScreen structure', () => {
     const difficulty = required(card, '[data-field="difficulty"]');
     expect(difficulty.dataset.value).toBe('EXPERT');
     expect(textOf(difficulty)).toBe('Experto');
+
+    expect(textOf(required(card, '[data-field="scenarios-completed"]'))).toBe('3/5');
 
     const heroEntries = queryAll(
       required(card, '[data-role="hero-list"]'),
@@ -311,6 +320,29 @@ describe('createMyRunsScreen structure', () => {
 
     expect(harness.onEnterRun).toHaveBeenCalledTimes(1);
     expect(harness.onEnterRun).toHaveBeenCalledWith(run, undefined);
+  });
+
+  it('renders the progress of a lost run whose campaign is absent from the catalog', async () => {
+    const run = makeLostRun({
+      runId: 'run-lost-unknown',
+      campaignId: '999',
+      scenarios: {
+        scenario1: { status: 'SUCCESSFUL' },
+        scenario2: { status: 'SUCCESSFUL' },
+        scenario3: { status: 'SUCCESSFUL' },
+        scenario4: { status: 'SUCCESSFUL' },
+        scenario5: { status: 'FAILED' },
+      },
+    });
+    const harness = createHarness([run]);
+    await harness.screen.load();
+
+    const card = required(
+      harness.screen.element,
+      '[data-role="run-card"][data-run-id="run-lost-unknown"]',
+    );
+    expect(textOf(required(card, '[data-field="campaign-name"]'))).toBe('Campaña no disponible');
+    expect(textOf(required(card, '[data-field="scenarios-completed"]'))).toBe('4/5');
   });
 });
 
