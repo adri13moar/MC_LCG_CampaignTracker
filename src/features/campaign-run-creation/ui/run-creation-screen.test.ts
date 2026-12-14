@@ -114,24 +114,21 @@ describe('createRunCreationScreen rendering', () => {
     const cancel = required(screen.element, '[data-action="cancel"]');
     expect(cancel.textContent).toBe('Cancelar');
     expect(cancel.getAttribute('type')).toBe('button');
-    // The cancel action belongs to the screen header, not to the bottom actions row.
-    expect(actions.querySelector('[data-action="cancel"]')).toBeNull();
-    expect(header.contains(cancel)).toBe(true);
+    // The cancel action belongs to the actions row, next to the create action.
+    expect(actions.contains(cancel)).toBe(true);
+    expect(header.querySelector('[data-action="cancel"]')).toBeNull();
   });
 
-  it('keeps the header content order: campaign, heading, cancel', () => {
+  it('places the cancel action directly after the create action', () => {
     const screen = createRunCreationScreen(createDeps());
     mount(screen.element);
 
-    const header = required(screen.element, '[data-role="creation-header"]');
-    const order = Array.from(
-      header.querySelectorAll<HTMLElement>(
-        '[data-role="creation-campaign"], [data-role="creation-heading"], [data-action="cancel"]',
-      ),
-      (element) => element.dataset.role ?? element.dataset.action,
-    );
+    const actions = required(screen.element, '[data-role="creation-actions"]');
+    const buttons = Array.from(actions.querySelectorAll<HTMLElement>('button'));
 
-    expect(order).toEqual(['creation-campaign', 'creation-heading', 'cancel']);
+    expect(buttons).toHaveLength(2);
+    expect(buttons[0]?.dataset.action).toBe('create-run');
+    expect(buttons[1]?.dataset.action).toBe('cancel');
   });
 
   it('adds the villain mode select only for campaign 010', () => {
