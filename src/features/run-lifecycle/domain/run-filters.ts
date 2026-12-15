@@ -1,21 +1,28 @@
 import type { CampaignRun, CampaignStatus } from './campaign-run';
 
 export interface RunFilters {
-  readonly playerCount: number | null;
-  readonly status: CampaignStatus | null;
-  readonly aspect: string | null;
+  readonly playerCounts: readonly number[];
+  readonly statuses: readonly CampaignStatus[];
+  readonly aspects: readonly string[];
 }
 
 export const DEFAULT_RUN_FILTERS: RunFilters = Object.freeze({
-  playerCount: null,
-  status: null,
-  aspect: null,
+  playerCounts: Object.freeze([]),
+  statuses: Object.freeze([]),
+  aspects: Object.freeze([]),
 });
 
 export function matchesRunFilters(run: CampaignRun, filters: RunFilters): boolean {
-  if (filters.playerCount !== null && run.playerCount !== filters.playerCount) return false;
-  if (filters.status !== null && run.status !== filters.status) return false;
-  if (filters.aspect !== null && !run.players.some((player) => player.aspect === filters.aspect)) {
+  if (filters.playerCounts.length > 0 && !filters.playerCounts.includes(run.playerCount)) {
+    return false;
+  }
+  if (filters.statuses.length > 0 && !filters.statuses.includes(run.status)) {
+    return false;
+  }
+  if (
+    filters.aspects.length > 0 &&
+    !run.players.some((player) => filters.aspects.includes(player.aspect))
+  ) {
     return false;
   }
   return true;
@@ -29,5 +36,9 @@ export function filterRunsByFilters(
 }
 
 export function hasActiveRunFilters(filters: RunFilters): boolean {
-  return filters.playerCount !== null || filters.status !== null || filters.aspect !== null;
+  return (
+    filters.playerCounts.length > 0 ||
+    filters.statuses.length > 0 ||
+    filters.aspects.length > 0
+  );
 }

@@ -1,4 +1,4 @@
-import { CAMPAIGN_STATUSES, type CampaignStatus } from '../domain/campaign-run';
+import { CAMPAIGN_STATUSES, type CampaignStatus, type HeroAspect } from '../domain/campaign-run';
 import type { RunFilters } from '../domain/run-filters';
 import { ASPECT_LABELS, STATUS_LABELS } from '../domain/run-labels';
 
@@ -7,89 +7,99 @@ export interface RunFilterPanelOptions {
   readonly onChange: (filters: RunFilters) => void;
 }
 
-interface SelectOption {
+interface CheckboxOption {
   readonly value: string;
   readonly label: string;
 }
 
-const PLAYER_COUNT_OPTIONS: readonly SelectOption[] = [1, 2, 3, 4].map((count) => ({
+const PLAYER_COUNT_OPTIONS: readonly CheckboxOption[] = [1, 2, 3, 4].map((count) => ({
   value: String(count),
   label: String(count),
 }));
 
-const STATUS_OPTIONS: readonly SelectOption[] = CAMPAIGN_STATUSES.map((status) => ({
+const STATUS_OPTIONS: readonly CheckboxOption[] = CAMPAIGN_STATUSES.map((status) => ({
   value: status,
   label: STATUS_LABELS[status],
 }));
 
-const ASPECT_OPTIONS: readonly SelectOption[] = Object.entries(ASPECT_LABELS).map(
+const ASPECT_OPTIONS: readonly CheckboxOption[] = Object.entries(ASPECT_LABELS).map(
   ([value, label]) => ({ value, label }),
 );
 
-const ALL_OPTION: SelectOption = { value: '', label: 'Todos' };
-
-function createSelect(
+function createCheckboxField(
   role: string,
-  options: readonly SelectOption[],
-  initialValue: string,
-): HTMLSelectElement {
-  const select = document.createElement('select');
-  select.dataset.role = role;
+  legendText: string,
+  options: readonly CheckboxOption[],
+  checkedValues: readonly string[],
+): HTMLFieldSetElement {
+  const fieldset = document.createElement('fieldset');
+  fieldset.dataset.role = role;
 
-  for (const { value, label } of [ALL_OPTION, ...options]) {
-    const option = document.createElement('option');
-    option.value = value;
-    option.textContent = label;
-    select.append(option);
+  const legend = document.createElement('legend');
+  legend.textContent = legendText;
+  fieldset.append(legend);
+
+  for (const { value, label: optionLabel } of options) {
+    const label = document.createElement('label');
+    const checkbox = document.createElement('input');
+    checkbox.type = 'checkbox';
+    checkbox.value = value;
+    checkbox.checked = checkedValues.includes(value);
+
+    const text = document.createElement('span');
+    text.textContent = optionLabel;
+
+    label.append(checkbox, text);
+    fieldset.append(label);
   }
 
-  select.value = initialValue;
-  return select;
+  return fieldset;
 }
 
-function createField(labelText: string, select: HTMLSelectElement): HTMLLabelElement {
-  const label = document.createElement('label');
-  const text = document.createElement('span');
-  text.textContent = labelText;
-  label.append(text, select);
-  return label;
+function checkedValuesOf(fieldset: HTMLFieldSetElement): string[] {
+  return Array.from(fieldset.querySelectorAll<HTMLInputElement>('input[type="checkbox"]'))
+    .filter((checkbox) => checkbox.checked)
+    .map((checkbox) => checkbox.value);
 }
 
 function isCampaignStatus(value: string): value is CampaignStatus {
   return (CAMPAIGN_STATUSES as readonly string[]).includes(value);
 }
 
-function playerCountFrom(value: string): number | null {
-  if (value === '') return null;
-  const count = Number(value);
-  return Number.isInteger(count) && count >= 1 && count <= 4 ? count : null;
+function isHeroAspect(value: string): value is HeroAspect {
+  return Object.prototype.hasOwnProperty.call(ASPECT_LABELS, value);
 }
 
 export function createRunFilterPanel(options: RunFilterPanelOptions): HTMLElement {
   const root = document.createElement('div');
   root.dataset.role = 'run-filter-panel';
 
-  const playerCountSelect = createSelect(
+  const playerCountField = createCheckboxField(
     'player-count-filter',
+    'Jugadores',
     PLAYER_COUNT_OPTIONS,
-    options.filters.playerCount === null ? '' : String(options.filters.playerCount),
+    options.filters.playerCounts.map(String),
   );
-  const statusSelect = createSelect('status-filter', STATUS_OPTIONS, options.filters.status ?? '');
-  const aspectSelect = createSelect('aspect-filter', ASPECT_OPTIONS, options.filters.aspect ?? '');
+  const statusField = createCheckboxField(
+    'status-filter',
+    'Estado',
+    STATUS_OPTIONS,
+    options.filters.statuses,
+  );
+  const aspectField = createCheckboxField(
+    'aspect-filter',
+    'Aspecto',
+    ASPECT_OPTIONS,
+    options.filters.aspects,
+  );
 
-  root.append(
-    createField('Jugadores', playerCountSelect),
-    createField('Estado', statusSelect),
-    createField('Aspecto', aspectSelect),
-  );
+  root.append(playerCountField, statusField, aspectField);
 
   root.addEventListener('change', () => {
-    const statusValue = statusSelect.value;
-    const aspectValue = aspectSelect.value;
     options.onChange({
-      playerCount: playerCountFrom(playerCountSelect.value),
-      status: isCampaignStatus(statusValue) ? statusValue : null,
-      aspect: aspectValue === '' ? null : aspectValue,
+      playerCounts: checkedValuesOf(playerCountField).map(Number),
+      statuses: checkedValuesOf(statusField).filter(isCampaignStatus),
+      aspects: checkedValuesOf(aspectField).filter(isHeroAspect),
     });
   });
 

@@ -86,8 +86,8 @@ The player changes the sort field and direction to find a run.
 - **F002-FR-08**: IF no runs exist for the campaign, THEN THE SYSTEM SHALL display the invitation message `Aún no hay partidas` next to a prominent `Nueva partida` button (D-09; Spec 003 RV-12).
 - **F002-FR-09**: IF run deletion fails, THEN THE SYSTEM SHALL report the error and allow retrying.
 - **F002-FR-10**: IF run duplication fails, THEN THE SYSTEM SHALL report the error and allow retrying.
-- **F002-FR-11**: THE SYSTEM SHALL show the shared run filter panel with `Jugadores` (`Todos`, 1–4), `Estado` (`Todos` plus the four campaign statuses) and `Aspecto` (`Todos` plus the five aspects); all filters SHALL default to `Todos` and combine with AND (D-113).
-- **F002-FR-12**: WHEN no run matches the active filters, THE SYSTEM SHALL show `No hay partidas que coincidan con los filtros.` while keeping the filter panel available to clear the filters.
+- **F002-FR-11**: THE SYSTEM SHALL show the shared run filter panel used by `Mis partidas` as three checkbox groups: `Jugadores` with the checkboxes `1`, `2`, `3` and `4`, `Estado` with the four campaign statuses (`En curso`, `Completada`, `Abandonada` and `Derrotada`) and `Aspecto` with the five aspects (`Liderazgo`, `Justicia`, `Agresión`, `Protección` and `Pool`); there is no `Todos` option, each group SHALL start with no checkbox checked, an unchecked group SHALL NOT filter the list, checked values within a group SHALL match with OR, groups SHALL combine with AND, and the panel SHALL render as a sticky right-hand sidebar next to the run cards at 1024 CSS px width and wider, above the list below 1024 CSS px (D-113).
+- **F002-FR-12**: WHEN no run matches the active filters, THE SYSTEM SHALL show `No hay partidas que coincidan con los filtros.` while keeping the filter panel available to clear the filters by unchecking checkboxes.
 
 ### Non-functional requirements
 
@@ -139,4 +139,4 @@ The player changes the sort field and direction to find a run.
 | D-10 | Deleting the last run stays on run selection with the empty state. |
 | D-11 | Deletion warns about backups without checking whether one exists. |
 | D-110 | The card also shows the completed-scenario count defined by spec 024. |
-| D-113 | The run list shares the `Jugadores`/`Estado`/`Aspecto` filter panel with `Mis partidas` and sorts by `Estado` with the fixed order `En curso → Completada → Derrotada → Abandonada`. |
+| D-113 | The run list shares the `Jugadores`/`Estado`/`Aspecto` checkbox-group filter panel with `Mis partidas`: there is no `Todos` option, no checkbox checked in a group means that filter is not applied, checked values within a group match with OR, groups combine with AND, the panel is a sticky right-hand sidebar at 1024 CSS px and wider and sits above the list below 1024 CSS px, and sorting by `Estado` keeps the fixed order `En curso → Completada → Derrotada → Abandonada`. |

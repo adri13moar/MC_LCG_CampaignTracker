@@ -1,29 +1,74 @@
 [data-role="run-filter-panel"] {
   display: flex;
-  flex-wrap: wrap;
-  align-items: flex-end;
-  gap: var(--space-3) var(--space-4);
+  flex-direction: column;
+  gap: var(--space-4);
   min-width: 0;
 }
 
-[data-role="run-filter-panel"] label {
+[data-role="run-filter-panel"] fieldset {
   display: flex;
-  flex: 1 1 10rem;
   flex-direction: column;
   gap: var(--space-1);
   min-width: 0;
-  color: var(--text-secondary);
-  font-size: var(--text-sm);
+  margin: 0;
+  padding: 0;
+  border: 0;
 }
 
-[data-role="run-filter-panel"] select {
-  min-height: 44px;
-  padding: var(--space-2) var(--space-3);
+[data-role="run-filter-panel"] legend {
+  padding: 0;
+  color: var(--text-secondary);
+  font-size: var(--text-sm);
+  font-weight: 600;
+}
+
+[data-role="run-filter-panel"] label {
+  display: inline-flex;
+  align-items: center;
+  gap: var(--space-1);
+  width: 100%;
+  min-height: 32px;
   color: var(--text-primary);
-  background-color: var(--surface-input);
-  border: 1px solid var(--surface-border);
-  border-radius: var(--radius-md);
-  font-family: var(--font-sans);
   font-size: var(--text-sm);
   cursor: pointer;
+}
+
+[data-role="run-filter-panel"] input[type="checkbox"] {
+  width: 18px;
+  height: 18px;
+  accent-color: var(--color-primary);
+  cursor: pointer;
+}
+
+[data-role="run-filter-layout"] {
+  display: grid;
+  gap: var(--space-4);
+  align-items: start;
+  min-width: 0;
+}
+
+[data-role="run-filter-layout"] > [data-role="run-filter-panel"] {
+  padding: var(--space-4);
+  background-color: var(--surface-header);
+  border-radius: var(--radius-lg);
+}
+
+@media (min-width: 1024px) {
+  [data-role="run-filter-layout"] {
+    grid-template-columns: minmax(0, 1fr) 18rem;
+  }
+
+  [data-role="run-filter-layout"] > [data-role="run-filter-panel"],
+  [data-role="run-filter-layout"] > [data-role="filter-bar"] {
+    grid-column: 2;
+    grid-row: 1;
+    position: sticky;
+    top: 5rem;
+  }
+
+  [data-role="run-filter-layout"] > [data-role="run-list"],
+  [data-role="run-filter-layout"] > [data-role="no-results"] {
+    grid-column: 1;
+    grid-row: 1;
+  }
 }

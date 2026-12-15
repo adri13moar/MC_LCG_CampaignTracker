@@ -643,7 +643,12 @@ describe('App my runs', () => {
     document.body.append(app);
 
     await openMyRuns(app);
-    setControlValue(required(app, '[data-role="status-filter"]'), 'COMPLETED');
+    const completedFilter = required(
+      app,
+      '[data-role="status-filter"] input[type="checkbox"][value="COMPLETED"]',
+    ) as HTMLInputElement;
+    completedFilter.checked = true;
+    completedFilter.dispatchEvent(new Event('change', { bubbles: true }));
 
     await vi.waitFor(() =>
       expect(required(app, '[data-role="my-runs"]').dataset.state).toBe('no-results'),
@@ -659,11 +664,11 @@ describe('App my runs', () => {
 
     await openMyRuns(app);
 
-    expect((required(app, '[data-role="status-filter"]') as HTMLSelectElement).value).toBe('');
     expect(
-      (required(app, '[data-role="player-count-filter"]') as HTMLSelectElement).value,
-    ).toBe('');
-    expect((required(app, '[data-role="aspect-filter"]') as HTMLSelectElement).value).toBe('');
+      required(app, '[data-role="run-filter-panel"]').querySelectorAll(
+        'input[type="checkbox"]:checked',
+      ),
+    ).toHaveLength(0);
     expect(required(app, '[data-role="my-runs"]').dataset.state).toBe('ready');
     await vi.waitFor(() =>
       expect(app.querySelector('[data-role="run-card"]')).not.toBeNull(),
@@ -883,11 +888,11 @@ describe('App statistics', () => {
     );
 
     expect(app.dataset.view).toBe('my-runs');
-    expect((required(app, '[data-role="status-filter"]') as HTMLSelectElement).value).toBe('');
     expect(
-      (required(app, '[data-role="player-count-filter"]') as HTMLSelectElement).value,
-    ).toBe('');
-    expect((required(app, '[data-role="aspect-filter"]') as HTMLSelectElement).value).toBe('');
+      required(app, '[data-role="run-filter-panel"]').querySelectorAll(
+        'input[type="checkbox"]:checked',
+      ),
+    ).toHaveLength(0);
   });
 });
 

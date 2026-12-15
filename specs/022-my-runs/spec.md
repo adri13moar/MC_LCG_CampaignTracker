@@ -75,21 +75,24 @@ visible runs, the no-results state and the reset.
 **Acceptance scenarios**:
 
 1. **Given** the view opens, **When** the filters render, **Then** `Jugadores`, `Estado` and
-   `Aspecto` all default to `Todos`.
-2. **Given** the player-count filter, **When** it renders, **Then** it offers `Todos`, `1`, `2`,
-   `3` and `4`.
-3. **Given** the status filter, **When** it renders, **Then** it offers `Todos`, `En curso`,
-   `Completada`, `Abandonada` and `Derrotada`.
-4. **Given** the aspect filter, **When** it renders, **Then** it offers `Todos`, `Liderazgo`,
-   `Justicia`, `Agresión`, `Protección` and `Pool`.
-5. **Given** one or more active filters, **When** the filters are applied, **Then** only runs that
-   match all active filters are shown.
+   `Aspecto` are checkbox groups with no checkbox checked, so none of the filters is applied;
+   there is no `Todos` option.
+2. **Given** the player-count filter, **When** it renders, **Then** it shows the checkbox group
+   labelled `Jugadores` offering `1`, `2`, `3` and `4`, all unchecked.
+3. **Given** the status filter, **When** it renders, **Then** it shows the checkbox group labelled
+   `Estado` offering `En curso`, `Completada`, `Abandonada` and `Derrotada`, all unchecked.
+4. **Given** the aspect filter, **When** it renders, **Then** it shows the checkbox group labelled
+   `Aspecto` offering `Liderazgo`, `Justicia`, `Agresión`, `Protección` and `Pool`, all
+   unchecked.
+5. **Given** one or more checked values, **When** the filters are applied, **Then** a run matches
+   when any checked value in a group matches (OR) and every group with a checked value matches
+   (AND); a group with no checkbox checked is not applied.
 6. **Given** no run matches the filters, **When** the list renders, **Then** a no-results message
    and `Limpiar filtros` are shown.
-7. **Given** the no-results state, **When** the player activates `Limpiar filtros`, **Then** all
-   three filters return to `Todos` and the full list is shown.
+7. **Given** the no-results state, **When** the player activates `Limpiar filtros`, **Then** every
+   checkbox in all three groups is cleared and the full list is shown.
 8. **Given** the player leaves the view and opens it again from the main menu, **When** it
-   renders, **Then** all three filters are reset to `Todos`.
+   renders, **Then** every checkbox in all three groups is cleared.
 
 ### User Story 3 — Loading, failure and empty states (Priority: P2)
 
@@ -111,8 +114,8 @@ repository and a filtered empty result.
    error state is shown and no identifier is exposed.
 4. **Given** the error state, **When** the player activates `Reintentar` and loading succeeds,
    **Then** the list is shown.
-5. **Given** no run exists in any campaign, **When** the view renders with all three filters on
-   `Todos`, **Then** an empty message and an action to open `Campañas` are shown.
+5. **Given** no run exists in any campaign, **When** the view renders with no filter checkbox
+   checked, **Then** an empty message and an action to open `Campañas` are shown.
 6. **Given** the empty state, **When** the player activates the campaign action, **Then** the
    campaign selection is shown with the trail `Inicio › Campañas`.
 
@@ -133,8 +136,8 @@ names of the filters and cards.
    and the active trail is announced.
 3. **Given** the view, **When** the player activates the shell back control, **Then** the main menu
    is shown with the trail `Inicio`.
-4. **Given** the filters, **When** they are reached by keyboard, **Then** all three are operable
-   with the keyboard and expose visible labels.
+4. **Given** the filters, **When** they are reached by keyboard, **Then** all three checkbox
+   groups are operable with the keyboard and expose visible labels.
 5. **Given** a run card, **When** a screen reader reaches it, **Then** its accessible name
    identifies the campaign and the run status.
 6. **Given** the view at 320 CSS px width, **When** it renders, **Then** the list and filters are
@@ -174,22 +177,27 @@ names of the filters and cards.
   empty-value placeholders as the per-campaign run list.
 - **F022-FR-009**: THE SYSTEM SHALL show the status labels `En curso`, `Completada`, `Abandonada`
   and `Derrotada`.
-- **F022-FR-010**: THE SYSTEM SHALL provide a status filter labelled `Estado` with the options
-  `Todos`, `En curso`, `Completada`, `Abandonada` and `Derrotada`, defaulting to `Todos`
-  (value `''`).
-- **F022-FR-011**: THE SYSTEM SHALL provide a player-count filter labelled `Jugadores` with the
-  options `Todos`, `1`, `2`, `3` and `4`, defaulting to `Todos` (value `''`).
-- **F022-FR-012**: THE SYSTEM SHALL provide an aspect filter labelled `Aspecto` with the options
-  `Todos`, `Liderazgo`, `Justicia`, `Agresión`, `Protección` and `Pool`, defaulting to `Todos`
-  (value `''`).
-- **F022-FR-013**: WHEN one or more filters are active, THE SYSTEM SHALL combine them with AND and
-  show only the runs that match all active filters.
+- **F022-FR-010**: THE SYSTEM SHALL provide a status filter as a checkbox group labelled `Estado`
+  with the checkboxes `En curso`, `Completada`, `Abandonada` and `Derrotada`; the group SHALL
+  start with no checkbox checked, and an unchecked group SHALL NOT filter the list (there is no
+  `Todos` option).
+- **F022-FR-011**: THE SYSTEM SHALL provide a player-count filter as a checkbox group labelled
+  `Jugadores` with the checkboxes `1`, `2`, `3` and `4`; the group SHALL start with no checkbox
+  checked, and an unchecked group SHALL NOT filter the list (there is no `Todos` option).
+- **F022-FR-012**: THE SYSTEM SHALL provide an aspect filter as a checkbox group labelled
+  `Aspecto` with the checkboxes `Liderazgo`, `Justicia`, `Agresión`, `Protección` and `Pool`; the
+  group SHALL start with no checkbox checked, and an unchecked group SHALL NOT filter the list
+  (there is no `Todos` option).
+- **F022-FR-013**: WHEN one or more checkboxes are checked, THE SYSTEM SHALL match a run when any
+  checked value in a group matches (OR) and combine groups with AND, showing only the runs that
+  match every group with at least one checked value; a group with no checkbox checked SHALL NOT
+  filter the list.
 - **F022-FR-014**: WHEN no run matches the active filters, THE SYSTEM SHALL show a no-results
   message and a `Limpiar filtros` action.
-- **F022-FR-015**: WHEN the player activates `Limpiar filtros`, THE SYSTEM SHALL reset all three
-  filters to `Todos` (value `''`).
-- **F022-FR-016**: WHEN the player opens the view from the main menu, THE SYSTEM SHALL reset all
-  three filters to `Todos` (value `''`).
+- **F022-FR-015**: WHEN the player activates `Limpiar filtros`, THE SYSTEM SHALL clear every
+  checkbox in all three groups, leaving none of the filters applied.
+- **F022-FR-016**: WHEN the player opens the view from the main menu, THE SYSTEM SHALL clear every
+  checkbox in all three groups, leaving none of the filters applied.
 - **F022-FR-017**: WHILE the runs are loading, THE SYSTEM SHALL show skeleton placeholders.
 - **F022-FR-018**: IF loading the runs fails, THEN THE SYSTEM SHALL show an error message and a
   `Reintentar` action.
@@ -208,8 +216,10 @@ names of the filters and cards.
   label it `Campaña no disponible` and keep it enterable.
 - **F022-FR-026**: WHEN the view renders, THE SYSTEM SHALL move keyboard focus to the start of the
   content and announce the active trail.
-- **F022-FR-027**: THE SYSTEM SHALL expose all three filters with visible labels and full keyboard
-  operation.
+- **F022-FR-027**: THE SYSTEM SHALL expose all three filter checkbox groups with visible labels,
+  labelled checkboxes and full keyboard operation; at 1024 CSS px width and wider the shared
+  filter panel SHALL render as a sticky right-hand sidebar next to the run cards, and below
+  1024 CSS px it SHALL sit above the list.
 - **F022-FR-028**: THE SYSTEM SHALL expose each run card as an activatable control whose
   accessible name identifies the campaign and the run status.
 - **F022-FR-029**: THE SYSTEM SHALL NOT change the document URL or create browser history entries
@@ -230,9 +240,10 @@ names of the filters and cards.
 
 - **Run list entry**: one stored campaign run together with its campaign display name, used to
   render one card. The run data is owned by the run lifecycle contract.
-- **Filters**: the active player count (`Todos` or one count from 1 to 4), status (`Todos` or one
-  status) and aspect (`Todos` or one aspect), managed by the shared run filter panel. They are
-  ephemeral and never persisted.
+- **Filters**: the checked values for player count (any of `1`, `2`, `3` and `4`), status (any
+  of the four status labels) and aspect (any of the five aspects), managed by the shared run
+  filter panel. A group with no checkbox checked is not applied. They are ephemeral and never
+  persisted.
 - **Card**: the activatable summary of one run, drawn from the same fields and placeholders as the
   per-campaign run list.
 - **Empty states**: distinct presentations for no runs at all, no runs matching the filters, and a
@@ -259,7 +270,10 @@ names of the filters and cards.
   screen; this view only reads and enters runs.
 - The list has no sort controls and no pagination; the expected number of runs fits a single
   scrollable page.
-- Filters are ephemeral and reset whenever the view is opened from the main menu.
+- Filters are ephemeral and reset whenever the view is opened from the main menu: every checkbox
+  in all three groups starts unchecked, which means none of the filters is applied.
+- The shared filter panel renders as a sticky right-hand sidebar next to the cards at 1024 CSS px
+  width and wider, and above the run list below 1024 CSS px.
 - Runs with no heroes or aspects reuse the placeholders already defined by spec 002.
 - `Mis partidas` becomes available with this feature; `Estadísticas` is enabled by spec 023.
 - Cross-tab live refresh is not required; the view reads data when it opens and on retry.
@@ -293,7 +307,7 @@ names of the filters and cards.
 |---|---|
 | D-99 | `Mis partidas` becomes an available main-menu entry and shows a cross-campaign run list. |
 | D-100 | The list is flat and ordered by start date descending, with a deterministic tie-breaker. |
-| D-101 | Three single-select filters (`Jugadores`, `Estado`, `Aspecto`) combine with AND and default to `Todos`. |
+| D-101 | `Jugadores`, `Estado` and `Aspecto` are checkbox groups with no `Todos` option: no checked value means the filter is not applied, checked values within a group match with OR, groups combine with AND, `Limpiar filtros` and reopening the view clear every checkbox, and the panel is a sticky right-hand sidebar at 1024 CSS px and wider, above the list below 1024 CSS px. |
 | D-102 | Each card shows the full summary: campaign, status, date, players, heroes, aspects and difficulty. |
 | D-103 | Opening a run keeps the spec 020 return path to that campaign's run list. |
 | D-110 | The card also shows the completed-scenario count in `completed/total` form, per spec 024. |

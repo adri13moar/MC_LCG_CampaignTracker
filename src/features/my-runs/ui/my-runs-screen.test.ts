@@ -5,10 +5,11 @@ import { InMemoryRunRepository } from '../../run-lifecycle/data/run-repository';
 import type { RunRepository } from '../../run-lifecycle/data/run-repository';
 import type {
   CampaignRun,
+  CampaignStatus,
   HeroAspect,
   PlayerData,
 } from '../../run-lifecycle/domain/campaign-run';
-import { ASPECT_LABELS } from '../../run-lifecycle/domain/run-labels';
+import { ASPECT_LABELS, STATUS_LABELS } from '../../run-lifecycle/domain/run-labels';
 import {
   makeAbandonedRun,
   makeCompletedRun,
@@ -54,35 +55,74 @@ function cardIds(root: HTMLElement): string[] {
   return queryAll(root, '[data-role="run-card"]').map((card) => card.dataset.runId ?? '');
 }
 
-function select(
-  root: HTMLElement,
-  role: 'player-count-filter' | 'status-filter' | 'aspect-filter',
-): HTMLSelectElement {
+type FilterGroupRole = 'player-count-filter' | 'status-filter' | 'aspect-filter';
+
+function filterFieldset(root: HTMLElement, role: FilterGroupRole): HTMLFieldSetElement {
   const element = query(root, `[data-role="${role}"]`);
-  if (!(element instanceof HTMLSelectElement)) {
-    throw new Error(`Expected a native <select> for ${role}`);
+  if (!(element instanceof HTMLFieldSetElement)) {
+    throw new Error(`Expected a <fieldset> for ${role}`);
   }
   return element;
 }
 
-function optionEntries(selectElement: HTMLSelectElement): Array<{ value: string; label: string }> {
-  return Array.from(selectElement.options, (option) => ({
-    value: option.value,
-    label: (option.textContent ?? '').trim(),
-  }));
+function legendTextFor(fieldset: HTMLFieldSetElement): string {
+  const legend = fieldset.querySelector('legend');
+  if (legend === null) throw new Error('Expected the fieldset to contain a <legend>');
+  return textOf(legend);
 }
 
-function labelTextFor(selectElement: HTMLSelectElement): string {
-  const label = selectElement.closest('label');
-  if (label === null) throw new Error('Expected the select to be wrapped in a <label>');
-  const clone = label.cloneNode(true) as HTMLElement;
-  clone.querySelectorAll('select').forEach((node) => node.remove());
-  return textOf(clone);
+function checkbox(
+  root: HTMLElement,
+  groupRole: FilterGroupRole,
+  value: string,
+): HTMLInputElement {
+  const element = query(
+    root,
+    `[data-role="${groupRole}"] input[type="checkbox"][value="${value}"]`,
+  );
+  if (!(element instanceof HTMLInputElement)) {
+    throw new Error(`Expected a checkbox with value "${value}" in ${groupRole}`);
+  }
+  return element;
 }
 
-function changeValue(selectElement: HTMLSelectElement, value: string): void {
-  selectElement.value = value;
-  selectElement.dispatchEvent(new Event('change', { bubbles: true }));
+function toggle(
+  root: HTMLElement,
+  groupRole: FilterGroupRole,
+  value: string,
+  checked = true,
+): HTMLInputElement {
+  const element = checkbox(root, groupRole, value);
+  element.checked = checked;
+  element.dispatchEvent(new Event('change', { bubbles: true }));
+  return element;
+}
+
+function checkedValues(root: HTMLElement, groupRole: FilterGroupRole): string[] {
+  return Array.from(
+    filterFieldset(root, groupRole).querySelectorAll<HTMLInputElement>(
+      'input[type="checkbox"]',
+    ),
+  )
+    .filter((element) => element.checked)
+    .map((element) => element.value);
+}
+
+function checkboxEntries(
+  root: HTMLElement,
+  groupRole: FilterGroupRole,
+): Array<{ value: string; label: string }> {
+  return Array.from(
+    filterFieldset(root, groupRole).querySelectorAll<HTMLInputElement>(
+      'input[type="checkbox"]',
+    ),
+  ).map((element) => {
+    const label = element.closest('label');
+    if (label === null) throw new Error('Expected the checkbox to be wrapped in a <label>');
+    const clone = label.cloneNode(true) as HTMLElement;
+    clone.querySelectorAll('input').forEach((node) => node.remove());
+    return { value: element.value, label: textOf(clone) };
+  });
 }
 
 function makeBaseRuns(): CampaignRun[] {
@@ -102,6 +142,13 @@ const ASPECT_FILTER_ORDER: readonly HeroAspect[] = [
   'AGGRESSION',
   'PROTECTION',
   'POOL',
+];
+
+const STATUS_FILTER_ORDER: readonly CampaignStatus[] = [
+  'IN_PROGRESS',
+  'COMPLETED',
+  'ABANDONED',
+  'LOST',
 ];
 
 function makePlayer(playerNumber: number, aspect: HeroAspect): PlayerData {
@@ -205,15 +252,15 @@ describe('createMyRunsScreen structure', () => {
 
     const filterBar = required(root, '[data-role="filter-bar"]');
     const panel = required(filterBar, '[data-role="run-filter-panel"]');
-    const playerCount = select(panel, 'player-count-filter');
-    const status = select(panel, 'status-filter');
-    const aspect = select(panel, 'aspect-filter');
-    expect(playerCount.value).toBe('');
-    expect(status.value).toBe('');
-    expect(aspect.value).toBe('');
-    expect(labelTextFor(playerCount)).toBe('Jugadores');
-    expect(labelTextFor(status)).toBe('Estado');
-    expect(labelTextFor(aspect)).toBe('Aspecto');
+
+    const fieldsets = queryAll(panel, 'fieldset');
+    expect(fieldsets).toHaveLength(3);
+    expect(legendTextFor(filterFieldset(panel, 'player-count-filter'))).toBe('Jugadores');
+    expect(legendTextFor(filterFieldset(panel, 'status-filter'))).toBe('Estado');
+    expect(legendTextFor(filterFieldset(panel, 'aspect-filter'))).toBe('Aspecto');
+
+    expect(queryAll(panel, 'input[type="checkbox"]:checked')).toHaveLength(0);
+    expect(queryAll(root, 'select')).toHaveLength(0);
     expect(query(root, '[data-role="campaign-filter"]')).toBeNull();
 
     const list = required(root, '[data-role="run-list"]');
@@ -434,40 +481,31 @@ describe('createMyRunsScreen structure', () => {
 });
 
 describe('createMyRunsScreen filters', () => {
-  it('offers exactly the five status options with their Spanish labels in order', async () => {
+  it('offers every status as a checkbox with its Spanish label in order', async () => {
     const harness = createHarness(makeBaseRuns());
     await harness.screen.load();
 
-    expect(optionEntries(select(harness.screen.element, 'status-filter'))).toEqual([
-      { value: '', label: 'Todos' },
-      { value: 'IN_PROGRESS', label: 'En curso' },
-      { value: 'COMPLETED', label: 'Completada' },
-      { value: 'ABANDONED', label: 'Abandonada' },
-      { value: 'LOST', label: 'Derrotada' },
-    ]);
+    expect(checkboxEntries(harness.screen.element, 'status-filter')).toEqual(
+      STATUS_FILTER_ORDER.map((value) => ({ value, label: STATUS_LABELS[value] })),
+    );
   });
 
-  it('offers "Todos" plus the four player count options in order', async () => {
+  it('offers player count checkboxes 1 through 4 in order', async () => {
     const harness = createHarness(makeBaseRuns());
     await harness.screen.load();
 
-    expect(optionEntries(select(harness.screen.element, 'player-count-filter'))).toEqual([
-      { value: '', label: 'Todos' },
-      { value: '1', label: '1' },
-      { value: '2', label: '2' },
-      { value: '3', label: '3' },
-      { value: '4', label: '4' },
-    ]);
+    expect(checkboxEntries(harness.screen.element, 'player-count-filter')).toEqual(
+      ['1', '2', '3', '4'].map((value) => ({ value, label: value })),
+    );
   });
 
-  it('offers all aspect options with their Spanish labels after "Todos"', async () => {
+  it('offers every aspect as a checkbox with its Spanish label in order', async () => {
     const harness = createHarness(makeBaseRuns());
     await harness.screen.load();
 
-    expect(optionEntries(select(harness.screen.element, 'aspect-filter'))).toEqual([
-      { value: '', label: 'Todos' },
-      ...ASPECT_FILTER_ORDER.map((value) => ({ value, label: ASPECT_LABELS[value] })),
-    ]);
+    expect(checkboxEntries(harness.screen.element, 'aspect-filter')).toEqual(
+      ASPECT_FILTER_ORDER.map((value) => ({ value, label: ASPECT_LABELS[value] })),
+    );
   });
 
   it('labels a run with an absent campaign as "Campaña no disponible"', async () => {
@@ -484,61 +522,89 @@ describe('createMyRunsScreen filters', () => {
     expect(textOf(required(card, '[data-field="campaign-name"]'))).toBe('Campaña no disponible');
   });
 
-  it('filters by status without remounting the filter bar, the panel, the list or the selects', async () => {
+  it('filters by status without remounting the filter bar, the panel, the list or the checkboxes', async () => {
     const harness = createHarness(makeBaseRuns());
     await harness.screen.load();
 
     const root = harness.screen.element;
     const filterBar = required(root, '[data-role="filter-bar"]');
     const panel = required(filterBar, '[data-role="run-filter-panel"]');
-    const playerCount = select(root, 'player-count-filter');
-    const status = select(root, 'status-filter');
-    const aspect = select(root, 'aspect-filter');
+    const playerCount = filterFieldset(root, 'player-count-filter');
+    const statusField = filterFieldset(root, 'status-filter');
+    const aspect = filterFieldset(root, 'aspect-filter');
     const list = required(root, '[data-role="run-list"]');
+    const completed = checkbox(root, 'status-filter', 'COMPLETED');
 
-    status.focus();
-    changeValue(status, 'COMPLETED');
+    completed.focus();
+    toggle(root, 'status-filter', 'COMPLETED');
 
     expect(cardIds(root)).toEqual(['run-tie-a', 'run-tie-b']);
     expect(stateOf(root)).toBe('ready');
     expect(required(root, '[data-role="filter-bar"]')).toBe(filterBar);
     expect(required(root, '[data-role="run-filter-panel"]')).toBe(panel);
-    expect(root.contains(status)).toBe(true);
-    expect(required(root, '[data-role="status-filter"]')).toBe(status);
-    expect(required(root, '[data-role="player-count-filter"]')).toBe(playerCount);
-    expect(required(root, '[data-role="aspect-filter"]')).toBe(aspect);
-    expect(document.activeElement).toBe(status);
+    expect(root.contains(completed)).toBe(true);
+    expect(completed.checked).toBe(true);
+    expect(filterFieldset(root, 'status-filter')).toBe(statusField);
+    expect(filterFieldset(root, 'player-count-filter')).toBe(playerCount);
+    expect(filterFieldset(root, 'aspect-filter')).toBe(aspect);
+    expect(document.activeElement).toBe(completed);
     expect(required(root, '[data-role="run-list"]')).toBe(list);
   });
 
-  it('combines the player count, status and aspect filters as an intersection', async () => {
+  it('filters by player count when its checkbox is checked', async () => {
     const harness = createHarness(makeFilterRuns());
     await harness.screen.load();
 
     const root = harness.screen.element;
 
-    changeValue(select(root, 'player-count-filter'), '2');
+    toggle(root, 'player-count-filter', '2');
+
     expect(cardIds(root)).toEqual(['run-two-aggression', 'run-two-justice']);
-    expect(stateOf(root)).toBe('ready');
-
-    changeValue(select(root, 'player-count-filter'), '');
-    changeValue(select(root, 'aspect-filter'), 'JUSTICE');
-    expect(cardIds(root)).toEqual(['run-three-justice', 'run-two-justice']);
-    expect(stateOf(root)).toBe('ready');
-
-    changeValue(select(root, 'player-count-filter'), '2');
-    changeValue(select(root, 'status-filter'), 'COMPLETED');
-    expect(cardIds(root)).toEqual(['run-two-justice']);
     expect(stateOf(root)).toBe('ready');
   });
 
-  it('shows the no-results state and "Limpiar filtros" resets all three filters', async () => {
+  it('filters by aspect when its checkbox is checked', async () => {
+    const harness = createHarness(makeFilterRuns());
+    await harness.screen.load();
+
+    const root = harness.screen.element;
+
+    toggle(root, 'aspect-filter', 'JUSTICE');
+
+    expect(cardIds(root)).toEqual(['run-three-justice', 'run-two-justice']);
+    expect(stateOf(root)).toBe('ready');
+  });
+
+  it('combines the player count, status and aspect filters as an intersection, re-querying after each change', async () => {
+    const harness = createHarness(makeFilterRuns());
+    await harness.screen.load();
+
+    const root = harness.screen.element;
+    const panel = required(root, '[data-role="run-filter-panel"]');
+
+    toggle(root, 'player-count-filter', '2');
+    expect(cardIds(root)).toEqual(['run-two-aggression', 'run-two-justice']);
+    expect(stateOf(root)).toBe('ready');
+    expect(required(root, '[data-role="run-filter-panel"]')).toBe(panel);
+
+    toggle(root, 'status-filter', 'COMPLETED');
+    expect(cardIds(root)).toEqual(['run-two-aggression', 'run-two-justice']);
+    expect(stateOf(root)).toBe('ready');
+    expect(required(root, '[data-role="run-filter-panel"]')).toBe(panel);
+
+    toggle(root, 'aspect-filter', 'JUSTICE');
+    expect(cardIds(root)).toEqual(['run-two-justice']);
+    expect(stateOf(root)).toBe('ready');
+    expect(required(root, '[data-role="run-filter-panel"]')).toBe(panel);
+  });
+
+  it('shows the no-results state and "Limpiar filtros" resets all three filter groups', async () => {
     const harness = createHarness(makeBaseRuns());
     await harness.screen.load();
 
     const root = harness.screen.element;
-    changeValue(select(root, 'status-filter'), 'ABANDONED');
-    changeValue(select(root, 'player-count-filter'), '2');
+    toggle(root, 'status-filter', 'ABANDONED');
+    toggle(root, 'player-count-filter', '2');
 
     expect(stateOf(root)).toBe('no-results');
     expect(cardIds(root)).toEqual([]);
@@ -554,9 +620,10 @@ describe('createMyRunsScreen filters', () => {
     clear.click();
 
     expect(stateOf(root)).toBe('ready');
-    expect(select(root, 'player-count-filter').value).toBe('');
-    expect(select(root, 'status-filter').value).toBe('');
-    expect(select(root, 'aspect-filter').value).toBe('');
+    expect(queryAll(root, 'input[type="checkbox"]:checked')).toHaveLength(0);
+    expect(checkedValues(root, 'player-count-filter')).toEqual([]);
+    expect(checkedValues(root, 'status-filter')).toEqual([]);
+    expect(checkedValues(root, 'aspect-filter')).toEqual([]);
     expect(cardIds(root)).toEqual(BASE_ORDER);
     expect(harness.onEnterRun).not.toHaveBeenCalled();
     expect(harness.onOpenCampaigns).not.toHaveBeenCalled();
@@ -599,7 +666,8 @@ describe('createMyRunsScreen filters', () => {
     expect(textOf(required(root, 'h1'))).toBe('Mis partidas');
     expect(queryAll(root, '[data-role="filter-bar"]')).toHaveLength(1);
     expect(queryAll(root, '[data-role="run-filter-panel"]')).toHaveLength(1);
-    expect(queryAll(root, 'select')).toHaveLength(3);
+    expect(queryAll(root, 'fieldset')).toHaveLength(3);
+    expect(queryAll(root, 'input[type="checkbox"]:checked')).toHaveLength(0);
     expect(cardIds(root)).toEqual(['run-newest', ...BASE_ORDER]);
   });
 });

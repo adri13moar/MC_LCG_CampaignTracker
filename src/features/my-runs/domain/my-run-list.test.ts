@@ -150,53 +150,57 @@ describe('filterMyRunEntries', () => {
     CATALOG,
   );
 
-  it('returns every entry when all filters are null', () => {
-    const all = filterMyRunEntries(entries, { playerCount: null, status: null, aspect: null });
+  it('returns every entry when all filter groups are empty', () => {
+    const all = filterMyRunEntries(entries, { playerCounts: [], statuses: [], aspects: [] });
 
     expect(runIdsOf(all)).toEqual(['run-1', 'run-2', 'run-3', 'run-4']);
   });
 
   it('keeps only the selected status', () => {
     const completed = filterMyRunEntries(entries, {
-      playerCount: null,
-      status: 'COMPLETED',
-      aspect: null,
+      playerCounts: [],
+      statuses: ['COMPLETED'],
+      aspects: [],
     });
 
     expect(runIdsOf(completed)).toEqual(['run-2', 'run-3']);
   });
 
   it('keeps only the selected player count', () => {
-    const onePlayer = filterMyRunEntries(entries, {
-      playerCount: 1,
-      status: null,
-      aspect: null,
-    });
     const twoPlayers = filterMyRunEntries(entries, {
-      playerCount: 2,
-      status: null,
-      aspect: null,
+      playerCounts: [2],
+      statuses: [],
+      aspects: [],
     });
 
-    expect(runIdsOf(onePlayer)).toEqual(['run-1', 'run-3']);
     expect(runIdsOf(twoPlayers)).toEqual(['run-2', 'run-4']);
+  });
+
+  it('unions multiple selected player counts', () => {
+    const oneOrTwoPlayers = filterMyRunEntries(entries, {
+      playerCounts: [1, 2],
+      statuses: [],
+      aspects: [],
+    });
+
+    expect(runIdsOf(oneOrTwoPlayers)).toEqual(['run-1', 'run-2', 'run-3', 'run-4']);
   });
 
   it('keeps runs where at least one player has the selected aspect', () => {
     const justice = filterMyRunEntries(entries, {
-      playerCount: null,
-      status: null,
-      aspect: 'JUSTICE',
+      playerCounts: [],
+      statuses: [],
+      aspects: ['JUSTICE'],
     });
     const leadership = filterMyRunEntries(entries, {
-      playerCount: null,
-      status: null,
-      aspect: 'LEADERSHIP',
+      playerCounts: [],
+      statuses: [],
+      aspects: ['LEADERSHIP'],
     });
     const protection = filterMyRunEntries(entries, {
-      playerCount: null,
-      status: null,
-      aspect: 'PROTECTION',
+      playerCounts: [],
+      statuses: [],
+      aspects: ['PROTECTION'],
     });
 
     expect(runIdsOf(justice)).toEqual(['run-2']);
@@ -204,21 +208,21 @@ describe('filterMyRunEntries', () => {
     expect(runIdsOf(protection)).toEqual(['run-4']);
   });
 
-  it('combines filters with AND', () => {
+  it('combines filter groups with AND', () => {
     const completedTwoPlayersJustice = filterMyRunEntries(entries, {
-      playerCount: 2,
-      status: 'COMPLETED',
-      aspect: 'JUSTICE',
+      playerCounts: [2],
+      statuses: ['COMPLETED'],
+      aspects: ['JUSTICE'],
     });
     const completedTwoPlayersProtection = filterMyRunEntries(entries, {
-      playerCount: 2,
-      status: 'COMPLETED',
-      aspect: 'PROTECTION',
+      playerCounts: [2],
+      statuses: ['COMPLETED'],
+      aspects: ['PROTECTION'],
     });
     const abandonedOnePlayer = filterMyRunEntries(entries, {
-      playerCount: 1,
-      status: 'ABANDONED',
-      aspect: null,
+      playerCounts: [1],
+      statuses: ['ABANDONED'],
+      aspects: [],
     });
 
     expect(runIdsOf(completedTwoPlayersJustice)).toEqual(['run-2']);
@@ -228,20 +232,20 @@ describe('filterMyRunEntries', () => {
 });
 
 describe('hasActiveFilters', () => {
-  it('is false when all filters are null', () => {
-    expect(hasActiveFilters({ playerCount: null, status: null, aspect: null })).toBe(false);
+  it('is false when all filter groups are empty', () => {
+    expect(hasActiveFilters({ playerCounts: [], statuses: [], aspects: [] })).toBe(false);
   });
 
-  it('is true when any filter is set', () => {
-    expect(hasActiveFilters({ playerCount: 2, status: null, aspect: null })).toBe(true);
-    expect(hasActiveFilters({ playerCount: null, status: 'COMPLETED', aspect: null })).toBe(true);
-    expect(hasActiveFilters({ playerCount: null, status: null, aspect: 'JUSTICE' })).toBe(true);
+  it('is true when any filter group is non-empty', () => {
+    expect(hasActiveFilters({ playerCounts: [2], statuses: [], aspects: [] })).toBe(true);
+    expect(hasActiveFilters({ playerCounts: [], statuses: ['COMPLETED'], aspects: [] })).toBe(true);
+    expect(hasActiveFilters({ playerCounts: [], statuses: [], aspects: ['JUSTICE'] })).toBe(true);
   });
 });
 
 describe('DEFAULT_MY_RUN_FILTERS', () => {
-  it('starts with all filters set to null', () => {
-    expect(DEFAULT_MY_RUN_FILTERS).toEqual({ playerCount: null, status: null, aspect: null });
+  it('starts with all filter groups empty', () => {
+    expect(DEFAULT_MY_RUN_FILTERS).toEqual({ playerCounts: [], statuses: [], aspects: [] });
     expect(hasActiveFilters(DEFAULT_MY_RUN_FILTERS)).toBe(false);
   });
 });

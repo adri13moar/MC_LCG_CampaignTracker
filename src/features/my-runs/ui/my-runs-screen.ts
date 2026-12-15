@@ -287,7 +287,10 @@ export function createMyRunsScreen(deps: MyRunsScreenDeps): MyRunsScreen {
     list.className = 'my-runs__list';
     list.dataset.role = 'run-list';
 
-    content.append(filterBar, list);
+    const layout = document.createElement('div');
+    layout.dataset.role = 'run-filter-layout';
+    layout.append(filterBar, list);
+    content.append(layout);
     applyFilters();
   }
 

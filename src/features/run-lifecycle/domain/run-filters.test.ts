@@ -32,6 +32,18 @@ function makeTwoPlayerRun(overrides: Partial<CampaignRun> = {}): CampaignRun {
   });
 }
 
+function makeThreePlayerRun(overrides: Partial<CampaignRun> = {}): CampaignRun {
+  return makeValidRun({
+    playerCount: 3,
+    players: [
+      makePlayer(1, 'LEADERSHIP'),
+      makePlayer(2, 'AGGRESSION'),
+      makePlayer(3, 'PROTECTION'),
+    ],
+    ...overrides,
+  });
+}
+
 function runsByStatus(): CampaignRun[] {
   return [
     makeValidRun({ runId: 'run-in-progress', status: 'IN_PROGRESS' }),
@@ -41,13 +53,28 @@ function runsByStatus(): CampaignRun[] {
   ];
 }
 
+function runsByAspect(): CampaignRun[] {
+  return [
+    makeValidRun({ runId: 'single-leadership' }),
+    makeValidRun({
+      runId: 'single-justice',
+      players: [makePlayer(1, 'JUSTICE')],
+    }),
+    makeValidRun({
+      runId: 'single-protection',
+      players: [makePlayer(1, 'PROTECTION')],
+    }),
+    makeTwoPlayerRun({ runId: 'two' }),
+  ];
+}
+
 function runIdsOf(runs: readonly CampaignRun[]): string[] {
   return runs.map((run) => run.runId);
 }
 
 describe('DEFAULT_RUN_FILTERS', () => {
-  it('uses null for every filter and matches every run', () => {
-    expect(DEFAULT_RUN_FILTERS).toEqual({ playerCount: null, status: null, aspect: null });
+  it('uses an empty array for every filter group and matches every run', () => {
+    expect(DEFAULT_RUN_FILTERS).toEqual({ playerCounts: [], statuses: [], aspects: [] });
     expect(hasActiveRunFilters(DEFAULT_RUN_FILTERS)).toBe(false);
 
     const runs = [
@@ -61,17 +88,35 @@ describe('DEFAULT_RUN_FILTERS', () => {
     }
     expect(runIdsOf(filterRunsByFilters(runs, DEFAULT_RUN_FILTERS))).toEqual(runIdsOf(runs));
   });
+
+  it('is frozen', () => {
+    expect(Object.isFrozen(DEFAULT_RUN_FILTERS)).toBe(true);
+  });
 });
 
 describe('matchesRunFilters', () => {
-  it('matches the player count exactly', () => {
+  it('matches only runs whose player count equals a single selected count', () => {
     const single = makeValidRun({ runId: 'single' });
     const twoPlayers = makeTwoPlayerRun({ runId: 'two' });
+    const threePlayers = makeThreePlayerRun({ runId: 'three' });
+    const selected = filters({ playerCounts: [2] });
 
-    expect(matchesRunFilters(single, filters({ playerCount: 1 }))).toBe(true);
-    expect(matchesRunFilters(single, filters({ playerCount: 2 }))).toBe(false);
-    expect(matchesRunFilters(twoPlayers, filters({ playerCount: 2 }))).toBe(true);
-    expect(matchesRunFilters(twoPlayers, filters({ playerCount: 1 }))).toBe(false);
+    expect(matchesRunFilters(single, selected)).toBe(false);
+    expect(matchesRunFilters(twoPlayers, selected)).toBe(true);
+    expect(matchesRunFilters(threePlayers, selected)).toBe(false);
+  });
+
+  it('matches a run when its player count is any of the selected values', () => {
+    const single = makeValidRun({ runId: 'single' });
+    const twoPlayers = makeTwoPlayerRun({ runId: 'two' });
+    const threePlayers = makeThreePlayerRun({ runId: 'three' });
+    const selected = filters({ playerCounts: [1, 3] });
+    const runs = [single, twoPlayers, threePlayers];
+
+    expect(matchesRunFilters(single, selected)).toBe(true);
+    expect(matchesRunFilters(twoPlayers, selected)).toBe(false);
+    expect(matchesRunFilters(threePlayers, selected)).toBe(true);
+    expect(runIdsOf(filterRunsByFilters(runs, selected))).toEqual(['single', 'three']);
   });
 
   const statuses: readonly CampaignStatus[] = [
@@ -88,36 +133,73 @@ describe('matchesRunFilters', () => {
       .map((run) => run.runId);
 
     for (const run of runs) {
-      expect(matchesRunFilters(run, filters({ status })), `${status}/${run.runId}`).toBe(
+      expect(matchesRunFilters(run, filters({ statuses: [status] })), `${status}/${run.runId}`).toBe(
         run.status === status,
       );
     }
-    expect(runIdsOf(filterRunsByFilters(runs, filters({ status })))).toEqual(expectedIds);
+    expect(runIdsOf(filterRunsByFilters(runs, filters({ statuses: [status] })))).toEqual(expectedIds);
+  });
+
+  it('matches a run when its status is any of the selected statuses', () => {
+    const runs = runsByStatus();
+    const selected = filters({ statuses: ['COMPLETED', 'LOST'] });
+
+    for (const run of runs) {
+      const expected = run.status === 'COMPLETED' || run.status === 'LOST';
+      expect(matchesRunFilters(run, selected), run.runId).toBe(expected);
+    }
+    expect(runIdsOf(filterRunsByFilters(runs, selected))).toEqual(['run-completed', 'run-lost']);
   });
 
   it('matches the aspect when any player has it and rejects runs where none does', () => {
-    const singleLeadership = makeValidRun({ runId: 'single-leadership' });
-    const singleJustice = makeValidRun({
-      runId: 'single-justice',
-      players: [makePlayer(1, 'JUSTICE')],
-    });
-    const twoPlayers = makeTwoPlayerRun({ runId: 'two' });
-    const runs = [singleLeadership, singleJustice, twoPlayers];
+    const runs = runsByAspect();
+    const [singleLeadership, singleJustice, , twoPlayers] = runs;
 
-    expect(matchesRunFilters(twoPlayers, filters({ aspect: 'LEADERSHIP' }))).toBe(true);
-    expect(matchesRunFilters(twoPlayers, filters({ aspect: 'AGGRESSION' }))).toBe(true);
-    expect(matchesRunFilters(twoPlayers, filters({ aspect: 'JUSTICE' }))).toBe(false);
-    expect(matchesRunFilters(singleLeadership, filters({ aspect: 'JUSTICE' }))).toBe(false);
+    expect(matchesRunFilters(twoPlayers!, filters({ aspects: ['LEADERSHIP'] }))).toBe(true);
+    expect(matchesRunFilters(twoPlayers!, filters({ aspects: ['AGGRESSION'] }))).toBe(true);
+    expect(matchesRunFilters(twoPlayers!, filters({ aspects: ['JUSTICE'] }))).toBe(false);
+    expect(matchesRunFilters(singleJustice!, filters({ aspects: ['JUSTICE'] }))).toBe(true);
+    expect(matchesRunFilters(singleLeadership!, filters({ aspects: ['JUSTICE'] }))).toBe(false);
 
-    expect(runIdsOf(filterRunsByFilters(runs, filters({ aspect: 'AGGRESSION' })))).toEqual([
+    expect(runIdsOf(filterRunsByFilters(runs, filters({ aspects: ['AGGRESSION'] })))).toEqual([
       'two',
     ]);
-    expect(runIdsOf(filterRunsByFilters(runs, filters({ aspect: 'JUSTICE' })))).toEqual([
+    expect(runIdsOf(filterRunsByFilters(runs, filters({ aspects: ['JUSTICE'] })))).toEqual([
       'single-justice',
     ]);
   });
 
-  it('combines all active filters with AND', () => {
+  it('matches a run when any player has any of the selected aspects', () => {
+    const runs = runsByAspect();
+    const selected = filters({ aspects: ['JUSTICE', 'AGGRESSION'] });
+    const expectedIds = new Set(['single-justice', 'two']);
+
+    for (const run of runs) {
+      expect(matchesRunFilters(run, selected), run.runId).toBe(expectedIds.has(run.runId));
+    }
+    expect(runIdsOf(filterRunsByFilters(runs, selected))).toEqual(['single-justice', 'two']);
+  });
+
+  it('combines player count and aspect filters with AND', () => {
+    const match = makeTwoPlayerRun({
+      runId: 'match',
+      players: [makePlayer(1, 'LEADERSHIP'), makePlayer(2, 'JUSTICE')],
+    });
+    const wrongPlayerCount = makeValidRun({
+      runId: 'wrong-player-count',
+      players: [makePlayer(1, 'JUSTICE')],
+    });
+    const wrongAspect = makeTwoPlayerRun({ runId: 'wrong-aspect' });
+    const combined = filters({ playerCounts: [2], aspects: ['JUSTICE'] });
+    const runs = [wrongPlayerCount, match, wrongAspect];
+
+    for (const run of runs) {
+      expect(matchesRunFilters(run, combined), run.runId).toBe(run === match);
+    }
+    expect(runIdsOf(filterRunsByFilters(runs, combined))).toEqual(['match']);
+  });
+
+  it('combines all active filter groups with AND', () => {
     const match = makeCompletedRun({
       runId: 'match',
       playerCount: 2,
@@ -138,7 +220,11 @@ describe('matchesRunFilters', () => {
       playerCount: 2,
       players: [makePlayer(1, 'LEADERSHIP'), makePlayer(2, 'AGGRESSION')],
     });
-    const combined = filters({ playerCount: 2, status: 'COMPLETED', aspect: 'JUSTICE' });
+    const combined = filters({
+      playerCounts: [2],
+      statuses: ['COMPLETED'],
+      aspects: ['JUSTICE'],
+    });
     const runs = [wrongPlayerCount, wrongStatus, match, wrongAspect];
 
     for (const run of runs) {
@@ -149,34 +235,34 @@ describe('matchesRunFilters', () => {
 });
 
 describe('hasActiveRunFilters', () => {
-  it('is true when any filter is set', () => {
-    expect(hasActiveRunFilters(filters({ playerCount: 2 }))).toBe(true);
-    expect(hasActiveRunFilters(filters({ status: 'IN_PROGRESS' }))).toBe(true);
-    expect(hasActiveRunFilters(filters({ status: 'LOST' }))).toBe(true);
-    expect(hasActiveRunFilters(filters({ aspect: 'JUSTICE' }))).toBe(true);
+  it('is true for any non-empty filter group', () => {
+    expect(hasActiveRunFilters(filters({ playerCounts: [2] }))).toBe(true);
+    expect(hasActiveRunFilters(filters({ playerCounts: [1, 3] }))).toBe(true);
+    expect(hasActiveRunFilters(filters({ statuses: ['IN_PROGRESS'] }))).toBe(true);
+    expect(hasActiveRunFilters(filters({ statuses: ['COMPLETED', 'LOST'] }))).toBe(true);
+    expect(hasActiveRunFilters(filters({ aspects: ['JUSTICE'] }))).toBe(true);
+    expect(hasActiveRunFilters(filters({ aspects: ['JUSTICE', 'POOL'] }))).toBe(true);
     expect(
-      hasActiveRunFilters(filters({ playerCount: 1, status: 'COMPLETED', aspect: 'JUSTICE' })),
+      hasActiveRunFilters(
+        filters({ playerCounts: [1], statuses: ['COMPLETED'], aspects: ['JUSTICE'] }),
+      ),
     ).toBe(true);
   });
 });
 
 describe('filterRunsByFilters', () => {
-  it('preserves the input order of the matching runs', () => {
+  it('preserves the input order and does not mutate the input runs', () => {
     const runs = [
       makeTwoPlayerRun({ runId: 'two-a' }),
       makeValidRun({ runId: 'one-a' }),
       makeTwoPlayerRun({ runId: 'two-b', status: 'COMPLETED' }),
       makeValidRun({ runId: 'one-b', status: 'COMPLETED' }),
     ];
+    const playerCountFilter = filters({ playerCounts: [2] });
+    const statusFilter = filters({ statuses: ['COMPLETED'] });
 
-    expect(runIdsOf(filterRunsByFilters(runs, filters({ playerCount: 2 })))).toEqual([
-      'two-a',
-      'two-b',
-    ]);
-    expect(runIdsOf(filterRunsByFilters(runs, filters({ status: 'COMPLETED' })))).toEqual([
-      'two-b',
-      'one-b',
-    ]);
+    expect(runIdsOf(filterRunsByFilters(runs, playerCountFilter))).toEqual(['two-a', 'two-b']);
+    expect(runIdsOf(filterRunsByFilters(runs, statusFilter))).toEqual(['two-b', 'one-b']);
     expect(runIdsOf(filterRunsByFilters(runs, filters()))).toEqual([
       'two-a',
       'one-a',
@@ -184,6 +270,9 @@ describe('filterRunsByFilters', () => {
       'one-b',
     ]);
     expect(runIdsOf(filterRunsByFilters([], filters()))).toEqual([]);
+
     expect(runIdsOf(runs)).toEqual(['two-a', 'one-a', 'two-b', 'one-b']);
+    expect(playerCountFilter).toEqual({ playerCounts: [2], statuses: [], aspects: [] });
+    expect(statusFilter).toEqual({ playerCounts: [], statuses: ['COMPLETED'], aspects: [] });
   });
 });

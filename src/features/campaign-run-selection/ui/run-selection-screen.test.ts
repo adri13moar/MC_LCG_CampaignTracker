@@ -824,43 +824,44 @@ describe('createRunSelectionScreen sort controls', () => {
 });
 
 describe('createRunSelectionScreen filters', () => {
-  function filterPanelOf(root: HTMLElement): HTMLElement {
-    return required(root, '[data-role="run-toolbar"] [data-role="run-filter-panel"]');
-  }
-
-  function filterSelectOf(root: HTMLElement, role: string): HTMLSelectElement {
-    const select = query(filterPanelOf(root), `select[data-role="${role}"]`);
-    if (!(select instanceof HTMLSelectElement)) {
-      throw new Error(`Expected select[data-role="${role}"] inside the filter panel`);
+  function toggle(
+    root: HTMLElement,
+    groupRole: string,
+    value: string,
+    checked = true,
+  ): void {
+    const checkbox = query(
+      root,
+      `[data-role="${groupRole}"] input[type="checkbox"][value="${value}"]`,
+    );
+    if (!(checkbox instanceof HTMLInputElement)) {
+      throw new Error(
+        `Expected checkbox input[type="checkbox"][value="${value}"] inside [data-role="${groupRole}"]`,
+      );
     }
-    return select;
-  }
-
-  function selectFilterValue(root: HTMLElement, role: string, value: string): void {
-    const select = filterSelectOf(root, role);
-    select.value = value;
-    select.dispatchEvent(new Event('change', { bubbles: true }));
+    checkbox.checked = checked;
+    checkbox.dispatchEvent(new Event('change', { bubbles: true }));
   }
 
   function visibleIdsOf(root: HTMLElement): string[] {
     return idsOf(queryAll(root, '[data-role="run-card"]'));
   }
 
-  it('renders the filter panel in the run toolbar with every filter defaulting to all', async () => {
+  it('renders the filter panel in the run layout with every filter defaulting to all', async () => {
     const repository = new InMemoryRunRepository(makeSortableRuns());
     const screen = createRunSelectionScreen(createDeps(repository));
     mount(screen.element);
 
     await screen.load();
 
-    const toolbar = required(screen.element, '[data-role="run-toolbar"]');
-    const panel = required(toolbar, '[data-role="run-filter-panel"]');
-    expect(query(panel, 'select[data-role="player-count-filter"]')).not.toBeNull();
-    expect(query(panel, 'select[data-role="status-filter"]')).not.toBeNull();
-    expect(query(panel, 'select[data-role="aspect-filter"]')).not.toBeNull();
-    expect(filterSelectOf(screen.element, 'player-count-filter').value).toBe('');
-    expect(filterSelectOf(screen.element, 'status-filter').value).toBe('');
-    expect(filterSelectOf(screen.element, 'aspect-filter').value).toBe('');
+    const layout = required(screen.element, '[data-role="run-filter-layout"]');
+    const panel = required(layout, '[data-role="run-filter-panel"]');
+    expect(required(layout, '[data-role="run-list"]')).not.toBeNull();
+    expect(query(screen.element, '[data-role="run-toolbar"] [data-role="run-filter-panel"]')).toBeNull();
+    expect(query(panel, 'fieldset[data-role="player-count-filter"]')).not.toBeNull();
+    expect(query(panel, 'fieldset[data-role="status-filter"]')).not.toBeNull();
+    expect(query(panel, 'fieldset[data-role="aspect-filter"]')).not.toBeNull();
+    expect(panel.querySelectorAll('input[type="checkbox"]:checked')).toHaveLength(0);
   });
 
   it('filters runs by player count', async () => {
@@ -870,7 +871,7 @@ describe('createRunSelectionScreen filters', () => {
 
     await screen.load();
 
-    selectFilterValue(screen.element, 'player-count-filter', '2');
+    toggle(screen.element, 'player-count-filter', '2');
 
     expect(visibleIdsOf(screen.element).slice().sort()).toEqual(
       [SORTABLE_RUN_IDS.earlyLeadership, SORTABLE_RUN_IDS.earlyLeadershipTie].sort(),
@@ -884,7 +885,7 @@ describe('createRunSelectionScreen filters', () => {
 
     await screen.load();
 
-    selectFilterValue(screen.element, 'aspect-filter', 'JUSTICE');
+    toggle(screen.element, 'aspect-filter', 'JUSTICE');
 
     expect(visibleIdsOf(screen.element).slice().sort()).toEqual(
       [
@@ -903,19 +904,25 @@ describe('createRunSelectionScreen filters', () => {
 
     await screen.load();
 
-    selectFilterValue(screen.element, 'player-count-filter', '4');
-    selectFilterValue(screen.element, 'aspect-filter', 'JUSTICE');
+    toggle(screen.element, 'player-count-filter', '4');
+    toggle(screen.element, 'aspect-filter', 'JUSTICE');
 
     expect(visibleIdsOf(screen.element).slice().sort()).toEqual(
       [SORTABLE_RUN_IDS.lateJustice, SORTABLE_RUN_IDS.lateAggression].sort(),
     );
 
-    selectFilterValue(screen.element, 'status-filter', 'COMPLETED');
+    toggle(screen.element, 'status-filter', 'COMPLETED');
 
     expect(visibleIdsOf(screen.element)).toEqual([]);
     expect(textOf(required(screen.element, '[data-role="no-results"]'))).toContain(
       'No hay partidas que coincidan con los filtros.',
     );
+    expect(
+      query(
+        required(screen.element, '[data-role="run-filter-layout"]'),
+        '[data-role="run-filter-panel"]',
+      ),
+    ).not.toBeNull();
   });
 
   it('filters runs by each campaign status', async () => {
@@ -932,9 +939,11 @@ describe('createRunSelectionScreen filters', () => {
     await screen.load();
 
     for (const status of STATUSES) {
-      selectFilterValue(screen.element, 'status-filter', status);
+      toggle(screen.element, 'status-filter', status);
 
       expect(visibleIdsOf(screen.element), status).toEqual([STATUS_RUN_IDS[status]]);
+
+      toggle(screen.element, 'status-filter', status, false);
     }
   });
 });

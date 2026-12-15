@@ -360,11 +360,15 @@ export function createRunSelectionScreen(deps: RunSelectionDeps): RunSelectionSc
     const toolbar = document.createElement('div');
     toolbar.dataset.role = 'run-toolbar';
     toolbar.append(
-      createRunFilterPanel({ filters: state.filters, onChange: applyFilters }),
       ...createSortControls(),
       createNewRunButton(),
     );
     appendCreationAvailability(toolbar);
+
+    const filterPanel = createRunFilterPanel({ filters: state.filters, onChange: applyFilters });
+
+    const layout = document.createElement('div');
+    layout.dataset.role = 'run-filter-layout';
 
     if (
       state.entries.length === 0 &&
@@ -374,7 +378,8 @@ export function createRunSelectionScreen(deps: RunSelectionDeps): RunSelectionSc
       const noResults = document.createElement('p');
       noResults.dataset.role = 'no-results';
       noResults.textContent = NO_RESULTS_MESSAGE;
-      element.append(toolbar, noResults);
+      layout.append(filterPanel, noResults);
+      element.append(toolbar, layout);
       return;
     }
 
@@ -401,7 +406,8 @@ export function createRunSelectionScreen(deps: RunSelectionDeps): RunSelectionSc
       }));
     }
 
-    element.append(toolbar, list);
+    layout.append(filterPanel, list);
+    element.append(toolbar, layout);
   }
 
   function computeEntries(): RunListEntry[] {
