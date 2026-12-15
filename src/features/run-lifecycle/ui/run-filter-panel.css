@@ -56,12 +56,14 @@
 @media (min-width: 1024px) {
   [data-role="run-filter-layout"] {
     grid-template-columns: minmax(0, 1fr) 18rem;
+    padding-inline: var(--space-4);
   }
 
   [data-role="run-filter-layout"] > [data-role="run-filter-panel"],
   [data-role="run-filter-layout"] > [data-role="filter-bar"] {
     grid-column: 2;
     grid-row: 1;
+    margin-block-start: var(--space-4);
     position: sticky;
     top: 5rem;
   }
@@ -70,5 +72,6 @@
   [data-role="run-filter-layout"] > [data-role="no-results"] {
     grid-column: 1;
     grid-row: 1;
+    padding-inline: 0;
   }
 }
