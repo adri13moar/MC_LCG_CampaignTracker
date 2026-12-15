@@ -84,6 +84,27 @@ describe('buildTrail', () => {
     expect(currentOf(named)).toEqual([false, true]);
   });
 
+  it('renders Inicio as the root and Copia de seguridad as the current level for backup', () => {
+    const levels = buildTrail({ view: 'backup' });
+
+    expect(levels).toHaveLength(2);
+    expect(levels).toEqual([
+      { label: 'Inicio', kind: 'root', current: false },
+      { label: 'Copia de seguridad', kind: 'view', current: true },
+    ]);
+    expect(labelsOf({ view: 'backup' })).not.toContain('Campañas');
+  });
+
+  it('ignores the campaign name for backup', () => {
+    const unnamed: TrailInput = { view: 'backup' };
+    const named: TrailInput = { view: 'backup', campaignName: CAMPAIGN_NAME };
+
+    expect(buildTrail(named)).toEqual(buildTrail(unnamed));
+    expect(labelsOf(named)).toEqual(['Inicio', 'Copia de seguridad']);
+    expect(kindsOf(named)).toEqual(['root', 'view']);
+    expect(currentOf(named)).toEqual([false, true]);
+  });
+
   it('appends Campañas and the campaign name for run selection and marks the name current', () => {
     const input: TrailInput = { view: 'run-selection', campaignName: CAMPAIGN_NAME };
 
@@ -148,6 +169,7 @@ describe('buildTrail', () => {
     const inputs: readonly TrailInput[] = [
       { view: 'main-menu' },
       { view: 'campaign-selection' },
+      { view: 'backup' },
       { view: 'run-selection', campaignName: CAMPAIGN_NAME },
       { view: 'run-detail', campaignName: CAMPAIGN_NAME },
       { view: 'run-creation', campaignName: CAMPAIGN_NAME },
@@ -184,6 +206,10 @@ describe('trailAnnouncement', () => {
 
   it('announces Inicio and Estadísticas for the statistics view', () => {
     expect(trailAnnouncement(buildTrail({ view: 'statistics' }))).toBe('Inicio, Estadísticas');
+  });
+
+  it('announces Inicio and Copia de seguridad for the backup view', () => {
+    expect(trailAnnouncement(buildTrail({ view: 'backup' }))).toBe('Inicio, Copia de seguridad');
   });
 
   it('joins the trail labels with a comma and a space', () => {

@@ -12,7 +12,10 @@ Spec 002 covers the run selection screen, Spec 003 its visuals, and the campaign
 contracts (`specs/campaigns/data_spec.md`) define the data model and status
 transitions. This spec fills the documented gap (C4 in
 `specs/campaigns/clarification-campaigns.md`) by specifying the functional behavior of the run
-lifecycle operations and the backup/import flows that these screens trigger.
+lifecycle operations and the backup/import contract. The player-facing backup view, export
+download and validate-preview-confirm import flow are specified by
+`specs/025-import-export/spec.md` (D-115); this spec retains the behavioral rules those flows
+reuse.
 
 ## 2. Needs
 
@@ -89,6 +92,9 @@ second creation and verify the store is unchanged.
 
 ### User Story 6 — Export and import backups (Priority: P1)
 
+The player-facing entry point and the preview/confirmation flow are defined by
+`specs/025-import-export/spec.md`.
+
 **Independent test**: Export, wipe, import, and re-import the same file; verify run counts.
 
 **Acceptance scenarios**:
@@ -147,10 +153,10 @@ second creation and verify the store is unchanged.
   the players to interact with the campaign gameplay from the run view.
 - **F004-FR-008**: WHILE the entered run's status is not `IN_PROGRESS`, THE SYSTEM SHALL
   present its data in read mode. In this mode THE SYSTEM SHALL allow reverting
-  to `IN_PROGRESS` (F004-FR-009, F004-FR-010), duplicating (F004-FR-014–F004-FR-016), deleting
-  (F004-FR-018–F004-FR-020) and exporting (F004-FR-021–F004-FR-023). `Abandonar` SHALL NOT be
-  offered because it is only valid from `IN_PROGRESS`, and gameplay
-  interaction SHALL remain disabled (F004-FR-007).
+  to `IN_PROGRESS` (F004-FR-009, F004-FR-010), duplicating (F004-FR-014–F004-FR-016) and
+  deleting (F004-FR-018–F004-FR-020). `Abandonar` SHALL NOT be offered because it is only valid
+  from `IN_PROGRESS`, and gameplay interaction SHALL remain disabled (F004-FR-007). Backup
+  export is offered from the `Copia de seguridad` view defined by spec 025 (D-114).
 
 ### Status management
 
@@ -195,6 +201,9 @@ second creation and verify the store is unchanged.
 
 ### Export (backup)
 
+The player-facing `Exportar` action and download flow are defined by
+`specs/025-import-export/spec.md` (D-114, D-115).
+
 - **F004-FR-021**: THE SYSTEM SHALL export all persisted user data (all runs of all
   campaigns) into a single JSON backup file.
 - **F004-FR-022**: THE SYSTEM SHALL include a format schema version inside the backup file.
@@ -202,6 +211,9 @@ second creation and verify the store is unchanged.
   and scenario definitions are NOT included.
 
 ### Import (restore)
+
+The player-facing file selection, preview and confirmation flow is defined by
+`specs/025-import-export/spec.md` (D-113, D-115).
 
 - **F004-FR-024**: THE SYSTEM SHALL validate the backup file structure and schema version
   BEFORE modifying any local data.
@@ -289,6 +301,8 @@ second creation and verify the store is unchanged.
 - `specs/campaigns/data_spec.md` for run shape, status transitions and the backup wire format.
 - Spec 002 for run-selection entry points.
 - Spec 003 for the visual contract of lifecycle actions.
+- `specs/025-import-export/spec.md` for the player-facing backup view, export download and
+  validate-preview-confirm import flow.
 - The IndexedDB data-access layer and its versioned upgrade transactions.
 
 ## 9. Out of scope
@@ -302,6 +316,8 @@ second creation and verify the store is unchanged.
 - Overwriting existing local data on import (import is non-destructive by
   design).
 - Undo for deletions beyond restore from a backup.
+- The player-facing backup screen and its preview/confirmation workflow (specified in
+  `specs/025-import-export/spec.md`; this spec keeps the behavioral backup contract).
 - The versioned JSON backup wire format (schema details belong to the common
   data contract; this spec only sets behavior).
 
@@ -311,4 +327,7 @@ second creation and verify the store is unchanged.
 |---|---|
 | D-03 | Show skeleton placeholders while the run list loads. |
 | D-11 | Deletion warns about backups without detecting whether one exists. |
+| D-113 | Import previews imported/ignored/discarded counts and writes only after explicit confirmation; the flow lives in spec 025. |
+| D-114 | Export always covers all persisted runs; no per-run export, and the run read mode no longer offers export. |
+| D-115 | Spec 025 owns the player-facing export/import view and flow; this spec keeps the backup behavioral contract. |
 | 2026-09-20 | Duplicated runs preserve the source run's status; only ID and start date change. |

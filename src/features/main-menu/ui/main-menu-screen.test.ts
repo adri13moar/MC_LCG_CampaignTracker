@@ -11,21 +11,32 @@ const ENTRY_LABELS = {
   'open-runs': 'Mis partidas',
   'open-statistics': 'Estadísticas',
   'open-campaigns': 'Campañas',
+  'open-backup': 'Copia de seguridad',
 } as const;
 
-const ENTRY_ACTIONS = ['open-runs', 'open-statistics', 'open-campaigns'] as const;
+const ENTRY_ACTIONS = [
+  'open-runs',
+  'open-statistics',
+  'open-campaigns',
+  'open-backup',
+] as const;
 
 let mounted: HTMLElement | null = null;
 
 type SelectSpy = ReturnType<typeof vi.fn<() => void>>;
 
-type HandlerName = 'onSelectRuns' | 'onSelectStatistics' | 'onSelectCampaigns';
+type HandlerName =
+  | 'onSelectRuns'
+  | 'onSelectStatistics'
+  | 'onSelectCampaigns'
+  | 'onSelectBackup';
 
 interface TestMainMenu {
   readonly screen: MainMenuScreen;
   readonly onSelectRuns: SelectSpy;
   readonly onSelectCampaigns: SelectSpy;
   readonly onSelectStatistics: SelectSpy;
+  readonly onSelectBackup: SelectSpy;
 }
 
 const ENTRY_HANDLERS: {
@@ -35,19 +46,27 @@ const ENTRY_HANDLERS: {
   { action: 'open-runs', handler: 'onSelectRuns' },
   { action: 'open-statistics', handler: 'onSelectStatistics' },
   { action: 'open-campaigns', handler: 'onSelectCampaigns' },
+  { action: 'open-backup', handler: 'onSelectBackup' },
 ];
 
-const HANDLER_NAMES: HandlerName[] = ['onSelectRuns', 'onSelectStatistics', 'onSelectCampaigns'];
+const HANDLER_NAMES: HandlerName[] = [
+  'onSelectRuns',
+  'onSelectStatistics',
+  'onSelectCampaigns',
+  'onSelectBackup',
+];
 
 function createTestMainMenu(): TestMainMenu {
   const onSelectRuns = vi.fn<() => void>();
   const onSelectStatistics = vi.fn<() => void>();
   const onSelectCampaigns = vi.fn<() => void>();
+  const onSelectBackup = vi.fn<() => void>();
 
   const deps: MainMenuScreenDeps = {
     onSelectRuns,
     onSelectStatistics,
     onSelectCampaigns,
+    onSelectBackup,
   };
 
   return {
@@ -55,6 +74,7 @@ function createTestMainMenu(): TestMainMenu {
     onSelectRuns,
     onSelectCampaigns,
     onSelectStatistics,
+    onSelectBackup,
   };
 }
 
@@ -107,7 +127,7 @@ describe('createMainMenuScreen structure', () => {
     expect(textOf(headings[0])).toBe(manifestData.name);
   });
 
-  it('renders the three entries in order inside a navigation region named Menú principal', () => {
+  it('renders the four entries in order inside a navigation region named Menú principal', () => {
     const { screen } = createTestMainMenu();
     mount(screen.element);
 
@@ -116,9 +136,9 @@ describe('createMainMenuScreen structure', () => {
     expect(nav.dataset.role).toBe('main-menu-nav');
 
     const entries = Array.from(nav.querySelectorAll<HTMLButtonElement>('button'));
-    expect(entries).toHaveLength(3);
+    expect(entries).toHaveLength(4);
     expect(entries.map((entry) => entry.dataset.action)).toEqual([...ENTRY_ACTIONS]);
-    expect(Array.from(screen.element.querySelectorAll('button'))).toHaveLength(3);
+    expect(Array.from(screen.element.querySelectorAll('button'))).toHaveLength(4);
 
     for (const action of ENTRY_ACTIONS) {
       const entry = entryOf(nav, action);
@@ -137,7 +157,7 @@ describe('createMainMenuScreen structure', () => {
 
     mount(screen.element);
     const nav = required(screen.element, '[data-role="main-menu-nav"]');
-    expect(Array.from(nav.querySelectorAll('[data-action]'))).toHaveLength(3);
+    expect(Array.from(nav.querySelectorAll('[data-action]'))).toHaveLength(4);
   });
 });
 
@@ -163,6 +183,7 @@ describe('createMainMenuScreen entries', () => {
         onSelectRuns: menu.onSelectRuns,
         onSelectStatistics: menu.onSelectStatistics,
         onSelectCampaigns: menu.onSelectCampaigns,
+        onSelectBackup: menu.onSelectBackup,
       };
       mount(menu.screen.element);
 
@@ -190,6 +211,7 @@ describe('createMainMenuScreen entries', () => {
       ENTRY_LABELS['open-runs'],
       ENTRY_LABELS['open-statistics'],
       ENTRY_LABELS['open-campaigns'],
+      ENTRY_LABELS['open-backup'],
     ]);
 
     for (const entry of entries) {

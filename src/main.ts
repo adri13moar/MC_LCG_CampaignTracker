@@ -26,6 +26,7 @@ import './features/navigation-shell/ui/navigation-shell.css'
 import './features/main-menu/ui/main-menu.css'
 import './features/my-runs/ui/my-runs.css'
 import './features/statistics/ui/statistics.css'
+import './features/run-lifecycle/ui/backup-screen.css'
 
 import { App } from './App.ts'
 

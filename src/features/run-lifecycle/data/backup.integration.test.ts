@@ -10,7 +10,7 @@ import {
   makeCompletedRun,
   makeValidRun,
 } from '../domain/test-fixtures';
-import { importBackupAction } from '../ui/backup-actions';
+import { confirmImportAction, previewImportAction } from '../ui/backup-actions';
 import { IndexedDbRunIdCounterStore } from './indexeddb-run-id-counter';
 import { encodeBackup } from './backup-codec';
 import { IndexedDbRunRepository } from './indexeddb-run-repository';
@@ -126,18 +126,132 @@ describe('export/import integration (SC-003, SC-004, SC-005)', () => {
       name: targetName,
     });
     const notify = vi.fn();
+    const deps = { repository: target, knownCampaignIds: KNOWN_CAMPAIGN_IDS, counters, notify };
     const canonical = makeValidRun({ runId: '001-SMPP-LEADERSHIP-007' });
     const legacy = makeValidRun({ runId: 'legacy-uuid' });
     const backup = encodeBackup([canonical, legacy], EXPORTED_AT);
 
-    const outcome = await importBackupAction(
-      { repository: target, knownCampaignIds: KNOWN_CAMPAIGN_IDS, counters, notify },
-      backup,
-    );
+    const preview = await previewImportAction(deps, backup);
+    expect(preview.error).toBeUndefined();
+    expect(preview.result).toEqual({ imported: 2, ignored: 0, discarded: 0 });
+    expect(notify).not.toHaveBeenCalled();
+
+    const outcome = await confirmImportAction(deps, backup);
 
     expect(outcome.error).toBeUndefined();
+    expect(outcome.result).toEqual({ imported: 2, ignored: 0, discarded: 0 });
+    expect(notify).toHaveBeenCalledTimes(1);
+    expect(notify).toHaveBeenCalledWith(
+      'Importación completada: 2 importadas, 0 ignoradas y 0 descartadas.',
+    );
     const next = await counters.reserve('001', 'SMPP', 'LEADERSHIP');
     expect(next).toBe(8);
     expect(JSON.parse(exportBackup([canonical]))).not.toHaveProperty('counters');
+  });
+
+  it('previews without writing or advancing counters, then confirms only new valid runs', async () => {
+    const target = createRepository(targetName);
+    const counters = new IndexedDbRunIdCounterStore({
+      indexedDb: indexedDB,
+      name: targetName,
+    });
+    const notify = vi.fn();
+    const deps = { repository: target, knownCampaignIds: KNOWN_CAMPAIGN_IDS, counters, notify };
+    const existingRun = makeValidRun({ runId: '001-SMPP-LEADERSHIP-001' });
+    const localOnlyRun = makeValidRun({ runId: '001-SMPP-LEADERSHIP-002' });
+    await persistAll(target, [existingRun, localOnlyRun]);
+    const existingVariant = makeCompletedRun({ runId: existingRun.runId });
+    const newRun = makeValidRun({ runId: '001-SMPP-JUSTICE-005' });
+    const unknownCampaignRun = makeValidRun({
+      runId: '999-UNKNOWN-LEADERSHIP-001',
+      campaignId: '999',
+    });
+    const backup = encodeBackup(
+      [existingVariant, newRun, { runId: 'invalid' } as never, unknownCampaignRun],
+      EXPORTED_AT,
+    );
+    const putSpy = vi.spyOn(target, 'put');
+    const observeSpy = vi.spyOn(counters, 'observe');
+
+    const preview = await previewImportAction(deps, backup);
+
+    expect(preview.error).toBeUndefined();
+    expect(preview.result).toEqual({ imported: 1, ignored: 1, discarded: 2 });
+    expect(notify).not.toHaveBeenCalled();
+    expect(putSpy).not.toHaveBeenCalled();
+    expect(observeSpy).not.toHaveBeenCalled();
+    expect(sortRuns(await target.getAll())).toEqual(sortRuns([existingRun, localOnlyRun]));
+    await expect(counters.reserve('001', 'SMPP', 'JUSTICE')).resolves.toBe(1);
+
+    observeSpy.mockClear();
+    putSpy.mockClear();
+    const confirmed = await confirmImportAction(deps, backup);
+
+    expect(confirmed.error).toBeUndefined();
+    expect(confirmed.result).toEqual({ imported: 1, ignored: 1, discarded: 2 });
+    expect(notify).toHaveBeenCalledTimes(1);
+    expect(notify).toHaveBeenCalledWith(
+      'Importación completada: 1 importadas, 1 ignoradas y 2 descartadas.',
+    );
+    expect(putSpy).toHaveBeenCalledTimes(1);
+    expect(putSpy).toHaveBeenCalledWith(newRun);
+    expect(sortRuns(await target.getAll())).toEqual(
+      sortRuns([existingRun, localOnlyRun, newRun]),
+    );
+    await expect(counters.reserve('001', 'SMPP', 'JUSTICE')).resolves.toBe(6);
+
+    notify.mockClear();
+    putSpy.mockClear();
+    observeSpy.mockClear();
+
+    const secondPreview = await previewImportAction(deps, backup);
+
+    expect(secondPreview.error).toBeUndefined();
+    expect(secondPreview.result).toEqual({ imported: 0, ignored: 2, discarded: 2 });
+    expect(notify).not.toHaveBeenCalled();
+    expect(putSpy).not.toHaveBeenCalled();
+    expect(observeSpy).not.toHaveBeenCalled();
+  });
+
+  it('keeps already written runs and avoids duplicates when retrying after a persistence failure', async () => {
+    const target = createRepository(targetName);
+    const counters = new IndexedDbRunIdCounterStore({
+      indexedDb: indexedDB,
+      name: targetName,
+    });
+    const notify = vi.fn();
+    const deps = { repository: target, knownCampaignIds: KNOWN_CAMPAIGN_IDS, counters, notify };
+    const firstRun = makeValidRun({ runId: '001-SMPP-LEADERSHIP-001' });
+    const secondRun = makeValidRun({ runId: '001-SMPP-LEADERSHIP-002' });
+    const backup = encodeBackup([firstRun, secondRun], EXPORTED_AT);
+    const originalPut = target.put.bind(target);
+    let writeCount = 0;
+    const putSpy = vi.spyOn(target, 'put').mockImplementation(async (run) => {
+      writeCount += 1;
+      if (writeCount === 2) {
+        throw new Error('storage full');
+      }
+      await originalPut(run);
+    });
+
+    await expect(confirmImportAction(deps, backup)).rejects.toThrow('storage full');
+
+    expect(notify).not.toHaveBeenCalled();
+    expect(sortRuns(await target.getAll())).toEqual([firstRun]);
+
+    putSpy.mockRestore();
+    const retryPutSpy = vi.spyOn(target, 'put');
+
+    const retried = await confirmImportAction(deps, backup);
+
+    expect(retried.error).toBeUndefined();
+    expect(retried.result).toEqual({ imported: 1, ignored: 1, discarded: 0 });
+    expect(retryPutSpy).toHaveBeenCalledTimes(1);
+    expect(retryPutSpy).toHaveBeenCalledWith(secondRun);
+    expect(notify).toHaveBeenCalledTimes(1);
+    expect(notify).toHaveBeenCalledWith(
+      'Importación completada: 1 importadas, 1 ignoradas y 0 descartadas.',
+    );
+    expect(sortRuns(await target.getAll())).toEqual(sortRuns([firstRun, secondRun]));
   });
 });

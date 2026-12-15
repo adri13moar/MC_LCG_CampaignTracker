@@ -3,7 +3,6 @@ import 'fake-indexeddb/auto';
 import { beforeEach, describe, expect, it, vi } from 'vitest';
 
 import { abandonRun, changeStatus, createRun, deleteRun, duplicateRun } from '../domain/lifecycle';
-import { importBackup } from '../domain/backup';
 import {
   DUPLICATE_RUN_ID,
   EXPORTED_AT,
@@ -18,6 +17,7 @@ import { InMemoryRunIdCounterStore } from './run-id-counter';
 import { notifyingRunRepository } from './notifying-run-repository';
 import { createTabSync } from './tab-sync';
 import { encodeBackup } from './backup-codec';
+import { confirmImportAction, previewImportAction } from '../ui/backup-actions';
 import type { CampaignRun } from '../domain/campaign-run';
 import type { RunRepository } from './run-repository';
 import type { TabSync } from './tab-sync';
@@ -192,14 +192,26 @@ describe('tab synchronization (SC-006)', () => {
       players: [{ ...created.players[0], heroeId: 'CAPP', heroeName: 'Captain America', aspect: 'JUSTICE' }],
     };
     const backup = encodeBackup([importedRun], EXPORTED_AT);
-    const local = await repositories[0].getAll();
-    const imported = importBackup(local, backup, KNOWN_CAMPAIGN_IDS);
-    expect(imported.outcome.result.imported).toBe(1);
-    for (const run of imported.runs) {
-      if (!local.some((existing) => existing.runId === run.runId)) {
-        await repositories[0].put(run);
-      }
-    }
+    const notify = vi.fn();
+    const importDeps = {
+      repository: repositories[0],
+      knownCampaignIds: KNOWN_CAMPAIGN_IDS,
+      counters,
+      notify,
+    };
+
+    const previewed = await previewImportAction(importDeps, backup);
+    expect(previewed.error).toBeUndefined();
+    expect(previewed.result).toEqual({ imported: 1, ignored: 0, discarded: 0 });
+    expect(remoteListeners[0]).not.toHaveBeenCalled();
+    expect(remoteListeners[1]).not.toHaveBeenCalled();
+
+    const confirmed = await confirmImportAction(importDeps, backup);
+    expect(confirmed.error).toBeUndefined();
+    expect(confirmed.result).toEqual({ imported: 1, ignored: 0, discarded: 0 });
+    expect(notify).toHaveBeenCalledWith(
+      'Importación completada: 1 importadas, 0 ignoradas y 0 descartadas.',
+    );
     assertOtherTabsNotified();
     await expect(repositories[2].get(importedRun.runId)).resolves.toEqual(importedRun);
 

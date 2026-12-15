@@ -18,22 +18,37 @@ const IMPORT_ERRORS: Record<DecodeFailure, string> = {
   INVALID_STRUCTURE: 'La estructura del archivo de copia de seguridad no es válida.',
 };
 
-export async function exportBackupAction(deps: BackupActionDeps): Promise<string> {
-  const runs = await deps.repository.getAll();
-  const backup = exportBackup(runs);
-  deps.notify(`Se ha exportado una copia de seguridad con ${runs.length} partida(s).`);
-  return backup;
+async function resolveImport(deps: BackupActionDeps, backupText: string) {
+  const localRuns = await deps.repository.getAll();
+  const result = importBackup(localRuns, backupText, deps.knownCampaignIds);
+
+  if (result.outcome.error) {
+    deps.notify(IMPORT_ERRORS[result.outcome.error]);
+  }
+
+  return { localRuns, ...result };
 }
 
-export async function importBackupAction(
+export async function exportBackupAction(deps: BackupActionDeps): Promise<string> {
+  const runs = await deps.repository.getAll();
+  return exportBackup(runs);
+}
+
+export async function previewImportAction(
   deps: BackupActionDeps,
   backupText: string,
 ): Promise<ImportOutcome> {
-  const localRuns = await deps.repository.getAll();
-  const { runs, outcome } = importBackup(localRuns, backupText, deps.knownCampaignIds);
+  const { outcome } = await resolveImport(deps, backupText);
+  return outcome;
+}
+
+export async function confirmImportAction(
+  deps: BackupActionDeps,
+  backupText: string,
+): Promise<ImportOutcome> {
+  const { localRuns, runs, outcome } = await resolveImport(deps, backupText);
 
   if (outcome.error) {
-    deps.notify(IMPORT_ERRORS[outcome.error]);
     return outcome;
   }
 

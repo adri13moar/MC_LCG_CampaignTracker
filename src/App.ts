@@ -1,3 +1,4 @@
+import { STATIC_CAMPAIGN_CATALOG } from './features/campaign-selection/data/campaign-catalog';
 import { loadCatalog } from './features/campaign-selection/data/campaign-catalog-repository';
 import type { CampaignCatalogEntry } from './features/campaign-selection/domain/campaign-catalog';
 import { createCampaignSelectionScreen } from './features/campaign-selection/ui/campaign-selection-screen';
@@ -20,6 +21,8 @@ import type { RunRepository } from './features/run-lifecycle/data/run-repository
 import { createTabSync } from './features/run-lifecycle/data/tab-sync';
 import type { TabSync } from './features/run-lifecycle/data/tab-sync';
 import type { CampaignRun } from './features/run-lifecycle/domain/campaign-run';
+import { createBackupScreen } from './features/run-lifecycle/ui/backup-screen';
+import { localDateStamp } from './features/run-lifecycle/domain/local-date';
 
 export interface AppDeps {
   loadCatalog: () => Promise<CampaignCatalogEntry[]>;
@@ -46,7 +49,7 @@ function resolveDeps(overrides: Partial<AppDeps>): AppDeps {
     repository:
       overrides.repository ?? notifyingRunRepository(new IndexedDbRunRepository(), tabSync),
     counters: overrides.counters ?? new IndexedDbRunIdCounterStore(),
-    today: overrides.today ?? new Date().toISOString().slice(0, 10),
+    today: overrides.today ?? localDateStamp(new Date()),
     confirm: overrides.confirm ?? ((message) => window.confirm(message)),
     notify: overrides.notify ?? ((message) => window.alert(message)),
     tabSync,
@@ -76,6 +79,30 @@ export function App(overrides: Partial<AppDeps> = {}): HTMLElement {
     activeDetail = undefined;
   }
 
+  function clearCampaignContext(): void {
+    clearActiveDetail();
+    campaignId = undefined;
+    campaignName = undefined;
+    campaignCoverUrl = undefined;
+    detailCampaignId = undefined;
+  }
+
+  async function loadCampaignMetadata(
+    id: string,
+  ): Promise<{ campaignName?: string; coverUrl?: string }> {
+    try {
+      const catalog = await deps.loadCatalog();
+      const entry = catalog.find((candidate) => candidate.campaignId === id);
+      if (entry === undefined) return {};
+      return {
+        campaignName: trimmedName(entry.campaignSpanishName),
+        coverUrl: entry.coverUrl,
+      };
+    } catch {
+      return {};
+    }
+  }
+
   function setView(next: AppView): void {
     view = next;
     root.dataset.view = next;
@@ -95,15 +122,12 @@ export function App(overrides: Partial<AppDeps> = {}): HTMLElement {
     queueMicrotask(() => {
       backPending = false;
     });
-    if (view === 'my-runs') {
-      showMainMenu();
-      return;
-    }
-    if (view === 'statistics') {
-      showMainMenu();
-      return;
-    }
-    if (view === 'campaign-selection') {
+    if (
+      view === 'my-runs' ||
+      view === 'statistics' ||
+      view === 'backup' ||
+      view === 'campaign-selection'
+    ) {
       showMainMenu();
       return;
     }
@@ -117,17 +141,14 @@ export function App(overrides: Partial<AppDeps> = {}): HTMLElement {
   }
 
   function showMainMenu(orient = true): void {
-    clearActiveDetail();
-    campaignId = undefined;
-    campaignName = undefined;
-    campaignCoverUrl = undefined;
-    detailCampaignId = undefined;
+    clearCampaignContext();
     setView('main-menu');
     shell.setView({ view: 'main-menu' });
     const screen = createMainMenuScreen({
       onSelectRuns: () => showMyRuns(),
       onSelectStatistics: () => showStatistics(),
       onSelectCampaigns: () => showCampaignSelection(),
+      onSelectBackup: () => showBackup(),
     });
     shell.content.replaceChildren(screen.element);
     if (orient) orientToView();
@@ -152,11 +173,7 @@ export function App(overrides: Partial<AppDeps> = {}): HTMLElement {
 
   function showMyRuns(): void {
     if (view === 'my-runs') return;
-    clearActiveDetail();
-    campaignId = undefined;
-    campaignName = undefined;
-    campaignCoverUrl = undefined;
-    detailCampaignId = undefined;
+    clearCampaignContext();
     setView('my-runs');
     shell.setView({ view: 'my-runs' });
     const screen = createMyRunsScreen({
@@ -174,11 +191,7 @@ export function App(overrides: Partial<AppDeps> = {}): HTMLElement {
 
   function showStatistics(): void {
     if (view === 'statistics') return;
-    clearActiveDetail();
-    campaignId = undefined;
-    campaignName = undefined;
-    campaignCoverUrl = undefined;
-    detailCampaignId = undefined;
+    clearCampaignContext();
     setView('statistics');
     shell.setView({ view: 'statistics' });
     const screen = createStatisticsScreen({
@@ -191,6 +204,21 @@ export function App(overrides: Partial<AppDeps> = {}): HTMLElement {
     orientToView();
   }
 
+  function showBackup(): void {
+    if (view === 'backup') return;
+    clearCampaignContext();
+    setView('backup');
+    shell.setView({ view: 'backup' });
+    const screen = createBackupScreen({
+      repository: deps.repository,
+      counters: deps.counters,
+      knownCampaignIds: STATIC_CAMPAIGN_CATALOG.map((entry) => entry.campaignId),
+      today: deps.today,
+    });
+    shell.content.replaceChildren(screen.element);
+    orientToView();
+  }
+
   async function showCampaignRuns(id: string): Promise<void> {
     navigationPending = true;
     try {
@@ -200,19 +228,7 @@ export function App(overrides: Partial<AppDeps> = {}): HTMLElement {
       campaignCoverUrl = undefined;
       setView('run-selection');
 
-      let metadata: { campaignName?: string; coverUrl?: string } = {};
-      try {
-        const catalog = await deps.loadCatalog();
-        const entry = catalog.find((candidate) => candidate.campaignId === id);
-        if (entry !== undefined) {
-          metadata = {
-            campaignName: trimmedName(entry.campaignSpanishName),
-            coverUrl: entry.coverUrl,
-          };
-        }
-      } catch {
-        metadata = {};
-      }
+      const metadata = await loadCampaignMetadata(id);
       if (view !== 'run-selection' || campaignId !== id) return;
 
       campaignName = metadata.campaignName;
@@ -248,28 +264,18 @@ export function App(overrides: Partial<AppDeps> = {}): HTMLElement {
     campaignCoverUrl = undefined;
     setView('run-creation');
 
-    let name: string | undefined;
-    let coverUrl: string | undefined;
-    try {
-      const catalog = await deps.loadCatalog();
-      const entry = catalog.find((candidate) => candidate.campaignId === id);
-      name = trimmedName(entry?.campaignSpanishName);
-      coverUrl = entry?.coverUrl;
-    } catch {
-      name = undefined;
-      coverUrl = undefined;
-    }
+    const metadata = await loadCampaignMetadata(id);
     if (view !== 'run-creation' || campaignId !== id) return;
 
-    campaignName = name;
-    campaignCoverUrl = coverUrl;
-    shell.setView({ view: 'run-creation', campaignName: name });
+    campaignName = metadata.campaignName;
+    campaignCoverUrl = metadata.coverUrl;
+    shell.setView({ view: 'run-creation', campaignName: metadata.campaignName });
 
     const definitions = getCampaignScenarioDefinitions(id);
     const screen = createRunCreationScreen({
       campaignId: id,
-      campaignName: name,
-      coverUrl,
+      campaignName: metadata.campaignName,
+      coverUrl: metadata.coverUrl,
       today: deps.today,
       heroCatalog: HERO_CATALOG,
       scenarioKeys: definitions?.map((scenario) => scenario.key) ?? [],
@@ -298,24 +304,11 @@ export function App(overrides: Partial<AppDeps> = {}): HTMLElement {
     setView('run-detail');
     shell.setView({ view: 'run-detail', campaignName });
 
-    let metadata: { campaignName?: string; coverUrl?: string } = {};
-    if (campaignId === run.campaignId && campaignCoverUrl !== undefined) {
-      // The campaign screen already resolved its banner, so reuse it instead of reloading.
-      metadata = { campaignName: resolvedCampaignName, coverUrl: campaignCoverUrl };
-    } else {
-      try {
-        const catalog = await deps.loadCatalog();
-        const entry = catalog.find((candidate) => candidate.campaignId === run.campaignId);
-        if (entry !== undefined) {
-          metadata = {
-            campaignName: trimmedName(entry.campaignSpanishName),
-            coverUrl: entry.coverUrl,
-          };
-        }
-      } catch {
-        metadata = {};
-      }
-    }
+    // The campaign screen already resolved its banner, so reuse it instead of reloading.
+    const metadata =
+      campaignId === run.campaignId && campaignCoverUrl !== undefined
+        ? { campaignName: resolvedCampaignName, coverUrl: campaignCoverUrl }
+        : await loadCampaignMetadata(run.campaignId);
 
     if (
       requestId !== detailRequestId ||

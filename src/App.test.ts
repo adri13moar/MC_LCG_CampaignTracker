@@ -6,6 +6,7 @@ import type { RunRepository } from './features/run-lifecycle/data/run-repository
 import type { CampaignRun } from './features/run-lifecycle/domain/campaign-run';
 import { InMemoryRunRepository } from './features/run-lifecycle/data/run-repository';
 import { InMemoryRunIdCounterStore } from './features/run-lifecycle/data/run-id-counter';
+import { encodeBackup } from './features/run-lifecycle/data/backup-codec';
 import { makeValidRun } from './features/run-lifecycle/domain/test-fixtures';
 import { App } from './App';
 import type { AppDeps } from './App';
@@ -463,6 +464,15 @@ async function openStatistics(app: HTMLElement): Promise<void> {
   });
 }
 
+async function openBackup(app: HTMLElement): Promise<void> {
+  await vi.waitFor(() =>
+    expect(app.querySelector('[data-action="open-backup"]')).not.toBeNull(),
+  );
+  required(app, '[data-action="open-backup"]').click();
+  await vi.waitFor(() => expect(app.dataset.view).toBe('backup'));
+  await vi.waitFor(() => expect(app.querySelector('[data-role="backup"]')).not.toBeNull());
+}
+
 describe('App main menu navigation', () => {
   afterEach(() => {
     vi.restoreAllMocks();
@@ -562,6 +572,109 @@ describe('App main menu navigation', () => {
 
     await vi.waitFor(() => expect(app.dataset.view).toBe('main-menu'));
     expect(pushState).not.toHaveBeenCalled();
+  });
+});
+
+describe('App backup navigation', () => {
+  afterEach(() => {
+    vi.restoreAllMocks();
+  });
+
+  it('opens the backup view with heading, trail, back control and focus', async () => {
+    const app = App(createDeps());
+    mounted = app;
+    document.body.append(app);
+
+    await openBackup(app);
+
+    expect(app.dataset.view).toBe('backup');
+    await vi.waitFor(() =>
+      expect(trailLabels(app)).toEqual(['Inicio', 'Copia de seguridad']),
+    );
+
+    const backup = required(app, '[data-role="backup"]');
+    const headings = Array.from(backup.querySelectorAll('h1'));
+    expect(headings).toHaveLength(1);
+    expect((headings[0]?.textContent ?? '').trim()).toBe('Copia de seguridad');
+
+    const back = shellBackControl(app);
+    expect(back).not.toBeNull();
+    expect((back?.textContent ?? '').trim()).toBe('Volver');
+
+    await vi.waitFor(() =>
+      expect(document.activeElement).toBe(app.querySelector('[data-role="view-content"]')),
+    );
+  });
+
+  it('returns to the main menu from the backup view with the shell back control', async () => {
+    const app = App(createDeps());
+    mounted = app;
+    document.body.append(app);
+
+    await openBackup(app);
+
+    const back = shellBackControl(app);
+    expect(back).not.toBeNull();
+    expect((back?.textContent ?? '').trim()).toBe('Volver');
+    back?.click();
+
+    await vi.waitFor(() => expect(app.dataset.view).toBe('main-menu'));
+    expect(trailLabels(app)).toEqual(['Inicio']);
+    expect(shellBackControl(app)).toBeNull();
+    expect(app.querySelectorAll('[data-role="main-menu"]')).toHaveLength(1);
+  });
+
+  it('mounts a single backup view when Copia de seguridad is activated twice in the same tick', async () => {
+    const app = App(createDeps());
+    mounted = app;
+    document.body.append(app);
+
+    await vi.waitFor(() =>
+      expect(app.querySelector('[data-action="open-backup"]')).not.toBeNull(),
+    );
+    const entry = required(app, '[data-action="open-backup"]');
+    entry.click();
+    entry.click();
+
+    await vi.waitFor(() => expect(app.dataset.view).toBe('backup'));
+    await vi.waitFor(() => expect(app.querySelector('[data-role="backup"]')).not.toBeNull());
+
+    expect(app.querySelectorAll('[data-role="backup"]')).toHaveLength(1);
+    expect(app.querySelectorAll('[data-role="view-content"] > *')).toHaveLength(1);
+  });
+
+  it('discards a pending import preview when navigating back to the main menu without writing', async () => {
+    const initialRun = seededCampaignRun();
+    const repository = new InMemoryRunRepository([initialRun]);
+    const putSpy = vi.spyOn(repository, 'put');
+    const app = App(createDeps({ repository }));
+    mounted = app;
+    document.body.append(app);
+
+    await openBackup(app);
+
+    const newRun = makeValidRun({ runId: '001-CAPP-JUSTICE-001' });
+    const backupText = encodeBackup([newRun], '2026-11-20T12:00:00.000Z');
+    const file = new File([backupText], 'backup.json', { type: 'application/json' });
+    Object.defineProperty(file, 'text', { value: async () => backupText });
+    const input = required(app, '[data-role="backup-file"]') as HTMLInputElement;
+    Object.defineProperty(input, 'files', { configurable: true, value: [file] });
+    input.dispatchEvent(new Event('change', { bubbles: true }));
+
+    await vi.waitFor(() =>
+      expect(app.querySelector('[data-role="import-preview"]')).not.toBeNull(),
+    );
+
+    const back = shellBackControl(app);
+    expect(back).not.toBeNull();
+    back?.click();
+
+    await vi.waitFor(() => expect(app.dataset.view).toBe('main-menu'));
+    expect(app.querySelector('[data-role="import-preview"]')).toBeNull();
+    expect(putSpy).not.toHaveBeenCalled();
+    const stored = await repository.getAll();
+    expect(stored).toEqual([initialRun]);
+    expect(stored.some((run) => run.runId === newRun.runId)).toBe(false);
   });
 });
 
@@ -918,9 +1031,10 @@ describe('App navigation shell return paths', () => {
       'open-runs',
       'open-statistics',
       'open-campaigns',
+      'open-backup',
     ]);
 
-    for (const action of ['open-runs', 'open-statistics', 'open-campaigns']) {
+    for (const action of ['open-runs', 'open-statistics', 'open-campaigns', 'open-backup']) {
       const entry = required(app, `[data-action="${action}"]`) as HTMLButtonElement;
       expect(['false', null]).toContain(entry.getAttribute('aria-disabled'));
       expect(entry.disabled).toBe(false);

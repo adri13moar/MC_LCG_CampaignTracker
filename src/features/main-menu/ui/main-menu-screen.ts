@@ -4,6 +4,7 @@ export interface MainMenuScreenDeps {
   readonly onSelectRuns: () => void;
   readonly onSelectStatistics: () => void;
   readonly onSelectCampaigns: () => void;
+  readonly onSelectBackup: () => void;
 }
 
 export interface MainMenuScreen {
@@ -12,7 +13,7 @@ export interface MainMenuScreen {
 
 const NAV_LABEL = 'Menú principal';
 
-type MenuAction = 'open-runs' | 'open-statistics' | 'open-campaigns';
+type MenuAction = 'open-runs' | 'open-statistics' | 'open-campaigns' | 'open-backup';
 
 type MenuHandler = keyof MainMenuScreenDeps;
 
@@ -26,6 +27,7 @@ const MENU_ENTRIES: readonly MenuEntry[] = [
   { action: 'open-runs', label: 'Mis partidas', handler: 'onSelectRuns' },
   { action: 'open-statistics', label: 'Estadísticas', handler: 'onSelectStatistics' },
   { action: 'open-campaigns', label: 'Campañas', handler: 'onSelectCampaigns' },
+  { action: 'open-backup', label: 'Copia de seguridad', handler: 'onSelectBackup' },
 ];
 
 function createMenuEntry(

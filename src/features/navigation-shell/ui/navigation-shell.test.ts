@@ -149,6 +149,18 @@ describe('createNavigationShell back control', () => {
     expect(onBack).toHaveBeenCalledTimes(1);
   });
 
+  it('is present on backup and calls onBack once', () => {
+    const { shell, onBack } = createShell();
+
+    showView(shell, { view: 'backup' });
+    const back = required(shell.element, '[data-action="back"]');
+    expect(back).not.toBeNull();
+
+    back.click();
+
+    expect(onBack).toHaveBeenCalledTimes(1);
+  });
+
   it('is absent during run creation', () => {
     const { shell } = createShell();
 

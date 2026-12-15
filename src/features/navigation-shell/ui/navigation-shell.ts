@@ -1,8 +1,17 @@
 import { buildTrail, trailAnnouncement } from '../domain/trail';
-import type { TrailInput } from '../domain/trail';
+import type { ShellView, TrailInput } from '../domain/trail';
 
 const BACK_LABEL = 'Volver';
 const BREADCRUMB_LABEL = 'Ruta de navegación';
+
+const BACK_VISIBLE_VIEWS: ReadonlySet<ShellView> = new Set<ShellView>([
+  'my-runs',
+  'statistics',
+  'backup',
+  'campaign-selection',
+  'run-selection',
+  'run-detail',
+]);
 
 export interface NavigationShellDeps {
   readonly onBack: () => void;
@@ -82,13 +91,7 @@ export function createNavigationShell(deps: NavigationShellDeps): NavigationShel
 
   function setView(input: TrailInput): void {
     renderTrail(input);
-    setBackVisible(
-      input.view === 'my-runs' ||
-        input.view === 'statistics' ||
-        input.view === 'campaign-selection' ||
-        input.view === 'run-selection' ||
-        input.view === 'run-detail',
-    );
+    setBackVisible(BACK_VISIBLE_VIEWS.has(input.view));
   }
 
   function focusContent(): void {

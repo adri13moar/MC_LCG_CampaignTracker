@@ -2,6 +2,7 @@ export type ShellView =
   | 'main-menu'
   | 'my-runs'
   | 'statistics'
+  | 'backup'
   | 'campaign-selection'
   | 'run-selection'
   | 'run-creation'
@@ -21,28 +22,28 @@ export interface TrailInput {
 const ROOT_LABEL = 'Inicio';
 const MY_RUNS_LABEL = 'Mis partidas';
 const STATISTICS_LABEL = 'Estadísticas';
+const BACKUP_LABEL = 'Copia de seguridad';
 const CAMPAIGNS_LABEL = 'Campañas';
 const RUN_DETAIL_LABEL = 'Partida';
 const RUN_CREATION_LABEL = 'Nueva partida';
 
 type PendingLevel = Omit<TrailLevel, 'current'>;
 
+// Top-level views never nest under Campañas or a campaign.
+const TOP_LEVEL_VIEW_LABELS: Partial<Record<ShellView, string>> = {
+  'my-runs': MY_RUNS_LABEL,
+  statistics: STATISTICS_LABEL,
+  backup: BACKUP_LABEL,
+};
+
 export function buildTrail(input: TrailInput): TrailLevel[] {
   const { view, campaignName } = input;
 
-  // My runs is a top-level view: it never nests under Campañas or a campaign.
-  if (view === 'my-runs') {
+  const topLevelLabel = TOP_LEVEL_VIEW_LABELS[view];
+  if (topLevelLabel !== undefined) {
     return [
       { label: ROOT_LABEL, kind: 'root', current: false },
-      { label: MY_RUNS_LABEL, kind: 'view', current: true },
-    ];
-  }
-
-  // Statistics is a top-level view: it never nests under Campañas or a campaign.
-  if (view === 'statistics') {
-    return [
-      { label: ROOT_LABEL, kind: 'root', current: false },
-      { label: STATISTICS_LABEL, kind: 'view', current: true },
+      { label: topLevelLabel, kind: 'view', current: true },
     ];
   }
 
