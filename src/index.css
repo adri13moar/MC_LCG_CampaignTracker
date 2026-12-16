@@ -37,6 +37,9 @@
   --space-10: 40px;
   --space-12: 48px;
 
+  /* --- Layout --- */
+  --shell-header-height: calc(var(--space-10) + var(--space-1) + var(--space-2) * 2 + 1px);
+
   /* --- Border Radius --- */
   --radius-none: 0px;
   --radius-sm: 2px;
@@ -113,6 +116,7 @@
 html {
   font-size: 16px;
   scroll-behavior: smooth;
+  scrollbar-gutter: stable;
 }
 
 body {

@@ -35,10 +35,10 @@ export function filterRunsByFilters(
   return runs.filter((run) => matchesRunFilters(run, filters));
 }
 
+export function countActiveRunFilters(filters: RunFilters): number {
+  return filters.playerCounts.length + filters.statuses.length + filters.aspects.length;
+}
+
 export function hasActiveRunFilters(filters: RunFilters): boolean {
-  return (
-    filters.playerCounts.length > 0 ||
-    filters.statuses.length > 0 ||
-    filters.aspects.length > 0
-  );
+  return countActiveRunFilters(filters) > 0;
 }

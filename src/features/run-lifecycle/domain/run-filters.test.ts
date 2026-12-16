@@ -10,6 +10,7 @@ import {
 } from './test-fixtures';
 import {
   DEFAULT_RUN_FILTERS,
+  countActiveRunFilters,
   filterRunsByFilters,
   hasActiveRunFilters,
   matchesRunFilters,
@@ -247,6 +248,43 @@ describe('hasActiveRunFilters', () => {
         filters({ playerCounts: [1], statuses: ['COMPLETED'], aspects: ['JUSTICE'] }),
       ),
     ).toBe(true);
+  });
+});
+
+describe('countActiveRunFilters', () => {
+  it('returns 0 for the default filters', () => {
+    expect(countActiveRunFilters(DEFAULT_RUN_FILTERS)).toBe(0);
+  });
+
+  it('returns the number of checked values in a single populated group', () => {
+    expect(countActiveRunFilters(filters({ playerCounts: [1, 2] }))).toBe(2);
+    expect(countActiveRunFilters(filters({ statuses: ['COMPLETED', 'LOST'] }))).toBe(2);
+    expect(countActiveRunFilters(filters({ aspects: ['JUSTICE', 'POOL', 'AGGRESSION'] }))).toBe(3);
+  });
+
+  it('returns the sum of the lengths of all populated groups', () => {
+    const combined = filters({
+      playerCounts: [1, 3],
+      statuses: ['COMPLETED'],
+      aspects: ['JUSTICE', 'POOL'],
+    });
+
+    expect(countActiveRunFilters(combined)).toBe(5);
+  });
+
+  it('does not mutate the input filters', () => {
+    const input = Object.freeze({
+      playerCounts: Object.freeze([1, 3]),
+      statuses: Object.freeze(['COMPLETED' as const]),
+      aspects: Object.freeze(['JUSTICE', 'POOL']),
+    });
+
+    expect(countActiveRunFilters(input)).toBe(5);
+    expect(input).toEqual({
+      playerCounts: [1, 3],
+      statuses: ['COMPLETED'],
+      aspects: ['JUSTICE', 'POOL'],
+    });
   });
 });
 

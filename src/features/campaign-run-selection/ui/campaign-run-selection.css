@@ -7,8 +7,10 @@
 /* Both campaign screens share the same content column so the banner matches. */
 [data-role="run-selection"] {
   width: 100%;
-  max-width: 960px;
+  max-width: 1200px;
   margin-inline: auto;
+  container-type: inline-size;
+  container-name: run-list-screen;
 }
 
 /* --- Themed campaign header --- */
