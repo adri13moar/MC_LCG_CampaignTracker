@@ -29,13 +29,14 @@ This directory contains two specification trees with different purposes. Some nu
 | `017-campaign-008-run-detail/` | Campaign 008 run detail: evidence reveal, deduction grids, hidden mole truth, secrets matrix and playable creation. |
 | `018-campaign-010-run-detail/` | Campaign 010 non-linear run detail: villains, attempts, scenario randomizer, Kingpin, Mary, removed cards and playable creation. |
 | `019-campaign-007-run-detail/` | Campaign 007 run detail: side-mission assignment and results, Overseer defeats and the mission-gated Scenario 5 outcome. |
-| `020-navigation-shell/` | Persistent navigation shell across views: back control, read-only trail, focus and announcement on view change. |
+| `020-navigation-shell/` | Persistent navigation shell across views: trail, focus and announcement on view change. Amended by 027: the trail levels are activatable and there is no separate back control. |
 | `021-main-menu/` | Main menu root with `Mis partidas`, `Estadísticas` and `Campañas`; initial disabled placeholders (enabled by 022/023), the new `Inicio` trail root and the `Copia de seguridad` fourth entry added by 025. |
 | `022-my-runs/` | Cross-campaign run list from `Mis partidas`: flat date-ordered cards, status and campaign filters, loading/error/empty states. |
 | `023-statistics/` | Read-only all-history dashboard from `Estadísticas`: global figures, campaign status table, player/hero/aspect/difficulty tables and recent runs. |
 | `024-run-progress-summary/` | Completed-scenario `x/total` field on run cards and the run detail summary; amends specs 002, 005 and 022. |
 | `025-import-export/` | Player-facing backup view from the main menu: global JSON export through save dialog, share sheet or download and validate-preview-confirm import; amends specs 004 and 021. |
 | `026-solid-architecture/` | SOLID declaration and per-feature branch rule; campaign registry for identity, scenarios, policies, validators and initializers; domain purity and run detail extension registry. |
+| `027-trail-navigation/` | Activatable trail navigation: every non-current level opens its view, the `Volver` control is removed, and specs 020, 021, 022, 023 and 025 are amended. |
 
 **Typical artifacts:** `spec.md` (WHAT/WHY, acceptance criteria), `clarification.md` (QA review; historical/non-normative unless promoted by a decision or spec update), and, when planned, `plan.md`, `tasks.md`, and evidence/analysis artifacts.
 
@@ -87,3 +88,4 @@ This directory contains two specification trees with different purposes. Some nu
 - [`decisions-2026-12-14-import-export.md`](./decisions-2026-12-14-import-export.md) — decisions D-112…D-115 for feature 025, the backup view, export download and import preview/confirmation.
 - [`decisions-2026-12-15-export-destination.md`](./decisions-2026-12-15-export-destination.md) — decisions D-116…D-117 for feature 025, native save dialog and share sheet export destinations.
 - [`decisions-2026-12-15-solid.md`](./decisions-2026-12-15-solid.md) — decisions D-118…D-126 for feature 026, SOLID declaration, feature branches and codebase readaptation.
+- [`decisions-2026-12-16-trail-navigation.md`](./decisions-2026-12-16-trail-navigation.md) — decisions D-127…D-129 for feature 027, activatable trail navigation replacing the back control.

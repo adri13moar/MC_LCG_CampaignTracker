@@ -134,7 +134,7 @@ names of the filters and cards.
    the trail `Inicio › Mis partidas`.
 2. **Given** the view, **When** it renders, **Then** keyboard focus is at the start of the content
    and the active trail is announced.
-3. **Given** the view, **When** the player activates the shell back control, **Then** the main menu
+3. **Given** the view, **When** the player activates the `Inicio` level, **Then** the main menu
    is shown with the trail `Inicio`.
 4. **Given** the filters, **When** they are reached by keyboard, **Then** all three checkbox
    groups are operable with the keyboard and expose visible labels.
@@ -154,7 +154,7 @@ names of the filters and cards.
 - The last matching run disappears after a retry: the list falls back to the empty or no-results
   state as appropriate.
 - The player reloads while on the view: the main menu is shown, per spec 020.
-- The player presses the shell back control twice in the same tick: a single transition is
+- The player activates the `Inicio` level twice in the same tick: a single transition is
   performed, per spec 020.
 - Another tab changes a run while the view is open: the view is not required to refresh live; it
   reflects the data loaded when it opened or last retried.
@@ -164,7 +164,7 @@ names of the filters and cards.
 - **F022-FR-001**: WHEN the player activates `Mis partidas` in the main menu, THE SYSTEM SHALL
   show the cross-campaign run list.
 - **F022-FR-002**: THE SYSTEM SHALL show the trail `Inicio › Mis partidas` on that view.
-- **F022-FR-003**: WHEN the player activates the shell back control on that view, THE SYSTEM
+- **F022-FR-003**: WHEN the player activates the `Inicio` trail level on that view, THE SYSTEM
   SHALL show the main menu.
 - **F022-FR-004**: THE SYSTEM SHALL render a level-one heading `Mis partidas`.
 - **F022-FR-005**: THE SYSTEM SHALL list every stored campaign run across all campaigns.
@@ -281,7 +281,7 @@ names of the filters and cards.
 ## 8. Dependencies
 
 - `specs/021-main-menu/spec.md` for the menu entry this feature enables, amended by this spec.
-- `specs/020-navigation-shell/spec.md` for the trail, back control, focus and announcement.
+- `specs/020-navigation-shell/spec.md` for the trail, activatable levels, focus and announcement.
 - `specs/002-campaign-run-selection/spec.md` for the card fields, placeholders, status labels and
   the per-campaign return target.
 - `specs/004-run-lifecycle-and-backup/spec.md` for the run shape and status contract.

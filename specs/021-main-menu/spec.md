@@ -2,7 +2,9 @@
 
 This feature's requirements use the `F021-FR-xxx` namespace. It introduces the application's
 root view and extends the in-memory navigation contract of specs 001, 002, 005, 012 and 020
-without introducing a router (D-04, D-20).
+without introducing a router (D-04, D-20). Spec 027 amends this spec: the shell back control is
+replaced by the activatable trail, so the campaign selection returns to the menu through the
+`Inicio` level.
 
 ## 1. Context and objective
 
@@ -14,7 +16,7 @@ in a fixed order. `Mis partidas` opens the cross-campaign run list defined by sp
 campaign selection, and `Copia de seguridad` opens the backup view defined by spec 025
 (D-112). The feature reuses the in-memory navigation model and the existing navigation
 shell, and amends the shell contract so the campaign selection gains a return path to the menu
-and the trail starts at the new root.
+through the `Inicio` trail level and the trail starts at the new root.
 
 ## 2. Needs
 
@@ -45,7 +47,7 @@ The application opens on the main menu instead of the campaign selection.
 navigation level does not exist.
 
 **Independent Test**: Load the application and verify the main menu is shown, the trail reads
-`Inicio`, and no back control is offered.
+`Inicio`, and no activatable trail level is offered.
 
 **Acceptance scenarios**:
 
@@ -53,7 +55,7 @@ navigation level does not exist.
    heading and the four entries in the order `Mis partidas`, `Estadísticas`, `Campañas`,
    `Copia de seguridad`.
 2. **Given** the main menu is shown, **When** the player inspects the navigation shell, **Then**
-   the trail shows only `Inicio` and no back control is offered.
+   the trail shows only `Inicio` as the current level and no activatable level is offered.
 3. **Given** the player is on any view, **When** the application is reloaded, **Then** the main
    menu is shown with the trail reset to `Inicio`.
 
@@ -65,21 +67,21 @@ navigation level does not exist.
 return path the campaign selection becomes a dead end from the new root.
 
 **Independent Test**: From the main menu activate `Campañas`, verify the campaign selection,
-then activate the shell back control and verify the main menu with the trail reset.
+then activate the `Inicio` trail level and verify the main menu with the trail reset.
 
 **Acceptance scenarios**:
 
 1. **Given** the main menu is shown, **When** the player activates `Campañas`, **Then** the
    campaign selection is shown.
 2. **Given** the campaign selection is shown, **When** it renders, **Then** the trail reads
-   `Inicio › Campañas` and the back control named `Volver` is available.
-3. **Given** the campaign selection is shown, **When** the player activates the shell back
-   control, **Then** the main menu is shown with the trail showing only `Inicio`.
+   `Inicio › Campañas`, `Inicio` is activatable and `Campañas` is the current level.
+3. **Given** the campaign selection is shown, **When** the player activates the `Inicio` level,
+   **Then** the main menu is shown with the trail showing only `Inicio`.
 4. **Given** the campaign selection was scrolled down, **When** the player returns to the main
    menu, **Then** the menu starts at the top.
 5. **Given** the player is on the main menu, **When** the player opens a campaign and its run
    list and then returns, **Then** the trail on the campaign list is `Inicio › Campañas` and the
-   menu is reachable in one back step from it.
+   menu is reachable in one activation from it.
 
 ### User Story 3 — Every section is available (Priority: P2)
 
@@ -88,7 +90,7 @@ All four menu entries lead to a real destination.
 **Why this priority**: The menu contract is complete only when no reserved entry is left without
 a view.
 
-**Independent Test**: Activate each entry and verify its view, trail and back control.
+**Independent Test**: Activate each entry and verify its view, trail and activatable levels.
 
 **Acceptance scenarios**:
 
@@ -98,7 +100,7 @@ a view.
    cross-campaign run list is shown with the trail `Inicio › Mis partidas`.
 3. **Given** the main menu is shown, **When** the player activates `Estadísticas`, **Then** the
    statistics dashboard is shown with the trail `Inicio › Estadísticas`.
-4. **Given** either destination is shown, **When** the player activates the shell back control,
+4. **Given** either destination is shown, **When** the player activates the `Inicio` level,
    **Then** the main menu is shown with the trail `Inicio`.
 5. **Given** the main menu is shown, **When** the player activates `Copia de seguridad`,
    **Then** the backup view is shown with the trail `Inicio › Copia de seguridad` as defined
@@ -137,8 +139,8 @@ and verify focus lands inside the new view and the trail is announced after each
 - The main menu is shown at 320 CSS px width: all four entries remain fully visible and usable
   without horizontal scrolling.
 - The PWA update banner is present: it does not overlap or hide the menu entries.
-- The player reaches the menu after visiting a run detail: the campaign selection still returns
-  to `Inicio › Campañas` one step at a time.
+- The player reaches the menu after visiting a run detail: the campaign selection still reads
+  `Inicio › Campañas`, and `Inicio` returns to the menu in one activation.
 
 ## 4. Functional requirements
 
@@ -150,9 +152,9 @@ and verify focus lands inside the new view and the trail is announced after each
 - **F021-FR-004**: THE SYSTEM SHALL show the main menu as the root level of the navigation trail.
 - **F021-FR-005**: WHEN the campaign selection is shown, THE SYSTEM SHALL show the trail
   `Inicio › Campañas`.
-- **F021-FR-006**: WHEN the player activates the shell back control on the campaign selection,
+- **F021-FR-006**: WHEN the player activates the `Inicio` trail level on the campaign selection,
   THE SYSTEM SHALL show the main menu.
-- **F021-FR-007**: THE SYSTEM SHALL NOT offer a shell back control on the main menu.
+- **F021-FR-007**: THE SYSTEM SHALL NOT offer an activatable trail level on the main menu.
 - **F021-FR-008**: WHEN the player activates `Mis partidas`, THE SYSTEM SHALL show the
   cross-campaign run list defined by spec 022.
 - **F021-FR-009**: WHEN the player activates `Estadísticas`, THE SYSTEM SHALL show the statistics
@@ -201,10 +203,10 @@ and verify focus lands inside the new view and the trail is announced after each
   points to the cross-campaign run list defined by spec 022, `Estadísticas` points to the
   statistics dashboard defined by spec 023, `Campañas` points to the campaign selection, and
   `Copia de seguridad` points to the backup view defined by spec 025.
-- **Trail**: ordered, read-only list of levels. Root level `Inicio`; the campaign selection
-  appends `Campañas`; the backup view appends `Copia de seguridad`; deeper levels keep the
-  campaign and leaf levels defined by spec 020. It is never persisted and never represented in
-  the URL.
+- **Trail**: ordered list of levels; every level except the current one is an activatable
+  navigation control. Root level `Inicio`; the campaign selection appends `Campañas`; the backup
+  view appends `Copia de seguridad`; deeper levels keep the campaign and leaf levels defined by
+  spec 020. It is never persisted and never represented in the URL.
 - **Focus target**: the element that receives focus after a view change, derived from the
   rendered view.
 ## 6. Success criteria
@@ -242,6 +244,8 @@ and verify focus lands inside the new view and the trail is announced after each
 - `specs/022-my-runs/spec.md` for the `Mis partidas` destination enabled by this amendment.
 - `specs/023-statistics/spec.md` for the `Estadísticas` destination enabled by this amendment.
 - `specs/025-import-export/spec.md` for the `Copia de seguridad` destination added by D-112.
+- `specs/027-trail-navigation/spec.md` for the amendment that replaces the shell back control
+  with the activatable trail.
 - `specs/001-campaign-selection/spec.md` for the campaign selection destination and the no-router
   rule (D-04).
 - `src/App.ts` for the in-memory view state and the existing screen factories.
@@ -268,10 +272,10 @@ and verify focus lands inside the new view and the trail is announced after each
 
 | ID | Effect on this spec |
 |---|---|
-| D-95 | The main menu becomes the application root and precedes the campaign selection; reload lands on `Inicio` and the campaign selection gains a back control to it. |
+| D-95 | The main menu becomes the application root and precedes the campaign selection; reload lands on `Inicio` and the campaign selection gains an `Inicio` trail level that returns to it. D-127 replaces the back control with the activatable trail. |
 | D-96 | The menu presents action cards in the order `Mis partidas`, `Estadísticas`, `Campañas`; `Campañas` is navigable, `Mis partidas` is enabled by spec 022 and `Estadísticas` by spec 023. Amended by D-112 to add a fourth card, `Copia de seguridad`, defined by spec 025. |
 | D-112 | The menu gains a fourth entry `Copia de seguridad` after `Campañas`, pointing to the backup view defined by spec 025. |
 | D-97 | The initial disabled placeholders are superseded: `Mis partidas` is enabled by spec 022 (D-99) and `Estadísticas` by spec 023 (D-104), so no entry remains unavailable. |
-| D-98 | Spec 020 is amended so the shell contract reflects the new root: `Inicio` trail, back control on the campaign selection and reload landing on the main menu. |
+| D-98 | Spec 020 is amended so the shell contract reflects the new root: `Inicio` trail, `Inicio` return level on the campaign selection and reload landing on the main menu. |
 | D-99 | `Mis partidas` becomes an available destination defined by spec 022. |
 | D-104 | `Estadísticas` becomes an available destination defined by spec 023; the menu keeps no unavailable entry. |

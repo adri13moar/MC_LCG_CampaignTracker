@@ -25,7 +25,7 @@ this checklist covers visual and interaction details that need a human judge.
 
 ## Copia de seguridad view
 
-- [ ] The main menu shows `Copia de seguridad` as its fourth entry after `Campañas`; activating it opens the view with heading `Copia de seguridad`, trail `Inicio › Copia de seguridad`, focus at the start of the content, and a back control that returns to the main menu.
+- [ ] The main menu shows `Copia de seguridad` as its fourth entry after `Campañas`; activating it opens the view with heading `Copia de seguridad`, trail `Inicio › Copia de seguridad`, focus at the start of the content, and an `Inicio` trail level that returns to the main menu.
 - [ ] `Exportar` downloads `marvel-champions-backup-YYYY-MM-DD.json` using today's local calendar date, leaves the view open, and shows `Se ha exportado una copia de seguridad con N partida(s).` with the number of exported runs.
 - [ ] Exporting with no persisted runs still downloads a valid file with an empty `runs` array and shows `Se ha exportado una copia de seguridad con 0 partida(s).`.
 - [ ] When the browser supports the native save dialog, `Exportar` opens it with suggested filename `marvel-champions-backup-YYYY-MM-DD.json` and JSON type; choosing a path and a different file name writes the backup there and shows the export success message.
@@ -44,4 +44,4 @@ this checklist covers visual and interaction details that need a human judge.
 - [ ] Selecting the same file a second time after a preview, cancellation or error opens a fresh preview or error; a slower earlier file selection never replaces a newer selection's preview or message.
 - [ ] Export and import messages appear in the persistent live status region and remain visible until the next action or navigation.
 - [ ] At 320 CSS px width the view, preview, actions and messages render without horizontal scrolling and every action has a touch target of at least 44 × 44 CSS px.
-- [ ] Keyboard and screen-reader pass: the `Copia de seguridad` entry, `Exportar`, `Importar`, `Confirmar importación`, `Cancelar` and the back control are reachable and operable with Enter or Space and a visible focus indicator; the trail and live feedback messages are announced.
+- [ ] Keyboard and screen-reader pass: the `Copia de seguridad` entry, `Exportar`, `Importar`, `Confirmar importación`, `Cancelar` and the `Inicio` trail level are reachable and operable with Enter or Space and a visible focus indicator; the trail and live feedback messages are announced.

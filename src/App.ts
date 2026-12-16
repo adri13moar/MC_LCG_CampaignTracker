@@ -11,7 +11,7 @@ import { createRunCreationScreen } from './features/campaign-run-creation/ui/run
 import { createStatisticsScreen } from './features/statistics/ui/statistics-screen';
 import { HERO_CATALOG } from './features/campaign-run-detail/data/hero-catalog';
 import { getCampaignScenarioDefinitions } from './features/campaign-registry/domain/campaign-scenarios';
-import type { ShellView } from './features/navigation-shell/domain/trail';
+import type { ShellView, TrailDestination } from './features/navigation-shell/domain/trail';
 import { createNavigationShell } from './features/navigation-shell/ui/navigation-shell';
 import { IndexedDbRunRepository } from './features/run-lifecycle/data/indexeddb-run-repository';
 import { IndexedDbRunIdCounterStore } from './features/run-lifecycle/data/indexeddb-run-id-counter';
@@ -68,10 +68,10 @@ export function App(overrides: Partial<AppDeps> = {}): HTMLElement {
   let detailCampaignId: string | undefined;
   let detailRequestId = 0;
   let navigationPending = false;
-  let backPending = false;
+  let trailPending = false;
   let activeDetail: RunDetailScreen | undefined;
 
-  const shell = createNavigationShell({ onBack: handleBack });
+  const shell = createNavigationShell({ onNavigate: handleTrailNavigate });
   root.append(shell.element);
 
   function clearActiveDetail(): void {
@@ -115,28 +115,24 @@ export function App(overrides: Partial<AppDeps> = {}): HTMLElement {
     shell.focusContent();
   }
 
-  function handleBack(): void {
-    if (navigationPending || backPending) return;
+  function handleTrailNavigate(destination: TrailDestination): void {
+    if (navigationPending || trailPending) return;
     // Coalesce repeated activations in the same tick so one press moves one level.
-    backPending = true;
+    trailPending = true;
     queueMicrotask(() => {
-      backPending = false;
+      trailPending = false;
     });
-    if (
-      view === 'my-runs' ||
-      view === 'statistics' ||
-      view === 'backup' ||
-      view === 'campaign-selection'
-    ) {
+    if (destination === 'main-menu') {
       showMainMenu();
       return;
     }
-    if (view === 'run-selection') {
+    if (destination === 'campaign-selection') {
       showCampaignSelection();
       return;
     }
-    if (view === 'run-detail' && detailCampaignId !== undefined) {
-      void showCampaignRuns(detailCampaignId);
+    const id = detailCampaignId ?? campaignId;
+    if (id !== undefined) {
+      void showCampaignRuns(id);
     }
   }
 

@@ -65,8 +65,8 @@ activate `Exportar` and verify the downloaded file name, envelope and run list.
 2. **Given** the main menu, **When** the player activates `Copia de seguridad`, **Then** the
    backup view opens with the level-one heading `Copia de seguridad` and the trail
    `Inicio › Copia de seguridad` (F025-FR-002).
-3. **Given** the backup view, **When** the player activates `Volver` or the shell back control,
-   **Then** the main menu is shown with the trail `Inicio` (F025-FR-003).
+3. **Given** the backup view, **When** the player activates the `Inicio` level, **Then** the main
+   menu is shown with the trail `Inicio` (F025-FR-003).
 4. **Given** runs persisted for several campaigns, **When** the player activates `Exportar`,
    **Then** the system delivers one JSON file using the first available mechanism: a native save
    dialog with suggested filename `marvel-champions-backup-YYYY-MM-DD.json` for the current
@@ -242,7 +242,7 @@ import with a screen reader, and inspect the layout at 320 CSS px.
 - **F025-FR-002**: WHEN the player activates `Copia de seguridad`, THE SYSTEM SHALL show the
   backup view with the level-one heading `Copia de seguridad` and the trail
   `Inicio › Copia de seguridad`.
-- **F025-FR-003**: THE SYSTEM SHALL provide a `Volver` shell back control in the backup view
+- **F025-FR-003**: THE SYSTEM SHALL provide an activatable `Inicio` trail level in the backup view
   that returns to the main menu with the trail `Inicio`.
 - **F025-FR-004**: WHEN the backup view opens, THE SYSTEM SHALL move keyboard focus to the start
   of the view content and announce the active trail.
@@ -447,7 +447,7 @@ import with a screen reader, and inspect the layout at 320 CSS px.
 - `specs/004-run-lifecycle-and-backup/spec.md` for the backup behavioral contract and merge
   rules, amended by this spec.
 - `specs/021-main-menu/spec.md` for the main menu and shell navigation, amended by this spec.
-- `specs/020-navigation-shell/spec.md` for the trail, back control, focus and announcement
+- `specs/020-navigation-shell/spec.md` for the trail, activatable levels, focus and announcement
   contracts.
 - `specs/campaigns/data_spec.md` for the backup envelope and per-run wire format.
 - `specs/decisions-2026-12-14-import-export.md` for D-112–D-115.

@@ -1,7 +1,7 @@
 import { describe, expect, it } from 'vitest';
 
 import { buildTrail, trailAnnouncement } from './trail';
-import type { TrailInput, TrailLevel } from './trail';
+import type { TrailDestination, TrailInput, TrailLevel } from './trail';
 
 const CAMPAIGN_NAME = 'Sinister Motives';
 
@@ -17,21 +17,30 @@ function currentOf(input: TrailInput): boolean[] {
   return buildTrail(input).map((level) => level.current);
 }
 
-describe('buildTrail', () => {
-  it('accepts the main menu as a shell view and renders only the Inicio root', () => {
-    const input: TrailInput = { view: 'main-menu' };
+function destinationsOf(input: TrailInput): Array<TrailDestination | undefined> {
+  return buildTrail(input).map((level) => level.destination);
+}
 
-    expect(buildTrail(input)).toEqual([{ label: 'Inicio', kind: 'root', current: true }]);
+describe('buildTrail', () => {
+  it('accepts the main menu as a shell view and renders only the current Inicio root', () => {
+    const levels = buildTrail({ view: 'main-menu' });
+
+    expect(levels).toHaveLength(1);
+    expect(levels).toEqual([
+      { label: 'Inicio', kind: 'root', current: true, destination: undefined },
+    ]);
+    expect(destinationsOf({ view: 'main-menu' })).toEqual([undefined]);
   });
 
-  it('renders Inicio as the root and Campañas as the current level for campaign selection', () => {
+  it('gives the Inicio root the main-menu destination for campaign selection', () => {
     const levels = buildTrail({ view: 'campaign-selection' });
 
     expect(levels).toHaveLength(2);
     expect(levels).toEqual([
-      { label: 'Inicio', kind: 'root', current: false },
-      { label: 'Campañas', kind: 'view', current: true },
+      { label: 'Inicio', kind: 'root', current: false, destination: 'main-menu' },
+      { label: 'Campañas', kind: 'view', current: true, destination: undefined },
     ]);
+    expect(destinationsOf({ view: 'campaign-selection' })).toEqual(['main-menu', undefined]);
   });
 
   it('ignores the campaign name for campaign selection', () => {
@@ -42,16 +51,18 @@ describe('buildTrail', () => {
     expect(labelsOf(named)).toEqual(['Inicio', 'Campañas']);
     expect(kindsOf(named)).toEqual(['root', 'view']);
     expect(currentOf(named)).toEqual([false, true]);
+    expect(destinationsOf(named)).toEqual(['main-menu', undefined]);
   });
 
-  it('renders Inicio as the root and Mis partidas as the current level for my runs', () => {
+  it('links Inicio to the main menu for my runs', () => {
     const levels = buildTrail({ view: 'my-runs' });
 
     expect(levels).toHaveLength(2);
     expect(levels).toEqual([
-      { label: 'Inicio', kind: 'root', current: false },
-      { label: 'Mis partidas', kind: 'view', current: true },
+      { label: 'Inicio', kind: 'root', current: false, destination: 'main-menu' },
+      { label: 'Mis partidas', kind: 'view', current: true, destination: undefined },
     ]);
+    expect(destinationsOf({ view: 'my-runs' })).toEqual(['main-menu', undefined]);
   });
 
   it('ignores the campaign name for my runs', () => {
@@ -62,16 +73,18 @@ describe('buildTrail', () => {
     expect(labelsOf(named)).toEqual(['Inicio', 'Mis partidas']);
     expect(kindsOf(named)).toEqual(['root', 'view']);
     expect(currentOf(named)).toEqual([false, true]);
+    expect(destinationsOf(named)).toEqual(['main-menu', undefined]);
   });
 
-  it('renders Inicio as the root and Estadísticas as the current level for statistics', () => {
+  it('links Inicio to the main menu for statistics', () => {
     const levels = buildTrail({ view: 'statistics' });
 
     expect(levels).toHaveLength(2);
     expect(levels).toEqual([
-      { label: 'Inicio', kind: 'root', current: false },
-      { label: 'Estadísticas', kind: 'view', current: true },
+      { label: 'Inicio', kind: 'root', current: false, destination: 'main-menu' },
+      { label: 'Estadísticas', kind: 'view', current: true, destination: undefined },
     ]);
+    expect(destinationsOf({ view: 'statistics' })).toEqual(['main-menu', undefined]);
   });
 
   it('ignores the campaign name for statistics', () => {
@@ -82,16 +95,18 @@ describe('buildTrail', () => {
     expect(labelsOf(named)).toEqual(['Inicio', 'Estadísticas']);
     expect(kindsOf(named)).toEqual(['root', 'view']);
     expect(currentOf(named)).toEqual([false, true]);
+    expect(destinationsOf(named)).toEqual(['main-menu', undefined]);
   });
 
-  it('renders Inicio as the root and Copia de seguridad as the current level for backup', () => {
+  it('links Inicio to the main menu for backup', () => {
     const levels = buildTrail({ view: 'backup' });
 
     expect(levels).toHaveLength(2);
     expect(levels).toEqual([
-      { label: 'Inicio', kind: 'root', current: false },
-      { label: 'Copia de seguridad', kind: 'view', current: true },
+      { label: 'Inicio', kind: 'root', current: false, destination: 'main-menu' },
+      { label: 'Copia de seguridad', kind: 'view', current: true, destination: undefined },
     ]);
+    expect(destinationsOf({ view: 'backup' })).toEqual(['main-menu', undefined]);
     expect(labelsOf({ view: 'backup' })).not.toContain('Campañas');
   });
 
@@ -103,6 +118,7 @@ describe('buildTrail', () => {
     expect(labelsOf(named)).toEqual(['Inicio', 'Copia de seguridad']);
     expect(kindsOf(named)).toEqual(['root', 'view']);
     expect(currentOf(named)).toEqual([false, true]);
+    expect(destinationsOf(named)).toEqual(['main-menu', undefined]);
   });
 
   it('appends Campañas and the campaign name for run selection and marks the name current', () => {
@@ -111,6 +127,7 @@ describe('buildTrail', () => {
     expect(labelsOf(input)).toEqual(['Inicio', 'Campañas', CAMPAIGN_NAME]);
     expect(kindsOf(input)).toEqual(['root', 'view', 'view']);
     expect(currentOf(input)).toEqual([false, false, true]);
+    expect(destinationsOf(input)).toEqual(['main-menu', 'campaign-selection', undefined]);
   });
 
   it('appends Campañas, the campaign level and the Partida leaf for run detail', () => {
@@ -119,6 +136,12 @@ describe('buildTrail', () => {
     expect(labelsOf(input)).toEqual(['Inicio', 'Campañas', CAMPAIGN_NAME, 'Partida']);
     expect(kindsOf(input)).toEqual(['root', 'view', 'campaign', 'view']);
     expect(currentOf(input)).toEqual([false, false, false, true]);
+    expect(destinationsOf(input)).toEqual([
+      'main-menu',
+      'campaign-selection',
+      'run-selection',
+      undefined,
+    ]);
   });
 
   it('appends Campañas, the campaign level and the Nueva partida leaf for run creation', () => {
@@ -127,6 +150,12 @@ describe('buildTrail', () => {
     expect(labelsOf(input)).toEqual(['Inicio', 'Campañas', CAMPAIGN_NAME, 'Nueva partida']);
     expect(kindsOf(input)).toEqual(['root', 'view', 'campaign', 'view']);
     expect(currentOf(input)).toEqual([false, false, false, true]);
+    expect(destinationsOf(input)).toEqual([
+      'main-menu',
+      'campaign-selection',
+      'run-selection',
+      undefined,
+    ]);
   });
 
   it('keeps only Inicio and Campañas for run selection when the campaign name is blank', () => {
@@ -140,6 +169,7 @@ describe('buildTrail', () => {
       expect(labelsOf(input)).toEqual(['Inicio', 'Campañas']);
       expect(kindsOf(input)).toEqual(['root', 'view']);
       expect(currentOf(input)).toEqual([false, true]);
+      expect(destinationsOf(input)).toEqual(['main-menu', undefined]);
     }
   });
 
@@ -154,6 +184,7 @@ describe('buildTrail', () => {
       expect(labelsOf(input)).toEqual(['Inicio', 'Campañas', 'Partida']);
       expect(kindsOf(input)).toEqual(['root', 'view', 'view']);
       expect(currentOf(input)).toEqual([false, false, true]);
+      expect(destinationsOf(input)).toEqual(['main-menu', 'campaign-selection', undefined]);
     }
   });
 
@@ -163,12 +194,15 @@ describe('buildTrail', () => {
     expect(labelsOf(input)).toEqual(['Inicio', 'Campañas', 'Nueva partida']);
     expect(kindsOf(input)).toEqual(['root', 'view', 'view']);
     expect(currentOf(input)).toEqual([false, false, true]);
+    expect(destinationsOf(input)).toEqual(['main-menu', 'campaign-selection', undefined]);
   });
 
-  it('marks only the last level as current at every depth', () => {
+  it('marks only the last level as current with no destination at every depth', () => {
     const inputs: readonly TrailInput[] = [
       { view: 'main-menu' },
       { view: 'campaign-selection' },
+      { view: 'my-runs' },
+      { view: 'statistics' },
       { view: 'backup' },
       { view: 'run-selection', campaignName: CAMPAIGN_NAME },
       { view: 'run-detail', campaignName: CAMPAIGN_NAME },
@@ -185,7 +219,29 @@ describe('buildTrail', () => {
         .filter((index) => index >= 0);
 
       expect(currentIndexes).toEqual([levels.length - 1]);
+
+      for (const level of levels.slice(0, -1)) {
+        expect(level.current).toBe(false);
+        expect(level.destination).toBeDefined();
+      }
+      expect(levels[levels.length - 1].destination).toBeUndefined();
     }
+  });
+
+  it('assigns every non-current level the destination for its ancestor view', () => {
+    expect(destinationsOf({ view: 'main-menu' })).toEqual([undefined]);
+    expect(destinationsOf({ view: 'campaign-selection' })).toEqual(['main-menu', undefined]);
+    expect(destinationsOf({ view: 'run-selection', campaignName: CAMPAIGN_NAME })).toEqual([
+      'main-menu',
+      'campaign-selection',
+      undefined,
+    ]);
+    expect(destinationsOf({ view: 'run-detail', campaignName: CAMPAIGN_NAME })).toEqual([
+      'main-menu',
+      'campaign-selection',
+      'run-selection',
+      undefined,
+    ]);
   });
 });
 

@@ -8,10 +8,13 @@ export type ShellView =
   | 'run-creation'
   | 'run-detail';
 
+export type TrailDestination = 'main-menu' | 'campaign-selection' | 'run-selection';
+
 export interface TrailLevel {
   readonly label: string;
   readonly kind: 'root' | 'campaign' | 'view';
   readonly current: boolean;
+  readonly destination?: TrailDestination;
 }
 
 export interface TrailInput {
@@ -27,7 +30,12 @@ const CAMPAIGNS_LABEL = 'Campañas';
 const RUN_DETAIL_LABEL = 'Partida';
 const RUN_CREATION_LABEL = 'Nueva partida';
 
-type PendingLevel = Omit<TrailLevel, 'current'>;
+type PendingLevel = Omit<TrailLevel, 'current' | 'destination'>;
+
+interface PendingTrailEntry {
+  readonly level: PendingLevel;
+  readonly destination?: TrailDestination;
+}
 
 // Top-level views never nest under Campañas or a campaign.
 const TOP_LEVEL_VIEW_LABELS: Partial<Record<ShellView, string>> = {
@@ -39,39 +47,43 @@ const TOP_LEVEL_VIEW_LABELS: Partial<Record<ShellView, string>> = {
 export function buildTrail(input: TrailInput): TrailLevel[] {
   const { view, campaignName } = input;
 
+  const entries: PendingTrailEntry[] = [
+    { level: { label: ROOT_LABEL, kind: 'root' }, destination: 'main-menu' },
+  ];
+
   const topLevelLabel = TOP_LEVEL_VIEW_LABELS[view];
   if (topLevelLabel !== undefined) {
-    return [
-      { label: ROOT_LABEL, kind: 'root', current: false },
-      { label: topLevelLabel, kind: 'view', current: true },
-    ];
-  }
-
-  const levels: PendingLevel[] = [{ label: ROOT_LABEL, kind: 'root' }];
-
-  if (view !== 'main-menu') {
-    levels.push({ label: CAMPAIGNS_LABEL, kind: 'view' });
-  }
-
-  const hasCampaignName = campaignName !== undefined && campaignName.trim() !== '';
-  if (view !== 'main-menu' && view !== 'campaign-selection' && hasCampaignName) {
-    // The campaign is the active view when no deeper level follows it.
-    levels.push({
-      label: campaignName,
-      kind: view === 'run-selection' ? 'view' : 'campaign',
+    entries.push({ level: { label: topLevelLabel, kind: 'view' } });
+  } else if (view !== 'main-menu') {
+    entries.push({
+      level: { label: CAMPAIGNS_LABEL, kind: 'view' },
+      destination: 'campaign-selection',
     });
+
+    const hasCampaignName = campaignName !== undefined && campaignName.trim() !== '';
+    if (view !== 'campaign-selection' && hasCampaignName) {
+      // The campaign is the active view when no deeper level follows it.
+      entries.push({
+        level: { label: campaignName, kind: view === 'run-selection' ? 'view' : 'campaign' },
+        destination: 'run-selection',
+      });
+    }
+
+    if (view === 'run-detail') {
+      entries.push({ level: { label: RUN_DETAIL_LABEL, kind: 'view' } });
+    } else if (view === 'run-creation') {
+      entries.push({ level: { label: RUN_CREATION_LABEL, kind: 'view' } });
+    }
   }
 
-  if (view === 'run-detail') {
-    levels.push({ label: RUN_DETAIL_LABEL, kind: 'view' });
-  } else if (view === 'run-creation') {
-    levels.push({ label: RUN_CREATION_LABEL, kind: 'view' });
-  }
-
-  return levels.map((level, index) => ({
-    ...level,
-    current: index === levels.length - 1,
-  }));
+  return entries.map((entry, index) => {
+    const current = index === entries.length - 1;
+    return {
+      ...entry.level,
+      current,
+      destination: current ? undefined : entry.destination,
+    };
+  });
 }
 
 export function trailAnnouncement(levels: readonly TrailLevel[]): string {

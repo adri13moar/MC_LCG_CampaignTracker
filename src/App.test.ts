@@ -77,7 +77,7 @@ describe('App navigation shell', () => {
     await vi.waitFor(() => expect(app.querySelector('[data-role="run-card"]')).not.toBeNull());
   });
 
-  it('opens the run detail from Entrar and returns with Volver', async () => {
+  it('opens the run detail from Entrar and returns through the campaign trail level', async () => {
     const app = App(createDeps());
     mounted = app;
     document.body.append(app);
@@ -90,7 +90,7 @@ describe('App navigation shell', () => {
     expect(app.dataset.view).toBe('run-detail');
     await vi.waitFor(() => expect(app.querySelector('[data-role="scenario-row"]')).not.toBeNull());
 
-    required(app, '[data-action="back"]').click();
+    activateTrail(app, 'La Tiranía de Cráneo Rojo');
 
     expect(app.dataset.view).toBe('run-selection');
   });
@@ -106,8 +106,9 @@ describe('App navigation shell', () => {
     await vi.waitFor(() => expect(app.querySelector('[data-action="enter"]')).not.toBeNull());
     required(app, '[data-action="enter"]').click();
     await vi.waitFor(() => expect(app.querySelector('[data-role="scenario-row"]')).not.toBeNull());
-    required(app, '[data-action="back"]').click();
+    activateTrail(app, 'La Tiranía de Cráneo Rojo');
 
+    await vi.waitFor(() => expect(app.dataset.view).toBe('run-selection'));
     expect(pushState).not.toHaveBeenCalled();
     pushState.mockRestore();
   });
@@ -411,8 +412,19 @@ function navigationShell(app: HTMLElement): HTMLElement | null {
   return app.querySelector<HTMLElement>('[data-role="navigation-shell"]');
 }
 
-function shellBackControl(app: HTMLElement): HTMLElement | null {
-  return navigationShell(app)?.querySelector<HTMLElement>('[data-action="back"]') ?? null;
+function trailControl(app: HTMLElement, label: string): HTMLButtonElement | null {
+  const level = Array.from(
+    app.querySelectorAll<HTMLElement>('[data-role="breadcrumb"] [data-role="trail-level"]'),
+  ).find((candidate) => (candidate.textContent ?? '').trim() === label);
+  return level?.querySelector<HTMLButtonElement>('button') ?? null;
+}
+
+function activateTrail(app: HTMLElement, label: string): void {
+  const control = trailControl(app, label);
+  if (control === null) {
+    throw new Error(`Expected an activatable trail level labelled ${label}`);
+  }
+  control.click();
 }
 
 function trailLabels(app: HTMLElement): string[] {
@@ -478,7 +490,7 @@ describe('App main menu navigation', () => {
     vi.restoreAllMocks();
   });
 
-  it('opens the campaign selection from Campañas with its trail and back control', async () => {
+  it('opens the campaign selection from Campañas with its trail and Inicio trail control', async () => {
     const app = App(createDeps());
     mounted = app;
     document.body.append(app);
@@ -487,10 +499,13 @@ describe('App main menu navigation', () => {
 
     expect(app.dataset.view).toBe('campaign-selection');
     expect(trailLabels(app)).toEqual(['Inicio', 'Campañas']);
+    expect(app.querySelector('[data-action="back"]')).toBeNull();
 
-    const back = shellBackControl(app);
-    expect(back).not.toBeNull();
-    expect((back?.textContent ?? '').trim()).toBe('Volver');
+    const inicio = trailControl(app, 'Inicio');
+    expect(inicio).not.toBeNull();
+    expect((inicio?.textContent ?? '').trim()).toBe('Inicio');
+    expect(inicio?.dataset.destination).toBe('main-menu');
+    expect(trailControl(app, 'Campañas')).toBeNull();
   });
 
   it('returns to the main menu from the campaign selection with focus and scroll reset', async () => {
@@ -502,13 +517,15 @@ describe('App main menu navigation', () => {
     await openCampaignSelection(app);
     scrollTo.mockClear();
 
-    const back = shellBackControl(app);
-    expect(back).not.toBeNull();
-    back?.click();
+    const inicio = trailControl(app, 'Inicio');
+    expect(inicio).not.toBeNull();
+    expect((inicio?.textContent ?? '').trim()).toBe('Inicio');
+    inicio?.click();
 
     await vi.waitFor(() => expect(app.dataset.view).toBe('main-menu'));
     expect(trailLabels(app)).toEqual(['Inicio']);
-    expect(shellBackControl(app)).toBeNull();
+    expect(trailControl(app, 'Inicio')).toBeNull();
+    expect(app.querySelectorAll('[data-role="breadcrumb"] button')).toHaveLength(0);
 
     await vi.waitFor(() =>
       expect(document.activeElement).toBe(app.querySelector('[data-role="view-content"]')),
@@ -529,9 +546,9 @@ describe('App main menu navigation', () => {
     await openCampaignSelection(app);
     expect(announcement()).toBe('Inicio, Campañas');
 
-    const back = shellBackControl(app);
-    expect(back).not.toBeNull();
-    back?.click();
+    const inicio = trailControl(app, 'Inicio');
+    expect(inicio).not.toBeNull();
+    inicio?.click();
 
     await vi.waitFor(() => expect(app.dataset.view).toBe('main-menu'));
     expect(announcement()).toBe('Inicio');
@@ -558,7 +575,7 @@ describe('App main menu navigation', () => {
     expect(app.querySelectorAll('[data-role="view-content"] > *')).toHaveLength(1);
   });
 
-  it('does not create history entries while navigating menu to campaigns and back', async () => {
+  it('does not create history entries while navigating from the menu to campaigns and back to Inicio', async () => {
     const pushState = vi.spyOn(window.history, 'pushState');
     const app = App(createDeps());
     mounted = app;
@@ -566,9 +583,9 @@ describe('App main menu navigation', () => {
 
     await openCampaignSelection(app);
 
-    const back = shellBackControl(app);
-    expect(back).not.toBeNull();
-    back?.click();
+    const inicio = trailControl(app, 'Inicio');
+    expect(inicio).not.toBeNull();
+    inicio?.click();
 
     await vi.waitFor(() => expect(app.dataset.view).toBe('main-menu'));
     expect(pushState).not.toHaveBeenCalled();
@@ -580,7 +597,7 @@ describe('App backup navigation', () => {
     vi.restoreAllMocks();
   });
 
-  it('opens the backup view with heading, trail, back control and focus', async () => {
+  it('opens the backup view with heading, trail, Inicio trail control and focus', async () => {
     const app = App(createDeps());
     mounted = app;
     document.body.append(app);
@@ -591,36 +608,39 @@ describe('App backup navigation', () => {
     await vi.waitFor(() =>
       expect(trailLabels(app)).toEqual(['Inicio', 'Copia de seguridad']),
     );
+    expect(app.querySelector('[data-action="back"]')).toBeNull();
 
     const backup = required(app, '[data-role="backup"]');
     const headings = Array.from(backup.querySelectorAll('h1'));
     expect(headings).toHaveLength(1);
     expect((headings[0]?.textContent ?? '').trim()).toBe('Copia de seguridad');
 
-    const back = shellBackControl(app);
-    expect(back).not.toBeNull();
-    expect((back?.textContent ?? '').trim()).toBe('Volver');
+    const inicio = trailControl(app, 'Inicio');
+    expect(inicio).not.toBeNull();
+    expect((inicio?.textContent ?? '').trim()).toBe('Inicio');
+    expect(inicio?.dataset.destination).toBe('main-menu');
 
     await vi.waitFor(() =>
       expect(document.activeElement).toBe(app.querySelector('[data-role="view-content"]')),
     );
   });
 
-  it('returns to the main menu from the backup view with the shell back control', async () => {
+  it('returns to the main menu from the backup view with the Inicio trail control', async () => {
     const app = App(createDeps());
     mounted = app;
     document.body.append(app);
 
     await openBackup(app);
 
-    const back = shellBackControl(app);
-    expect(back).not.toBeNull();
-    expect((back?.textContent ?? '').trim()).toBe('Volver');
-    back?.click();
+    const inicio = trailControl(app, 'Inicio');
+    expect(inicio).not.toBeNull();
+    expect((inicio?.textContent ?? '').trim()).toBe('Inicio');
+    expect(inicio?.dataset.destination).toBe('main-menu');
+    inicio?.click();
 
     await vi.waitFor(() => expect(app.dataset.view).toBe('main-menu'));
     expect(trailLabels(app)).toEqual(['Inicio']);
-    expect(shellBackControl(app)).toBeNull();
+    expect(trailControl(app, 'Inicio')).toBeNull();
     expect(app.querySelectorAll('[data-role="main-menu"]')).toHaveLength(1);
   });
 
@@ -643,7 +663,7 @@ describe('App backup navigation', () => {
     expect(app.querySelectorAll('[data-role="view-content"] > *')).toHaveLength(1);
   });
 
-  it('discards a pending import preview when navigating back to the main menu without writing', async () => {
+  it('discards a pending import preview when navigating to the main menu through Inicio without writing', async () => {
     const initialRun = seededCampaignRun();
     const repository = new InMemoryRunRepository([initialRun]);
     const putSpy = vi.spyOn(repository, 'put');
@@ -665,9 +685,9 @@ describe('App backup navigation', () => {
       expect(app.querySelector('[data-role="import-preview"]')).not.toBeNull(),
     );
 
-    const back = shellBackControl(app);
-    expect(back).not.toBeNull();
-    back?.click();
+    const inicio = trailControl(app, 'Inicio');
+    expect(inicio).not.toBeNull();
+    inicio?.click();
 
     await vi.waitFor(() => expect(app.dataset.view).toBe('main-menu'));
     expect(app.querySelector('[data-role="import-preview"]')).toBeNull();
@@ -692,10 +712,12 @@ describe('App my runs', () => {
 
     expect(app.dataset.view).toBe('my-runs');
     expect(trailLabels(app)).toEqual(['Inicio', 'Mis partidas']);
+    expect(app.querySelector('[data-action="back"]')).toBeNull();
 
-    const back = shellBackControl(app);
-    expect(back).not.toBeNull();
-    expect((back?.textContent ?? '').trim()).toBe('Volver');
+    const inicio = trailControl(app, 'Inicio');
+    expect(inicio).not.toBeNull();
+    expect((inicio?.textContent ?? '').trim()).toBe('Inicio');
+    expect(inicio?.dataset.destination).toBe('main-menu');
 
     const headings = Array.from(app.querySelectorAll('h1'));
     expect(headings).toHaveLength(1);
@@ -711,21 +733,22 @@ describe('App my runs', () => {
     );
   });
 
-  it('returns to the main menu from my runs with Volver', async () => {
+  it('returns to the main menu from my runs with the Inicio trail control', async () => {
     const app = App(createDeps());
     mounted = app;
     document.body.append(app);
 
     await openMyRuns(app);
 
-    const back = shellBackControl(app);
-    expect(back).not.toBeNull();
-    expect((back?.textContent ?? '').trim()).toBe('Volver');
-    back?.click();
+    const inicio = trailControl(app, 'Inicio');
+    expect(inicio).not.toBeNull();
+    expect((inicio?.textContent ?? '').trim()).toBe('Inicio');
+    expect(inicio?.dataset.destination).toBe('main-menu');
+    inicio?.click();
 
     await vi.waitFor(() => expect(app.dataset.view).toBe('main-menu'));
     expect(trailLabels(app)).toEqual(['Inicio']);
-    expect(shellBackControl(app)).toBeNull();
+    expect(trailControl(app, 'Inicio')).toBeNull();
     expect(app.querySelectorAll('[data-role="main-menu"]')).toHaveLength(1);
   });
 
@@ -770,9 +793,9 @@ describe('App my runs', () => {
       'Limpiar filtros',
     );
 
-    const back = shellBackControl(app);
-    expect(back).not.toBeNull();
-    back?.click();
+    const inicio = trailControl(app, 'Inicio');
+    expect(inicio).not.toBeNull();
+    inicio?.click();
     await vi.waitFor(() => expect(app.dataset.view).toBe('main-menu'));
 
     await openMyRuns(app);
@@ -788,7 +811,7 @@ describe('App my runs', () => {
     );
   });
 
-  it('enters a run and returns to that campaign run list with Volver', async () => {
+  it('enters a run and returns to that campaign run list through the campaign trail level', async () => {
     const app = App(createDeps());
     mounted = app;
     document.body.append(app);
@@ -807,9 +830,10 @@ describe('App my runs', () => {
       'Partida',
     ]);
 
-    const back = shellBackControl(app);
-    expect(back).not.toBeNull();
-    back?.click();
+    const campaignLevel = trailControl(app, 'La Tiranía de Cráneo Rojo');
+    expect(campaignLevel).not.toBeNull();
+    expect(campaignLevel?.dataset.destination).toBe('run-selection');
+    campaignLevel?.click();
 
     await vi.waitFor(() => expect(app.dataset.view).toBe('run-selection'));
     await vi.waitFor(() =>
@@ -845,9 +869,9 @@ describe('App my runs', () => {
 
     await openMyRuns(app);
 
-    const back = shellBackControl(app);
-    expect(back).not.toBeNull();
-    back?.click();
+    const inicio = trailControl(app, 'Inicio');
+    expect(inicio).not.toBeNull();
+    inicio?.click();
     await vi.waitFor(() => expect(app.dataset.view).toBe('main-menu'));
 
     await openMyRuns(app);
@@ -873,10 +897,13 @@ describe('App statistics', () => {
 
     expect(app.dataset.view).toBe('statistics');
     expect(trailLabels(app)).toEqual(['Inicio', 'Estadísticas']);
+    expect(app.querySelector('[data-action="back"]')).toBeNull();
 
-    const back = shellBackControl(app);
-    expect(back).not.toBeNull();
-    expect((back?.textContent ?? '').trim()).toBe('Volver');
+    const inicio = trailControl(app, 'Inicio');
+    expect(inicio).not.toBeNull();
+    expect((inicio?.textContent ?? '').trim()).toBe('Inicio');
+    expect(inicio?.dataset.destination).toBe('main-menu');
+    expect(trailControl(app, 'Estadísticas')).toBeNull();
 
     const headings = Array.from(app.querySelectorAll('h1'));
     expect(headings).toHaveLength(1);
@@ -899,21 +926,22 @@ describe('App statistics', () => {
     );
   });
 
-  it('returns to the main menu from statistics with Volver', async () => {
+  it('returns to the main menu from statistics with the Inicio trail control', async () => {
     const app = App(createDeps());
     mounted = app;
     document.body.append(app);
 
     await openStatistics(app);
 
-    const back = shellBackControl(app);
-    expect(back).not.toBeNull();
-    expect((back?.textContent ?? '').trim()).toBe('Volver');
-    back?.click();
+    const inicio = trailControl(app, 'Inicio');
+    expect(inicio).not.toBeNull();
+    expect((inicio?.textContent ?? '').trim()).toBe('Inicio');
+    expect(inicio?.dataset.destination).toBe('main-menu');
+    inicio?.click();
 
     await vi.waitFor(() => expect(app.dataset.view).toBe('main-menu'));
     expect(trailLabels(app)).toEqual(['Inicio']);
-    expect(shellBackControl(app)).toBeNull();
+    expect(trailControl(app, 'Inicio')).toBeNull();
     expect(app.querySelectorAll('[data-role="main-menu"]')).toHaveLength(1);
   });
 
@@ -965,9 +993,9 @@ describe('App statistics', () => {
 
     await openStatistics(app);
 
-    const back = shellBackControl(app);
-    expect(back).not.toBeNull();
-    back?.click();
+    const inicio = trailControl(app, 'Inicio');
+    expect(inicio).not.toBeNull();
+    inicio?.click();
     await vi.waitFor(() => expect(app.dataset.view).toBe('main-menu'));
 
     await openStatistics(app);
@@ -984,15 +1012,17 @@ describe('App statistics', () => {
     document.body.append(app);
 
     await openMyRuns(app);
-    const runsBack = shellBackControl(app);
-    expect(runsBack).not.toBeNull();
-    runsBack?.click();
+    const runsInicio = trailControl(app, 'Inicio');
+    expect(runsInicio).not.toBeNull();
+    expect((runsInicio?.textContent ?? '').trim()).toBe('Inicio');
+    runsInicio?.click();
     await vi.waitFor(() => expect(app.dataset.view).toBe('main-menu'));
 
     await openStatistics(app);
-    const statisticsBack = shellBackControl(app);
-    expect(statisticsBack).not.toBeNull();
-    statisticsBack?.click();
+    const statisticsInicio = trailControl(app, 'Inicio');
+    expect(statisticsInicio).not.toBeNull();
+    expect((statisticsInicio?.textContent ?? '').trim()).toBe('Inicio');
+    statisticsInicio?.click();
     await vi.waitFor(() => expect(app.dataset.view).toBe('main-menu'));
 
     await openMyRuns(app);
@@ -1010,7 +1040,7 @@ describe('App statistics', () => {
 });
 
 describe('App navigation shell return paths', () => {
-  it('renders the main menu as the root view without a back control', () => {
+  it('renders the main menu as the root view with no activatable trail level', () => {
     const app = App(createDeps());
     mounted = app;
     document.body.append(app);
@@ -1018,7 +1048,10 @@ describe('App navigation shell return paths', () => {
     expect(app.dataset.view).toBe('main-menu');
     expect(navigationShell(app)).not.toBeNull();
     expect(trailLabels(app)).toEqual(['Inicio']);
-    expect(shellBackControl(app)).toBeNull();
+    expect(trailControl(app, 'Inicio')).toBeNull();
+    expect(app.querySelectorAll('[data-role="breadcrumb"] button')).toHaveLength(0);
+    expect(app.querySelectorAll('[data-role="breadcrumb"] [data-destination]')).toHaveLength(0);
+    expect(app.querySelector('[data-action="back"]')).toBeNull();
 
     const headings = Array.from(app.querySelectorAll('h1'));
     expect(headings).toHaveLength(1);
@@ -1042,7 +1075,7 @@ describe('App navigation shell return paths', () => {
     }
   });
 
-  it('returns from the run list to the campaign root through the shell back control', async () => {
+  it('returns from the run list to the campaign root through the Campañas trail level', async () => {
     const app = App(createDeps());
     mounted = app;
     document.body.append(app);
@@ -1051,11 +1084,12 @@ describe('App navigation shell return paths', () => {
     required(app, '[data-action="select-campaign"]').click();
     await vi.waitFor(() => expect(app.querySelector('[data-role="run-card"]')).not.toBeNull());
 
-    const back = shellBackControl(app);
-    expect(back).not.toBeNull();
     expect(trailLabels(app)).toContain('La Tiranía de Cráneo Rojo');
 
-    back?.click();
+    const campanas = trailControl(app, 'Campañas');
+    expect(campanas).not.toBeNull();
+    expect(campanas?.dataset.destination).toBe('campaign-selection');
+    campanas?.click();
 
     await vi.waitFor(() => expect(app.dataset.view).toBe('campaign-selection'));
     await vi.waitFor(() =>
@@ -1063,7 +1097,7 @@ describe('App navigation shell return paths', () => {
     );
   });
 
-  it('returns from the run detail to the same run list through the shell back control', async () => {
+  it('returns from the run detail to the same run list through the campaign trail level', async () => {
     const app = App(createDeps());
     mounted = app;
     document.body.append(app);
@@ -1076,19 +1110,20 @@ describe('App navigation shell return paths', () => {
     expect(app.dataset.view).toBe('run-detail');
     await vi.waitFor(() => expect(app.querySelector('[data-role="scenario-row"]')).not.toBeNull());
 
-    const back = shellBackControl(app);
-    expect(back).not.toBeNull();
     const labels = trailLabels(app);
     expect(labels[labels.length - 1]).toBe('Partida');
+    const campaignLevel = trailControl(app, 'La Tiranía de Cráneo Rojo');
+    expect(campaignLevel).not.toBeNull();
+    expect(campaignLevel?.dataset.destination).toBe('run-selection');
 
-    back?.click();
+    campaignLevel?.click();
 
     await vi.waitFor(() => expect(app.dataset.view).toBe('run-selection'));
     await vi.waitFor(() => expect(app.querySelector('[data-role="run-card"]')).not.toBeNull());
     expect(trailLabels(app)).toContain('La Tiranía de Cráneo Rojo');
   });
 
-  it('keeps run creation on a shell trail without back and cancels to the run list', async () => {
+  it('keeps run creation on a shell trail with activatable ancestors and cancels to the run list', async () => {
     const app = App(createDeps());
     mounted = app;
     document.body.append(app);
@@ -1104,9 +1139,24 @@ describe('App navigation shell return paths', () => {
     );
 
     expect(navigationShell(app)).not.toBeNull();
-    expect(shellBackControl(app)).toBeNull();
     const labels = trailLabels(app);
-    expect(labels[labels.length - 1]).toBe('Nueva partida');
+    expect(labels).toEqual([
+      'Inicio',
+      'Campañas',
+      'La Tiranía de Cráneo Rojo',
+      'Nueva partida',
+    ]);
+    const inicio = trailControl(app, 'Inicio');
+    expect(inicio).not.toBeNull();
+    expect(inicio?.dataset.destination).toBe('main-menu');
+    const campanas = trailControl(app, 'Campañas');
+    expect(campanas).not.toBeNull();
+    expect(campanas?.dataset.destination).toBe('campaign-selection');
+    const campaignLevel = trailControl(app, 'La Tiranía de Cráneo Rojo');
+    expect(campaignLevel).not.toBeNull();
+    expect(campaignLevel?.dataset.destination).toBe('run-selection');
+    expect(trailControl(app, 'Nueva partida')).toBeNull();
+    expect(app.querySelector('[data-action="back"]')).toBeNull();
     expect(app.querySelector('[data-action="cancel"]')).not.toBeNull();
 
     required(app, '[data-action="cancel"]').click();
@@ -1114,7 +1164,7 @@ describe('App navigation shell return paths', () => {
     await vi.waitFor(() => expect(app.dataset.view).toBe('run-selection'));
   });
 
-  it('keeps one campaign card and one shell when back is activated twice in the same tick', async () => {
+  it('keeps one campaign card and one shell when Campañas is activated twice in the same tick', async () => {
     const app = App(createDeps());
     mounted = app;
     document.body.append(app);
@@ -1123,10 +1173,10 @@ describe('App navigation shell return paths', () => {
     required(app, '[data-action="select-campaign"]').click();
     await vi.waitFor(() => expect(app.querySelector('[data-role="run-card"]')).not.toBeNull());
 
-    const back = shellBackControl(app);
-    expect(back).not.toBeNull();
-    back?.click();
-    back?.click();
+    const campanas = trailControl(app, 'Campañas');
+    expect(campanas).not.toBeNull();
+    campanas?.click();
+    campanas?.click();
 
     await vi.waitFor(() => {
       expect(app.dataset.view).toBe('campaign-selection');
@@ -1135,21 +1185,21 @@ describe('App navigation shell return paths', () => {
     expect(app.querySelectorAll('[data-role="navigation-shell"]')).toHaveLength(1);
   });
 
-  it('keeps a single menu transition when back is activated twice in the same tick from the campaign selection', async () => {
+  it('keeps a single menu transition when Inicio is activated twice in the same tick from the campaign selection', async () => {
     const app = App(createDeps());
     mounted = app;
     document.body.append(app);
 
     await openCampaignSelection(app);
 
-    const back = shellBackControl(app);
-    expect(back).not.toBeNull();
-    back?.click();
-    back?.click();
+    const inicio = trailControl(app, 'Inicio');
+    expect(inicio).not.toBeNull();
+    inicio?.click();
+    inicio?.click();
 
     await vi.waitFor(() => expect(app.dataset.view).toBe('main-menu'));
     expect(trailLabels(app)).toEqual(['Inicio']);
-    expect(shellBackControl(app)).toBeNull();
+    expect(trailControl(app, 'Inicio')).toBeNull();
     expect(app.querySelectorAll('[data-role="main-menu"]')).toHaveLength(1);
   });
 });
@@ -1201,7 +1251,7 @@ describe('App navigation shell orientation and reset', () => {
     );
   });
 
-  it('moves focus back to the content region when the player returns to the run selection', async () => {
+  it('moves focus to the content region when the player returns to the run selection', async () => {
     const app = App(createDeps());
     mounted = app;
     document.body.append(app);
@@ -1212,9 +1262,9 @@ describe('App navigation shell orientation and reset', () => {
     required(app, '[data-action="enter"]').click();
     await vi.waitFor(() => expect(app.querySelector('[data-role="scenario-row"]')).not.toBeNull());
 
-    const back = shellBackControl(app);
-    expect(back).not.toBeNull();
-    back?.click();
+    const campaignLevel = trailControl(app, 'La Tiranía de Cráneo Rojo');
+    expect(campaignLevel).not.toBeNull();
+    campaignLevel?.click();
 
     await vi.waitFor(() => expect(app.dataset.view).toBe('run-selection'));
     await vi.waitFor(() =>
@@ -1234,14 +1284,16 @@ describe('App navigation shell orientation and reset', () => {
 
     required(app, '[data-action="select-campaign"]').click();
     await vi.waitFor(() => expect(app.querySelector('[data-role="run-card"]')).not.toBeNull());
-    const callsBeforeBack = scrollTo.mock.calls.length;
+    const callsBeforeNavigation = scrollTo.mock.calls.length;
 
-    const back = shellBackControl(app);
-    expect(back).not.toBeNull();
-    back?.click();
+    const campanas = trailControl(app, 'Campañas');
+    expect(campanas).not.toBeNull();
+    campanas?.click();
 
     await vi.waitFor(() => expect(app.dataset.view).toBe('campaign-selection'));
-    await vi.waitFor(() => expect(scrollTo.mock.calls.length).toBeGreaterThan(callsBeforeBack));
+    await vi.waitFor(() =>
+      expect(scrollTo.mock.calls.length).toBeGreaterThan(callsBeforeNavigation),
+    );
     expect(scrollTo).toHaveBeenLastCalledWith({ top: 0, left: 0, behavior: 'instant' });
 
     scrollTo.mockRestore();
@@ -1262,9 +1314,9 @@ describe('App navigation shell orientation and reset', () => {
     required(app, '[data-action="enter"]').click();
     await vi.waitFor(() => expect(app.querySelector('[data-role="scenario-row"]')).not.toBeNull());
 
-    const back = shellBackControl(app);
-    expect(back).not.toBeNull();
-    back?.click();
+    const campaignLevel = trailControl(app, 'La Tiranía de Cráneo Rojo');
+    expect(campaignLevel).not.toBeNull();
+    campaignLevel?.click();
 
     await vi.waitFor(() =>
       expect((required(app, '[data-role="sort-field"]') as HTMLSelectElement).value).toBe('startDate'),
@@ -1288,14 +1340,16 @@ describe('App navigation shell orientation and reset', () => {
 
     expect(trailLabels(app)).toEqual(['Inicio', 'Campañas']);
 
-    const back = shellBackControl(app);
-    expect(back).not.toBeNull();
-    back?.click();
+    const inicio = trailControl(app, 'Inicio');
+    expect(inicio).not.toBeNull();
+    expect(inicio?.dataset.destination).toBe('main-menu');
+    expect(trailControl(app, 'Campañas')).toBeNull();
+    inicio?.click();
 
-    await vi.waitFor(() => expect(app.dataset.view).toBe('campaign-selection'));
+    await vi.waitFor(() => expect(app.dataset.view).toBe('main-menu'));
   });
 
-  it('keeps the shell return control available on a run detail load error', async () => {
+  it('keeps the trail navigation available on a run detail load error', async () => {
     const repository: RunRepository = {
       get: async () => {
         throw new Error('storage unavailable');
@@ -1314,14 +1368,14 @@ describe('App navigation shell orientation and reset', () => {
     required(app, '[data-action="enter"]').click();
     await vi.waitFor(() => expect(app.querySelector('[data-role="error-state"]')).not.toBeNull());
 
-    const back = shellBackControl(app);
-    expect(back).not.toBeNull();
-    back?.click();
+    const campaignLevel = trailControl(app, 'La Tiranía de Cráneo Rojo');
+    expect(campaignLevel).not.toBeNull();
+    campaignLevel?.click();
 
     expect(app.dataset.view).toBe('run-selection');
   });
 
-  it('keeps the shell return control available when the run detail is not found', async () => {
+  it('keeps the trail navigation available when the run detail is not found', async () => {
     const repository: RunRepository = {
       get: async () => undefined,
       getAll: async () => [seededCampaignRun()],
@@ -1340,9 +1394,9 @@ describe('App navigation shell orientation and reset', () => {
       expect(app.querySelector('[data-role="not-found-state"]')).not.toBeNull(),
     );
 
-    const back = shellBackControl(app);
-    expect(back).not.toBeNull();
-    back?.click();
+    const campaignLevel = trailControl(app, 'La Tiranía de Cráneo Rojo');
+    expect(campaignLevel).not.toBeNull();
+    campaignLevel?.click();
 
     await vi.waitFor(() => expect(app.dataset.view).toBe('run-selection'));
     await vi.waitFor(() => expect(app.querySelector('[data-role="run-card"]')).not.toBeNull());
@@ -1354,7 +1408,7 @@ describe('App navigation shell state coverage', () => {
     vi.restoreAllMocks();
   });
 
-  it('ignores a repeated back activation while the run list is still loading', async () => {
+  it('ignores a repeated campaign trail activation while the run list is still loading', async () => {
     vi.spyOn(window, 'scrollTo').mockImplementation(() => undefined);
     let catalogCalls = 0;
     let releaseThirdCatalog: () => void = () => undefined;
@@ -1377,10 +1431,10 @@ describe('App navigation shell state coverage', () => {
     required(app, '[data-action="enter"]').click();
     await vi.waitFor(() => expect(app.querySelector('[data-role="scenario-row"]')).not.toBeNull());
 
-    const back = shellBackControl(app);
-    expect(back).not.toBeNull();
-    back?.click();
-    back?.click();
+    const campaignLevel = trailControl(app, 'La Tiranía de Cráneo Rojo');
+    expect(campaignLevel).not.toBeNull();
+    campaignLevel?.click();
+    campaignLevel?.click();
 
     expect(app.dataset.view).toBe('run-selection');
 
@@ -1390,7 +1444,7 @@ describe('App navigation shell state coverage', () => {
     expect(app.querySelectorAll('[data-role="navigation-shell"]')).toHaveLength(1);
   });
 
-  it('keeps the shell back control on an unsupported run detail', async () => {
+  it('keeps trail navigation on an unsupported run detail', async () => {
     vi.spyOn(window, 'scrollTo').mockImplementation(() => undefined);
     const deps = createDeps({
       loadCatalog: vi.fn(async () => [
@@ -1417,15 +1471,17 @@ describe('App navigation shell state coverage', () => {
     await vi.waitFor(() =>
       expect(app.querySelector('[data-role="unsupported-state"]')).not.toBeNull(),
     );
+    expect(app.querySelector('[data-action="back"]')).toBeNull();
 
-    const back = required(app, '[data-role="navigation-shell"] [data-action="back"]');
-    back.click();
+    const campaignLevel = trailControl(app, 'Campaña desconocida');
+    expect(campaignLevel).not.toBeNull();
+    campaignLevel?.click();
 
     await vi.waitFor(() => expect(app.dataset.view).toBe('run-selection'));
     await vi.waitFor(() => expect(app.querySelector('[data-role="run-card"]')).not.toBeNull());
   });
 
-  it('keeps the shell back control on an inconsistent run detail', async () => {
+  it('keeps trail navigation on an inconsistent run detail', async () => {
     vi.spyOn(window, 'scrollTo').mockImplementation(() => undefined);
     const inconsistentRun = makeValidRun({
       scenarios: {
@@ -1446,15 +1502,17 @@ describe('App navigation shell state coverage', () => {
     await vi.waitFor(() =>
       expect(app.querySelector('[data-role="inconsistent-state"]')).not.toBeNull(),
     );
+    expect(app.querySelector('[data-action="back"]')).toBeNull();
 
-    const back = required(app, '[data-role="navigation-shell"] [data-action="back"]');
-    back.click();
+    const campaignLevel = trailControl(app, 'La Tiranía de Cráneo Rojo');
+    expect(campaignLevel).not.toBeNull();
+    campaignLevel?.click();
 
     await vi.waitFor(() => expect(app.dataset.view).toBe('run-selection'));
     await vi.waitFor(() => expect(app.querySelector('[data-role="run-card"]')).not.toBeNull());
   });
 
-  it('keeps the shell back control on an empty run list', async () => {
+  it('keeps the Campañas trail control on an empty run list', async () => {
     vi.spyOn(window, 'scrollTo').mockImplementation(() => undefined);
     const app = App(createDeps({ repository: new InMemoryRunRepository([]) }));
     mounted = app;
@@ -1463,15 +1521,18 @@ describe('App navigation shell state coverage', () => {
     await openCampaignSelection(app);
     required(app, '[data-action="select-campaign"]').click();
     await vi.waitFor(() => expect(app.querySelector('[data-role="empty-state"]')).not.toBeNull());
+    expect(app.querySelector('[data-action="back"]')).toBeNull();
 
-    const back = required(app, '[data-role="navigation-shell"] [data-action="back"]');
-    back.click();
+    const campanas = trailControl(app, 'Campañas');
+    expect(campanas).not.toBeNull();
+    expect(campanas?.dataset.destination).toBe('campaign-selection');
+    campanas?.click();
 
     await vi.waitFor(() => expect(app.dataset.view).toBe('campaign-selection'));
     await vi.waitFor(() => expect(app.querySelector('[data-role="campaign-card"]')).not.toBeNull());
   });
 
-  it('keeps the shell back control while the run list is still loading', async () => {
+  it('keeps the Campañas trail control while the run list is still loading', async () => {
     vi.spyOn(window, 'scrollTo').mockImplementation(() => undefined);
     let resolveAllRuns: (runs: CampaignRun[]) => void = () => undefined;
     const pendingAllRuns = new Promise<CampaignRun[]>((resolve) => {
@@ -1492,14 +1553,183 @@ describe('App navigation shell state coverage', () => {
     await vi.waitFor(() => expect(app.querySelector('[data-role="run-skeleton"]')).not.toBeNull());
 
     expect(app.dataset.view).toBe('run-selection');
-    const back = required(app, '[data-role="navigation-shell"] [data-action="back"]');
-    back.click();
+    expect(app.querySelector('[data-action="back"]')).toBeNull();
+    const campanas = trailControl(app, 'Campañas');
+    expect(campanas).not.toBeNull();
+    expect(campanas?.dataset.destination).toBe('campaign-selection');
+    campanas?.click();
 
     expect(app.dataset.view).toBe('campaign-selection');
     await vi.waitFor(() => expect(app.querySelector('[data-role="campaign-card"]')).not.toBeNull());
     expect(app.querySelector('[data-role="run-card"]')).toBeNull();
 
     resolveAllRuns([]);
+  });
+});
+
+describe('App trail navigation destinations', () => {
+  afterEach(() => {
+    vi.restoreAllMocks();
+  });
+
+  async function openSeededRunDetail(app: HTMLElement): Promise<void> {
+    await openCampaignSelection(app);
+    required(app, '[data-action="select-campaign"]').click();
+    await vi.waitFor(() => expect(app.querySelector('[data-action="enter"]')).not.toBeNull());
+    required(app, '[data-action="enter"]').click();
+    await vi.waitFor(() => expect(app.querySelector('[data-role="scenario-row"]')).not.toBeNull());
+  }
+
+  function announcementText(app: HTMLElement): string {
+    return (required(app, '[data-role="shell-announcement"]').textContent ?? '').trim();
+  }
+
+  it('shows the same campaign run selection when the campaign level is activated from the run detail', async () => {
+    const scrollTo = vi.spyOn(window, 'scrollTo').mockImplementation(() => undefined);
+    const app = App(createDeps());
+    mounted = app;
+    document.body.append(app);
+
+    await openSeededRunDetail(app);
+    expect(app.dataset.view).toBe('run-detail');
+    expect(app.querySelector('[data-action="back"]')).toBeNull();
+    expect(trailLabels(app)).toEqual([
+      'Inicio',
+      'Campañas',
+      'La Tiranía de Cráneo Rojo',
+      'Partida',
+    ]);
+    scrollTo.mockClear();
+
+    const campaignLevel = trailControl(app, 'La Tiranía de Cráneo Rojo');
+    expect(campaignLevel).not.toBeNull();
+    expect((campaignLevel?.textContent ?? '').trim()).toBe('La Tiranía de Cráneo Rojo');
+    expect(campaignLevel?.dataset.destination).toBe('run-selection');
+    campaignLevel?.click();
+
+    await vi.waitFor(() => expect(app.dataset.view).toBe('run-selection'));
+    await vi.waitFor(() => expect(app.querySelector('[data-role="run-card"]')).not.toBeNull());
+    expect(trailLabels(app)).toEqual(['Inicio', 'Campañas', 'La Tiranía de Cráneo Rojo']);
+    expect(app.querySelector('[data-action="back"]')).toBeNull();
+    expect(announcementText(app)).toBe('Inicio, Campañas, La Tiranía de Cráneo Rojo');
+    await vi.waitFor(() =>
+      expect(document.activeElement).toBe(app.querySelector('[data-role="view-content"]')),
+    );
+    expect(scrollTo).toHaveBeenLastCalledWith({ top: 0, left: 0, behavior: 'instant' });
+  });
+
+  it('shows the campaign selection when Campañas is activated from the run detail', async () => {
+    const scrollTo = vi.spyOn(window, 'scrollTo').mockImplementation(() => undefined);
+    const app = App(createDeps());
+    mounted = app;
+    document.body.append(app);
+
+    await openSeededRunDetail(app);
+    scrollTo.mockClear();
+
+    const campanas = trailControl(app, 'Campañas');
+    expect(campanas).not.toBeNull();
+    expect((campanas?.textContent ?? '').trim()).toBe('Campañas');
+    expect(campanas?.dataset.destination).toBe('campaign-selection');
+    campanas?.click();
+
+    await vi.waitFor(() => expect(app.dataset.view).toBe('campaign-selection'));
+    expect(trailLabels(app)).toEqual(['Inicio', 'Campañas']);
+    await vi.waitFor(() =>
+      expect(app.querySelectorAll('[data-role="campaign-card"]')).toHaveLength(1),
+    );
+    expect(announcementText(app)).toBe('Inicio, Campañas');
+    await vi.waitFor(() =>
+      expect(document.activeElement).toBe(app.querySelector('[data-role="view-content"]')),
+    );
+    expect(scrollTo).toHaveBeenLastCalledWith({ top: 0, left: 0, behavior: 'instant' });
+  });
+
+  it('shows the main menu when Inicio is activated from the run detail', async () => {
+    const scrollTo = vi.spyOn(window, 'scrollTo').mockImplementation(() => undefined);
+    const app = App(createDeps());
+    mounted = app;
+    document.body.append(app);
+
+    await openSeededRunDetail(app);
+    scrollTo.mockClear();
+
+    const inicio = trailControl(app, 'Inicio');
+    expect(inicio).not.toBeNull();
+    expect((inicio?.textContent ?? '').trim()).toBe('Inicio');
+    expect(inicio?.dataset.destination).toBe('main-menu');
+    inicio?.click();
+
+    await vi.waitFor(() => expect(app.dataset.view).toBe('main-menu'));
+    expect(trailLabels(app)).toEqual(['Inicio']);
+    expect(trailControl(app, 'Inicio')).toBeNull();
+    expect(app.querySelectorAll('[data-role="breadcrumb"] button')).toHaveLength(0);
+    expect(app.querySelectorAll('[data-role="main-menu"]')).toHaveLength(1);
+    expect(announcementText(app)).toBe('Inicio');
+    await vi.waitFor(() =>
+      expect(document.activeElement).toBe(app.querySelector('[data-role="view-content"]')),
+    );
+    expect(scrollTo).toHaveBeenLastCalledWith({ top: 0, left: 0, behavior: 'instant' });
+  });
+
+  it('discards the run creation form and shows the same campaign run selection when the campaign level is activated', async () => {
+    const scrollTo = vi.spyOn(window, 'scrollTo').mockImplementation(() => undefined);
+    const deps = createDeps();
+    const app = App(deps);
+    mounted = app;
+    document.body.append(app);
+
+    await openCampaignSelection(app);
+    required(app, '[data-action="select-campaign"]').click();
+    await vi.waitFor(() => expect(app.querySelector('[data-action="new-run"]')).not.toBeNull());
+    required(app, '[data-action="new-run"]').click();
+    await vi.waitFor(() =>
+      expect(app.querySelector('[data-role="creation-heading"]')).not.toBeNull(),
+    );
+    setControlValue(required(app, '[data-field="player-name"]'), 'Ana');
+    scrollTo.mockClear();
+
+    const campaignLevel = trailControl(app, 'La Tiranía de Cráneo Rojo');
+    expect(campaignLevel).not.toBeNull();
+    expect(campaignLevel?.dataset.destination).toBe('run-selection');
+    campaignLevel?.click();
+
+    await vi.waitFor(() => expect(app.dataset.view).toBe('run-selection'));
+    await vi.waitFor(() => expect(app.querySelector('[data-role="run-card"]')).not.toBeNull());
+    expect(app.querySelector('[data-role="creation-heading"]')).toBeNull();
+    expect(trailLabels(app)).toEqual(['Inicio', 'Campañas', 'La Tiranía de Cráneo Rojo']);
+    expect(announcementText(app)).toBe('Inicio, Campañas, La Tiranía de Cráneo Rojo');
+    await vi.waitFor(() =>
+      expect(document.activeElement).toBe(app.querySelector('[data-role="view-content"]')),
+    );
+    expect(scrollTo).toHaveBeenLastCalledWith({ top: 0, left: 0, behavior: 'instant' });
+    expect(await deps.repository.getAll()).toHaveLength(1);
+  });
+
+  it('shows the main menu when Inicio is activated from the campaign selection', async () => {
+    const scrollTo = vi.spyOn(window, 'scrollTo').mockImplementation(() => undefined);
+    const app = App(createDeps());
+    mounted = app;
+    document.body.append(app);
+
+    await openCampaignSelection(app);
+    scrollTo.mockClear();
+
+    const inicio = trailControl(app, 'Inicio');
+    expect(inicio).not.toBeNull();
+    expect((inicio?.textContent ?? '').trim()).toBe('Inicio');
+    expect(inicio?.dataset.destination).toBe('main-menu');
+    inicio?.click();
+
+    await vi.waitFor(() => expect(app.dataset.view).toBe('main-menu'));
+    expect(trailLabels(app)).toEqual(['Inicio']);
+    expect(trailControl(app, 'Inicio')).toBeNull();
+    expect(app.querySelectorAll('[data-role="main-menu"]')).toHaveLength(1);
+    expect(announcementText(app)).toBe('Inicio');
+    await vi.waitFor(() =>
+      expect(document.activeElement).toBe(app.querySelector('[data-role="view-content"]')),
+    );
+    expect(scrollTo).toHaveBeenLastCalledWith({ top: 0, left: 0, behavior: 'instant' });
   });
 });
 
