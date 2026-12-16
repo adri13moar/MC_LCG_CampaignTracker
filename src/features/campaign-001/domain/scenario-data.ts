@@ -3,7 +3,7 @@
  * defaults without writing them back; normalization happens only on edit.
  */
 import type { CampaignRun, ScenarioEntry } from '../../run-lifecycle/domain/campaign-run';
-import { CAMPAIGN_001_SCENARIO_KEYS } from '../../campaign-run-detail/domain/campaign-001-scenarios';
+import { CAMPAIGN_001_SCENARIO_KEYS } from './scenarios';
 import {
   EXPERIMENTAL_WEAPON_KEYS,
   RESCUED_ALLY_KEYS,

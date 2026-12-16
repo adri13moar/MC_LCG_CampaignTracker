@@ -1,0 +1,141 @@
+import { afterEach, describe, expect, it, vi } from 'vitest';
+
+import { campaign004ErrorMessage } from '../../campaign-004/ui/campaign-004-messages';
+import { CAMPAIGN_007_SCENARIO_KEYS, SIDE_MISSIONS } from '../../campaign-007/data/catalogs';
+import { ACTIVE_CAMPAIGN_IDS } from '../../campaign-registry/domain/campaign-ids';
+import type { CampaignRun } from '../../run-lifecycle/domain/campaign-run';
+import { InMemoryRunRepository } from '../../run-lifecycle/data/run-repository';
+import { makeValidNormalPlayer, makeValidRun } from '../../run-lifecycle/domain/test-fixtures';
+import { getCampaignDetailExtension } from './campaign-detail-registry';
+
+const PROFESSOR_MISSION_KEY = 'PROTECT_PROFESSOR';
+
+function makeContext() {
+  return {
+    repository: new InMemoryRunRepository(),
+    save: vi.fn(async () => true),
+    getCurrentRun: () => undefined,
+    notify: vi.fn(),
+    reportProgressError: vi.fn(),
+    confirm: () => true,
+    today: '2026-12-15',
+    random: () => 0.5,
+  };
+}
+
+function requireExtension(campaignId: string) {
+  const extension = getCampaignDetailExtension(campaignId);
+  if (extension === undefined) {
+    throw new Error(`Expected a campaign detail extension for campaign ${campaignId}`);
+  }
+  return extension;
+}
+
+function makeRun007(): CampaignRun {
+  return makeValidRun({
+    runId: '007-DETAIL-REGISTRY-TEST',
+    campaignId: '007',
+    players: [{ playerNumber: 1, ...makeValidNormalPlayer() }],
+    scenarios: Object.fromEntries(
+      CAMPAIGN_007_SCENARIO_KEYS.map((key, index) => [
+        key,
+        { status: index === CAMPAIGN_007_SCENARIO_KEYS.length - 1 ? 'CURRENT' : 'SUCCESSFUL' },
+      ]),
+    ),
+    sideMissions: SIDE_MISSIONS.map((mission) => ({
+      missionKey: mission.missionKey,
+      missionNameEs: mission.spanishName,
+      setNumber: mission.setNumber,
+      assignedScenario: mission.missionKey === PROFESSOR_MISSION_KEY ? 5 : null,
+      isDefeated: mission.missionKey === PROFESSOR_MISSION_KEY,
+      isNotDefeated: false,
+    })),
+    overseers: {},
+    campaignResult: null,
+  });
+}
+
+afterEach(() => {
+  document.body.replaceChildren();
+});
+
+describe('campaign detail registry coverage', () => {
+  it.each(ACTIVE_CAMPAIGN_IDS)('returns a defined extension for active campaign %s', (campaignId) => {
+    expect(getCampaignDetailExtension(campaignId)).toBeDefined();
+  });
+
+  it('returns undefined for inactive or unknown campaign identifiers', () => {
+    expect(getCampaignDetailExtension('009')).toBeUndefined();
+    expect(getCampaignDetailExtension('unknown')).toBeUndefined();
+  });
+});
+
+describe('campaign detail extension sections', () => {
+  it.each(ACTIVE_CAMPAIGN_IDS)('creates a disposable section for campaign %s', (campaignId) => {
+    const section = requireExtension(campaignId).createSection(makeContext());
+
+    expect(typeof section.dispose).toBe('function');
+    section.dispose();
+  });
+
+  it('exposes the campaign 004 reputation section contract', () => {
+    const section = requireExtension('004').createSection(makeContext());
+
+    expect(section.element).toBeInstanceOf(HTMLElement);
+    expect(typeof section.showMilestones).toBe('function');
+    section.dispose();
+  });
+
+  it('exposes the campaign 010 section rendering contract', () => {
+    const section = requireExtension('010').createSection(makeContext());
+
+    expect(section.element).toBeInstanceOf(HTMLElement);
+    expect(typeof section.render).toBe('function');
+    section.dispose();
+  });
+
+  it('exposes the campaign 001 player and scenario control hooks', () => {
+    const section = requireExtension('001').createSection(makeContext());
+
+    expect(typeof section.appendPlayerControls).toBe('function');
+    expect(typeof section.appendScenarioControls).toBe('function');
+    section.dispose();
+  });
+});
+
+describe('campaign detail extension flags and hooks', () => {
+  it('allows terminal notes edit for campaign 003', () => {
+    expect(requireExtension('003').allowsTerminalNotesEdit).toBe(true);
+  });
+
+  it('omits the shared scenario list for campaign 010', () => {
+    expect(requireExtension('010').includeScenarioList).toBe(false);
+  });
+
+  it('provides the campaign 002 save preparation hook', () => {
+    expect(typeof requireExtension('002').prepareSave).toBe('function');
+  });
+
+  it('provides the campaign 007 result guard and scenario 5 result options', () => {
+    const extension = requireExtension('007');
+
+    expect(typeof extension.scenarioResultGuard).toBe('function');
+    expect(typeof extension.scenarioResultOptions).toBe('function');
+    expect(extension.scenarioResultOptions?.(makeRun007(), 'scenario5')).toEqual(['SUCCESSFUL']);
+  });
+});
+
+describe('campaign 004 detail messages', () => {
+  it('returns the campaign 004 progress error messages', () => {
+    expect(campaign004ErrorMessage('RUN_NOT_IN_PROGRESS')).toBe('La partida no está en curso.');
+    expect(campaign004ErrorMessage('UNKNOWN_SCENARIO')).toBe('Escenario desconocido.');
+  });
+
+  it.each([
+    ['FAILED_NOT_ALLOWED', 'La derrota solo se puede registrar en el último escenario en Experto.'],
+    ['INVALID_HP', 'Los puntos de vida no son válidos.'],
+    ['UNKNOWN_HERO', 'No se encontró el héroe en el catálogo.'],
+  ] as const)('returns the campaign 004 message for %s', (error, expectedMessage) => {
+    expect(campaign004ErrorMessage(error)).toBe(expectedMessage);
+  });
+});

@@ -1,11 +1,10 @@
 import type { CampaignRun, HeroAspect, PlayerData } from '../../run-lifecycle/domain/campaign-run';
 import { getHeroByHeroeId } from '../data/hero-catalog';
 import type { HeroCatalogEntry } from '../data/hero-catalog';
-import { CAMPAIGN_001_SCENARIOS } from './campaign-001-scenarios';
-import type { CampaignScenarioDefinition } from './campaign-001-scenarios';
-import { getCampaignScenarioDefinitions } from './scenario-definitions';
-import { campaignScenarioPolicy } from './scenario-policies';
-import type { CampaignScenarioPolicy } from './scenario-policies';
+import { getCampaignScenarioDefinitions } from '../../campaign-registry/domain/campaign-scenarios';
+import type { CampaignScenarioDefinition } from '../../campaign-registry/domain/campaign-scenarios';
+import { campaignScenarioPolicy } from '../../campaign-registry/domain/campaign-policies';
+import type { CampaignScenarioPolicy } from '../../campaign-registry/domain/campaign-policies';
 
 export type HeroLookup = (heroeId: string) => HeroCatalogEntry | undefined;
 
@@ -202,25 +201,6 @@ function recordResult(
   return success(cloned);
 }
 
-/** Campaign 001 compatibility wrapper used by its existing decision controls. */
-export function recordScenarioResult(
-  run: CampaignRun,
-  scenarioKey: string,
-  result: ScenarioResultValue,
-  today: string,
-  lookup: HeroLookup = getHeroByHeroeId,
-): ProgressResult {
-  return recordResult(
-    run,
-    scenarioKey,
-    result,
-    today,
-    lookup,
-    CAMPAIGN_001_SCENARIOS,
-    campaignScenarioPolicy('001'),
-  );
-}
-
 export function recordCampaignScenarioResult(
   run: CampaignRun,
   scenarioKey: string,
@@ -229,7 +209,8 @@ export function recordCampaignScenarioResult(
   lookup: HeroLookup = getHeroByHeroeId,
 ): ProgressResult {
   const definitions = getCampaignScenarioDefinitions(run.campaignId);
-  if (definitions === undefined) return failure('UNKNOWN_SCENARIO');
+  const policy = campaignScenarioPolicy(run.campaignId);
+  if (definitions === undefined || policy === undefined) return failure('UNKNOWN_SCENARIO');
   return recordResult(
     run,
     scenarioKey,
@@ -237,7 +218,7 @@ export function recordCampaignScenarioResult(
     today,
     lookup,
     definitions,
-    campaignScenarioPolicy(run.campaignId),
+    policy,
   );
 }
 
@@ -266,7 +247,8 @@ export function retryFailedScenario(
   if (definitions === undefined || !definitions.some((scenario) => scenario.key === scenarioKey)) {
     return failure('UNKNOWN_SCENARIO');
   }
-  if (!campaignScenarioPolicy(run.campaignId).allowsRetry) {
+  const policy = campaignScenarioPolicy(run.campaignId);
+  if (policy === undefined || !policy.allowsRetry) {
     return failure('FAILED_NOT_ALLOWED');
   }
 

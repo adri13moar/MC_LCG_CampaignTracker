@@ -65,7 +65,7 @@ export interface CreateRunInput {
   scenarioDifficulty: Difficulty;
   players: Array<Omit<PlayerData, 'playerNumber'>>;
   scenarioKeys: string[];
-  villainMode?: 'ORDER' | 'RANDOM';
+  campaignOptions?: Readonly<Record<string, string>>;
 }
 
 export type ValidationResult =

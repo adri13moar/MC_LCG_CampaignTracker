@@ -353,7 +353,7 @@ describe('campaign 010 creation', () => {
       campaignId: '010',
       scenarioKeys: [...CAMPAIGN_010_SCENARIO_KEYS],
       players: [makeValidNormalPlayer()],
-      villainMode: 'RANDOM',
+      campaignOptions: { villainMode: 'RANDOM' },
     });
 
     const created = await createRun(repository, input, {

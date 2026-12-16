@@ -1,4 +1,5 @@
 import type { HeroCatalogEntry } from '../../campaign-run-detail/data/hero-catalog';
+import { getCampaignCreationFields } from '../../campaign-registry/domain/campaign-creation';
 import { RunIdSequenceExhaustedError } from '../../run-lifecycle/data/run-id-counter';
 import type { RunIdCounterStore } from '../../run-lifecycle/data/run-id-counter';
 import type { RunRepository } from '../../run-lifecycle/data/run-repository';
@@ -217,17 +218,21 @@ export function createRunCreationScreen(deps: RunCreationDeps): RunCreationScree
     catalogMessage,
   );
 
-  if (draft.campaignId === '010') {
-    const villainModeSelect = document.createElement('select');
-    villainModeSelect.className = 'select';
-    villainModeSelect.dataset.field = 'villain-mode';
-    villainModeSelect.append(new Option('Orden reglamento', 'ORDER'));
-    villainModeSelect.append(new Option('Aleatorio', 'RANDOM'));
-    villainModeSelect.value = draft.villainMode;
-    villainModeSelect.addEventListener('change', () => {
-      draft = { ...draft, villainMode: villainModeSelect.value === 'RANDOM' ? 'RANDOM' : 'ORDER' };
+  for (const field of getCampaignCreationFields(draft.campaignId) ?? []) {
+    const select = document.createElement('select');
+    select.className = 'select';
+    select.dataset.field = field.dataField;
+    for (const choice of field.choices) {
+      select.append(new Option(choice.label, choice.value));
+    }
+    select.value = draft.campaignOptions[field.key] ?? field.defaultValue;
+    select.addEventListener('change', () => {
+      draft = {
+        ...draft,
+        campaignOptions: { ...draft.campaignOptions, [field.key]: select.value },
+      };
     });
-    generalFields.append(createField('Modo de villano', villainModeSelect));
+    generalFields.append(createField(field.label, select));
   }
 
   function createDifficultySelect(

@@ -1,3 +1,7 @@
+import { ACTIVE_CAMPAIGN_IDS, isActiveCampaignId } from '../../campaign-registry/domain/campaign-ids';
+
+export { ACTIVE_CAMPAIGN_IDS, isActiveCampaignId };
+
 export interface CampaignCatalogEntry {
   campaignId: string;
   campaignSpanishName: string;
@@ -5,23 +9,7 @@ export interface CampaignCatalogEntry {
   coverUrl: string;
 }
 
-export const ACTIVE_CAMPAIGN_IDS: readonly string[] = [
-  '001',
-  '002',
-  '003',
-  '004',
-  '005',
-  '006',
-  '007',
-  '008',
-  '010',
-];
-
 export const MAX_CAMPAIGN_DESCRIPTION_LENGTH = 160;
-
-export function isActiveCampaignId(campaignId: string): boolean {
-  return ACTIVE_CAMPAIGN_IDS.includes(campaignId);
-}
 
 export function filterActiveCampaigns(
   entries: readonly CampaignCatalogEntry[],

@@ -4,6 +4,7 @@ import type {
   Difficulty,
   HeroAspect,
 } from '../../run-lifecycle/domain/campaign-run';
+import { getCampaignCreationFields } from '../../campaign-registry/domain/campaign-creation';
 
 export interface PlayerDraft {
   playerName: string;
@@ -14,7 +15,7 @@ export interface PlayerDraft {
 export interface CreationDraft {
   campaignId: string;
   startDate: string;
-  villainMode: 'ORDER' | 'RANDOM';
+  campaignOptions: Readonly<Record<string, string>>;
   playerCount: number;
   campaignDifficulty: Difficulty;
   scenarioDifficulty: Difficulty;
@@ -68,10 +69,15 @@ function clampPlayerCount(playerCount: number): number {
 }
 
 export function createInitialDraft(campaignId: string, today: string): CreationDraft {
+  const campaignOptions: Record<string, string> = {};
+  for (const field of getCampaignCreationFields(campaignId) ?? []) {
+    campaignOptions[field.key] = field.defaultValue;
+  }
+
   return {
     campaignId,
     startDate: today,
-    villainMode: 'ORDER',
+    campaignOptions,
     playerCount: MIN_PLAYER_COUNT,
     campaignDifficulty: 'NORMAL',
     scenarioDifficulty: 'NORMAL',
@@ -236,6 +242,11 @@ export function toCreateRunInput(
     scenarioKeys: [...scenarioKeys],
     players,
   };
-  if (draft.campaignId === '010') input.villainMode = draft.villainMode;
+  const campaignOptions: Record<string, string> = {};
+  for (const field of getCampaignCreationFields(draft.campaignId) ?? []) {
+    const value = draft.campaignOptions[field.key];
+    if (value !== undefined) campaignOptions[field.key] = value;
+  }
+  if (Object.keys(campaignOptions).length > 0) input.campaignOptions = campaignOptions;
   return input;
 }

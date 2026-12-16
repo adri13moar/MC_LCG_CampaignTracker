@@ -7,8 +7,8 @@ import { formatScenarioProgress } from '../../run-lifecycle/domain/run-progress'
 import { createCampaignHeader } from '../../shared-theme/ui/campaign-header';
 import { applyCampaignTheme } from '../../shared-theme/theme/campaign-theme';
 import { getHeroByHeroeId } from '../data/hero-catalog';
-import { findScenarioKeyIssue, getCampaignScenarioDefinitions } from '../domain/scenario-definitions';
-import type { CampaignScenarioDefinition } from '../domain/campaign-001-scenarios';
+import { findScenarioKeyIssue, getCampaignScenarioDefinitions } from '../../campaign-registry/domain/campaign-scenarios';
+import type { CampaignScenarioDefinition } from '../../campaign-registry/domain/campaign-scenarios';
 import type { ProgressError, ScenarioResultValue } from '../domain/scenario-progress';
 import {
   recordCampaignScenarioResult,
@@ -17,36 +17,14 @@ import {
   setPlayerAspect,
   setPlayerHp,
 } from '../domain/scenario-progress';
-import {
-  appendPlayerControls,
-  appendReversionControls,
-  appendScenarioControls,
-} from '../../campaign-001/ui/decision-controls';
-import { openDraftAfterSuccess, reevaluateBasicUpgradeTier } from '../../campaign-001/domain/upgrades';
-import { applyCampaign007Outcome, clearCampaign007Result, scenario5ResultOptions } from '../../campaign-007/domain/outcome';
-import { assignMissionForScenario } from '../../campaign-007/domain/missions';
-import { CAMPAIGN_007_SCENARIOS } from '../../campaign-007/data/catalogs';
-import { createCampaign004ReputationSection } from '../../campaign-004/ui/campaign-004-reputation';
-import { createCampaign002Section } from '../../campaign-002/ui/campaign-002-section';
-import { createCampaign003Section } from '../../campaign-003/ui/campaign-003-section';
-import { createCampaign005Section } from '../../campaign-005/ui/campaign-005-section';
-import { createCampaign006Section } from '../../campaign-006/ui/campaign-006-section';
-import { createCampaign007Section } from '../../campaign-007/ui/campaign-007-section';
-import { createCampaign008Section } from '../../campaign-008/ui/campaign-008-section';
-import { createCampaign010Section } from '../../campaign-010/ui/campaign-010-section';
-import { reopenCampaign010Run } from '../../campaign-010/domain/kingpin';
-import { campaign002ResultGuard } from '../../campaign-002/domain/scenario-data';
-import { normalizeCampaign002Run } from '../../campaign-002/domain/run-fields';
-import { campaignScenarioPolicy } from '../domain/scenario-policies';
-import { applyReputationTransition } from '../../campaign-004/domain/reputation';
+import { campaignScenarioPolicy } from '../../campaign-registry/domain/campaign-policies';
+import type { ReputationMilestoneEvent } from '../../campaign-004/domain/reputation';
+import { getCampaignDetailExtension } from './campaign-detail-registry';
 import type {
-  Campaign004MutationError,
-  Campaign004MutationResult,
-  ReputationMilestoneEvent,
-} from '../../campaign-004/domain/reputation';
-import { retryCampaign004Scenario } from '../../campaign-004/domain/frontier';
-import type { Campaign004FrontierResult } from '../../campaign-004/domain/frontier';
-import { storeFinalReputationScoreProposal } from '../../campaign-004/domain/scenario-assets';
+  CampaignDetailContext,
+  CampaignDetailExtension,
+  CampaignDetailSection,
+} from './campaign-detail-registry';
 
 export interface RunDetailDeps {
   runId: string;
@@ -142,60 +120,32 @@ function createActionButton(action: string, label: string): HTMLButtonElement {
   return button;
 }
 
-/** The scenario number of the single CURRENT scenario, if the run has one. */
-function currentCampaign007ScenarioNumber(run: CampaignRun): number | undefined {
-  return CAMPAIGN_007_SCENARIOS.find(
-    (scenario) => run.scenarios[scenario.key]?.status === 'CURRENT',
-  )?.scenarioNumber;
-}
-
 export function createRunDetailScreen(deps: RunDetailDeps): RunDetailScreen {
   const element = document.createElement('section');
   element.dataset.role = 'run-detail';
   const state: ScreenState = { run: undefined };
-  const campaign004 = createCampaign004ReputationSection({
-    apply: applyCampaign004Change,
-    transition: applyCampaign004Frontier,
+  let disposed = false;
+  let activeExtension: CampaignDetailExtension | undefined;
+  let activeSection: CampaignDetailSection | undefined;
+  let activeCampaignId: string | undefined;
+
+  function disposeActiveSection(): void {
+    const section = activeSection;
+    activeSection = undefined;
+    activeExtension = undefined;
+    activeCampaignId = undefined;
+    section?.dispose();
+  }
+  const context: CampaignDetailContext = {
+    repository: deps.repository,
+    save: (next, events) => persist(next, events),
+    getCurrentRun: () => state.run,
+    notify: deps.notify,
+    reportProgressError: (error) => reportError(error),
     confirm: deps.confirm,
-  });
-  const campaign002 = createCampaign002Section({
-    save: (next) => persist(next),
-    confirm: deps.confirm,
-    notify: deps.notify,
-  });
-  const campaign003 = createCampaign003Section({
-    save: (next) => persist(next),
-    confirm: deps.confirm,
-    notify: deps.notify,
-  });
-  const campaign005 = createCampaign005Section({
-    save: (next) => persist(next),
-    notify: deps.notify,
-    random: Math.random,
-  });
-  const campaign006 = createCampaign006Section({
-    save: (next) => persist(next),
-    notify: deps.notify,
-    confirm: deps.confirm,
-    random: Math.random,
-  });
-  const campaign007 = createCampaign007Section({
-    save: (next) => persist(next),
-    notify: deps.notify,
-    confirm: deps.confirm,
-  });
-  const campaign008 = createCampaign008Section({
-    save: (next) => persist(next),
-    notify: deps.notify,
-    confirm: deps.confirm,
-    random: Math.random,
-  });
-  const campaign010 = createCampaign010Section({
-    save: (next) => persist(next),
-    notify: deps.notify,
     today: deps.today,
     random: Math.random,
-  });
+  };
 
   const unsubscribeTabSync = deps.tabSync.subscribe(() => {
     void load();
@@ -217,6 +167,7 @@ export function createRunDetailScreen(deps: RunDetailDeps): RunDetailScreen {
     message: string,
     errorKind?: 'load' | 'save',
   ): void {
+    disposeActiveSection();
     element.dataset.state = viewState;
     if (errorKind === undefined) {
       element.removeAttribute('data-error-kind');
@@ -247,6 +198,7 @@ export function createRunDetailScreen(deps: RunDetailDeps): RunDetailScreen {
     viewState: 'unsupported' | 'inconsistent',
     message: string,
   ): void {
+    disposeActiveSection();
     element.dataset.state = viewState;
     element.removeAttribute('data-error-kind');
     element.replaceChildren();
@@ -315,20 +267,7 @@ export function createRunDetailScreen(deps: RunDetailDeps): RunDetailScreen {
       aspectLabel.append(aspectSelect);
       entry.append(aspectLabel);
 
-      if (run.campaignId === '001') {
-        appendPlayerControls(entry, run, player, readOnly, {
-          apply: applyChange,
-          notify: deps.notify,
-        });
-      }
-
-      if (run.campaignId === '002') {
-        campaign002.appendPlayerControls(entry, run, player, readOnly);
-      }
-
-      if (run.campaignId === '005') {
-        campaign005.appendPlayerControls(entry, run, player, readOnly);
-      }
+      activeSection?.appendPlayerControls?.(entry, run, player, readOnly);
 
       panel.append(entry);
     }
@@ -343,6 +282,7 @@ export function createRunDetailScreen(deps: RunDetailDeps): RunDetailScreen {
   ): HTMLElement {
     const list = document.createElement('ul');
     list.dataset.role = 'scenario-list';
+    const extension = getCampaignDetailExtension(run.campaignId);
 
     for (const scenario of definitions) {
       const entry = run.scenarios[scenario.key] ?? { status: 'PENDING' as const };
@@ -368,16 +308,13 @@ export function createRunDetailScreen(deps: RunDetailDeps): RunDetailScreen {
       }
 
       if (!readOnly && entry.status === 'CURRENT') {
-        const scenario5Options =
-          run.campaignId === '007' && scenario.key === 'scenario5'
-            ? scenario5ResultOptions(run)
-            : undefined;
+        const scenario5Options = extension?.scenarioResultOptions?.(run, scenario.key);
         const allowSucceed =
           scenario5Options === undefined || scenario5Options.includes('SUCCESSFUL');
         const isFinalScenario = scenario.key === definitions[definitions.length - 1]?.key;
         const defeatAllowed =
           run.campaignDifficulty === 'EXPERT' ||
-          campaignScenarioPolicy(run.campaignId).allowNormalFinalDefeat;
+          campaignScenarioPolicy(run.campaignId)?.allowNormalFinalDefeat === true;
         const allowFail =
           scenario5Options === undefined
             ? isFinalScenario && defeatAllowed
@@ -386,14 +323,7 @@ export function createRunDetailScreen(deps: RunDetailDeps): RunDetailScreen {
         if (allowSucceed) {
           const succeed = createActionButton('succeed', SUCCEED_LABEL);
           succeed.dataset.scenario = scenario.key;
-          const blocked =
-            run.campaignId === '005'
-              ? campaign005.isSuccessBlocked(run, scenario.key)
-              : run.campaignId === '006'
-                ? campaign006.isSuccessBlocked(run, scenario.key)
-                : run.campaignId === '008'
-                  ? campaign008.isSuccessBlocked(run, scenario.key)
-                  : undefined;
+          const blocked = activeSection?.isSuccessBlocked?.(run, scenario.key);
           succeed.disabled = blocked !== undefined;
           if (blocked !== undefined) succeed.title = blocked;
           succeed.addEventListener('click', () => {
@@ -415,7 +345,7 @@ export function createRunDetailScreen(deps: RunDetailDeps): RunDetailScreen {
       if (
         !readOnly &&
         entry.status === 'FAILED' &&
-        campaignScenarioPolicy(run.campaignId).allowsRetry
+        campaignScenarioPolicy(run.campaignId)?.allowsRetry === true
       ) {
         const retry = createActionButton('retry-scenario', RETRY_LABEL);
         retry.dataset.scenario = scenario.key;
@@ -425,48 +355,7 @@ export function createRunDetailScreen(deps: RunDetailDeps): RunDetailScreen {
         row.append(retry);
       }
 
-      if (run.campaignId === '004') {
-        campaign004.appendScenarioControls(row, run, scenario.key, readOnly);
-      }
-
-      if (run.campaignId === '002') {
-        campaign002.appendScenarioControls(row, run, scenario.key, readOnly);
-      }
-
-      if (run.campaignId === '003') {
-        campaign003.appendScenarioControls(row, run, scenario.key, readOnly);
-      }
-
-      if (run.campaignId === '005') {
-        campaign005.appendScenarioControls(row, run, scenario.key, readOnly);
-      }
-
-      if (run.campaignId === '006') {
-        campaign006.appendScenarioControls(row, run, scenario.key, readOnly);
-      }
-
-      if (run.campaignId === '007') {
-        campaign007.appendScenarioControls(row, run, scenario.key, readOnly);
-      }
-
-      if (run.campaignId === '008') {
-        campaign008.appendScenarioControls(row, run, scenario.key, readOnly);
-      }
-
-      if (run.campaignId === '001') {
-        // FR-043 is a narrow exception to FR-056: completed Scenario 4 bookkeeping
-        // stays editable in a terminal run while the upgrade tier remains frozen.
-        const scenarioReadOnly =
-          readOnly && !(scenario.key === 'scenario4' && entry.status === 'SUCCESSFUL');
-        appendScenarioControls(row, run, scenario.key, scenarioReadOnly, {
-          apply: applyChange,
-          notify: deps.notify,
-        });
-        appendReversionControls(row, run, scenario.key, {
-          apply: applyChange,
-          notify: deps.notify,
-        });
-      }
+      activeSection?.appendScenarioControls?.(row, run, scenario.key, readOnly);
 
       list.append(row);
     }
@@ -475,13 +364,9 @@ export function createRunDetailScreen(deps: RunDetailDeps): RunDetailScreen {
   }
 
   function renderReady(): void {
+    if (disposed) return;
     const run = state.run;
     if (run === undefined) return;
-    if (run.campaignId !== '005') campaign005.dispose();
-    if (run.campaignId !== '006') campaign006.dispose();
-    if (run.campaignId !== '007') campaign007.dispose();
-    if (run.campaignId !== '008') campaign008.dispose();
-    if (run.campaignId !== '010') campaign010.dispose();
 
     const definitions = getCampaignScenarioDefinitions(run.campaignId);
     if (definitions === undefined) {
@@ -492,6 +377,23 @@ export function createRunDetailScreen(deps: RunDetailDeps): RunDetailScreen {
       renderDefinitionState('inconsistent', INCONSISTENT_MESSAGE);
       return;
     }
+
+    const extension = getCampaignDetailExtension(run.campaignId);
+    if (extension === undefined) {
+      renderDefinitionState('unsupported', UNSUPPORTED_MESSAGE);
+      return;
+    }
+
+    if (
+      activeExtension !== extension ||
+      activeCampaignId !== run.campaignId ||
+      activeSection === undefined
+    ) {
+      disposeActiveSection();
+      activeSection = extension.createSection(context);
+      activeCampaignId = run.campaignId;
+    }
+    activeExtension = extension;
 
     const { readOnly } = enterRun(run);
     element.dataset.state = 'ready';
@@ -515,7 +417,7 @@ export function createRunDetailScreen(deps: RunDetailDeps): RunDetailScreen {
     notes.dataset.role = 'notes';
     notes.maxLength = 2000;
     notes.value = run.notes ?? '';
-    notes.disabled = readOnly && run.campaignId !== '003';
+    notes.disabled = readOnly && extension.allowsTerminalNotesEdit !== true;
     notes.addEventListener('change', () => {
       void updateRun((current) => setCampaignNotes(current, notes.value));
     });
@@ -547,68 +449,36 @@ export function createRunDetailScreen(deps: RunDetailDeps): RunDetailScreen {
       summary,
       createPlayerPanel(run, readOnly),
     ];
-    if (run.campaignId === '004') {
-      campaign004.render(run, readOnly);
-      content.push(campaign004.element);
+    if (activeSection?.element !== undefined) {
+      activeSection.render?.(run, readOnly);
+      content.push(activeSection.element);
     }
 
-    if (run.campaignId === '002') {
-      campaign002.render(run, readOnly);
-      content.push(campaign002.element);
-    }
-
-    if (run.campaignId === '005') {
-      campaign005.render(run, readOnly);
-      content.push(campaign005.element);
-    }
-
-    if (run.campaignId === '006') {
-      campaign006.render(run, readOnly);
-      content.push(campaign006.element);
-    }
-
-    if (run.campaignId === '007') {
-      campaign007.render(run, readOnly);
-      content.push(campaign007.element);
-    }
-
-    if (run.campaignId === '008') {
-      campaign008.render(run, readOnly);
-      content.push(campaign008.element);
-    }
-
-    if (run.campaignId === '010') {
-      campaign010.render(run, readOnly);
-      content.push(campaign010.element);
-    }
-
-    if (run.campaignId !== '010') {
+    if (extension.includeScenarioList !== false) {
       content.push(createScenarioList(run, readOnly, definitions));
     }
     content.push(notesLabel, actions);
     element.append(...content);
   }
 
-  function applyChange(next: CampaignRun): void {
-    void persist(next.campaignId === '001' ? reevaluateBasicUpgradeTier(next) : next);
-  }
-
   async function persist(
     next: CampaignRun,
     milestoneEvents: readonly ReputationMilestoneEvent[] = [],
   ): Promise<boolean> {
-    const normalized = next.campaignId === '002' ? normalizeCampaign002Run(next) : next;
+    const extension = getCampaignDetailExtension(next.campaignId);
+    const normalized = extension?.prepareSave?.(next) ?? next;
     try {
       await withRetry(() => deps.repository.put(normalized));
-      state.run = normalized;
-      renderReady();
-      campaign004.showMilestones(milestoneEvents);
-      return true;
     } catch {
       deps.notify(SAVE_ERROR_MESSAGE);
       renderMessageState('error', SAVE_ERROR_MESSAGE, 'save');
       return false;
     }
+    if (disposed) return true;
+    state.run = normalized;
+    renderReady();
+    activeSection?.showMilestones?.(milestoneEvents);
+    return true;
   }
 
   function reportError(error: ProgressError): void {
@@ -629,124 +499,45 @@ export function createRunDetailScreen(deps: RunDetailDeps): RunDetailScreen {
     await persist(result.run);
   }
 
-  function reportCampaign004Error(error: Campaign004MutationError): void {
-    const messages: Partial<Record<Campaign004MutationError, string>> = {
-      RUN_NOT_IN_PROGRESS: 'La partida no está en curso.',
-      UNKNOWN_SCENARIO: 'Escenario desconocido.',
-      SCENARIO_NOT_CURRENT: 'Ese escenario no está en curso.',
-      SCENARIO_NOT_FAILED: 'Ese escenario no está fallido.',
-      INVALID_VICTORY_POINTS: 'Los puntos de Victoria deben ser un entero igual o mayor que 0.',
-      UNKNOWN_COMMUNITY_CARD: 'La carta de Servicio Comunitario no es válida.',
-      COMMUNITY_CARD_UNAVAILABLE: 'Esa carta ya está asignada a otro escenario.',
-      COMMUNITY_CATALOG_UNAVAILABLE: 'No hay cartas de Servicio Comunitario disponibles.',
-      INVALID_NIGHTMARE_COUNT: 'Pesadilla despierta debe ser un entero igual o mayor que 0.',
-      UNKNOWN_VILLAIN: 'El villano no pertenece al catálogo de Asalto Siniestro.',
-      VILLAIN_ALREADY_SELECTED: 'Ese villano ya está en la lista.',
-      VILLAIN_LIMIT_REACHED: 'No puedes registrar más de seis villanos.',
-      INVALID_FINAL_SCORE: 'La puntuación final debe ser un entero entre 0 y 25.',
-      UNKNOWN_PLAYER: 'No se encontró al jugador.',
-      ASSET_LOCKED: 'Esa carta todavía no está desbloqueada por la reputación.',
-      ASSET_TOO_LONG: 'El nombre de la carta no puede superar los 50 caracteres.',
-      SHIELD_TECH_LOCKED: 'Las Tecnologías de S.H.I.E.L.D. se desbloquean en el nivel 1.',
-      SHIELD_CARD_UNAVAILABLE: 'Esa carta ya pertenece a otro jugador o no está disponible.',
-      NO_OSBORN_THRESHOLD_PENDING: 'No hay ningún umbral de Tecnología de Osborn pendiente.',
-      UNKNOWN_OSBORN_CARD: 'El accesorio de Osborn no es válido.',
-      OSBORN_CARD_ALREADY_ADDED: 'Ese accesorio ya está registrado.',
-      OSBORN_CATALOG_UNAVAILABLE: 'No hay catálogo de Tecnologías de Osborn disponible.',
-      NO_SCENARIO_TO_RESET: 'No hay ningún escenario superado que reiniciar.',
-      NO_SCENARIO_TO_START: 'No hay ningún escenario pendiente que empezar.',
-      SCENARIO_ALREADY_CURRENT: 'Ya hay un escenario en curso.',
-    };
-    deps.notify(messages[error] ?? 'No se pudo aplicar el cambio de campaña.');
-  }
-
-  async function applyCampaign004Change(
-    operation: (run: CampaignRun) => Campaign004MutationResult,
-  ): Promise<boolean> {
-    const run = state.run;
-    if (run === undefined) return false;
-    const outcome = operation(run);
-    if (!outcome.ok) {
-      reportCampaign004Error(outcome.error);
-      return false;
-    }
-    const transition = applyReputationTransition(run, outcome.run);
-    return persist(transition.run, transition.events);
-  }
-
-  async function applyCampaign004Frontier(result: Campaign004FrontierResult): Promise<boolean> {
-    if (!result.ok) {
-      reportCampaign004Error(result.error);
-      return false;
-    }
-    return persist(result.run, result.events);
-  }
-
   async function submitScenarioResult(key: string, result: ScenarioResultValue): Promise<void> {
     const run = state.run;
     if (run === undefined) return;
 
-    if (run.campaignId === '002') {
-      const guard = campaign002ResultGuard(run, key, result);
-      if (guard !== undefined) {
-        deps.notify('Registra los Contadores de Evasión antes de superar el escenario.');
-        return;
-      }
+    const extension = getCampaignDetailExtension(run.campaignId);
+    if (extension === undefined) {
+      throw new Error(`No campaign detail extension registered for ${run.campaignId}.`);
     }
 
-    if (run.campaignId === '007' && key === 'scenario5') {
-      if (!scenario5ResultOptions(run).includes(result)) {
-        deps.notify(
-          'El resultado del escenario 5 depende del resultado de la misión «Proteger al Profesor».',
-        );
-        return;
-      }
+    const guard = extension.scenarioResultGuard?.(run, key, result);
+    if (guard !== undefined) {
+      deps.notify(guard);
+      return;
     }
 
-    const prepared = run.campaignId === '004' && key === 'scenario5' && result === 'SUCCESSFUL'
-      ? storeFinalReputationScoreProposal(run)
-      : run;
-    const outcome = recordCampaignScenarioResult(prepared, key, result, deps.today);
+    if (extension.submitScenarioResult !== undefined) {
+      await extension.submitScenarioResult(run, key, result, context);
+      return;
+    }
+
+    const outcome = recordCampaignScenarioResult(run, key, result, deps.today);
     if (!outcome.ok) {
       reportError(outcome.error);
       return;
     }
-    if (run.campaignId === '004') {
-      const transition = applyReputationTransition(run, outcome.run);
-      await persist(transition.run, transition.events);
-      return;
-    }
-    if (run.campaignId === '007') {
-      let next = applyCampaign007Outcome(outcome.run, key, result, deps.today);
-      const nextScenarioNumber = currentCampaign007ScenarioNumber(next);
-      if (nextScenarioNumber !== undefined) {
-        const assigned = assignMissionForScenario(next, nextScenarioNumber);
-        if (assigned.ok) next = assigned.run;
-      }
-      await persist(next);
-      return;
-    }
-    if (
-      run.campaignId === '002' ||
-      run.campaignId === '003' ||
-      run.campaignId === '005' ||
-      run.campaignId === '006' ||
-      run.campaignId === '008'
-    ) {
-      await persist(outcome.run);
-      return;
-    }
-
-    const next = openDraftAfterSuccess(outcome.run, key);
-    await persist(reevaluateBasicUpgradeTier(next));
+    await persist(outcome.run);
   }
 
   async function retryScenario(key: string): Promise<void> {
     const run = state.run;
     if (run === undefined) return;
 
-    if (run.campaignId === '004') {
-      await applyCampaign004Frontier(retryCampaign004Scenario(run, key));
+    const extension = getCampaignDetailExtension(run.campaignId);
+    if (extension === undefined) {
+      throw new Error(`No campaign detail extension registered for ${run.campaignId}.`);
+    }
+
+    if (extension.retryScenario !== undefined) {
+      await extension.retryScenario(run, key, context);
       return;
     }
 
@@ -777,11 +568,16 @@ export function createRunDetailScreen(deps: RunDetailDeps): RunDetailScreen {
     if (run === undefined) return;
 
     try {
-      if (run.campaignId === '010' && next === 'IN_PROGRESS') {
-        await withRetry(() => reopenCampaign010Run(deps.repository, run));
-      } else if (run.campaignId === '007' && next === 'IN_PROGRESS') {
-        const reopened = await withRetry(() => changeStatus(deps.repository, run, next, deps.today));
-        await withRetry(() => deps.repository.put(clearCampaign007Result(reopened)));
+      if (next === 'IN_PROGRESS') {
+        const extension = getCampaignDetailExtension(run.campaignId);
+        if (extension === undefined) {
+          throw new Error(`No campaign detail extension registered for ${run.campaignId}.`);
+        }
+        if (extension.reopenRun !== undefined) {
+          await extension.reopenRun(run, context);
+        } else {
+          await withRetry(() => changeStatus(deps.repository, run, next, deps.today));
+        }
       } else {
         await withRetry(() => changeStatus(deps.repository, run, next, deps.today));
       }
@@ -793,10 +589,13 @@ export function createRunDetailScreen(deps: RunDetailDeps): RunDetailScreen {
   }
 
   async function load(): Promise<void> {
+    if (disposed) return;
     renderLoading();
     try {
       const loaded = await deps.repository.get(deps.runId);
+      if (disposed) return;
       if (loaded === undefined) {
+        state.run = undefined;
         renderMessageState('not-found', NOT_FOUND_MESSAGE);
         return;
       }
@@ -811,15 +610,9 @@ export function createRunDetailScreen(deps: RunDetailDeps): RunDetailScreen {
     element,
     load,
     dispose(): void {
+      disposed = true;
       unsubscribeTabSync();
-      campaign004.dispose();
-      campaign002.dispose();
-      campaign003.dispose();
-      campaign005.dispose();
-      campaign006.dispose();
-      campaign007.dispose();
-      campaign008.dispose();
-      campaign010.dispose();
+      disposeActiveSection();
     },
   };
 }

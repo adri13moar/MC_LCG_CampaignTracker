@@ -1,0 +1,18 @@
+# Developer Decisions — 2026-12-15 (Feature 026)
+
+This log records the decisions that define feature 026, the SOLID readaptation of the codebase.
+They are incorporated into `specs/026-solid-architecture/spec.md`, `AGENTS.md`, and
+`.specify/memory/constitution.md`.
+
+| ID | Decision | Rationale |
+|---|---|---|
+| D-118 | SOLID principles are mandatory for new and modified modules and are declared in `AGENTS.md` and the project constitution. Application is proportional to current code; no speculative frameworks are introduced. | The review found campaign-specific branches and shared-type pressure spread across shared modules; an explicit, reviewable rule prevents new violations while keeping the architecture small. |
+| D-119 | Every feature implementation receives its own branch created from `main` before its spec, plan, or code is written, named after the feature spec (for example `026-solid-architecture`). | Feature work stays isolated and reviewable, and the branch name links the change to its specification. |
+| D-120 | Active campaign identity, scenario definitions, scenario policies, backup field validators, and run creation initializers are declared in one campaign registry. Shared modules look up entries by `campaignId`; they do not branch on campaign identifiers or duplicate campaign lists. | Adding or changing a campaign must touch the campaign feature and its single registration point instead of several shared engines. |
+| D-121 | Every active campaign has an explicit scenario policy. Unknown campaign identifiers return no policy or fail explicitly; no lookup silently falls back to another campaign's policy. | A missing registration must be detectable by a test rather than silently changing defeat, retry, or loss behavior. |
+| D-122 | Backup field validation dispatches only the validator registered for the run's `campaignId`. Unknown campaign identifiers skip campaign-specific validation and remain governed by the import merge's known-campaign filter. | A campaign validator must not reject fields belonging to another campaign, while unknown runs stay discardable by the existing merge rules. |
+| D-123 | The backup codec is domain logic and lives under `run-lifecycle/domain/`; `run-lifecycle/domain/backup.ts` does not import `data/` modules. | Backup encoding, decoding, and validation are business rules independent of IndexedDB access. |
+| D-124 | Campaign domain rules return the next run state; persistence stays in the orchestrating UI or data layer. Campaign-010's reopen rule returns a run instead of calling a repository. | Domain purity keeps campaign rules testable without storage and keeps persistence failure handling in one place. |
+| D-125 | The run detail screen consumes a per-campaign detail extension registry for section creation, controls, result/retry/status hooks, save transforms, and campaign-specific error messages. | The shared screen becomes a thin orchestrator and campaign behavior lives behind one registry entry per campaign. |
+| D-126 | Campaign-001 scenario definitions move into the campaign-001 feature. Generic scenario progression remains in the run detail domain and no longer hosts campaign-001-specific wrappers. | Campaign features own their rules and shared features stop depending on campaign internals. |
+| D-127 | Campaign-specific creation fields come from a campaign registry descriptor; drafts and creation input carry a generic `campaignOptions` bag and the registered initializer receives it. | Shared creation code stops branching on campaign identifiers, and creation-specific options no longer widen the shared input with campaign-named fields. |

@@ -48,6 +48,24 @@ Two languages, two purposes, no overlap.
 - The application must be responsive and optimized for mobile use.
 - Support offline/PWA usage when technically practical.
 
+### SOLID principles
+
+These principles are mandatory for every new or modified module. Apply them proportionally: each abstraction or extension point must serve current code, not hypothetical future code.
+
+- **Single Responsibility (S):** A module has one reason to change. Keep campaign rules in `domain/`, rendering in `ui/`, and storage in `data/`. Do not mix rule evaluation, persistence, message catalogues, and DOM rendering in one module. Split modules that combine these responsibilities.
+- **Open/Closed (O):** Shared code must not branch on campaign identifiers or duplicate the list of campaigns. Add or change campaign behavior in that campaign's feature module and register it through the shared campaign registry; shared engines look up the registry entry instead of adding `if` or `switch` arms.
+- **Liskov Substitution (L):** Implementations of a shared contract (repository, scenario policy, campaign validator, initializer, section, mutation result) must honour the same return shape and failure semantics. Unknown or unsupported campaign identifiers fail explicitly; never silently substitute another campaign's policy, validator, or behavior.
+- **Interface Segregation (I):** Prefer narrow, consumer-specific ports over one shared type that carries every campaign's fields or options. Campaign-specific creation options and state belong to the owning campaign's descriptor; shared inputs keep only common data plus an options bag owned by the campaign descriptor.
+- **Dependency Inversion (D):** Domain modules must not import UI modules, persistence implementations, or browser storage APIs; UI and data depend on domain contracts. Static campaign catalogue modules remain data assets and may be imported by domain rules. Browser APIs, storage, clock, randomness, and catalog lookups that vary per test are injected as ports so tests stay deterministic. Campaign domain rules return the next state; the orchestrator or data layer persists it.
+
+Concrete rules derived from these principles:
+
+- A campaign-specific behavior lives under `src/features/campaign-NNN/` and is exposed through the campaign registry; shared features never import campaign internals directly to branch on behavior.
+- Campaign-specific state mutations are pure functions returning the next run; never call `repository.put` from a campaign `domain/` module.
+- Shared registries and lookup functions cover every active campaign explicitly. A missing entry must be detectable by a test and must fail or return `undefined`, not fall back to another campaign's rules.
+- Existing campaigns with the same shared contract must be tested together on the contract's invariants so divergence is caught at test time.
+- When a refactor introduces a new shared contract, its tests must cover at least two campaigns plus an unknown campaign identifier.
+
 ### Domain
 
 - `Campaign` is a static campaign definition containing its story and scenarios.
@@ -136,6 +154,13 @@ Newly created runs start as `In Progress`. Duplicated runs preserve the source r
 - Integration tests for critical flows (campaign run creation, persistence, schema evolution, import/export, multi-tab synchronization).
 - Visual components are verified manually, not with snapshot tests.
 - Co-locate test files next to their source: `foo.ts` → `foo.test.ts`.
+
+### Branching
+
+- Every feature implementation gets its own branch created from `main` before writing the feature spec, plan, or code.
+- Name the branch after the feature spec, for example `026-solid-architecture`.
+- Keep one feature per branch; do not mix unrelated refactors, fixes, or documentation changes.
+- Merge or delete the branch according to the repository workflow once the feature is complete and its validation commands pass.
 
 ### Agent rules
 

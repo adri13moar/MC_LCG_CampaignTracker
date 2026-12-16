@@ -6,7 +6,7 @@
 
 Vanilla TypeScript 5.8 + Vite, no UI framework and no runtime dependencies. Vitest + jsdom for
 unit and view tests, with `fake-indexeddb` for persistence integration tests. The backup wire
-format and merge rules already live in `src/features/run-lifecycle/data/backup-codec.ts` and
+format and merge rules already live in `src/features/run-lifecycle/domain/backup-codec.ts` and
 `src/features/run-lifecycle/domain/backup.ts`; the current `backup-actions.ts` export helper and
 immediate-merge import helper will be split into read-only preview and confirmed apply actions.
 The new view is a plain DOM factory alongside the other screen modules, wired from `src/App.ts`

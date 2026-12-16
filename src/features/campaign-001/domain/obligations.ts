@@ -3,7 +3,7 @@
  * result can capture ending HP (developer decision D-26).
  */
 import type { CampaignRun, PlayerData } from '../../run-lifecycle/domain/campaign-run';
-import { CAMPAIGN_001_SCENARIO_KEYS } from '../../campaign-run-detail/domain/campaign-001-scenarios';
+import { CAMPAIGN_001_SCENARIO_KEYS } from './scenarios';
 import { OBLIGATIONS, type CatalogOption } from '../data/catalogs';
 import { OBLIGATION_KEYS, type RedSkullObligation } from './run-fields';
 

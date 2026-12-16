@@ -1,6 +1,6 @@
 import { describe, expect, it } from 'vitest';
 
-import type { CampaignRun } from '../domain/campaign-run';
+import type { CampaignRun } from './campaign-run';
 import {
   BACKUP_FORMAT,
   CURRENT_SCHEMA_VERSION,
@@ -8,8 +8,8 @@ import {
   encodeBackup,
   isValidRun,
 } from './backup-codec';
-import { exportBackup, importBackup, mergeRuns } from '../domain/backup';
-import { EXPORTED_AT, KNOWN_CAMPAIGN_IDS, cloneDeep, makeValidRun } from '../domain/test-fixtures';
+import { exportBackup, importBackup, mergeRuns } from './backup';
+import { EXPORTED_AT, KNOWN_CAMPAIGN_IDS, cloneDeep, makeValidRun } from './test-fixtures';
 
 describe('backup-codec', () => {
   it('encodes backup envelope with format, schema version, exportedAt and runs only', () => {

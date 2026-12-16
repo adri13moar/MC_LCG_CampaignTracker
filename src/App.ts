@@ -1,4 +1,4 @@
-import { STATIC_CAMPAIGN_CATALOG } from './features/campaign-selection/data/campaign-catalog';
+import { ACTIVE_CAMPAIGN_IDS } from './features/campaign-registry/domain/campaign-ids';
 import { loadCatalog } from './features/campaign-selection/data/campaign-catalog-repository';
 import type { CampaignCatalogEntry } from './features/campaign-selection/domain/campaign-catalog';
 import { createCampaignSelectionScreen } from './features/campaign-selection/ui/campaign-selection-screen';
@@ -10,7 +10,7 @@ import { createRunSelectionScreen } from './features/campaign-run-selection/ui/r
 import { createRunCreationScreen } from './features/campaign-run-creation/ui/run-creation-screen';
 import { createStatisticsScreen } from './features/statistics/ui/statistics-screen';
 import { HERO_CATALOG } from './features/campaign-run-detail/data/hero-catalog';
-import { getCampaignScenarioDefinitions } from './features/campaign-run-detail/domain/scenario-definitions';
+import { getCampaignScenarioDefinitions } from './features/campaign-registry/domain/campaign-scenarios';
 import type { ShellView } from './features/navigation-shell/domain/trail';
 import { createNavigationShell } from './features/navigation-shell/ui/navigation-shell';
 import { IndexedDbRunRepository } from './features/run-lifecycle/data/indexeddb-run-repository';
@@ -212,7 +212,7 @@ export function App(overrides: Partial<AppDeps> = {}): HTMLElement {
     const screen = createBackupScreen({
       repository: deps.repository,
       counters: deps.counters,
-      knownCampaignIds: STATIC_CAMPAIGN_CATALOG.map((entry) => entry.campaignId),
+      knownCampaignIds: ACTIVE_CAMPAIGN_IDS,
       today: deps.today,
     });
     shell.content.replaceChildren(screen.element);

@@ -3,7 +3,7 @@
  * operation: it never writes to persistence and never mutates the input run.
  */
 import type { CampaignRun, ScenarioStatus } from '../../run-lifecycle/domain/campaign-run';
-import { CAMPAIGN_001_SCENARIO_KEYS } from '../../campaign-run-detail/domain/campaign-001-scenarios';
+import { CAMPAIGN_001_SCENARIO_KEYS } from './scenarios';
 import type { DraftResolution, UpgradeDraftState } from './run-fields';
 import { SCENARIO_DATA_DEFAULTS } from './scenario-data';
 import { reevaluateBasicUpgradeTier } from './upgrades';

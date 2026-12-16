@@ -1,6 +1,6 @@
 import type { RunIdCounterStore } from '../data/run-id-counter';
 import type { RunRepository } from '../data/run-repository';
-import { decodeBackup } from '../data/backup-codec';
+import { decodeBackup } from '../domain/backup-codec';
 import type { MergeResult } from '../domain/backup';
 import type { BackupActionDeps } from './backup-actions';
 import {

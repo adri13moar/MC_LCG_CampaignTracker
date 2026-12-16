@@ -1,6 +1,6 @@
 import type { ImportOutcome } from '../domain/backup';
 import { exportBackup, importBackup } from '../domain/backup';
-import type { DecodeFailure } from '../data/backup-codec';
+import type { DecodeFailure } from '../domain/backup-codec';
 import type { RunIdCounterStore } from '../data/run-id-counter';
 import type { RunRepository } from '../data/run-repository';
 

@@ -2,9 +2,10 @@
 
 ## Sync Impact Report
 
-- **Version change**: `1.0.0` → `1.0.1` (PATCH — removed a stale descriptive statement about a planned dependency)
-- **Modified principles**: IV. Justified Dependencies Only — native IndexedDB is confirmed as the persistence mechanism and the sentence naming Dexie as planned is removed. The normative justification rule is unchanged.
-- **Added sections**: none
+- **Version change**: `1.0.1` → `1.1.0` (MINOR — new SOLID design principle and a feature-branch workflow rule)
+- **Modified principles**: none. Principles I–V keep their normative text.
+- **Added sections**: VI. SOLID Design Discipline.
+- **Other changes**: Development Workflow and Quality Gates gains the per-feature branch step requested by the developer on 2026-12-15.
 - **Removed sections**: none
 - **Templates requiring updates**: none. Dependent templates and commands read this constitution at runtime and are not modified by an amendment.
 - **Follow-up TODOs**: none
@@ -51,6 +52,20 @@ All technical documents, code identifiers, comments, test names, and commit mess
 
 Rationale: Specs make intent reviewable before code exists, and the language split keeps player-facing text correct without contaminating the development artefacts.
 
+### VI. SOLID Design Discipline
+
+Every new or modified module MUST respect SOLID principles proportionally to the current codebase, without speculative abstractions:
+
+- Single Responsibility: modules keep one reason to change; campaign rules stay in `domain/`, rendering in `ui/`, and persistence in `data/`.
+- Open/Closed: shared modules MUST NOT branch on campaign identifiers or duplicate campaign lists; campaign behavior is added through the campaign registry or an existing contract.
+- Liskov Substitution: implementations of shared contracts MUST preserve return shapes and failure semantics; unknown campaign identifiers MUST fail explicitly and MUST NOT silently inherit another campaign's rules.
+- Interface Segregation: shared types and ports expose only what consumers need; campaign-specific options belong to the owning campaign descriptor.
+- Dependency Inversion: domain modules MUST NOT import UI modules, persistence implementations, or browser storage APIs; static campaign catalogue modules remain data assets and MAY be imported by domain rules. Browser APIs, storage, clock, randomness, and catalog lookups that vary per test MUST be injected as ports where determinism is required, and campaign domain rules MUST return next state instead of performing persistence.
+
+Violations discovered in existing code MUST be recorded in a specification and corrected incrementally under test-first development. This principle does not authorize generic frameworks or abstractions without current callers.
+
+Rationale: Campaign-specific rules and shared flows grow quickly; explicit extension points keep new campaigns from editing shared engines and make contract drift visible in tests.
+
 ## Technology and Quality Constraints
 
 - Stack: TypeScript with Vite, no UI framework. Styling uses native CSS with custom properties; Tailwind, CSS-in-JS, and equivalent styling frameworks are prohibited.
@@ -61,12 +76,13 @@ Rationale: Specs make intent reviewable before code exists, and the language spl
 
 ## Development Workflow and Quality Gates
 
-1. Read the relevant spec and repository conventions before changing code.
-2. Write the failing test for one acceptance criterion; confirm it fails for the expected reason.
-3. Implement the minimum production code that turns the test green.
-4. Refactor while keeping tests green, then repeat for the next criterion.
-5. Run every validation command listed above; report failures explicitly and never claim success when a check failed.
-6. Record any approved architecture, type-safety, or dependency exception in the spec or plan before relying on it.
+1. Create a dedicated branch for the feature from `main` before writing its spec, plan, or code, named after the feature spec.
+2. Read the relevant spec and repository conventions before changing code.
+3. Write the failing test for one acceptance criterion; confirm it fails for the expected reason.
+4. Implement the minimum production code that turns the test green.
+5. Refactor while keeping tests green, then repeat for the next criterion.
+6. Run every validation command listed above; report failures explicitly and never claim success when a check failed.
+7. Record any approved architecture, type-safety, or dependency exception in the spec or plan before relying on it.
 
 Changes that skip the test-first step, lack a spec, or introduce an unapproved dependency MUST be rejected in review. Manual verification of visual components MUST be reported separately from automated test results.
 
@@ -78,4 +94,4 @@ Versioning follows Semantic Versioning: MAJOR for removal or incompatible redefi
 
 Compliance review is required for every spec, plan, task list, and code review. Reviewers MUST verify architectural fidelity, strict typing, proven test-first evidence, and dependency justification. Deviations require an explicit, recorded exception. Runtime development guidance lives in `AGENTS.md`; dependent templates and commands read this constitution at runtime and are not modified by a constitution amendment.
 
-**Version**: 1.0.1 | **Ratified**: 2026-09-01 | **Last Amended**: 2026-11-20
+**Version**: 1.1.0 | **Ratified**: 2026-09-01 | **Last Amended**: 2026-12-15

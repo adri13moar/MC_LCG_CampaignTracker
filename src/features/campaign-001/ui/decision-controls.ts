@@ -5,7 +5,7 @@
  */
 import type { CampaignRun, PlayerData } from '../../run-lifecycle/domain/campaign-run';
 import { getHeroByHeroeId } from '../../campaign-run-detail/data/hero-catalog';
-import { CAMPAIGN_001_SCENARIO_KEYS } from '../../campaign-run-detail/domain/campaign-001-scenarios';
+import { CAMPAIGN_001_SCENARIO_KEYS } from '../domain/scenarios';
 import {
   BASIC_UPGRADES,
   EXPERIMENTAL_WEAPONS,

@@ -1,32 +1,43 @@
+import { CAMPAIGN_001_SCENARIOS } from '../../campaign-001/domain/scenarios';
 import { CAMPAIGN_002_SCENARIOS } from '../../campaign-002/domain/scenarios';
 import { CAMPAIGN_003_SCENARIOS } from '../../campaign-003/domain/scenarios';
+import { CAMPAIGN_004_SCENARIOS } from '../../campaign-004/domain/scenarios';
 import { CAMPAIGN_005_SCENARIOS } from '../../campaign-005/domain/scenarios';
 import { CAMPAIGN_006_SCENARIOS } from '../../campaign-006/domain/catalogs';
+import { CAMPAIGN_007_SCENARIOS } from '../../campaign-007/data/catalogs';
 import { CAMPAIGN_008_SCENARIOS } from '../../campaign-008/domain/catalogs';
 import { CAMPAIGN_010_SCENARIOS } from '../../campaign-010/domain/catalogs';
-import { CAMPAIGN_007_SCENARIOS } from '../../campaign-007/data/catalogs';
-import { CAMPAIGN_004_SCENARIOS } from '../../campaign-004/domain/scenarios';
-import { CAMPAIGN_001_SCENARIOS } from './campaign-001-scenarios';
-import type { CampaignScenarioDefinition } from './campaign-001-scenarios';
+import { isActiveCampaignId } from './campaign-ids';
+import type { ActiveCampaignId } from './campaign-ids';
+
+export interface CampaignScenarioDefinition {
+  key: string;
+  name: string;
+}
 
 export type ScenarioKeyIssue = {
   kind: 'MISSING_SCENARIO' | 'DUPLICATE_SCENARIO' | 'UNKNOWN_SCENARIO';
   key: string;
 };
 
+const CAMPAIGN_SCENARIOS: Readonly<Record<ActiveCampaignId, readonly CampaignScenarioDefinition[]>> =
+  Object.freeze({
+    '001': CAMPAIGN_001_SCENARIOS,
+    '002': CAMPAIGN_002_SCENARIOS,
+    '003': CAMPAIGN_003_SCENARIOS,
+    '004': CAMPAIGN_004_SCENARIOS,
+    '005': CAMPAIGN_005_SCENARIOS,
+    '006': CAMPAIGN_006_SCENARIOS,
+    '007': CAMPAIGN_007_SCENARIOS,
+    '008': CAMPAIGN_008_SCENARIOS,
+    '010': CAMPAIGN_010_SCENARIOS,
+  });
+
 export function getCampaignScenarioDefinitions(
   campaignId: string,
 ): readonly CampaignScenarioDefinition[] | undefined {
-  if (campaignId === '001') return CAMPAIGN_001_SCENARIOS;
-  if (campaignId === '002') return CAMPAIGN_002_SCENARIOS;
-  if (campaignId === '003') return CAMPAIGN_003_SCENARIOS;
-  if (campaignId === '004') return CAMPAIGN_004_SCENARIOS;
-  if (campaignId === '005') return CAMPAIGN_005_SCENARIOS;
-  if (campaignId === '006') return CAMPAIGN_006_SCENARIOS;
-  if (campaignId === '007') return CAMPAIGN_007_SCENARIOS;
-  if (campaignId === '008') return CAMPAIGN_008_SCENARIOS;
-  if (campaignId === '010') return CAMPAIGN_010_SCENARIOS;
-  return undefined;
+  if (!isActiveCampaignId(campaignId)) return undefined;
+  return CAMPAIGN_SCENARIOS[campaignId];
 }
 
 export function findScenarioKeyIssue(

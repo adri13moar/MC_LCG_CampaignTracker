@@ -2,12 +2,7 @@ import { describe, expect, it } from 'vitest';
 
 import type { HeroCatalogEntry } from '../data/hero-catalog';
 import {
-  CAMPAIGN_001_SCENARIOS,
-  CAMPAIGN_001_SCENARIO_KEYS,
-  isCampaign001ScenarioKey,
-} from './campaign-001-scenarios';
-import {
-  recordScenarioResult,
+  recordCampaignScenarioResult,
   setCampaignNotes,
   setPlayerAspect,
   setPlayerHp,
@@ -62,32 +57,11 @@ function finalRun(difficulty: 'NORMAL' | 'EXPERT' = 'NORMAL') {
   });
 }
 
-describe('campaign 001 scenario definitions', () => {
-  it('defines the five scenarios in campaign order with Spanish labels', () => {
-    expect(CAMPAIGN_001_SCENARIO_KEYS).toEqual([
-      'scenario1',
-      'scenario2',
-      'scenario3',
-      'scenario4',
-      'scenario5',
-    ]);
-    expect(CAMPAIGN_001_SCENARIOS.map((scenario) => scenario.name)).toEqual([
-      'Calavera',
-      'Hombre Absorbente',
-      'Supervisor',
-      'Arnim Zola',
-      'Cráneo Rojo',
-    ]);
-    expect(isCampaign001ScenarioKey('scenario5')).toBe(true);
-    expect(isCampaign001ScenarioKey('scenario6')).toBe(false);
-  });
-});
-
-describe('recordScenarioResult', () => {
+describe('recordCampaignScenarioResult', () => {
   it('advances the current scenario without mutating the input', () => {
     const run = normalRun();
 
-    const result = recordScenarioResult(run, 'scenario1', 'SUCCESSFUL', TODAY);
+    const result = recordCampaignScenarioResult(run, 'scenario1', 'SUCCESSFUL', TODAY);
 
     expect(result.ok).toBe(true);
     if (!result.ok) return;
@@ -98,7 +72,7 @@ describe('recordScenarioResult', () => {
   });
 
   it('completes the run when the last scenario succeeds', () => {
-    const result = recordScenarioResult(finalRun(), 'scenario5', 'SUCCESSFUL', TODAY);
+    const result = recordCampaignScenarioResult(finalRun(), 'scenario5', 'SUCCESSFUL', TODAY);
 
     expect(result.ok).toBe(true);
     if (!result.ok) return;
@@ -109,21 +83,21 @@ describe('recordScenarioResult', () => {
 
   it('rejects invalid transitions', () => {
     const run = normalRun();
-    expect(recordScenarioResult(run, 'scenario2', 'SUCCESSFUL', TODAY)).toEqual({
+    expect(recordCampaignScenarioResult(run, 'scenario2', 'SUCCESSFUL', TODAY)).toEqual({
       ok: false,
       error: 'SCENARIO_NOT_CURRENT',
     });
-    expect(recordScenarioResult(run, 'scenario6', 'SUCCESSFUL', TODAY)).toEqual({
+    expect(recordCampaignScenarioResult(run, 'scenario6', 'SUCCESSFUL', TODAY)).toEqual({
       ok: false,
       error: 'UNKNOWN_SCENARIO',
     });
     expect(
-      recordScenarioResult({ ...run, status: 'COMPLETED' }, 'scenario1', 'SUCCESSFUL', TODAY),
+      recordCampaignScenarioResult({ ...run, status: 'COMPLETED' }, 'scenario1', 'SUCCESSFUL', TODAY),
     ).toEqual({ ok: false, error: 'RUN_NOT_IN_PROGRESS' });
   });
 
   it('captures ending HP and carries it to the next Expert scenario', () => {
-    const result = recordScenarioResult(expertRun(10), 'scenario1', 'SUCCESSFUL', TODAY, heroLookup);
+    const result = recordCampaignScenarioResult(expertRun(10), 'scenario1', 'SUCCESSFUL', TODAY, heroLookup);
 
     expect(result.ok).toBe(true);
     if (!result.ok) return;
@@ -133,7 +107,7 @@ describe('recordScenarioResult', () => {
   });
 
   it('caps current and ending HP to the printed hero HP in Expert', () => {
-    const result = recordScenarioResult(expertRun(25), 'scenario1', 'SUCCESSFUL', TODAY, heroLookup);
+    const result = recordCampaignScenarioResult(expertRun(25), 'scenario1', 'SUCCESSFUL', TODAY, heroLookup);
 
     expect(result.ok).toBe(true);
     if (!result.ok) return;
@@ -142,11 +116,11 @@ describe('recordScenarioResult', () => {
   });
 
   it('rejects invalid or missing Expert HP', () => {
-    expect(recordScenarioResult(expertRun(null), 'scenario1', 'SUCCESSFUL', TODAY, heroLookup)).toEqual({
+    expect(recordCampaignScenarioResult(expertRun(null), 'scenario1', 'SUCCESSFUL', TODAY, heroLookup)).toEqual({
       ok: false,
       error: 'INVALID_HP',
     });
-    expect(recordScenarioResult(expertRun(10.5), 'scenario1', 'SUCCESSFUL', TODAY, heroLookup)).toEqual({
+    expect(recordCampaignScenarioResult(expertRun(10.5), 'scenario1', 'SUCCESSFUL', TODAY, heroLookup)).toEqual({
       ok: false,
       error: 'INVALID_HP',
     });
@@ -154,12 +128,12 @@ describe('recordScenarioResult', () => {
 
   it('rejects an unknown hero when Expert HP lookup is required', () => {
     expect(
-      recordScenarioResult(expertRun(10, 'UNKNOWN'), 'scenario1', 'SUCCESSFUL', TODAY, heroLookup),
+      recordCampaignScenarioResult(expertRun(10, 'UNKNOWN'), 'scenario1', 'SUCCESSFUL', TODAY, heroLookup),
     ).toEqual({ ok: false, error: 'UNKNOWN_HERO' });
   });
 
   it('does not capture ending HP in Normal difficulty', () => {
-    const result = recordScenarioResult(normalRun(), 'scenario1', 'SUCCESSFUL', TODAY, heroLookup);
+    const result = recordCampaignScenarioResult(normalRun(), 'scenario1', 'SUCCESSFUL', TODAY, heroLookup);
 
     expect(result.ok).toBe(true);
     if (!result.ok) return;
@@ -167,7 +141,7 @@ describe('recordScenarioResult', () => {
   });
 
   it('sets LOST when the final Expert scenario fails', () => {
-    const result = recordScenarioResult(finalRun('EXPERT'), 'scenario5', 'FAILED', TODAY, heroLookup);
+    const result = recordCampaignScenarioResult(finalRun('EXPERT'), 'scenario5', 'FAILED', TODAY, heroLookup);
 
     expect(result.ok).toBe(true);
     if (!result.ok) return;
@@ -177,11 +151,11 @@ describe('recordScenarioResult', () => {
   });
 
   it('does not allow other Expert scenarios or Normal runs to fail', () => {
-    expect(recordScenarioResult(expertRun(), 'scenario1', 'FAILED', TODAY, heroLookup)).toEqual({
+    expect(recordCampaignScenarioResult(expertRun(), 'scenario1', 'FAILED', TODAY, heroLookup)).toEqual({
       ok: false,
       error: 'FAILED_NOT_ALLOWED',
     });
-    expect(recordScenarioResult(finalRun(), 'scenario5', 'FAILED', TODAY, heroLookup)).toEqual({
+    expect(recordCampaignScenarioResult(finalRun(), 'scenario5', 'FAILED', TODAY, heroLookup)).toEqual({
       ok: false,
       error: 'FAILED_NOT_ALLOWED',
     });

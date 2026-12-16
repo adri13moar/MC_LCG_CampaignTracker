@@ -1,5 +1,7 @@
-export const PLAYABLE_CAMPAIGN_IDS: readonly string[] = ['001', '002', '003', '004', '005', '006', '007', '008', '010'];
+import { ACTIVE_CAMPAIGN_IDS, isActiveCampaignId } from '../../campaign-registry/domain/campaign-ids';
+
+export const PLAYABLE_CAMPAIGN_IDS: readonly string[] = ACTIVE_CAMPAIGN_IDS;
 
 export function isPlayableCampaign(campaignId: string): boolean {
-  return PLAYABLE_CAMPAIGN_IDS.includes(campaignId);
+  return isActiveCampaignId(campaignId);
 }

@@ -1,14 +1,6 @@
-import { isValidAdditiveRunFields } from '../../campaign-001/domain/run-fields';
-import { isValidCampaign002Fields } from '../../campaign-002/domain/validation';
-import { isValidCampaign004Fields } from '../../campaign-004/domain/validation';
-import { isValidCampaign005Fields } from '../../campaign-005/domain/validation';
-import { isValidCampaign006Fields } from '../../campaign-006/domain/validation';
-import { isValidCampaign008Fields } from '../../campaign-008/domain/validation';
-import { isValidCampaign010Fields } from '../../campaign-010/domain/validation';
-import { isValidCampaign007Fields } from '../../campaign-007/domain/validation';
-import { isValidCampaign003Fields } from '../../campaign-003/domain/validation';
-import type { CampaignRun } from '../domain/campaign-run';
-import { CAMPAIGN_STATUSES, SCENARIO_STATUSES } from '../domain/campaign-run';
+import { isValidCampaignRunFields } from '../../campaign-registry/domain/campaign-validators';
+import type { CampaignRun } from './campaign-run';
+import { CAMPAIGN_STATUSES, SCENARIO_STATUSES } from './campaign-run';
 
 export const BACKUP_FORMAT = 'marvel-champions-campaign-backup';
 export const CURRENT_SCHEMA_VERSION = 1;
@@ -31,7 +23,7 @@ function isRecord(value: unknown): value is Record<string, unknown> {
   return typeof value === 'object' && value !== null && !Array.isArray(value);
 }
 
-function isNonEmptyString(value: unknown): boolean {
+function isNonEmptyString(value: unknown): value is string {
   return typeof value === 'string' && value.trim() !== '';
 }
 
@@ -86,15 +78,7 @@ export function isValidRun(value: unknown): value is CampaignRun {
     isOneOf(DIFFICULTIES, value.scenarioDifficulty) &&
     isScenarios(value.scenarios) &&
     (value.notes === undefined || (typeof value.notes === 'string' && value.notes.length <= 2000)) &&
-    isValidAdditiveRunFields(value, value.playerCount) &&
-    isValidCampaign002Fields(value) &&
-    isValidCampaign003Fields(value) &&
-    isValidCampaign004Fields(value) &&
-    isValidCampaign005Fields(value) &&
-    isValidCampaign006Fields(value) &&
-    isValidCampaign008Fields(value) &&
-    isValidCampaign010Fields(value) &&
-    isValidCampaign007Fields(value)
+    isValidCampaignRunFields(value.campaignId, value, value.playerCount)
   );
 }
 

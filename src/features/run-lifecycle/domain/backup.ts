@@ -1,5 +1,5 @@
 import type { CampaignRun } from './campaign-run';
-import { decodeBackup, encodeBackup, isValidRun, type DecodeFailure } from '../data/backup-codec';
+import { decodeBackup, encodeBackup, isValidRun, type DecodeFailure } from './backup-codec';
 
 export interface MergeResult {
   imported: number;

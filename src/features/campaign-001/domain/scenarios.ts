@@ -1,8 +1,7 @@
 /** Static scenario order and Spanish labels for campaign 001. */
-export interface CampaignScenarioDefinition {
-  key: string;
-  name: string;
-}
+import type { CampaignScenarioDefinition } from '../../campaign-registry/domain/campaign-scenarios';
+
+export type { CampaignScenarioDefinition };
 
 export const CAMPAIGN_001_SCENARIOS: readonly CampaignScenarioDefinition[] = [
   { key: 'scenario1', name: 'Calavera' },

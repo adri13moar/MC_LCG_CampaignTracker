@@ -35,6 +35,7 @@ This directory contains two specification trees with different purposes. Some nu
 | `023-statistics/` | Read-only all-history dashboard from `Estadísticas`: global figures, campaign status table, player/hero/aspect/difficulty tables and recent runs. |
 | `024-run-progress-summary/` | Completed-scenario `x/total` field on run cards and the run detail summary; amends specs 002, 005 and 022. |
 | `025-import-export/` | Player-facing backup view from the main menu: global JSON export through save dialog, share sheet or download and validate-preview-confirm import; amends specs 004 and 021. |
+| `026-solid-architecture/` | SOLID declaration and per-feature branch rule; campaign registry for identity, scenarios, policies, validators and initializers; domain purity and run detail extension registry. |
 
 **Typical artifacts:** `spec.md` (WHAT/WHY, acceptance criteria), `clarification.md` (QA review; historical/non-normative unless promoted by a decision or spec update), and, when planned, `plan.md`, `tasks.md`, and evidence/analysis artifacts.
 
@@ -85,3 +86,4 @@ This directory contains two specification trees with different purposes. Some nu
 - [`decisions-2026-12-14-run-progress-summary.md`](./decisions-2026-12-14-run-progress-summary.md) — decisions D-110…D-111 for feature 024, the completed-scenario field on run cards and the run summary.
 - [`decisions-2026-12-14-import-export.md`](./decisions-2026-12-14-import-export.md) — decisions D-112…D-115 for feature 025, the backup view, export download and import preview/confirmation.
 - [`decisions-2026-12-15-export-destination.md`](./decisions-2026-12-15-export-destination.md) — decisions D-116…D-117 for feature 025, native save dialog and share sheet export destinations.
+- [`decisions-2026-12-15-solid.md`](./decisions-2026-12-15-solid.md) — decisions D-118…D-126 for feature 026, SOLID declaration, feature branches and codebase readaptation.

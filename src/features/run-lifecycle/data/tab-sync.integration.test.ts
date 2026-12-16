@@ -16,7 +16,7 @@ import { InMemoryRunRepository } from './run-repository';
 import { InMemoryRunIdCounterStore } from './run-id-counter';
 import { notifyingRunRepository } from './notifying-run-repository';
 import { createTabSync } from './tab-sync';
-import { encodeBackup } from './backup-codec';
+import { encodeBackup } from '../domain/backup-codec';
 import { confirmImportAction, previewImportAction } from '../ui/backup-actions';
 import type { CampaignRun } from '../domain/campaign-run';
 import type { RunRepository } from './run-repository';

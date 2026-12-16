@@ -6,7 +6,7 @@ import type { RunRepository } from './features/run-lifecycle/data/run-repository
 import type { CampaignRun } from './features/run-lifecycle/domain/campaign-run';
 import { InMemoryRunRepository } from './features/run-lifecycle/data/run-repository';
 import { InMemoryRunIdCounterStore } from './features/run-lifecycle/data/run-id-counter';
-import { encodeBackup } from './features/run-lifecycle/data/backup-codec';
+import { encodeBackup } from './features/run-lifecycle/domain/backup-codec';
 import { makeValidRun } from './features/run-lifecycle/domain/test-fixtures';
 import { App } from './App';
 import type { AppDeps } from './App';

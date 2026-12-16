@@ -1,16 +1,7 @@
 import type { HeroAspect } from '../../run-lifecycle/domain/campaign-run';
+import { ACTIVE_CAMPAIGN_IDS } from '../../campaign-registry/domain/campaign-ids';
 
-export const ACTIVE_THEME_CAMPAIGN_IDS: readonly string[] = [
-  '001',
-  '002',
-  '003',
-  '004',
-  '005',
-  '006',
-  '007',
-  '008',
-  '010',
-];
+export const ACTIVE_THEME_CAMPAIGN_IDS: readonly string[] = ACTIVE_CAMPAIGN_IDS;
 
 export type ThemeTarget =
   | { kind: 'campaign-selection' }

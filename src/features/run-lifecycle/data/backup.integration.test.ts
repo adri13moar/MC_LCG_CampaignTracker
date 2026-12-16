@@ -12,7 +12,7 @@ import {
 } from '../domain/test-fixtures';
 import { confirmImportAction, previewImportAction } from '../ui/backup-actions';
 import { IndexedDbRunIdCounterStore } from './indexeddb-run-id-counter';
-import { encodeBackup } from './backup-codec';
+import { encodeBackup } from '../domain/backup-codec';
 import { IndexedDbRunRepository } from './indexeddb-run-repository';
 import type { CampaignRun } from '../domain/campaign-run';
 

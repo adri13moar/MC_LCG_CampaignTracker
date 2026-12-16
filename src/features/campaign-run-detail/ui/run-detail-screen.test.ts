@@ -360,4 +360,29 @@ describe('run detail screen', () => {
 
     expect(get).toHaveBeenCalledTimes(1);
   });
+
+  it('ignores a run load that resolves after dispose', async () => {
+    let resolveGet: ((run: CampaignRun | undefined) => void) | undefined;
+    class DeferredGetRepository extends InMemoryRunRepository {
+      override get(): Promise<CampaignRun | undefined> {
+        return new Promise((resolve) => {
+          resolveGet = resolve;
+        });
+      }
+    }
+    const run = normalRun();
+    const repository = new DeferredGetRepository([run]);
+    const screen = createRunDetailScreen(createDeps(run, {}, repository));
+    const element = mount(screen);
+
+    const loading = screen.load();
+    screen.dispose();
+    resolveGet?.(run);
+    await loading;
+    await Promise.resolve();
+    await Promise.resolve();
+
+    expect(element.dataset.state).toBe('loading');
+    expect(element.querySelector('[data-role="run-summary"]')).toBeNull();
+  });
 });

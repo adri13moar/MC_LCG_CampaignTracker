@@ -36,6 +36,11 @@ describe('createInitialDraft', () => {
     expect(draft.scenarioDifficulty).toBe('NORMAL');
     expect(draft.players).toEqual([{ playerName: '', heroeId: '', aspect: null }]);
   });
+
+  it('initializes campaign options from the campaign creation field defaults', () => {
+    expect(createInitialDraft('010', TODAY).campaignOptions).toEqual({ villainMode: 'ORDER' });
+    expect(createInitialDraft('001', TODAY).campaignOptions).toEqual({});
+  });
 });
 
 describe('resizeDraftPlayers', () => {
@@ -245,6 +250,18 @@ describe('toCreateRunInput', () => {
 
     expect(input.players.map((entry) => entry.currentHp)).toEqual([10, 14]);
     expect(input.players.map((entry) => entry.heroeName)).toEqual(['Alpha', 'Gamma']);
+  });
+
+  it('passes campaign options through to the create run input', () => {
+    const draft = {
+      ...createInitialDraft('010', TODAY),
+      players: [player()],
+      campaignOptions: { villainMode: 'RANDOM' },
+    };
+
+    const input = toCreateRunInput(draft, CATALOG, SCENARIO_KEYS);
+
+    expect(input.campaignOptions).toEqual({ villainMode: 'RANDOM' });
   });
 });
 

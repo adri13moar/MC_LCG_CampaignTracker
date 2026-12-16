@@ -1,6 +1,6 @@
 import { describe, expect, it } from 'vitest';
 
-import { getCampaignScenarioDefinitions } from '../../campaign-run-detail/domain/scenario-definitions';
+import { getCampaignScenarioDefinitions } from '../../campaign-registry/domain/campaign-scenarios';
 import {
   CAMPAIGN_005_SCENARIOS,
   CAMPAIGN_005_SCENARIO_KEYS,

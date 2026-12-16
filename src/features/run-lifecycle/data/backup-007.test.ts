@@ -1,6 +1,6 @@
 import { describe, expect, it } from 'vitest';
 
-import { encodeBackup, isValidRun } from './backup-codec';
+import { encodeBackup, isValidRun } from '../domain/backup-codec';
 import { duplicateRun } from '../domain/lifecycle';
 import { InMemoryRunRepository } from './run-repository';
 import { InMemoryRunIdCounterStore } from './run-id-counter';

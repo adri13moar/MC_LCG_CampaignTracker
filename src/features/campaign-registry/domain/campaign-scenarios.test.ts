@@ -3,7 +3,7 @@ import { describe, expect, it } from 'vitest';
 import {
   findScenarioKeyIssue,
   getCampaignScenarioDefinitions,
-} from './scenario-definitions';
+} from './campaign-scenarios';
 
 const KEYS = ['scenario1', 'scenario2', 'scenario3', 'scenario4', 'scenario5'];
 

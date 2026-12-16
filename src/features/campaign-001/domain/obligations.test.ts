@@ -2,7 +2,7 @@ import { describe, expect, it } from 'vitest';
 
 import type { CampaignRun } from '../../run-lifecycle/domain/campaign-run';
 import type { HeroCatalogEntry } from '../../campaign-run-detail/data/hero-catalog';
-import { recordScenarioResult } from '../../campaign-run-detail/domain/scenario-progress';
+import { recordCampaignScenarioResult } from '../../campaign-run-detail/domain/scenario-progress';
 import { makeValidExpertPlayer, makeValidNormalPlayer, makeValidRun } from '../../run-lifecycle/domain/test-fixtures';
 import { addObligation, availableObligations, canAddObligation, obligationLimitMessage } from './obligations';
 
@@ -76,7 +76,7 @@ describe('campaign 001 Expert obligations', () => {
 
     expect(added.run.players[0].currentHp).toBe(printedHp);
 
-    const recorded = recordScenarioResult(added.run, 'scenario2', 'SUCCESSFUL', '2026-11-23', lookup);
+    const recorded = recordCampaignScenarioResult(added.run, 'scenario2', 'SUCCESSFUL', '2026-11-23', lookup);
     expect(recorded.ok).toBe(true);
     if (!recorded.ok) return;
     expect(recorded.run.scenarios.scenario2.endingHp).toEqual({ 1: printedHp });

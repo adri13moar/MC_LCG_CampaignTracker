@@ -1,3 +1,6 @@
+import { isActiveCampaignId } from './campaign-ids';
+import type { ActiveCampaignId } from './campaign-ids';
+
 /** Campaign-specific result rules layered on the shared scenario progression. */
 export interface CampaignScenarioPolicy {
   allowNormalFinalDefeat: boolean;
@@ -25,20 +28,25 @@ const RETRYABLE_POLICY: CampaignScenarioPolicy = Object.freeze({
 });
 
 /** Campaign 007 ends on scenario 5 in both difficulties; a final loss is not retryable. */
-const CAMPAIGN_007_POLICY: CampaignScenarioPolicy = Object.freeze({
+const NO_RETRY_POLICY: CampaignScenarioPolicy = Object.freeze({
   allowNormalFinalDefeat: true,
   allowsRetry: false,
   losesOnExpertFinalDefeat: true,
 });
 
-const POLICIES: Readonly<Record<string, CampaignScenarioPolicy>> = Object.freeze({
+const POLICIES: Readonly<Record<ActiveCampaignId, CampaignScenarioPolicy>> = Object.freeze({
+  '001': STRICT_POLICY,
   '002': PERMISSIVE_POLICY,
   '003': RETRYABLE_POLICY,
   '004': PERMISSIVE_POLICY,
-  '007': CAMPAIGN_007_POLICY,
+  '005': STRICT_POLICY,
+  '006': STRICT_POLICY,
+  '007': NO_RETRY_POLICY,
   '008': PERMISSIVE_POLICY,
+  '010': STRICT_POLICY,
 });
 
-export function campaignScenarioPolicy(campaignId: string): CampaignScenarioPolicy {
-  return POLICIES[campaignId] ?? STRICT_POLICY;
+export function campaignScenarioPolicy(campaignId: string): CampaignScenarioPolicy | undefined {
+  if (!isActiveCampaignId(campaignId)) return undefined;
+  return POLICIES[campaignId];
 }

@@ -6,7 +6,7 @@ import {
   recordCampaignScenarioResult,
   retryFailedScenario,
 } from './scenario-progress';
-import { campaignScenarioPolicy } from './scenario-policies';
+import { campaignScenarioPolicy } from '../../campaign-registry/domain/campaign-policies';
 
 const TODAY = '2026-12-09';
 

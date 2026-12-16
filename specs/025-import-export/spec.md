@@ -453,7 +453,7 @@ import with a screen reader, and inspect the layout at 320 CSS px.
 - `specs/decisions-2026-12-14-import-export.md` for D-112–D-115.
 - `specs/decisions-2026-12-15-export-destination.md` for D-116–D-117.
 - `specs/decisions-2026-12-11-main-menu.md` for D-96, amended by D-112.
-- `src/features/run-lifecycle/data/backup-codec.ts` for encoding, decoding and run validation.
+- `src/features/run-lifecycle/domain/backup-codec.ts` for encoding, decoding and run validation.
 - `src/features/run-lifecycle/domain/backup.ts` for merge rules and outcomes.
 - `src/features/run-lifecycle/ui/backup-actions.ts` for the current export and import helpers,
   extended by the preview/confirmation split.
