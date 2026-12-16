@@ -1,22 +1,25 @@
 import type { CampaignCatalogEntry } from '../../campaign-selection/domain/campaign-catalog';
 import type { RunRepository } from '../../run-lifecycle/data/run-repository';
 import type { CampaignRun, PlayerData } from '../../run-lifecycle/domain/campaign-run';
-import type { RunFilters } from '../../run-lifecycle/domain/run-filters';
 import { formatScenarioProgress } from '../../run-lifecycle/domain/run-progress';
 import {
   ASPECT_LABELS,
   DIFFICULTY_LABELS,
   STATUS_LABELS,
 } from '../../run-lifecycle/domain/run-labels';
-import { createRunFilterPanel } from '../../run-lifecycle/ui/run-filter-panel';
+import {
+  createRunFilterDisclosure,
+  type RunFilterGroupRole,
+} from '../../run-lifecycle/ui/run-filter-panel';
 import {
   DEFAULT_MY_RUN_FILTERS,
+  buildMyRunCampaignOptions,
   buildMyRunEntries,
   filterMyRunEntries,
   hasActiveFilters,
   sortMyRunEntries,
 } from '../domain/my-run-list';
-import type { MyRunEntry } from '../domain/my-run-list';
+import type { MyRunEntry, MyRunFilters } from '../domain/my-run-list';
 
 export interface MyRunsScreenDeps {
   readonly repository: RunRepository;
@@ -32,7 +35,9 @@ export interface MyRunsScreen {
 
 interface ScreenState {
   entries: MyRunEntry[];
-  filters: RunFilters;
+  filters: MyRunFilters;
+  filtersExpanded: boolean;
+  openFilterGroups: RunFilterGroupRole[];
 }
 
 const HEADING_TEXT = 'Mis partidas';
@@ -104,7 +109,9 @@ export function createMyRunsScreen(deps: MyRunsScreenDeps): MyRunsScreen {
 
   const state: ScreenState = {
     entries: [],
-    filters: { ...DEFAULT_MY_RUN_FILTERS },
+    filters: DEFAULT_MY_RUN_FILTERS,
+    filtersExpanded: false,
+    openFilterGroups: [],
   };
 
   let list: HTMLUListElement | null = null;
@@ -273,15 +280,29 @@ export function createMyRunsScreen(deps: MyRunsScreenDeps): MyRunsScreen {
     const filterBar = document.createElement('div');
     filterBar.className = 'my-runs__filter-bar';
     filterBar.dataset.role = 'filter-bar';
-    filterBar.append(
-      createRunFilterPanel({
-        filters: state.filters,
-        onChange: (filters) => {
-          state.filters = filters;
-          applyFilters();
-        },
-      }),
-    );
+    const campaignOptions = buildMyRunCampaignOptions(state.entries);
+    const { toggle, panel } = createRunFilterDisclosure({
+      filters: state.filters,
+      campaignGroup: {
+        options: campaignOptions,
+        selectedValues: state.filters.campaigns,
+      },
+      expanded: state.filtersExpanded,
+      expandedGroups: state.openFilterGroups,
+      onChange: (filters, campaigns) => {
+        state.filters = { ...filters, campaigns: campaigns ?? state.filters.campaigns };
+        applyFilters();
+      },
+      onExpandedChange: (expanded) => {
+        state.filtersExpanded = expanded;
+      },
+      onGroupExpandedChange: (role, expanded) => {
+        state.openFilterGroups = expanded
+          ? [...state.openFilterGroups.filter((open) => open !== role), role]
+          : state.openFilterGroups.filter((open) => open !== role);
+      },
+    });
+    filterBar.append(toggle, panel);
 
     list = document.createElement('ul');
     list.className = 'my-runs__list';

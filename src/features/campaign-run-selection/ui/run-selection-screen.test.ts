@@ -23,7 +23,7 @@ import {
   makeTwoPlayerRun,
 } from '../domain/test-fixtures';
 import { createRunSelectionScreen } from './run-selection-screen';
-import type { RunSelectionDeps } from './run-selection-screen';
+import type { RunSelectionDeps, RunSelectionScreen } from './run-selection-screen';
 
 let mounted: HTMLElement | null = null;
 
@@ -1205,5 +1205,479 @@ describe('createRunSelectionScreen creation availability', () => {
     expect(textOf(required(screen.element, '[data-role="creation-unavailable"]'))).toContain(
       CREATION_UNAVAILABLE_MESSAGE,
     );
+  });
+});
+
+describe('createRunSelectionScreen filter disclosure', () => {
+  const TOGGLE_SELECTOR = '[data-role="run-toolbar"] [data-role="filter-toggle"]';
+
+  function filterToggleOf(root: HTMLElement): HTMLButtonElement {
+    const toggle = required(root, TOGGLE_SELECTOR);
+    if (!(toggle instanceof HTMLButtonElement)) {
+      throw new Error(`Expected element matching ${TOGGLE_SELECTOR} to be a button`);
+    }
+    return toggle;
+  }
+
+  function filterPanelOf(root: HTMLElement): HTMLElement {
+    const layout = required(root, '[data-role="run-filter-layout"]');
+    return required(layout, '[data-role="run-filter-panel"]');
+  }
+
+  function setFilterChecked(
+    root: HTMLElement,
+    groupRole: string,
+    value: string,
+    checked = true,
+  ): void {
+    const checkbox = query(
+      root,
+      `[data-role="${groupRole}"] input[type="checkbox"][value="${value}"]`,
+    );
+    if (!(checkbox instanceof HTMLInputElement)) {
+      throw new Error(
+        `Expected checkbox input[type="checkbox"][value="${value}"] inside [data-role="${groupRole}"]`,
+      );
+    }
+    checkbox.checked = checked;
+    checkbox.dispatchEvent(new Event('change', { bubbles: true }));
+  }
+
+  function checkboxStates(root: HTMLElement): string[] {
+    return Array.from(root.querySelectorAll<HTMLInputElement>('input[type="checkbox"]')).map(
+      (checkbox) => `${checkbox.value}:${String(checkbox.checked)}`,
+    );
+  }
+
+  function runCardIds(root: HTMLElement): string[] {
+    return idsOf(queryAll(root, '[data-role="run-card"]'));
+  }
+
+  async function mountLoadedScreen() {
+    const screen = createRunSelectionScreen(
+      createDeps(new InMemoryRunRepository(makeSortableRuns())),
+    );
+    mount(screen.element);
+    await screen.load();
+    return screen;
+  }
+
+  it('renders a collapsed Filtros toggle in the run toolbar wired to the filter panel', async () => {
+    const screen = await mountLoadedScreen();
+
+    expect(screen.element.dataset.state).toBe('ready');
+
+    const toolbar = required(screen.element, '[data-role="run-toolbar"]');
+    const toggle = filterToggleOf(screen.element);
+    expect(toggle.type).toBe('button');
+    expect(toggle.dataset.action).toBe('toggle-filters');
+    expect(textOf(toggle).trim()).toBe('Filtros');
+    expect(toggle.getAttribute('aria-expanded')).toBe('false');
+    expect(toggle.hasAttribute('aria-label')).toBe(false);
+    expect(query(toggle, '[data-role="filter-count"]')).toBeNull();
+
+    expect(query(toolbar, '[data-role="run-filter-panel"]')).toBeNull();
+
+    const layout = required(screen.element, '[data-role="run-filter-layout"]');
+    const panels = queryAll(layout, '[data-role="run-filter-panel"]');
+    expect(panels).toHaveLength(1);
+    const panel = panels[0];
+    if (panel === undefined) throw new Error('Expected the filter panel inside the run layout');
+
+    expect(panel.id).not.toBe('');
+    expect(toggle.getAttribute('aria-controls')).toBe(panel.id);
+    expect(panel.dataset.expanded).toBe('false');
+    expect(
+      toggle.compareDocumentPosition(panel) & Node.DOCUMENT_POSITION_FOLLOWING,
+    ).toBeTruthy();
+  });
+
+  it('toggles the panel on click without changing filters, run cards or focus', async () => {
+    const screen = await mountLoadedScreen();
+    const toggle = filterToggleOf(screen.element);
+    const checkboxStatesBefore = checkboxStates(screen.element);
+    const cardsBefore = runCardIds(screen.element);
+    expect(filterPanelOf(screen.element).dataset.expanded).toBe('false');
+
+    toggle.focus();
+    expect(document.activeElement).toBe(toggle);
+    toggle.click();
+
+    const expandedToggle = filterToggleOf(screen.element);
+    const expandedPanel = filterPanelOf(screen.element);
+    expect(expandedToggle.getAttribute('aria-expanded')).toBe('true');
+    expect(expandedPanel.dataset.expanded).toBe('true');
+    expect(expandedToggle.getAttribute('aria-controls')).toBe(expandedPanel.id);
+    expect(document.activeElement).toBe(expandedToggle);
+    expect(checkboxStates(screen.element)).toEqual(checkboxStatesBefore);
+    expect(runCardIds(screen.element)).toEqual(cardsBefore);
+
+    expandedToggle.click();
+
+    const collapsedToggle = filterToggleOf(screen.element);
+    expect(collapsedToggle.getAttribute('aria-expanded')).toBe('false');
+    expect(filterPanelOf(screen.element).dataset.expanded).toBe('false');
+    expect(document.activeElement).toBe(collapsedToggle);
+    expect(checkboxStates(screen.element)).toEqual(checkboxStatesBefore);
+    expect(runCardIds(screen.element)).toEqual(cardsBefore);
+  });
+
+  it('keeps the panel expanded and updates the count and run cards across filter changes', async () => {
+    const screen = await mountLoadedScreen();
+    filterToggleOf(screen.element).click();
+    expect(filterToggleOf(screen.element).getAttribute('aria-expanded')).toBe('true');
+
+    setFilterChecked(screen.element, 'player-count-filter', '2');
+
+    const toggleAfterPlayerCount = filterToggleOf(screen.element);
+    const panelAfterPlayerCount = filterPanelOf(screen.element);
+    expect(toggleAfterPlayerCount.getAttribute('aria-expanded')).toBe('true');
+    expect(panelAfterPlayerCount.dataset.expanded).toBe('true');
+    expect(toggleAfterPlayerCount.getAttribute('aria-controls')).toBe(panelAfterPlayerCount.id);
+    expect(textOf(required(toggleAfterPlayerCount, '[data-role="filter-count"]'))).toBe('1');
+    expect(toggleAfterPlayerCount.getAttribute('aria-label')).toBe('Filtros (1 activo)');
+    expect(runCardIds(screen.element).slice().sort()).toEqual(
+      [SORTABLE_RUN_IDS.earlyLeadership, SORTABLE_RUN_IDS.earlyLeadershipTie].sort(),
+    );
+
+    setFilterChecked(screen.element, 'aspect-filter', 'JUSTICE');
+
+    const toggleAfterAspect = filterToggleOf(screen.element);
+    const panelAfterAspect = filterPanelOf(screen.element);
+    expect(toggleAfterAspect.getAttribute('aria-expanded')).toBe('true');
+    expect(panelAfterAspect.dataset.expanded).toBe('true');
+    expect(toggleAfterAspect.getAttribute('aria-controls')).toBe(panelAfterAspect.id);
+    expect(textOf(required(toggleAfterAspect, '[data-role="filter-count"]'))).toBe('2');
+    expect(toggleAfterAspect.getAttribute('aria-label')).toBe('Filtros (2 activos)');
+
+    setFilterChecked(screen.element, 'player-count-filter', '2', false);
+    setFilterChecked(screen.element, 'aspect-filter', 'JUSTICE', false);
+
+    const toggleAfterClear = filterToggleOf(screen.element);
+    const panelAfterClear = filterPanelOf(screen.element);
+    expect(toggleAfterClear.getAttribute('aria-expanded')).toBe('true');
+    expect(panelAfterClear.dataset.expanded).toBe('true');
+    expect(toggleAfterClear.getAttribute('aria-controls')).toBe(panelAfterClear.id);
+    expect(query(toggleAfterClear, '[data-role="filter-count"]')).toBeNull();
+    expect(toggleAfterClear.hasAttribute('aria-label')).toBe(false);
+  });
+
+  it('keeps the panel expanded when the sort field changes', async () => {
+    const screen = await mountLoadedScreen();
+    filterToggleOf(screen.element).click();
+
+    const select = required(
+      screen.element,
+      '[data-role="run-toolbar"] select[data-role="sort-field"][data-field="sort-field"]',
+    );
+    if (!(select instanceof HTMLSelectElement)) {
+      throw new Error('Expected a sort field select inside the run toolbar');
+    }
+    select.value = 'playerCount';
+    select.dispatchEvent(new Event('change', { bubbles: true }));
+
+    const toggle = filterToggleOf(screen.element);
+    const panel = filterPanelOf(screen.element);
+    expect(toggle.getAttribute('aria-expanded')).toBe('true');
+    expect(panel.dataset.expanded).toBe('true');
+    expect(toggle.getAttribute('aria-controls')).toBe(panel.id);
+  });
+
+  it('keeps the toggle, active count and expanded panel in the no-results state', async () => {
+    const screen = await mountLoadedScreen();
+    filterToggleOf(screen.element).click();
+    expect(filterToggleOf(screen.element).getAttribute('aria-expanded')).toBe('true');
+
+    setFilterChecked(screen.element, 'player-count-filter', '4');
+    setFilterChecked(screen.element, 'aspect-filter', 'JUSTICE');
+    setFilterChecked(screen.element, 'status-filter', 'COMPLETED');
+
+    // Existing screen state contract: the screen stays ready and shows the no-results note.
+    expect(screen.element.dataset.state).toBe('ready');
+    expect(query(screen.element, '[data-role="no-results"]')).not.toBeNull();
+
+    const toggle = filterToggleOf(screen.element);
+    const panel = filterPanelOf(screen.element);
+    expect(toggle.getAttribute('aria-expanded')).toBe('true');
+    expect(panel.dataset.expanded).toBe('true');
+    expect(toggle.getAttribute('aria-controls')).toBe(panel.id);
+    expect(textOf(required(toggle, '[data-role="filter-count"]'))).toBe('3');
+    expect(toggle.getAttribute('aria-label')).toBe('Filtros (3 activos)');
+  });
+
+  it('starts a freshly mounted screen collapsed after an expanded screen', async () => {
+    const firstScreen = await mountLoadedScreen();
+    filterToggleOf(firstScreen.element).click();
+    expect(filterToggleOf(firstScreen.element).getAttribute('aria-expanded')).toBe('true');
+    expect(filterPanelOf(firstScreen.element).dataset.expanded).toBe('true');
+
+    firstScreen.element.remove();
+
+    const freshScreen = createRunSelectionScreen(
+      createDeps(new InMemoryRunRepository(makeSortableRuns())),
+    );
+    mount(freshScreen.element);
+    await freshScreen.load();
+
+    const freshToggle = filterToggleOf(freshScreen.element);
+    expect(freshToggle.getAttribute('aria-expanded')).toBe('false');
+    expect(query(freshToggle, '[data-role="filter-count"]')).toBeNull();
+    expect(freshToggle.hasAttribute('aria-label')).toBe(false);
+    expect(filterPanelOf(freshScreen.element).dataset.expanded).toBe('false');
+  });
+});
+
+describe('createRunSelectionScreen group dropdowns', () => {
+  const GROUP_ROLES = ['player-count-filter', 'status-filter', 'aspect-filter'] as const;
+  const TOGGLE_SELECTOR = '[data-role="run-toolbar"] [data-role="filter-toggle"]';
+
+  function filterToggleOf(root: HTMLElement): HTMLButtonElement {
+    const toggle = required(root, TOGGLE_SELECTOR);
+    if (!(toggle instanceof HTMLButtonElement)) {
+      throw new Error(`Expected element matching ${TOGGLE_SELECTOR} to be a button`);
+    }
+    return toggle;
+  }
+
+  function groupFieldsetOf(root: HTMLElement, groupRole: string): HTMLFieldSetElement {
+    const fieldset = required(root, `fieldset[data-role="${groupRole}"]`);
+    if (!(fieldset instanceof HTMLFieldSetElement)) {
+      throw new Error(`Expected fieldset[data-role="${groupRole}"] to be a fieldset`);
+    }
+    return fieldset;
+  }
+
+  function groupTriggerOf(root: HTMLElement, groupRole: string): HTMLButtonElement {
+    const fieldset = groupFieldsetOf(root, groupRole);
+    const legend = required(fieldset, 'legend');
+    const trigger = required(legend, 'button[data-role="filter-group-toggle"]');
+    if (!(trigger instanceof HTMLButtonElement)) {
+      throw new Error(
+        `Expected button[data-role="filter-group-toggle"] inside legend of ${groupRole}`,
+      );
+    }
+    return trigger;
+  }
+
+  function groupOptionsOf(root: HTMLElement, groupRole: string): HTMLElement {
+    const fieldset = groupFieldsetOf(root, groupRole);
+    return required(fieldset, '[data-role="filter-options"]');
+  }
+
+  function expectGroupClosed(root: HTMLElement, groupRole: string): void {
+    expect(groupTriggerOf(root, groupRole).getAttribute('aria-expanded')).toBe('false');
+    expect(groupOptionsOf(root, groupRole).dataset.expanded).toBe('false');
+  }
+
+  function expectGroupOpen(root: HTMLElement, groupRole: string): void {
+    expect(groupTriggerOf(root, groupRole).getAttribute('aria-expanded')).toBe('true');
+    expect(groupOptionsOf(root, groupRole).dataset.expanded).toBe('true');
+  }
+
+  function setFilterChecked(
+    root: HTMLElement,
+    groupRole: string,
+    value: string,
+    checked = true,
+  ): void {
+    const checkbox = query(
+      root,
+      `[data-role="${groupRole}"] input[type="checkbox"][value="${value}"]`,
+    );
+    if (!(checkbox instanceof HTMLInputElement)) {
+      throw new Error(
+        `Expected checkbox input[type="checkbox"][value="${value}"] inside [data-role="${groupRole}"]`,
+      );
+    }
+    checkbox.checked = checked;
+    checkbox.dispatchEvent(new Event('change', { bubbles: true }));
+  }
+
+  function checkboxStates(root: HTMLElement): string[] {
+    return Array.from(root.querySelectorAll<HTMLInputElement>('input[type="checkbox"]')).map(
+      (checkbox) => `${checkbox.value}:${String(checkbox.checked)}`,
+    );
+  }
+
+  function runCardIds(root: HTMLElement): string[] {
+    return idsOf(queryAll(root, '[data-role="run-card"]'));
+  }
+
+  async function mountLoadedScreen(): Promise<RunSelectionScreen> {
+    const screen = createRunSelectionScreen(
+      createDeps(new InMemoryRunRepository(makeSortableRuns())),
+    );
+    mount(screen.element);
+    await screen.load();
+    return screen;
+  }
+
+  it('starts with all group dropdowns closed and toggles groups independently without changing filters or results', async () => {
+    const screen = await mountLoadedScreen();
+
+    expect(screen.element.dataset.state).toBe('ready');
+
+    for (const role of GROUP_ROLES) {
+      const trigger = groupTriggerOf(screen.element, role);
+      const options = groupOptionsOf(screen.element, role);
+      expect(trigger.getAttribute('aria-expanded')).toBe('false');
+      expect(trigger.getAttribute('aria-controls')).toBe(options.id);
+      expect(options.id).not.toBe('');
+      expect(options.dataset.expanded).toBe('false');
+    }
+    const groupOptionsIds = GROUP_ROLES.map((role) => groupOptionsOf(screen.element, role).id);
+    expect(new Set(groupOptionsIds).size).toBe(GROUP_ROLES.length);
+
+    expect(filterToggleOf(screen.element).getAttribute('aria-expanded')).toBe('false');
+
+    const checkboxStatesBefore = checkboxStates(screen.element);
+    const cardsBefore = runCardIds(screen.element);
+
+    groupTriggerOf(screen.element, 'status-filter').click();
+
+    expectGroupOpen(screen.element, 'status-filter');
+    expectGroupClosed(screen.element, 'player-count-filter');
+    expectGroupClosed(screen.element, 'aspect-filter');
+    const toggleAfterStatus = filterToggleOf(screen.element);
+    expect(toggleAfterStatus.getAttribute('aria-expanded')).toBe('false');
+    expect(query(toggleAfterStatus, '[data-role="filter-count"]')).toBeNull();
+    expect(checkboxStates(screen.element)).toEqual(checkboxStatesBefore);
+    expect(runCardIds(screen.element)).toEqual(cardsBefore);
+
+    groupTriggerOf(screen.element, 'aspect-filter').click();
+
+    expectGroupOpen(screen.element, 'status-filter');
+    expectGroupOpen(screen.element, 'aspect-filter');
+    expectGroupClosed(screen.element, 'player-count-filter');
+    const toggleAfterAspect = filterToggleOf(screen.element);
+    expect(toggleAfterAspect.getAttribute('aria-expanded')).toBe('false');
+    expect(query(toggleAfterAspect, '[data-role="filter-count"]')).toBeNull();
+    expect(checkboxStates(screen.element)).toEqual(checkboxStatesBefore);
+    expect(runCardIds(screen.element)).toEqual(cardsBefore);
+  });
+
+  it('keeps an open group dropdown open and updates its summary across a filter change', async () => {
+    const screen = await mountLoadedScreen();
+
+    filterToggleOf(screen.element).click();
+    expect(filterToggleOf(screen.element).getAttribute('aria-expanded')).toBe('true');
+    groupTriggerOf(screen.element, 'status-filter').click();
+    expectGroupOpen(screen.element, 'status-filter');
+
+    setFilterChecked(screen.element, 'status-filter', 'COMPLETED');
+
+    const toggle = filterToggleOf(screen.element);
+    const statusTrigger = groupTriggerOf(screen.element, 'status-filter');
+    const statusOptions = groupOptionsOf(screen.element, 'status-filter');
+    expect(statusTrigger.getAttribute('aria-expanded')).toBe('true');
+    expect(statusOptions.dataset.expanded).toBe('true');
+    expect(textOf(statusTrigger)).toBe('Estado: Completada');
+    expect(statusTrigger.getAttribute('aria-controls')).toBe(statusOptions.id);
+    expect(toggle.getAttribute('aria-expanded')).toBe('true');
+    expect(textOf(required(toggle, '[data-role="filter-count"]'))).toBe('1');
+    expect(toggle.getAttribute('aria-label')).toBe('Filtros (1 activo)');
+    expectGroupClosed(screen.element, 'player-count-filter');
+    expectGroupClosed(screen.element, 'aspect-filter');
+  });
+
+  it('keeps multiple open group dropdowns open across a sort change', async () => {
+    const screen = await mountLoadedScreen();
+
+    groupTriggerOf(screen.element, 'player-count-filter').click();
+    groupTriggerOf(screen.element, 'status-filter').click();
+    expectGroupOpen(screen.element, 'player-count-filter');
+    expectGroupOpen(screen.element, 'status-filter');
+    expectGroupClosed(screen.element, 'aspect-filter');
+
+    const select = required(
+      screen.element,
+      '[data-role="run-toolbar"] select[data-role="sort-field"]',
+    );
+    if (!(select instanceof HTMLSelectElement)) {
+      throw new Error('Expected a sort field select inside the run toolbar');
+    }
+    select.value = 'playerCount';
+    select.dispatchEvent(new Event('change', { bubbles: true }));
+
+    expectGroupOpen(screen.element, 'player-count-filter');
+    expectGroupOpen(screen.element, 'status-filter');
+    expectGroupClosed(screen.element, 'aspect-filter');
+  });
+
+  it('keeps open group dropdowns open in the no-results state', async () => {
+    const screen = await mountLoadedScreen();
+
+    filterToggleOf(screen.element).click();
+    groupTriggerOf(screen.element, 'status-filter').click();
+    groupTriggerOf(screen.element, 'aspect-filter').click();
+
+    setFilterChecked(screen.element, 'player-count-filter', '4');
+    setFilterChecked(screen.element, 'aspect-filter', 'JUSTICE');
+    setFilterChecked(screen.element, 'status-filter', 'COMPLETED');
+
+    expect(screen.element.dataset.state).toBe('ready');
+    expect(query(screen.element, '[data-role="no-results"]')).not.toBeNull();
+
+    expectGroupOpen(screen.element, 'status-filter');
+    expectGroupOpen(screen.element, 'aspect-filter');
+    expectGroupClosed(screen.element, 'player-count-filter');
+
+    const toggle = filterToggleOf(screen.element);
+    expect(toggle.getAttribute('aria-expanded')).toBe('true');
+    expect(textOf(required(toggle, '[data-role="filter-count"]'))).toBe('3');
+    expect(toggle.getAttribute('aria-label')).toBe('Filtros (3 activos)');
+  });
+
+  it('starts a freshly mounted screen with all group dropdowns closed after a screen had open groups', async () => {
+    const firstScreen = await mountLoadedScreen();
+    groupTriggerOf(firstScreen.element, 'player-count-filter').click();
+    groupTriggerOf(firstScreen.element, 'status-filter').click();
+    groupTriggerOf(firstScreen.element, 'aspect-filter').click();
+    expectGroupOpen(firstScreen.element, 'player-count-filter');
+    expectGroupOpen(firstScreen.element, 'status-filter');
+    expectGroupOpen(firstScreen.element, 'aspect-filter');
+
+    firstScreen.element.remove();
+
+    const freshScreen = createRunSelectionScreen(
+      createDeps(new InMemoryRunRepository(makeSortableRuns())),
+    );
+    mount(freshScreen.element);
+    await freshScreen.load();
+
+    for (const role of GROUP_ROLES) {
+      expectGroupClosed(freshScreen.element, role);
+    }
+  });
+
+  it('renders no campaign filter group and only the three shared group dropdowns', async () => {
+    const screen = await mountLoadedScreen();
+
+    expect(query(screen.element, '[data-role="campaign-filter"]')).toBeNull();
+
+    const panel = required(screen.element, '[data-role="run-filter-panel"]');
+    const fieldsets = queryAll(panel, 'fieldset');
+    expect(fieldsets.map((fieldset) => fieldset.dataset.role)).toEqual([
+      'player-count-filter',
+      'status-filter',
+      'aspect-filter',
+    ]);
+    expect(fieldsets).toHaveLength(3);
+
+    const triggers = queryAll(panel, '[data-role="filter-group-toggle"]');
+    expect(triggers.map((trigger) => textOf(trigger).trim())).toEqual([
+      'Jugadores',
+      'Estado',
+      'Aspecto',
+    ]);
+    expect(triggers).toHaveLength(3);
+
+    const forbiddenTexts = ['Campaña', 'Campaña no disponible'];
+    const optionLabels = queryAll(panel, '[data-role="filter-options"] label').map((label) =>
+      textOf(label).trim(),
+    );
+    expect(optionLabels.some((label) => forbiddenTexts.includes(label))).toBe(false);
+    const elementTexts = queryAll(panel, '*').map((element) => textOf(element).trim());
+    expect(elementTexts.some((text) => forbiddenTexts.includes(text))).toBe(false);
   });
 });

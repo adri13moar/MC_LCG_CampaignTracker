@@ -14,7 +14,10 @@ import { isPlayableCampaign } from '../../campaign-run-creation/domain/playable-
 import { listRunsByCampaignId } from '../data/campaign-run-list-repository';
 import { buildRunListEntries, sortRunListEntries } from '../domain/run-list';
 import type { RunListEntry, SortDirection, SortField } from '../domain/run-list';
-import { createRunFilterPanel } from '../../run-lifecycle/ui/run-filter-panel';
+import {
+  createRunFilterDisclosure,
+  type RunFilterGroupRole,
+} from '../../run-lifecycle/ui/run-filter-panel';
 import {
   DEFAULT_RUN_FILTERS,
   filterRunsByFilters,
@@ -54,6 +57,8 @@ interface ScreenState {
   sortField: SortField;
   sortDirection: SortDirection;
   filters: RunFilters;
+  filtersExpanded: boolean;
+  openFilterGroups: RunFilterGroupRole[];
   failedAction: { kind: ActionKind; run: CampaignRun } | null;
 }
 
@@ -199,6 +204,8 @@ export function createRunSelectionScreen(deps: RunSelectionDeps): RunSelectionSc
     sortField: DEFAULT_SORT_FIELD,
     sortDirection: DEFAULT_SORT_DIRECTION,
     filters: DEFAULT_RUN_FILTERS,
+    filtersExpanded: false,
+    openFilterGroups: [],
     failedAction: null,
   };
 
@@ -357,15 +364,29 @@ export function createRunSelectionScreen(deps: RunSelectionDeps): RunSelectionSc
     element.replaceChildren();
     appendCampaignHeader();
 
+    const { toggle, panel } = createRunFilterDisclosure({
+      filters: state.filters,
+      expanded: state.filtersExpanded,
+      expandedGroups: state.openFilterGroups,
+      onChange: applyFilters,
+      onExpandedChange: (expanded) => {
+        state.filtersExpanded = expanded;
+      },
+      onGroupExpandedChange: (role, expanded) => {
+        state.openFilterGroups = expanded
+          ? [...state.openFilterGroups.filter((open) => open !== role), role]
+          : state.openFilterGroups.filter((open) => open !== role);
+      },
+    });
+
     const toolbar = document.createElement('div');
     toolbar.dataset.role = 'run-toolbar';
     toolbar.append(
       ...createSortControls(),
       createNewRunButton(),
+      toggle,
     );
     appendCreationAvailability(toolbar);
-
-    const filterPanel = createRunFilterPanel({ filters: state.filters, onChange: applyFilters });
 
     const layout = document.createElement('div');
     layout.dataset.role = 'run-filter-layout';
@@ -378,7 +399,7 @@ export function createRunSelectionScreen(deps: RunSelectionDeps): RunSelectionSc
       const noResults = document.createElement('p');
       noResults.dataset.role = 'no-results';
       noResults.textContent = NO_RESULTS_MESSAGE;
-      layout.append(filterPanel, noResults);
+      layout.append(panel, noResults);
       element.append(toolbar, layout);
       return;
     }
@@ -406,7 +427,7 @@ export function createRunSelectionScreen(deps: RunSelectionDeps): RunSelectionSc
       }));
     }
 
-    layout.append(filterPanel, list);
+    layout.append(panel, list);
     element.append(toolbar, layout);
   }
 

@@ -1,7 +1,8 @@
 # Spec 002 — Campaign Run Selection Screen
 
 This feature's requirements use the `F002-FR-xx` namespace. Older plans and tasks
-cite `RF-n`; map them by numeric suffix.
+cite `RF-n`; map them by numeric suffix. The responsive filter panel placement and per-group
+dropdown behaviour are amended by `specs/028-run-filter-responsive-panel/spec.md` (D-131–D-136).
 
 ## 1. Context and objective
 
@@ -86,8 +87,8 @@ The player changes the sort field and direction to find a run.
 - **F002-FR-08**: IF no runs exist for the campaign, THEN THE SYSTEM SHALL display the invitation message `Aún no hay partidas` next to a prominent `Nueva partida` button (D-09; Spec 003 RV-12).
 - **F002-FR-09**: IF run deletion fails, THEN THE SYSTEM SHALL report the error and allow retrying.
 - **F002-FR-10**: IF run duplication fails, THEN THE SYSTEM SHALL report the error and allow retrying.
-- **F002-FR-11**: THE SYSTEM SHALL show the shared run filter panel used by `Mis partidas` as three checkbox groups: `Jugadores` with the checkboxes `1`, `2`, `3` and `4`, `Estado` with the four campaign statuses (`En curso`, `Completada`, `Abandonada` and `Derrotada`) and `Aspecto` with the five aspects (`Liderazgo`, `Justicia`, `Agresión`, `Protección` and `Pool`); there is no `Todos` option, each group SHALL start with no checkbox checked, an unchecked group SHALL NOT filter the list, checked values within a group SHALL match with OR, groups SHALL combine with AND, and the panel SHALL render as a sticky right-hand sidebar next to the run cards at 1024 CSS px width and wider, above the list below 1024 CSS px (D-113).
-- **F002-FR-12**: WHEN no run matches the active filters, THE SYSTEM SHALL show `No hay partidas que coincidan con los filtros.` while keeping the filter panel available to clear the filters by unchecking checkboxes.
+- **F002-FR-11**: THE SYSTEM SHALL show the shared run filter panel used by `Mis partidas` as three checkbox groups: `Jugadores` with the checkboxes `1`, `2`, `3` and `4`, `Estado` with the four campaign statuses (`En curso`, `Completada`, `Abandonada` and `Derrotada`) and `Aspecto` with the five aspects (`Liderazgo`, `Justicia`, `Agresión`, `Protección` and `Pool`); there is no `Todos` option, each group SHALL start with no checkbox checked, an unchecked group SHALL NOT filter the list, checked values within a group SHALL match with OR and groups SHALL combine with AND. Each group SHALL be an inline dropdown per `specs/028-run-filter-responsive-panel/spec.md` (F028-FR-002–F028-FR-025): its trigger SHALL show the group name plus only its checked labels in option order (for example `Jugadores: 2, 4`) and open its option checkboxes inline, laid out as a horizontal wrapping row above the run cards on narrow content widths and with the existing vertical option design in the sidebar. Below the wide-layout threshold the panel SHALL be collapsed by default behind a native `Filtros` toggle; once the screen content column reaches 1200 CSS px it SHALL render as a sticky right-hand sidebar with the toggle hidden. The per-campaign run selection SHALL NOT render the `Campaña` campaign filter (D-131–D-136).
+- **F002-FR-12**: WHEN no run matches the active filters, THE SYSTEM SHALL show `No hay partidas que coincidan con los filtros.` while keeping the filter panel available through the `Filtros` toggle and the group dropdowns so the player can clear the filters by unchecking checkboxes.
 
 ### Non-functional requirements
 
@@ -139,4 +140,4 @@ The player changes the sort field and direction to find a run.
 | D-10 | Deleting the last run stays on run selection with the empty state. |
 | D-11 | Deletion warns about backups without checking whether one exists. |
 | D-110 | The card also shows the completed-scenario count defined by spec 024. |
-| D-113 | The run list shares the `Jugadores`/`Estado`/`Aspecto` checkbox-group filter panel with `Mis partidas`: there is no `Todos` option, no checkbox checked in a group means that filter is not applied, checked values within a group match with OR, groups combine with AND, the panel is a sticky right-hand sidebar at 1024 CSS px and wider and sits above the list below 1024 CSS px, and sorting by `Estado` keeps the fixed order `En curso → Completada → Derrotada → Abandonada`. |
+| D-113 | The run list shares the `Jugadores`/`Estado`/`Aspecto` checkbox-group filter panel with `Mis partidas`: there is no `Todos` option, no checkbox checked in a group means that filter is not applied, checked values within a group match with OR, groups combine with AND, and sorting by `Estado` keeps the fixed order `En curso → Completada → Derrotada → Abandonada`. The responsive placement and group presentation part of this decision is superseded by D-131–D-136: the layout is driven by the screen content column reaching 1200 CSS px, each group is an inline dropdown trigger showing only its checked labels, the panel collapses behind a `Filtros` toggle on narrow widths and becomes a sticky right-hand sidebar at 1200 CSS px or wider, and this screen renders no campaign filter. |
