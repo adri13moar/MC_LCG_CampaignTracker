@@ -1,0 +1,14 @@
+# Developer Decisions — 2026-12-16 (Feature 027)
+
+This log records the decisions that define feature 027, the activatable trail navigation. They
+are incorporated into `specs/027-trail-navigation/spec.md` and amend the navigation shell
+contract of feature 020 and the back-control references of features 021, 022, 023 and 025.
+The in-memory navigation contract of D-04 and D-20 is preserved: no router, no URL deep links
+and no browser history entries.
+
+| ID | Decision | Rationale |
+|---|---|---|
+| D-127 | The navigation shell replaces the `Volver` control with the trail itself. Every resolvable trail level except the current one is an activatable control that navigates directly to its view: `Inicio` opens the main menu, `Campañas` opens the campaign selection, and the campaign level opens that campaign's run selection. The current level is not activatable and stays marked with `aria-current="page"`. | Leaving a run currently requires one `Volver` activation per level. Direct ancestor navigation removes repeated presses and matches the hierarchy the trail already communicates, without adding a router or navigation stack. |
+| D-128 | Navigation stays in memory. No URL segment, hash, history entry or deep link is introduced; reloading lands on the main menu, and the focus, announcement, scroll-reset and default-sort rules of D-91 and D-93 remain unchanged. | The trail change is a navigation control change, not a navigation model change. Preserving D-04 keeps the feature small and avoids reopening the no-router decision. |
+| D-129 | Run creation keeps its `Cancelar` action and its trail levels are activatable. Leaving the creation view through a trail level discards the unsubmitted form exactly like `Cancelar`, with no additional confirmation. The single-return-control rule of F020-FR-006 is superseded: the trail is the shell's navigation control, while screen-owned actions such as `Cancelar`, `Abandonar` and `Reabrir` remain screen actions. | A partially filled form is not persisted, and `Cancelar` already discards it without confirmation. Making the trail inconsistent on one view would surprise the player and preserve a rule whose reason (avoiding duplicate return controls) no longer applies. |
+| D-130 | Every activatable trail level uses the same bordered card-surface button treatment as the former shell return control (`Volver`), with a 1px `var(--surface-border)` border, `var(--surface-card)` background, `var(--radius-md)` corners, `--text-sm` at weight 500, a 44x44 CSS px minimum target, `var(--surface-hover)` on hover and no underline. It is not rendered as a plain text link. | Bordered buttons read immediately as clickable targets, especially on touch screens, and preserve the visual continuity of the removed `Volver` control instead of introducing a new link style for navigation the shell already presented as a button. |

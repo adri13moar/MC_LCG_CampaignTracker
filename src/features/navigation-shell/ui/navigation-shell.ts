@@ -1,20 +1,10 @@
 import { buildTrail, trailAnnouncement } from '../domain/trail';
-import type { ShellView, TrailInput } from '../domain/trail';
+import type { TrailDestination, TrailInput, TrailLevel } from '../domain/trail';
 
-const BACK_LABEL = 'Volver';
 const BREADCRUMB_LABEL = 'Ruta de navegación';
 
-const BACK_VISIBLE_VIEWS: ReadonlySet<ShellView> = new Set<ShellView>([
-  'my-runs',
-  'statistics',
-  'backup',
-  'campaign-selection',
-  'run-selection',
-  'run-detail',
-]);
-
 export interface NavigationShellDeps {
-  readonly onBack: () => void;
+  readonly onNavigate: (destination: TrailDestination) => void;
 }
 
 export interface NavigationShell {
@@ -31,13 +21,6 @@ export function createNavigationShell(deps: NavigationShellDeps): NavigationShel
   const header = document.createElement('header');
   header.className = 'navigation-shell__header';
   header.dataset.role = 'navigation-shell';
-
-  const backButton = document.createElement('button');
-  backButton.type = 'button';
-  backButton.className = 'navigation-shell__back';
-  backButton.dataset.action = 'back';
-  backButton.textContent = BACK_LABEL;
-  backButton.addEventListener('click', () => deps.onBack());
 
   const breadcrumb = document.createElement('nav');
   breadcrumb.className = 'navigation-shell__breadcrumb';
@@ -64,34 +47,39 @@ export function createNavigationShell(deps: NavigationShellDeps): NavigationShel
 
   element.append(header, content);
 
-  function renderTrail(input: TrailInput): void {
-    const levels = buildTrail(input);
+  function renderLevel(level: TrailLevel): HTMLLIElement {
+    const item = document.createElement('li');
+    item.className = 'trail-level';
+    item.dataset.role = 'trail-level';
 
-    trailList.replaceChildren(
-      ...levels.map((level) => {
-        const item = document.createElement('li');
-        item.className = 'trail-level';
-        item.dataset.role = 'trail-level';
-        item.textContent = level.label;
-        if (level.current) item.setAttribute('aria-current', 'page');
-        return item;
-      }),
-    );
-
-    announcement.textContent = trailAnnouncement(levels);
-  }
-
-  function setBackVisible(visible: boolean): void {
-    if (!visible) {
-      backButton.remove();
-      return;
+    if (level.current) {
+      item.textContent = level.label;
+      item.setAttribute('aria-current', 'page');
+      return item;
     }
-    if (backButton.parentElement !== header) header.prepend(backButton);
+
+    const destination = level.destination;
+    if (destination === undefined) {
+      item.textContent = level.label;
+      return item;
+    }
+
+    const button = document.createElement('button');
+    button.type = 'button';
+    button.className = 'trail-level__button';
+    button.dataset.destination = destination;
+    button.textContent = level.label;
+    button.addEventListener('click', () => deps.onNavigate(destination));
+    item.append(button);
+    return item;
   }
 
   function setView(input: TrailInput): void {
-    renderTrail(input);
-    setBackVisible(BACK_VISIBLE_VIEWS.has(input.view));
+    const levels = buildTrail(input);
+
+    trailList.replaceChildren(...levels.map(renderLevel));
+
+    announcement.textContent = trailAnnouncement(levels);
   }
 
   function focusContent(): void {

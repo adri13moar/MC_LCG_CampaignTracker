@@ -24,25 +24,6 @@
   font-family: var(--font-sans);
 }
 
-.navigation-shell__back {
-  display: inline-flex;
-  align-items: center;
-  justify-content: center;
-  padding: var(--space-2) var(--space-4);
-  border: 1px solid var(--surface-border);
-  border-radius: var(--radius-md);
-  background-color: var(--surface-card);
-  color: var(--text-primary);
-  font-family: inherit;
-  font-size: var(--text-sm);
-  font-weight: 500;
-  cursor: pointer;
-}
-
-.navigation-shell__back:hover {
-  background-color: var(--surface-hover);
-}
-
 .navigation-shell__breadcrumb {
   flex: 1 1 auto;
   min-width: 0;
@@ -74,6 +55,27 @@
 .navigation-shell__trail .trail-level[aria-current='page'] {
   color: var(--text-primary);
   font-weight: 600;
+}
+
+.navigation-shell__trail .trail-level__button {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  min-width: calc(var(--space-10) + var(--space-1));
+  min-height: calc(var(--space-10) + var(--space-1));
+  padding: var(--space-2) var(--space-4);
+  border: 1px solid var(--surface-border);
+  border-radius: var(--radius-md);
+  background-color: var(--surface-card);
+  color: var(--text-primary);
+  font-family: inherit;
+  font-size: var(--text-sm);
+  font-weight: 500;
+  cursor: pointer;
+}
+
+.navigation-shell__trail .trail-level__button:hover {
+  background-color: var(--surface-hover);
 }
 
 /* Visually hidden but available to assistive technology. */

@@ -52,27 +52,43 @@ describe('campaign 004 milestone dialog', () => {
     expect(document.activeElement).toBe(trigger);
   });
 
-  it('falls back to Volver when the opening control was replaced by a render', () => {
-    const back = document.createElement('button');
-    back.dataset.action = 'back';
+  it('falls back to the first trail control when the opener was replaced by a render', () => {
+    const nav = document.createElement('nav');
+    nav.dataset.role = 'breadcrumb';
+    const trailButton = document.createElement('button');
+    nav.append(trailButton);
     const trigger = document.createElement('button');
-    document.body.append(back, trigger);
+    document.body.append(nav, trigger);
     trigger.focus();
     const handle = openMilestoneDialog([events[0]]);
     trigger.remove();
 
     handle.close();
-    expect(document.activeElement).toBe(back);
+    expect(document.activeElement).toBe(trailButton);
   });
 
-  it('falls back to Volver when the dialog opens with focus already on body', () => {
-    const back = document.createElement('button');
-    back.dataset.action = 'back';
-    document.body.append(back);
-    document.body.focus();
+  it('falls back to the view content region when no trail control exists', () => {
+    const content = document.createElement('main');
+    content.dataset.role = 'view-content';
+    content.tabIndex = -1;
+    const trigger = document.createElement('button');
+    document.body.append(content, trigger);
+    trigger.focus();
     const handle = openMilestoneDialog([events[0]]);
+    trigger.remove();
 
     handle.close();
-    expect(document.activeElement).toBe(back);
+    expect(document.activeElement).toBe(content);
+  });
+
+  it('closes without throwing when neither an opener nor a fallback target exists', () => {
+    const trigger = document.createElement('button');
+    document.body.append(trigger);
+    trigger.focus();
+    const handle = openMilestoneDialog([events[0]]);
+    trigger.remove();
+
+    expect(() => handle.close()).not.toThrow();
+    expect(document.querySelector('[data-role="milestone-dialog"]')).toBeNull();
   });
 });

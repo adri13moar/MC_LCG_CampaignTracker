@@ -147,7 +147,7 @@ then navigate with the keyboard.
    campaign selection is shown with the trail `Inicio › Campañas`.
 7. **Given** the view, **When** it renders, **Then** the trail reads `Inicio › Estadísticas`, focus
    moves to the start of the content and the trail is announced.
-8. **Given** the view, **When** the player activates the shell back control, **Then** the main menu
+8. **Given** the view, **When** the player activates the `Inicio` level, **Then** the main menu
    is shown with the trail `Inicio`.
 9. **Given** the view at 320 CSS px width, **When** it renders, **Then** the page does not scroll
    horizontally; a table that exceeds the width scrolls inside its own labelled container.
@@ -164,7 +164,7 @@ then navigate with the keyboard.
   global totals; the distribution tables skip the missing value.
 - The last run disappears after a retry: the empty state replaces the tables.
 - The player reloads while on the view: the main menu is shown, per spec 020.
-- The player presses the shell back control twice in the same tick: a single transition is
+- The player activates the `Inicio` level twice in the same tick: a single transition is
   performed, per spec 020.
 - Another tab changes a run while the view is open: the view is not required to refresh live; it
   reflects the data loaded when it opened or last retried.
@@ -174,7 +174,7 @@ then navigate with the keyboard.
 - **F023-FR-001**: WHEN the player activates `Estadísticas` in the main menu, THE SYSTEM SHALL show
   the statistics dashboard.
 - **F023-FR-002**: THE SYSTEM SHALL show the trail `Inicio › Estadísticas` on that view.
-- **F023-FR-003**: WHEN the player activates the shell back control on that view, THE SYSTEM SHALL
+- **F023-FR-003**: WHEN the player activates the `Inicio` trail level on that view, THE SYSTEM SHALL
   show the main menu.
 - **F023-FR-004**: THE SYSTEM SHALL render a level-one heading `Estadísticas`.
 - **F023-FR-005**: THE SYSTEM SHALL count every stored run once, regardless of status or campaign.
@@ -278,7 +278,7 @@ then navigate with the keyboard.
 ## 8. Dependencies
 
 - `specs/021-main-menu/spec.md` for the menu entry this feature enables, amended by this spec.
-- `specs/020-navigation-shell/spec.md` for the trail, back control, focus and announcement.
+- `specs/020-navigation-shell/spec.md` for the trail, activatable levels, focus and announcement.
 - `specs/004-run-lifecycle-and-backup/spec.md` for the run shape and status contract.
 - `specs/002-campaign-run-selection/spec.md` for the status labels and empty-value placeholders.
 - `specs/022-my-runs/spec.md` for the cross-campaign run vocabulary introduced before this view.

@@ -1,5 +1,7 @@
 # Manual verification checklist — Campaign run detail
 
+> Superseded by feature 027: the `Volver` references below belong to the historical feature 020 shell and were replaced by activatable trail levels; see `src/features/navigation-shell/ui/trail-navigation.manual-check.md`.
+
 Scope: features 005, 006, 007, 009, 010 and 011 for `001-the-rise-of-red-skull` and
 `004-sinister-motives`. Automated tests cover state
 transitions, progression, HP rules, campaign-001 decisions, persistence and tab

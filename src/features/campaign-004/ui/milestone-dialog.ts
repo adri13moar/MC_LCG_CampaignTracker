@@ -75,7 +75,9 @@ export function openMilestoneDialog(
     if (previousFocus?.isConnected) {
       previousFocus.focus();
     } else {
-      document.querySelector<HTMLElement>('[data-action="back"]')?.focus();
+      const fallbackTarget = document.querySelector<HTMLElement>('[data-role="breadcrumb"] button')
+        ?? document.querySelector<HTMLElement>('[data-role="view-content"]');
+      fallbackTarget?.focus();
     }
   }
 

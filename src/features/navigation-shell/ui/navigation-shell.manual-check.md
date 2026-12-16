@@ -1,5 +1,7 @@
 # Manual verification checklist — Navigation shell
 
+> Superseded by feature 027: the activatable trail replaced the `Volver` back control and the read-only trail. The feature 020 results below are historical and kept unchanged; see `src/features/navigation-shell/ui/trail-navigation.manual-check.md` for the feature 027 pass.
+
 Scope: feature 020, the persistent navigation shell (back control, read-only trail, focus and
 announcement on view change). Automated tests cover the trail builder, the shell rendering, the
 App return paths, focus, scroll reset, the async repeated-back guard and every detail state. This
