@@ -1,0 +1,308 @@
+import { afterEach, describe, expect, it } from 'vitest';
+
+import type { CampaignRun, PlayerData, ScenarioEntry, ScenarioStatus } from '../../run-lifecycle/domain/campaign-run';
+import { makeValidRun } from '../../run-lifecycle/domain/test-fixtures';
+import { appendScenarioOptions, appendScenarioSummary } from './decision-controls';
+import type { DecisionHandlers } from './decision-controls';
+import type { HeroSignatureAllyEntry, HeroSignatureAllyLookup } from '../domain/signature-ally';
+
+afterEach(() => {
+  document.body.replaceChildren();
+});
+
+function required<T extends HTMLElement = HTMLElement>(root: ParentNode, selector: string): T {
+  const element = root.querySelector<T>(selector);
+  if (element === null) throw new Error(`Expected element matching ${selector}`);
+  return element;
+}
+
+function scenariosWith(
+  current: string,
+  overrides: Partial<Record<string, Partial<ScenarioEntry>>> = {},
+): Record<string, ScenarioEntry> {
+  const keys = ['scenario1', 'scenario2', 'scenario3', 'scenario4', 'scenario5'];
+  const currentIndex = keys.indexOf(current);
+  const result: Record<string, ScenarioEntry> = {};
+  keys.forEach((key, index) => {
+    const status: ScenarioStatus =
+      currentIndex < 0 ? 'PENDING' : index < currentIndex ? 'SUCCESSFUL' : index === currentIndex ? 'CURRENT' : 'PENDING';
+    result[key] = { status, ...overrides[key] };
+  });
+  return result;
+}
+
+function player(playerNumber: number, heroeId: string, heroeName: string, extra: Partial<PlayerData> = {}): PlayerData {
+  return {
+    playerNumber,
+    playerName: `Player ${playerNumber}`,
+    heroeId,
+    heroeName,
+    aspect: 'LEADERSHIP',
+    currentHp: null,
+    ...extra,
+  };
+}
+
+function lookupFrom(
+  entries: Record<string, { heroeName: string; heroeSpecificAlly: readonly string[] }>,
+): HeroSignatureAllyLookup {
+  return (heroeId: string): HeroSignatureAllyEntry | undefined => entries[heroeId];
+}
+
+interface Harness {
+  container: HTMLElement;
+  applied: CampaignRun[];
+  notifications: string[];
+  draft: CampaignRun;
+}
+
+function createOptionsHarness(
+  run: CampaignRun,
+  scenarioKey: string,
+  lookup?: HeroSignatureAllyLookup,
+): Harness {
+  const container = document.createElement('div');
+  let current = run;
+  const applied: CampaignRun[] = [];
+  const notifications: string[] = [];
+  const handlers: DecisionHandlers = {
+    apply(next: CampaignRun) {
+      applied.push(next);
+      current = next;
+      render();
+    },
+    notify(message: string) {
+      notifications.push(message);
+    },
+  };
+  function render(): void {
+    container.replaceChildren();
+    appendScenarioOptions(container, current, scenarioKey, handlers, lookup);
+  }
+  render();
+  return {
+    container,
+    applied,
+    notifications,
+    get draft() {
+      return current;
+    },
+  };
+}
+
+function changeInput(input: HTMLInputElement, value: boolean | string): void {
+  if (typeof value === 'boolean') {
+    input.checked = value;
+  } else {
+    input.value = value;
+  }
+  input.dispatchEvent(new Event('change', { bubbles: true }));
+}
+
+describe('campaign 001 scenario option editors', () => {
+  it('renders Scenario 1 weapon checkboxes on the draft and summarizes only assigned weapons', () => {
+    const run = makeValidRun({
+      scenarios: scenariosWith('scenario1'),
+    });
+
+    const harness = createOptionsHarness(run, 'scenario1');
+    const checkboxes = harness.container.querySelectorAll<HTMLInputElement>('[data-role="weapon-checkbox"]');
+    expect(checkboxes).toHaveLength(4);
+
+    const laser = required<HTMLInputElement>(
+      harness.container,
+      '[data-role="weapon-checkbox"][data-weapon="LASER_RIFLE"]',
+    );
+    expect(laser.checked).toBe(false);
+    changeInput(laser, true);
+
+    expect(harness.draft.scenarios.scenario1.experimentalWeaponsAdded).toEqual(['LASER_RIFLE']);
+    expect(harness.draft.scenarios.scenario1.status).toBe('CURRENT');
+
+    const emptySummary = document.createElement('div');
+    appendScenarioSummary(emptySummary, run, 'scenario1');
+    expect(emptySummary.childNodes).toHaveLength(0);
+
+    const summary = document.createElement('div');
+    appendScenarioSummary(summary, harness.draft, 'scenario1');
+    expect(summary.textContent).toContain('Fusil láser');
+    expect(summary.querySelector('input, select, textarea, button')).toBeNull();
+  });
+
+  it('renders Scenario 2 delay counters on the draft and summarizes the recorded count', () => {
+    const run = makeValidRun({
+      scenarios: scenariosWith('scenario2'),
+    });
+
+    const harness = createOptionsHarness(run, 'scenario2');
+    const input = required<HTMLInputElement>(harness.container, '[data-role="delay-counter"]');
+    expect(input.value).toBe('0');
+    changeInput(input, '3');
+
+    expect(harness.draft.scenarios.scenario2.delayCountersOnMainScheme).toBe(3);
+
+    const summary = document.createElement('div');
+    appendScenarioSummary(summary, harness.draft, 'scenario2');
+    expect(summary.textContent).toContain('Contadores de retraso: 3');
+    expect(summary.querySelector('input, select, textarea, button')).toBeNull();
+  });
+
+  it('renders Scenario 3 rescued allies per player, blocks duplicates and warns on count mismatch', () => {
+    const run = makeValidRun({
+      playerCount: 2,
+      players: [player(1, 'SMPP', 'Spider-Man'), player(2, 'SMPP', 'Spider-Man')],
+      scenarios: scenariosWith('scenario3'),
+    });
+
+    const harness = createOptionsHarness(run, 'scenario3');
+    const count = required<HTMLInputElement>(harness.container, '[data-role="rescued-allies-count"]');
+    expect(count.value).toBe('0');
+
+    const elektra1 = required<HTMLInputElement>(
+      required(harness.container, '[data-role="rescued-ally"][data-player="1"]'),
+      '[data-role="rescued-ally-checkbox"][data-ally="ELEKTRA"]',
+    );
+    changeInput(elektra1, true);
+
+    expect(harness.draft.players[0].rescuedAlly).toEqual(['ELEKTRA']);
+    expect(harness.container.textContent).toContain(
+      'El número de aliados rescatados no coincide con la lista.',
+    );
+
+    const secondPlayer = required(harness.container, '[data-role="rescued-ally"][data-player="2"]');
+    const elektra2 = required<HTMLInputElement>(
+      secondPlayer,
+      '[data-role="rescued-ally-checkbox"][data-ally="ELEKTRA"]',
+    );
+    expect(elektra2.disabled).toBe(true);
+    expect(elektra2.title).toBe('Este aliado ya está seleccionado por otro jugador');
+    expect(secondPlayer.textContent).toContain('Este aliado ya está seleccionado por otro jugador');
+
+    const freshCount = required<HTMLInputElement>(harness.container, '[data-role="rescued-allies-count"]');
+    changeInput(freshCount, '1');
+    expect(harness.container.querySelector('[data-role="ally-count-warning"]')).toBeNull();
+
+    const summary = document.createElement('div');
+    appendScenarioSummary(summary, harness.draft, 'scenario3');
+    expect(summary.textContent).toContain('Total de aliados rescatados: 1');
+    expect(summary.textContent).toContain('Spider-Man');
+    expect(summary.textContent).toContain('Elektra');
+    expect(summary.querySelector('input, select, textarea, button')).toBeNull();
+  });
+
+  it('renders Scenario 4 signature-ally removals from the run heroes and warns about held rescued allies', () => {
+    const lookup = lookupFrom({
+      SMPP: { heroeName: 'Spider-Man', heroeSpecificAlly: ['Elektra'] },
+      CAAM: { heroeName: 'Capitán América', heroeSpecificAlly: [] },
+      THOR: { heroeName: 'Thor', heroeSpecificAlly: ['Shang-Chi'] },
+    });
+    const run = makeValidRun({
+      playerCount: 3,
+      players: [
+        player(1, 'SMPP', 'Spider-Man', { rescuedAlly: ['ELEKTRA'] }),
+        player(2, 'CAAM', 'Capitán América'),
+        player(3, 'THOR', 'Thor'),
+      ],
+      scenarios: scenariosWith('scenario4'),
+    });
+
+    const harness = createOptionsHarness(run, 'scenario4', lookup);
+    const options = Array.from(
+      harness.container.querySelectorAll<HTMLInputElement>('[data-role="removed-ally"]'),
+    ).map((input) => input.dataset.ally);
+    expect(options).toEqual(['Spider-Man - Elektra', 'Thor - Shang-Chi']);
+
+    const elektraOption = required<HTMLInputElement>(
+      harness.container,
+      '[data-role="removed-ally"][data-ally="Spider-Man - Elektra"]',
+    );
+    changeInput(elektraOption, true);
+
+    expect(harness.draft.scenarios.scenario4.alliesRemovedFromCampaign).toEqual(['Spider-Man - Elektra']);
+    expect(harness.container.textContent).toContain('Elektra queda eliminada el resto de la campaña.');
+
+    const summary = document.createElement('div');
+    appendScenarioSummary(summary, harness.draft, 'scenario4');
+    expect(summary.textContent).toContain('Spider-Man - Elektra');
+    expect(summary.textContent).toContain('Elektra queda eliminada el resto de la campaña.');
+    expect(summary.querySelector('input, select, textarea, button')).toBeNull();
+  });
+
+  it('keeps legacy removed-ally strings visible, removable and unchanged in summaries', () => {
+    const run = makeValidRun({
+      playerCount: 1,
+      players: [player(1, 'SMPP', 'Spider-Man')],
+      scenarios: scenariosWith('scenario4', {
+        scenario4: { alliesRemovedFromCampaign: ['SHANG_CHI'] },
+      }),
+    });
+
+    const summary = document.createElement('div');
+    appendScenarioSummary(summary, run, 'scenario4');
+    expect(summary.textContent).toContain('SHANG_CHI');
+
+    const harness = createOptionsHarness(run, 'scenario4', lookupFrom({}));
+    const legacy = required<HTMLInputElement>(
+      harness.container,
+      '[data-role="removed-ally"][data-ally="SHANG_CHI"]',
+    );
+    expect(legacy.checked).toBe(true);
+    expect(legacy.disabled).toBe(false);
+    changeInput(legacy, false);
+
+    expect(harness.draft.scenarios.scenario4.alliesRemovedFromCampaign).toEqual([]);
+  });
+
+  it('clears and disables removals when the Hydra prison is defeated, warning when values were present', () => {
+    const run = makeValidRun({
+      playerCount: 1,
+      players: [player(1, 'SMPP', 'Spider-Man')],
+      scenarios: scenariosWith('scenario4', {
+        scenario4: { alliesRemovedFromCampaign: ['SHANG_CHI'] },
+      }),
+    });
+
+    const harness = createOptionsHarness(
+      run,
+      'scenario4',
+      lookupFrom({ SMPP: { heroeName: 'Spider-Man', heroeSpecificAlly: ['Elektra'] } }),
+    );
+    const prison = required<HTMLInputElement>(harness.container, '[data-role="hydra-prison-defeated"]');
+    changeInput(prison, true);
+
+    expect(harness.draft.scenarios.scenario4.hydraPrisonDefeated).toBe(true);
+    expect(harness.draft.scenarios.scenario4.alliesRemovedFromCampaign).toEqual([]);
+    expect(harness.notifications).toContain(
+      'La cárcel está derrotada; la lista de aliados eliminados se ha vaciado.',
+    );
+    const removedInputs = harness.container.querySelectorAll<HTMLInputElement>('[data-role="removed-ally"]');
+    expect(removedInputs.length).toBeGreaterThan(0);
+    expect(Array.from(removedInputs).every((input) => input.disabled)).toBe(true);
+  });
+
+  it('summarizes Scenario 4 fields and warnings and leaves Scenario 5 without a summary', () => {
+    const run = makeValidRun({
+      playerCount: 1,
+      players: [player(1, 'SMPP', 'Spider-Man', { rescuedAlly: ['ELEKTRA'] })],
+      scenarios: scenariosWith('scenario4', {
+        scenario4: {
+          playersEndedInHeroMode: [1],
+          playersEngagedWithEnemy: [],
+          alliesRemovedFromCampaign: ['Spider-Man - Elektra'],
+        },
+      }),
+    });
+
+    const summary = document.createElement('div');
+    appendScenarioSummary(summary, run, 'scenario4');
+    expect(summary.textContent).toContain('Cárcel de Hydra derrotada: No');
+    expect(summary.textContent).toContain('Jugadores que acabaron en modo Héroe: Spider-Man');
+    expect(summary.textContent).toContain('Jugadores enfrentados a Esbirros: Ninguno');
+    expect(summary.textContent).toContain('Spider-Man - Elektra');
+    expect(summary.textContent).toContain('Elektra queda eliminada el resto de la campaña.');
+
+    const scenario5 = document.createElement('div');
+    appendScenarioSummary(scenario5, { ...run, scenarios: scenariosWith('scenario5') }, 'scenario5');
+    expect(scenario5.childNodes).toHaveLength(0);
+  });
+});

@@ -121,12 +121,12 @@ Players (1 to 4), the group playing the Campaign Run, and the system that enforc
 
 #### Rescued Allies (Scenario 3 — Taskmaster)
 
-- C001-FR-19: WHEN Scenario 3 (Taskmaster) is `CURRENT`, THEN THE SYSTEM SHALL enable the rescued ally management for all players.
-- C001-FR-20: WHEN a player adds a rescued ally while Scenario 3 is `CURRENT`, THEN THE SYSTEM SHALL append that ally to the player's `rescuedAlly` array, up to a maximum of 4 allies per player.
-- C001-FR-21: WHEN a player attempts to add an ally that is already assigned to another player, THEN THE SYSTEM SHALL block the selection in the dropdown, display which player currently holds that ally, and prevent the assignment.
-- C001-FR-22: WHEN a player removes a rescued ally (via the remove button) while Scenario 3 is `CURRENT`, THEN THE SYSTEM SHALL remove that ally from the player's `rescuedAlly` array. If the array becomes empty, it shall remain as `[]` (not `undefined`).
-- C001-FR-23: WHEN Scenario 3 is `PENDING`, `SUCCESSFUL`, or `FAILED`, THEN THE SYSTEM SHALL disable the rescued ally management UI (the field is not editable). Retrying a `FAILED` Scenario 3 transitions it to `CURRENT`, re-enabling the UI.
-- C001-FR-24: THE SYSTEM SHALL display a warning message "Este aliado ya está seleccionado por otro jugador" if any ally is selected by more than one player.
+- C001-FR-19: WHEN Scenario 3 (Taskmaster) is `CURRENT`, THEN THE SYSTEM SHALL enable the rescued ally management inside that scenario's success modal for all players; the player panel and run detail SHALL NOT render rescued ally controls or assigned allies until Scenario 3 is `SUCCESSFUL` (feature 029, D-143).
+- C001-FR-20: WHEN a player adds a rescued ally in the Scenario 3 modal draft while Scenario 3 is `CURRENT`, THEN THE SYSTEM SHALL append that ally to the player's `rescuedAlly` array in the draft, up to a maximum of 4 allies per player, and persist the draft on confirming `Superado`.
+- C001-FR-21: WHEN a player attempts to add an ally that is already assigned to another player in the draft, THEN THE SYSTEM SHALL disable that option, display which player currently holds that ally, and prevent the assignment without saving.
+- C001-FR-22: WHEN a player removes a rescued ally in the Scenario 3 modal draft while Scenario 3 is `CURRENT`, THEN THE SYSTEM SHALL remove that ally from the player's `rescuedAlly` array in the draft. If the array becomes empty, it shall remain as `[]` (not `undefined`) when persisted.
+- C001-FR-23: WHEN Scenario 3 is `PENDING`, `SUCCESSFUL`, or `FAILED`, THEN THE SYSTEM SHALL NOT render rescued ally controls; after success a read-only summary lists the recorded count and each player's assigned allies only when assigned. Retrying a `FAILED` Scenario 3 transitions it to `CURRENT`, re-enabling the modal path.
+- C001-FR-24: THE SYSTEM SHALL display the warning message "Este aliado ya está seleccionado por otro jugador" in the Scenario 3 modal when an ally is selected by another player in the draft.
 
 #### Obligation Management (Expert Mode)
 
@@ -140,23 +140,23 @@ Players (1 to 4), the group playing the Campaign Run, and the system that enforc
 
 #### Scenario Data Entry
 
-- C001-FR-32: WHEN a scenario is `CURRENT` or `SUCCESSFUL`, THEN THE SYSTEM SHALL allow entry and editing of that scenario's data fields (`experimentalWeaponsAdded`, `delayCountersOnMainScheme`, `rescuedAlliesCount`, `hydraPrisonDefeated`, `playersEndedInHeroMode`, `playersEngagedWithEnemy`, `alliesRemovedFromCampaign`).
-- C001-FR-33: WHEN a scenario is `PENDING`, THEN THE SYSTEM SHALL disable its data fields in the UI.
-- C001-FR-34: WHEN a scenario's status changes from `SUCCESSFUL` to `CURRENT`, THEN THE SYSTEM SHALL re-enable editing of that scenario's data fields without changing any data. WHEN a scenario's status changes from `SUCCESSFUL` back to `PENDING`, THEN THE SYSTEM SHALL revert the associated fields of the reverted scenario to their default values and re-order remaining scenarios to maintain the invariant: all scenarios before `CURRENT` are `SUCCESSFUL`, and all scenarios after `CURRENT` are `PENDING`. Per-player fields revert ONLY when the scenario that grants them is the reverted one: `techUpgrade` (assigned after Scenario 1) becomes `undefined` when Scenario 1 reverts; `basicUpgrade` (assigned after Scenario 2) becomes `undefined` when Scenario 2 reverts, while a Scenario 4 revert re-evaluates `basicUpgrade.tier` (may revert from `IMPROVED` to `BASIC`, per the "Intermediate scenario revert and basicUpgrade" edge case) instead of undefined; `rescuedAlly` (assigned in Scenario 3) becomes `[]` when Scenario 3 reverts. Scenario-level fields of the reverted scenario (`experimentalWeaponsAdded`, `delayCountersOnMainScheme`, `rescuedAlliesCount`, `hydraPrisonDefeated`, `playersEndedInHeroMode`, `playersEngagedWithEnemy`, `alliesRemovedFromCampaign`) revert to their defaults. `obligations` are a campaign-level deck record and are NOT reverted by scenario reversion. Scenarios after the reverted scenario that were `SUCCESSFUL` are forced back to `PENDING` (their associated fields revert to defaults) as part of the cascade.
+- C001-FR-32: WHEN a scenario is `CURRENT`, THEN THE SYSTEM SHALL allow entry and editing of that scenario's option fields (`experimentalWeaponsAdded`, `delayCountersOnMainScheme`, `rescuedAlliesCount`, `hydraPrisonDefeated`, `playersEndedInHeroMode`, `playersEngagedWithEnemy`, `alliesRemovedFromCampaign`) only inside the scenario success modal, applying them to an in-memory draft that is discarded on `Cancelar` and persisted with the `SUCCESSFUL` result on confirmation (feature 029, D-140). WHEN the scenario is `SUCCESSFUL`, THEN THE SYSTEM SHALL show a read-only Spanish summary of recorded options; WHEN `PENDING` or `FAILED`, THEN THE SYSTEM SHALL show no option controls.
+- C001-FR-33: WHEN a scenario is `PENDING`, THEN THE SYSTEM SHALL disable its data fields in the UI (and render none inline after feature 029).
+- C001-FR-34: WHEN a scenario's status changes from `SUCCESSFUL` to `CURRENT`, THEN THE SYSTEM SHALL re-enable editing through the success modal with the stored data pre-filled and without changing any data. WHEN a scenario's status changes from `SUCCESSFUL` back to `PENDING`, THEN THE SYSTEM SHALL revert the associated fields of the reverted scenario to their default values and re-order remaining scenarios to maintain the invariant: all scenarios before `CURRENT` are `SUCCESSFUL`, and all scenarios after `CURRENT` are `PENDING`. Per-player fields revert ONLY when the scenario that grants them is the reverted one: `techUpgrade` (assigned after Scenario 1) becomes `undefined` when Scenario 1 reverts; `basicUpgrade` (assigned after Scenario 2) becomes `undefined` when Scenario 2 reverts, while a Scenario 4 revert re-evaluates `basicUpgrade.tier` (may revert from `IMPROVED` to `BASIC`, per the "Intermediate scenario revert and basicUpgrade" edge case) instead of undefined; `rescuedAlly` (assigned in Scenario 3) becomes `[]` when Scenario 3 reverts. Scenario-level fields of the reverted scenario (`experimentalWeaponsAdded`, `delayCountersOnMainScheme`, `rescuedAlliesCount`, `hydraPrisonDefeated`, `playersEndedInHeroMode`, `playersEngagedWithEnemy`, `alliesRemovedFromCampaign`) revert to their defaults. `obligations` are a campaign-level deck record and are NOT reverted by scenario reversion. Scenarios after the reverted scenario that were `SUCCESSFUL` are forced back to `PENDING` (their associated fields revert to defaults) as part of the cascade.
 
 #### Experimental Weapons (Scenario 1 — Crossbones)
 
-- C001-FR-35: WHEN Scenario 1 is `CURRENT` or `SUCCESSFUL`, THEN THE SYSTEM SHALL allow players to select 0 to 4 experimental weapons from the available options (Fusil láser, Escudo de energía, Servopuños, Exoarmadura) via checkbox group.
-- C001-FR-36: IF no weapons are selected, THEN THE SYSTEM SHALL store an empty array `[]` for `experimentalWeaponsAdded`.
+- C001-FR-35: WHEN Scenario 1 is `CURRENT`, THEN THE SYSTEM SHALL allow players to select 0 to 4 experimental weapons from the available options (Fusil láser, Escudo de energía, Servopuños, Exoarmadura) via checkbox group inside the scenario success modal; after success the summary lists assigned Spanish weapon names only when at least one weapon is assigned (feature 029, D-144).
+- C001-FR-36: IF no weapons are selected, THEN THE SYSTEM SHALL store an empty array `[]` for `experimentalWeaponsAdded` and show no weapon summary in the run.
 
 #### Delay Counters (Scenario 2 — Absorbing Man)
 
-- C001-FR-37: WHEN Scenario 2 is `CURRENT` or `SUCCESSFUL`, THEN THE SYSTEM SHALL allow players to enter the number of delay counters on the main scheme via a numeric stepper (integer ≥ 0). A higher value indicates a worse position for the players.
+- C001-FR-37: WHEN Scenario 2 is `CURRENT`, THEN THE SYSTEM SHALL allow players to enter the number of delay counters on the main scheme via a numeric stepper (integer ≥ 0) inside the scenario success modal; the successful summary displays the recorded count. A higher value indicates a worse position for the players.
 - C001-FR-38: IF the entered value is negative, THEN THE SYSTEM SHALL force it to 0. IF the value is a decimal, THEN THE SYSTEM SHALL round it to the nearest integer.
 
 #### Arnim Zola Scenario Data (Scenario 4)
 
-- C001-FR-39: WHEN Scenario 4 is `CURRENT` or `SUCCESSFUL`, THEN THE SYSTEM SHALL display a checkbox for `hydraPrisonDefeated` (default: `false`) and a dynamic checkbox group for `playersEndedInHeroMode` labeled by each active player's hero name.
+- C001-FR-39: WHEN Scenario 4 is `CURRENT`, THEN THE SYSTEM SHALL display in the scenario success modal a checkbox for `hydraPrisonDefeated` (default: `false`), a dynamic checkbox group for `playersEndedInHeroMode` labeled by each active player's hero name, and the other Scenario 4 options; after success a read-only summary shows the recorded values.
 - C001-FR-40: WHEN a player number is entered in `playersEndedInHeroMode` that is outside the valid range (1..playerCount), THEN THE SYSTEM SHALL ignore that value.
 
 #### Campaign Notes
@@ -167,11 +167,11 @@ Players (1 to 4), the group playing the Campaign Run, and the system that enforc
 
 - C001-FR-42: WHEN `scenario5` transitions to `FAILED` AND `campaignDifficulty` is `EXPERT`, THEN THE SYSTEM SHALL transition campaign `status` to `LOST`, set `endDate` to the current date, and maintain all other scenario statuses and per-player data unchanged.
 - C001-FR-43: WHEN the campaign `status` is reverted from `LOST` to `IN_PROGRESS`, THEN THE SYSTEM SHALL set `scenario5` from `FAILED` to `CURRENT`, clear `endDate` to `null`, and maintain all other scenario statuses and per-player data unchanged.
-- C001-FR-44: WHEN Scenario 4 is `CURRENT` or `SUCCESSFUL`, THEN THE SYSTEM SHALL display a dynamic checkbox group for `playersEngagedWithEnemy` labeled by each active player's hero name, with no selection by default.
+- C001-FR-44: WHEN Scenario 4 is `CURRENT`, THEN THE SYSTEM SHALL display inside the scenario success modal a dynamic checkbox group for `playersEngagedWithEnemy` labeled by each active player's hero name, with no selection by default; after success a read-only summary lists the recorded players.
 - C001-FR-45: WHEN a player number is entered in `playersEngagedWithEnemy` that is outside the valid range (1..playerCount), THEN THE SYSTEM SHALL ignore that value.
-- C001-FR-46: WHEN Scenario 4 is `CURRENT` or `SUCCESSFUL` AND `hydraPrisonDefeated` is `false`, THEN THE SYSTEM SHALL allow the player to select up to 4 allies in `alliesRemovedFromCampaign` from the 4 rescued ally types (Shang-Chi, Tigre blanco, Caballero Luna, Elektra).
-- C001-FR-47: WHEN `hydraPrisonDefeated` is `true`, THEN THE SYSTEM SHALL disable `alliesRemovedFromCampaign` and keep it as an empty array `[]`, showing a warning if it contains any value.
-- C001-FR-48: WHEN an ally present in `alliesRemovedFromCampaign` is also present in any player's `rescuedAlly` array, THEN THE SYSTEM SHALL display a warning indicating that the ally has been removed from the campaign for the remainder.
+- C001-FR-46: WHEN Scenario 4 is `CURRENT` and `hydraPrisonDefeated` is `false`, THEN THE SYSTEM SHALL offer up to 4 unique removed-ally options equal to every non-empty entry of each run player's hero `heroeSpecificAlly` list from the hero catalog, labeled and stored as the plain string `heroName - allyName`; heroes with an empty list or blank entry contribute no option (feature 029, D-145, D-149).
+- C001-FR-47: WHEN `hydraPrisonDefeated` is `true`, THEN THE SYSTEM SHALL disable and clear `alliesRemovedFromCampaign` to an empty array `[]`, showing the existing warning if values were present; previously stored legacy strings are preserved for editing/removal while the prison is undefeated and displayed unchanged in read-only summaries.
+- C001-FR-48: WHEN a removed ally entry's ally name matches a rescued ally present in any player's `rescuedAlly` array (including legacy rescued-ally key entries), THEN THE SYSTEM SHALL display a warning indicating that the ally has been removed from the campaign for the remainder.
 
 ## 4. Rules and Constraints
 
@@ -196,7 +196,7 @@ Players (1 to 4), the group playing the Campaign Run, and the system that enforc
 - If the hero catalog fails to load, run creation is blocked until the catalog is available (inherited from common campaign spec).
 - When a scenario reverts from `SUCCESSFUL` to `CURRENT`, no data is changed; editing is simply re-enabled.
 - When a scenario reverts from `SUCCESSFUL` to `PENDING`, the associated fields of the reverted scenario revert to defaults — per-player fields only when the scenario that grants them is the reverted one (`rescuedAlly` → `[]` when Scenario 3 reverts; `techUpgrade` → `undefined` when Scenario 1 reverts; `basicUpgrade` → `undefined` when Scenario 2 reverts; Scenario 4 revert re-evaluates `basicUpgrade.tier`); `obligations` are a campaign-level record and are not reverted.
-- Retrying a `FAILED` scenario sets it to `CURRENT`; while `FAILED`, its data fields stay locked but entered data is preserved. The rescued ally UI follows the same gating (enabled when Scenario 3 is `CURRENT`).
+- Retrying a `FAILED` scenario sets it to `CURRENT`; while `FAILED`, its data fields stay locked but entered data is preserved. The rescued ally controls follow the same gating (available inside the Scenario 3 success modal only while Scenario 3 is `CURRENT` in an `IN_PROGRESS` run).
 - Reverting the campaign from `ABANDONED` to `IN_PROGRESS` follows the common rule: the first non-`SUCCESSFUL` scenario is set to `CURRENT`, `endDate` is cleared to `null`, and all per-player data is preserved.
 
 ### Out of Scope
@@ -219,9 +219,9 @@ Players (1 to 4), the group playing the Campaign Run, and the system that enforc
 - Rescued ally uniqueness validation works across all players (no duplicates).
 - Obligation management displays correctly in Expert mode and is hidden in Normal mode.
 - `basicUpgrade.tier` transitions correctly between BASIC and IMPROVED based on Scenario 4 conditions, and is blocked in terminal states.
-- Scenario data fields are editable when CURRENT or SUCCESSFUL, and disabled when PENDING or FAILED.
+- Scenario-row options are editable only inside the scenario success modal while `CURRENT`; `SUCCESSFUL` rows show read-only Spanish summaries and `PENDING`/`FAILED`/terminal runs are read-only (feature 029).
 - The campaign is lost (status `LOST`) in Expert when scenario5 becomes `FAILED`, and `LOST` → `IN_PROGRESS` reversion preserves per-player data and sets scenario5 back to `CURRENT`.
-- Scenario 4 engagement and removed-allies fields are recorded and validated correctly, including the gating of `alliesRemovedFromCampaign` by `hydraPrisonDefeated`.
+- Scenario 4 engagement and removed-allies fields are recorded and validated correctly, including specific-ally `heroName - allyName` options, legacy string preservation and the gating of `alliesRemovedFromCampaign` by `hydraPrisonDefeated`.
 - Campaign notes textarea functions correctly.
 
 ### Open Questions

@@ -1,4 +1,5 @@
 import type { CampaignRun } from '../../run-lifecycle/domain/campaign-run';
+import type { ScenarioOptionsHandlers } from '../../campaign-run-detail/ui/campaign-detail-registry';
 import {
   campaign003FlagsForScenario,
   readCampaign003Flag,
@@ -20,17 +21,23 @@ export interface Campaign003SectionDeps {
 
 export interface Campaign003Section {
   appendScenarioControls(row: HTMLElement, run: CampaignRun, key: string, readOnly: boolean): void;
+  appendScenarioOptions(
+    container: HTMLElement,
+    run: CampaignRun,
+    key: string,
+    handlers: ScenarioOptionsHandlers,
+  ): void;
+  appendScenarioSummary(container: HTMLElement, run: CampaignRun, key: string): void;
   dispose(): void;
 }
 
+type SectionError = Campaign003ReversionError | 'UNKNOWN_FLAG' | 'FLAG_NOT_EDITABLE';
+
 type SectionMutationResult =
   | { ok: true; run: CampaignRun }
-  | {
-      ok: false;
-      error: Campaign003ReversionError | 'UNKNOWN_FLAG' | 'FLAG_NOT_EDITABLE';
-    };
+  | { ok: false; error: SectionError };
 
-const MESSAGES: Record<Campaign003ReversionError | 'UNKNOWN_FLAG' | 'FLAG_NOT_EDITABLE', string> = {
+const MESSAGES: Record<SectionError, string> = {
   RUN_NOT_IN_PROGRESS: 'La partida no está en curso.',
   UNKNOWN_SCENARIO: 'Escenario desconocido.',
   SCENARIO_NOT_SUCCESSFUL: 'El escenario no se puede revertir.',
@@ -91,6 +98,61 @@ export function createCampaign003Section(deps: Campaign003SectionDeps): Campaign
       .catch(() => undefined);
   }
 
+  function appendScenarioOptions(
+    container: HTMLElement,
+    run: CampaignRun,
+    key: string,
+    handlers: ScenarioOptionsHandlers,
+  ): void {
+    const flags = campaign003FlagsForScenario(key);
+    if (flags.length === 0) return;
+
+    const entry = run.scenarios[key];
+    const fieldset = document.createElement('fieldset');
+    fieldset.dataset.role = 'campaign-003-flags';
+    const legend = document.createElement('legend');
+    legend.textContent = 'Registro de campaña';
+    fieldset.append(legend);
+
+    const editable = run.status === 'IN_PROGRESS' && entry?.status === 'CURRENT';
+    for (const flag of flags) {
+      const label = document.createElement('label');
+      label.append(flag.label);
+      const checkbox = document.createElement('input');
+      checkbox.type = 'checkbox';
+      checkbox.dataset.role = 'campaign-003-flag';
+      checkbox.dataset.field = flag.field;
+      checkbox.checked = readCampaign003Flag(entry, flag.field);
+      checkbox.disabled = !editable;
+      checkbox.addEventListener('change', () => {
+        const result = setCampaign003Flag(run, key, flag.field, checkbox.checked);
+        if (result.ok) {
+          handlers.apply(result.run);
+          return;
+        }
+        handlers.notify(MESSAGES[result.error]);
+      });
+      label.append(checkbox);
+      fieldset.append(label);
+    }
+    container.append(fieldset);
+  }
+
+  function appendScenarioSummary(container: HTMLElement, run: CampaignRun, key: string): void {
+    const flags = campaign003FlagsForScenario(key);
+    if (flags.length === 0) return;
+
+    const entry = run.scenarios[key];
+    const checked = flags.filter((flag) => readCampaign003Flag(entry, flag.field));
+    const summary = document.createElement('span');
+    summary.dataset.field = 'campaign-003-log';
+    summary.textContent =
+      checked.length === 0
+        ? 'Sin registros de campaña.'
+        : `Registro de campaña: ${checked.map((flag) => flag.label).join(', ')}`;
+    container.append(summary);
+  }
+
   function appendScenarioControls(
     row: HTMLElement,
     run: CampaignRun,
@@ -104,34 +166,6 @@ export function createCampaign003Section(deps: Campaign003SectionDeps): Campaign
     const container = document.createElement('div');
     container.dataset.role = 'campaign-003-scenario-controls';
     container.dataset.scenario = key;
-
-    const flags = campaign003FlagsForScenario(key);
-    if (flags.length > 0) {
-      const fieldset = document.createElement('fieldset');
-      fieldset.dataset.role = 'campaign-003-flags';
-      const legend = document.createElement('legend');
-      legend.textContent = 'Registro de campaña';
-      fieldset.append(legend);
-
-      const editable = entry.status === 'CURRENT' || entry.status === 'SUCCESSFUL';
-      for (const flag of flags) {
-        const label = document.createElement('label');
-        label.append(flag.label);
-        const checkbox = document.createElement('input');
-        checkbox.type = 'checkbox';
-        checkbox.dataset.role = 'campaign-003-flag';
-        checkbox.dataset.field = flag.field;
-        checkbox.checked = readCampaign003Flag(entry, flag.field);
-        checkbox.disabled = !editable;
-        checkbox.addEventListener('change', () => {
-          const value = checkbox.checked;
-          commit((current) => setCampaign003Flag(current, key, flag.field, value));
-        });
-        label.append(checkbox);
-        fieldset.append(label);
-      }
-      container.append(fieldset);
-    }
 
     if (!readOnly && run.status === 'IN_PROGRESS' && entry.status === 'SUCCESSFUL') {
       if (isLastSuccessfulCampaign003Scenario(run, key)) {
@@ -157,6 +191,8 @@ export function createCampaign003Section(deps: Campaign003SectionDeps): Campaign
 
   return {
     appendScenarioControls,
+    appendScenarioOptions,
+    appendScenarioSummary,
     dispose() {
       currentRun = undefined;
     },

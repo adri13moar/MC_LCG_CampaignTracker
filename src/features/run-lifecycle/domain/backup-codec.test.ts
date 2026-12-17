@@ -171,6 +171,25 @@ describe('backup-codec', () => {
     expect(decoded.envelope.runs[0]).toEqual(run);
   });
 
+  it('round-trips standardized and legacy removed-ally strings through backup encoding', () => {
+    const run = {
+      ...makeValidRun(),
+      scenarios: {
+        scenario4: {
+          status: 'CURRENT' as const,
+          hydraPrisonDefeated: false,
+          alliesRemovedFromCampaign: ['Spider-Man - Elektra', 'SHANG_CHI'],
+        },
+      },
+    };
+
+    const decoded = decodeBackup(encodeBackup([run], EXPORTED_AT));
+
+    expect(decoded.ok).toBe(true);
+    if (!decoded.ok) return;
+    expect(decoded.envelope.runs[0]).toEqual(run);
+  });
+
   it('isValidRun accepts additive campaign 001 fields', () => {
     const run = {
       ...makeValidRun(),

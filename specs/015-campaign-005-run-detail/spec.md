@@ -232,3 +232,7 @@ owns the 005 implementation of the shared detail.
 | D-69 | Upgrades are gated by the previous scenario defeat and editable while current/successful. |
 | D-70 | 005 joins the playable set; creation writes no campaign fields. |
 | D-71 | 005 independent flags are preserved on reversion. |
+
+### Feature 029 amendment (2026-12-17)
+
+Scenario defeat, role upgrades/`Aleatorio`, Jubilee, captured allies and the removed-allies note move into the shared scenario success modal and edit on the draft while `CURRENT`; successful rows show read-only Spanish summaries. This supersedes D-69: options are no longer editable after success until reverted to `CURRENT`. Scenario 1 role prerequisites disable the modal confirm with the existing message instead of blocking the row button. Role selectors/aspects, role matrix, victory display and the Future Past matrix remain in the section unchanged. See `specs/029-scenario-success-modal/spec.md` (D-139–D-149).

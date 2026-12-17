@@ -1,4 +1,5 @@
 import type { CampaignRun, PlayerData } from '../../run-lifecycle/domain/campaign-run';
+import type { ScenarioOptionsHandlers } from '../../campaign-run-detail/ui/campaign-detail-registry';
 import { deriveReputationTrack } from '../domain/reputation';
 import type { ReputationMilestoneEvent } from '../domain/reputation';
 import { pendingOsbornThresholds, randomOsbornTechCandidate, recordOsbornTech } from '../domain/osborn-tech';
@@ -10,13 +11,24 @@ import type { Campaign004CatalogCard } from '../data/catalogs';
 import { openMilestoneDialog } from './milestone-dialog';
 import type { MilestoneDialogHandle } from './milestone-dialog';
 import { createReputationTrack } from './reputation-track';
-import { appendCampaign004ScenarioControls } from './scenario-controls';
+import {
+  appendCampaign004ScenarioControls,
+  appendCampaign004ScenarioOptions,
+  appendCampaign004ScenarioSummary,
+} from './scenario-controls';
 import type { Campaign004UiDeps } from './scenario-controls';
 
 export interface Campaign004ReputationSection {
   element: HTMLElement;
   render(run: CampaignRun, readOnly: boolean): void;
   appendScenarioControls(row: HTMLElement, run: CampaignRun, key: string, readOnly: boolean): void;
+  appendScenarioOptions(
+    container: HTMLElement,
+    run: CampaignRun,
+    key: string,
+    handlers: ScenarioOptionsHandlers,
+  ): void;
+  appendScenarioSummary(container: HTMLElement, run: CampaignRun, key: string): void;
   showMilestones(events: readonly ReputationMilestoneEvent[]): void;
   dispose(): void;
 }
@@ -333,6 +345,14 @@ export function createCampaign004ReputationSection(
     render,
     appendScenarioControls(row, run, key, scenarioReadOnly): void {
       appendCampaign004ScenarioControls(row, run, key, scenarioReadOnly, deps);
+    },
+    appendScenarioOptions(container, run, key, handlers): void {
+      appendCampaign004ScenarioOptions(container, run, key, handlers, {
+        random: deps.random,
+      });
+    },
+    appendScenarioSummary(container, run, key): void {
+      appendCampaign004ScenarioSummary(container, run, key);
     },
     showMilestones(events): void {
       if (events.length === 0) return;

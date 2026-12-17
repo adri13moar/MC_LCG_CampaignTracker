@@ -153,3 +153,7 @@ Unofficial mole identification, manual grid edits, visual redesign, common run e
 | D-81 | Reversion removes evidence and copies secrets; `ABANDONED` wins. |
 | D-85 | Losing scenario 5 in Expert sets `LOST` and `endDate` (008 FR-26). |
 | D-86 | A Normal scenario 5 defeat is retryable and keeps `IN_PROGRESS` (008 FR-27). |
+
+### Feature 029 amendment (2026-12-17)
+
+Scenario 1 total threat, Scenario 2 rescued captives, Scenario 3 adaptoid upgrades, Scenario 4 surviving Thunderbolts and Scenario 5 guessed mole/extra attempts/evidence controls move into the shared scenario success modal and edit on the draft while `CURRENT`. Missing-field prerequisites validate on modal confirm (existing messages shown inside the dialog without saving); successful rows show read-only Spanish summaries. The guessed-mole confirmation prompt is preserved; evidence reveal, secrets matrix and deduction grids remain in the section unchanged. See `specs/029-scenario-success-modal/spec.md` (D-139–D-149).

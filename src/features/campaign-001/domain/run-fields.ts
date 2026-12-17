@@ -83,6 +83,15 @@ function isValidKeyArray(values: readonly string[], value: unknown, max: number)
   );
 }
 
+function isValidRemovedAllyArray(value: unknown): boolean {
+  return (
+    Array.isArray(value) &&
+    value.length <= 4 &&
+    value.every((entry) => typeof entry === 'string' && entry.trim().length > 0) &&
+    new Set(value).size === value.length
+  );
+}
+
 function isValidPlayerNumbers(value: unknown, playerCount: unknown): boolean {
   return (
     Array.isArray(value) &&
@@ -142,7 +151,7 @@ function isValidScenario(value: unknown, playerCount: unknown): boolean {
     (value.playersEndedInHeroMode === undefined || isValidPlayerNumbers(value.playersEndedInHeroMode, playerCount)) &&
     (value.playersEngagedWithEnemy === undefined || isValidPlayerNumbers(value.playersEngagedWithEnemy, playerCount)) &&
     (value.alliesRemovedFromCampaign === undefined ||
-      isValidKeyArray(RESCUED_ALLY_KEYS, value.alliesRemovedFromCampaign, 4))
+      isValidRemovedAllyArray(value.alliesRemovedFromCampaign))
   );
 }
 

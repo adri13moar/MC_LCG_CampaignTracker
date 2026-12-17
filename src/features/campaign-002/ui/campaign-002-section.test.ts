@@ -1,7 +1,13 @@
 import { afterEach, describe, expect, it, vi } from 'vitest';
 
-import type { CampaignRun, PlayerData } from '../../run-lifecycle/domain/campaign-run';
+import type {
+  CampaignRun,
+  PlayerData,
+  ScenarioEntry,
+  ScenarioStatus,
+} from '../../run-lifecycle/domain/campaign-run';
 import { makeValidNormalPlayer, makeValidRun } from '../../run-lifecycle/domain/test-fixtures';
+import type { ScenarioOptionsHandlers } from '../../campaign-run-detail/ui/campaign-detail-registry';
 import { createCampaign002Section } from './campaign-002-section';
 
 function player(number: number, heroeName = 'Spider-Man'): PlayerData {
@@ -68,6 +74,95 @@ function mountScenario(
   document.body.append(row);
   section.appendScenarioControls(row, run, key, readOnly);
   return row;
+}
+
+function required<T extends HTMLElement = HTMLElement>(root: ParentNode, selector: string): T {
+  const element = root.querySelector<T>(selector);
+  if (element === null) throw new Error(`Expected element matching ${selector}`);
+  return element;
+}
+
+const SCENARIO_KEYS = ['scenario1', 'scenario2', 'scenario3', 'scenario4', 'scenario5'] as const;
+
+const INLINE_OPTION_SELECTOR =
+  '[data-role="earned-units"], [data-role="headhunter-defeated"], [data-role="evasion-counters"], [data-role="eliminated-players"], [data-role="eliminated-player"]';
+
+function scenariosWith(
+  current: string,
+  overrides: Partial<Record<string, Partial<ScenarioEntry>>> = {},
+): Record<string, ScenarioEntry> {
+  const currentIndex = SCENARIO_KEYS.findIndex((key) => key === current);
+  const result: Record<string, ScenarioEntry> = {};
+  SCENARIO_KEYS.forEach((key, index) => {
+    const status: ScenarioStatus =
+      currentIndex < 0
+        ? 'PENDING'
+        : index < currentIndex
+          ? 'SUCCESSFUL'
+          : index === currentIndex
+            ? 'CURRENT'
+            : 'PENDING';
+    result[key] = { status, ...(overrides[key] ?? {}) } as ScenarioEntry;
+  });
+  return result;
+}
+
+function labelText(input: HTMLInputElement): string {
+  return input.closest('label')?.textContent ?? '';
+}
+
+function setInputValue(input: HTMLInputElement, value: string): void {
+  input.value = value;
+  input.dispatchEvent(new Event('change', { bubbles: true }));
+}
+
+function setCheckbox(input: HTMLInputElement, checked: boolean): void {
+  input.checked = checked;
+  input.dispatchEvent(new Event('change', { bubbles: true }));
+}
+
+function createOptionsHarness(run: CampaignRun, scenarioKey: string) {
+  const container = document.createElement('div');
+  document.body.append(container);
+  const { section, save } = setup(run);
+  let current = run;
+  const applied: CampaignRun[] = [];
+  const notifications: string[] = [];
+  const handlers: ScenarioOptionsHandlers = {
+    apply(next: CampaignRun): void {
+      applied.push(next);
+      current = next;
+      render();
+    },
+    notify(message: string): void {
+      notifications.push(message);
+    },
+  };
+  function render(): void {
+    container.replaceChildren();
+    section.appendScenarioOptions(container, current, scenarioKey, handlers);
+  }
+  render();
+  return {
+    container,
+    applied,
+    notifications,
+    get draft(): CampaignRun {
+      return current;
+    },
+    save,
+  };
+}
+
+function summarize(
+  run: CampaignRun,
+  key: string,
+): HTMLElement {
+  const { section } = setup(run);
+  const container = document.createElement('div');
+  document.body.append(container);
+  section.appendScenarioSummary(container, run, key);
+  return container;
 }
 
 afterEach(() => {
@@ -307,138 +402,360 @@ describe('campaign 002 run-level section', () => {
   });
 });
 
-describe('campaign 002 scenario controls', () => {
-  it('names each scenario control after its scenario', () => {
-    const run = run002();
-    const { section } = setup(run);
-    const row = mountScenario(section, run, 'scenario4');
+describe('campaign 002 modal scenario option editors', () => {
+  it('renders earned units and headhunter controls for scenarios 1-4 with scenario-specific labels', () => {
+    const scenarioNames: Record<string, string> = {
+      scenario1: 'Hermandad de los Badoon',
+      scenario2: 'Infiltrados en el museo',
+      scenario3: 'Huida del museo',
+      scenario4: 'Nébula',
+    };
 
-    const earned = row.querySelector('[data-role="earned-units"]');
-    const headhunter = row.querySelector('[data-role="headhunter-defeated"]');
-    const evasion = row.querySelector('[data-role="evasion-counters"]');
-    expect(earned?.getAttribute('aria-label')).toContain('Nébula');
-    expect(headhunter?.getAttribute('aria-label')).toContain('Nébula');
-    expect(evasion?.getAttribute('aria-label')).toContain('Nébula');
+    for (const key of Object.keys(scenarioNames)) {
+      const run = run002({ scenarios: scenariosWith(key) });
+      const harness = createOptionsHarness(run, key);
 
-    const first = mountScenario(section, run, 'scenario1');
-    expect(
-      first.querySelector('[data-role="earned-units"]')?.getAttribute('aria-label'),
-    ).toContain('Hermandad de los Badoon');
+      const earned = required<HTMLInputElement>(harness.container, '[data-role="earned-units"]');
+      expect(earned.type).toBe('number');
+      expect(earned.min).toBe('0');
+      expect(earned.value).toBe('0');
+      expect(earned.disabled).toBe(false);
+      expect(labelText(earned)).toContain('Unidades conseguidas');
+      expect(earned.getAttribute('aria-label') ?? '').toContain(scenarioNames[key]);
+
+      const headhunter = required<HTMLInputElement>(
+        harness.container,
+        '[data-role="headhunter-defeated"]',
+      );
+      expect(headhunter.type).toBe('checkbox');
+      expect(headhunter.checked).toBe(false);
+      expect(headhunter.disabled).toBe(false);
+      expect(labelText(headhunter)).toContain('¿Ha sido derrotado el Cazador de cabezas?');
+      expect(headhunter.getAttribute('aria-label') ?? '').toContain(scenarioNames[key]);
+
+      expect(harness.container.querySelector('[data-role="eliminated-players"]')).toBeNull();
+    }
   });
 
-  it('edits earned units outside pending scenarios', async () => {
-    const run = run002();
-    const { section, save } = setup(run);
-    const row = mountScenario(section, run, 'scenario1');
+  it('renders Scenario 4 evasion counters with bounds and no evasion control on other scenarios', () => {
+    const run = run002({ scenarios: scenariosWith('scenario4') });
+    const harness = createOptionsHarness(run, 'scenario4');
+    const evasion = required<HTMLInputElement>(harness.container, '[data-role="evasion-counters"]');
+    expect(evasion.type).toBe('number');
+    expect(evasion.min).toBe('0');
+    expect(evasion.max).toBe('3');
+    expect(evasion.value).toBe('');
+    expect(evasion.disabled).toBe(false);
+    expect(labelText(evasion)).toContain('Contadores de Evasión');
+    expect(evasion.getAttribute('aria-label') ?? '').toContain('Nébula');
 
-    expect(row.textContent).toContain('Unidades conseguidas');
-    const input = row.querySelector<HTMLInputElement>('[data-role="earned-units"]');
-    expect(input?.disabled).toBe(false);
-    if (input) {
-      input.value = '4';
-      input.dispatchEvent(new Event('change'));
+    for (const key of ['scenario1', 'scenario2', 'scenario3']) {
+      const other = createOptionsHarness(run002({ scenarios: scenariosWith(key) }), key);
+      expect(other.container.querySelector('[data-role="evasion-counters"]')).toBeNull();
     }
-    await vi.waitFor(() => expect(save).toHaveBeenCalledTimes(1));
-    expect(save.mock.calls[0][0].scenarios.scenario1.earnedUnits).toBe(4);
-
-    const pendingSetup = setup(run002());
-    const pendingRow = mountScenario(pendingSetup.section, run002(), 'scenario4');
-    expect(
-      pendingRow.querySelector<HTMLInputElement>('[data-role="earned-units"]')?.disabled,
-    ).toBe(true);
   });
 
-  it('blocks a reduction that would leave a player negative', async () => {
-    const run = run002();
-    run.players[0].purchasedMarketCards = [{ cardId: '1' }, { cardId: '5' }];
-    const { section, save, notify } = setup(run);
-    const row = mountScenario(section, run, 'scenario1');
-
-    const input = row.querySelector<HTMLInputElement>('[data-role="earned-units"]');
-    if (input) {
-      input.value = '0';
-      input.dispatchEvent(new Event('change'));
+  it('renders Expert eliminated-player checkboxes for scenarios 1-4 only', () => {
+    for (const key of ['scenario1', 'scenario2', 'scenario3', 'scenario4']) {
+      const run = run002({
+        campaignDifficulty: 'EXPERT',
+        scenarioDifficulty: 'EXPERT',
+        players: [
+          { ...player(1, 'Spider-Man'), currentHp: 10 },
+          { ...player(2, 'Iron Man'), currentHp: 9 },
+        ],
+        scenarios: scenariosWith(key),
+      });
+      const harness = createOptionsHarness(run, key);
+      const fieldset = required<HTMLFieldSetElement>(
+        harness.container,
+        '[data-role="eliminated-players"]',
+      );
+      expect(fieldset.querySelector('legend')?.textContent).toBe('Jugadores eliminados');
+      const checkboxes = fieldset.querySelectorAll<HTMLInputElement>(
+        '[data-role="eliminated-player"]',
+      );
+      expect(checkboxes).toHaveLength(2);
+      expect(checkboxes[0].dataset.player).toBe('1');
+      expect(labelText(checkboxes[0])).toContain('Spider-Man');
+      expect(checkboxes[1].dataset.player).toBe('2');
+      expect(labelText(checkboxes[1])).toContain('Iron Man');
+      expect([...checkboxes].every((input) => !input.disabled)).toBe(true);
     }
 
-    await vi.waitFor(() =>
-      expect(notify).toHaveBeenCalledWith(
-        'No puedes reducir las unidades conseguidas: algún jugador tendría unidades disponibles negativas.',
-      ),
+    const expertScenario5 = createOptionsHarness(
+      run002({
+        campaignDifficulty: 'EXPERT',
+        scenarioDifficulty: 'EXPERT',
+        scenarios: scenariosWith('scenario5'),
+      }),
+      'scenario5',
     );
-    expect(save).not.toHaveBeenCalled();
+    expect(expertScenario5.container.childNodes).toHaveLength(0);
   });
 
-  it('toggles the headhunter checkbox on current scenarios only', async () => {
-    const run = run002();
-    const { section, save } = setup(run);
-    const row = mountScenario(section, run, 'scenario3');
-
-    expect(row.textContent).toContain('¿Ha sido derrotado el Cazador de cabezas?');
-    const checkbox = row.querySelector<HTMLInputElement>('[data-role="headhunter-defeated"]');
-    expect(checkbox?.disabled).toBe(false);
-    if (checkbox) {
-      checkbox.checked = true;
-      checkbox.dispatchEvent(new Event('change'));
-    }
-    await vi.waitFor(() => expect(save).toHaveBeenCalledTimes(1));
-    expect(save.mock.calls[0][0].scenarios.scenario3.headhunterDefeated).toBe(true);
-
-    const locked = mountScenario(section, run, 'scenario1');
-    expect(
-      locked.querySelector<HTMLInputElement>('[data-role="headhunter-defeated"]')?.disabled,
-    ).toBe(true);
+  it('renders no modal option controls for Scenario 5', () => {
+    const harness = createOptionsHarness(
+      run002({ scenarios: scenariosWith('scenario5') }),
+      'scenario5',
+    );
+    expect(harness.container.childNodes).toHaveLength(0);
+    expect(harness.container.querySelector(INLINE_OPTION_SELECTOR)).toBeNull();
   });
 
-  it('records evasion counters only on scenario 4', async () => {
+  it('updates the Scenario 1 draft with earned units and headhunter state without calling save', () => {
+    const run = run002({ scenarios: scenariosWith('scenario1') });
+    const harness = createOptionsHarness(run, 'scenario1');
+
+    const earned = required<HTMLInputElement>(harness.container, '[data-role="earned-units"]');
+    setInputValue(earned, '3');
+    expect(harness.applied).toHaveLength(1);
+    expect(harness.draft.scenarios.scenario1.earnedUnits).toBe(3);
+    expect(harness.draft.scenarios.scenario1.status).toBe('CURRENT');
+
+    const headhunter = required<HTMLInputElement>(
+      harness.container,
+      '[data-role="headhunter-defeated"]',
+    );
+    setCheckbox(headhunter, true);
+    expect(harness.applied).toHaveLength(2);
+    expect(harness.draft.scenarios.scenario1.headhunterDefeated).toBe(true);
+    expect(run.scenarios.scenario1.earnedUnits).toBeUndefined();
+    expect(harness.save).not.toHaveBeenCalled();
+    expect(harness.notifications).toEqual([]);
+  });
+
+  it('updates the Scenario 4 draft with evasion counters without calling save', () => {
+    const run = run002({ scenarios: scenariosWith('scenario4') });
+    const harness = createOptionsHarness(run, 'scenario4');
+
+    const evasion = required<HTMLInputElement>(harness.container, '[data-role="evasion-counters"]');
+    setInputValue(evasion, '2');
+
+    expect(harness.applied).toHaveLength(1);
+    expect(harness.draft.scenarios.scenario4.evasionCounters).toBe(2);
+    expect(harness.draft.scenarios.scenario4.status).toBe('CURRENT');
+    expect(harness.save).not.toHaveBeenCalled();
+  });
+
+  it('updates the Expert eliminated-players draft without calling save', () => {
+    const run = run002({
+      campaignDifficulty: 'EXPERT',
+      scenarioDifficulty: 'EXPERT',
+      players: [
+        { ...player(1, 'Spider-Man'), currentHp: 10 },
+        { ...player(2, 'Iron Man'), currentHp: 9 },
+      ],
+      scenarios: scenariosWith('scenario3'),
+    });
+    const harness = createOptionsHarness(run, 'scenario3');
+
+    const second = required<HTMLInputElement>(
+      harness.container,
+      '[data-role="eliminated-player"][data-player="2"]',
+    );
+    setCheckbox(second, true);
+
+    expect(harness.applied).toHaveLength(1);
+    expect(harness.draft.scenarios.scenario3.eliminatedPlayers).toEqual([2]);
+    expect(harness.save).not.toHaveBeenCalled();
+  });
+
+  it('notifies with the Spanish message and keeps the draft on a blocked units reduction', () => {
+    const run = run002({
+      scenarios: scenariosWith('scenario1', { scenario1: { earnedUnits: 3 } }),
+    });
+    run.players[0].purchasedMarketCards = [{ cardId: '1' }];
+    const harness = createOptionsHarness(run, 'scenario1');
+
+    const earned = required<HTMLInputElement>(harness.container, '[data-role="earned-units"]');
+    expect(earned.value).toBe('3');
+    setInputValue(earned, '0');
+
+    expect(harness.notifications).toContain(
+      'No puedes reducir las unidades conseguidas: algún jugador tendría unidades disponibles negativas.',
+    );
+    expect(harness.applied).toHaveLength(0);
+    expect(harness.draft.scenarios.scenario1.earnedUnits).toBe(3);
+    expect(harness.save).not.toHaveBeenCalled();
+  });
+});
+
+describe('campaign 002 modal validation', () => {
+  it('requires Scenario 4 evasion counters while Scenario 4 is current', () => {
+    const missing = run002({ scenarios: scenariosWith('scenario4') });
+    const { section } = setup(missing);
+    expect(section.validateScenarioSuccess(missing, 'scenario4')).toBe(
+      'Registra los Contadores de Evasión antes de superar el escenario.',
+    );
+
+    const explicitNull = run002({
+      scenarios: scenariosWith('scenario4', { scenario4: { evasionCounters: null } }),
+    });
+    expect(section.validateScenarioSuccess(explicitNull, 'scenario4')).toBe(
+      'Registra los Contadores de Evasión antes de superar el escenario.',
+    );
+  });
+
+  it('accepts recorded evasion counters and returns no message for other scenarios', () => {
+    const { section } = setup(run002());
+
+    const zero = run002({
+      scenarios: scenariosWith('scenario4', { scenario4: { evasionCounters: 0 } }),
+    });
+    expect(section.validateScenarioSuccess(zero, 'scenario4')).toBeUndefined();
+
+    const recorded = run002({
+      scenarios: scenariosWith('scenario4', { scenario4: { evasionCounters: 2 } }),
+    });
+    expect(section.validateScenarioSuccess(recorded, 'scenario4')).toBeUndefined();
+
+    const other = run002({ scenarios: scenariosWith('scenario1') });
+    expect(section.validateScenarioSuccess(other, 'scenario1')).toBeUndefined();
+
+    const pendingScenario4 = run002({ scenarios: scenariosWith('scenario1') });
+    expect(section.validateScenarioSuccess(pendingScenario4, 'scenario4')).toBeUndefined();
+
+    const successfulScenario4 = run002({
+      scenarios: scenariosWith('scenario5', { scenario4: { evasionCounters: null } }),
+    });
+    expect(section.validateScenarioSuccess(successfulScenario4, 'scenario4')).toBeUndefined();
+  });
+});
+
+describe('campaign 002 scenario option summaries', () => {
+  it('summarizes earned units and headhunter state for scenarios 1-4 as read-only text', () => {
+    const run = run002({
+      scenarios: {
+        scenario1: { status: 'SUCCESSFUL', earnedUnits: 3, headhunterDefeated: true },
+        scenario2: { status: 'SUCCESSFUL', earnedUnits: 0, headhunterDefeated: false },
+        scenario3: { status: 'SUCCESSFUL', earnedUnits: 2 },
+        scenario4: { status: 'SUCCESSFUL', earnedUnits: 1, headhunterDefeated: true, evasionCounters: 2 },
+        scenario5: { status: 'SUCCESSFUL' },
+      },
+    });
+
+    const scenario1 = summarize(run, 'scenario1');
+    expect(scenario1.textContent).toContain('Unidades conseguidas: 3');
+    expect(scenario1.textContent).toContain('Cazador de cabezas derrotado: Sí');
+    expect(scenario1.querySelector('input, select, textarea, button')).toBeNull();
+    expect(scenario1.textContent).not.toContain('Jugadores eliminados');
+
+    const scenario2 = summarize(run, 'scenario2');
+    expect(scenario2.textContent).toContain('Unidades conseguidas: 0');
+    expect(scenario2.textContent).toContain('Cazador de cabezas derrotado: No');
+    expect(scenario2.querySelector('input, select, textarea, button')).toBeNull();
+
+    const scenario3 = summarize(run, 'scenario3');
+    expect(scenario3.textContent).toContain('Unidades conseguidas: 2');
+    expect(scenario3.textContent).toContain('Cazador de cabezas derrotado: No');
+    expect(scenario3.querySelector('input, select, textarea, button')).toBeNull();
+
+    const scenario4 = summarize(run, 'scenario4');
+    expect(scenario4.textContent).toContain('Unidades conseguidas: 1');
+    expect(scenario4.textContent).toContain('Cazador de cabezas derrotado: Sí');
+    expect(scenario4.textContent).toContain('Contadores de Evasión: 2');
+    expect(scenario4.querySelector('input, select, textarea, button')).toBeNull();
+  });
+
+  it('summarizes Scenario 4 evasion counters as an em dash when stored counters are null', () => {
     const run = run002({
       scenarios: {
         scenario1: { status: 'SUCCESSFUL' },
         scenario2: { status: 'SUCCESSFUL' },
         scenario3: { status: 'SUCCESSFUL' },
-        scenario4: { status: 'CURRENT' },
+        scenario4: { status: 'SUCCESSFUL', evasionCounters: null },
         scenario5: { status: 'PENDING' },
       },
     });
-    const { section, save } = setup(run);
-    const row = mountScenario(section, run, 'scenario4');
-
-    expect(row.textContent).toContain('Contadores de Evasión');
-    const input = row.querySelector<HTMLInputElement>('[data-role="evasion-counters"]');
-    if (input) {
-      input.value = '2';
-      input.dispatchEvent(new Event('change'));
-    }
-    await vi.waitFor(() => expect(save).toHaveBeenCalledTimes(1));
-    expect(save.mock.calls[0][0].scenarios.scenario4.evasionCounters).toBe(2);
-
-    const other = mountScenario(section, run, 'scenario3');
-    expect(other.querySelector('[data-role="evasion-counters"]')).toBeNull();
+    const scenario4 = summarize(run, 'scenario4');
+    expect(scenario4.textContent).toContain('Contadores de Evasión: —');
+    expect(scenario4.querySelector('input, select, textarea, button')).toBeNull();
   });
 
-  it('shows eliminated players only in Expert scenarios 1-4', async () => {
-    const expert = run002({
+  it('summarizes Expert eliminated players by hero name or Ninguno', () => {
+    const run = run002({
       campaignDifficulty: 'EXPERT',
       scenarioDifficulty: 'EXPERT',
       players: [
-        { playerNumber: 1, ...makeValidNormalPlayer({ heroeName: 'Spider-Man' }), currentHp: 10 },
-        { playerNumber: 2, ...makeValidNormalPlayer({ heroeName: 'Iron Man' }), currentHp: 9 },
+        { ...player(1, 'Spider-Man'), currentHp: 10 },
+        { ...player(2, 'Iron Man'), currentHp: 9 },
       ],
+      scenarios: {
+        scenario1: { status: 'SUCCESSFUL', earnedUnits: 1, eliminatedPlayers: [2] },
+        scenario2: { status: 'SUCCESSFUL', earnedUnits: 1, eliminatedPlayers: [] },
+        scenario3: { status: 'SUCCESSFUL', earnedUnits: 1, eliminatedPlayers: [1, 2] },
+        scenario4: { status: 'SUCCESSFUL', earnedUnits: 1, evasionCounters: 0 },
+        scenario5: { status: 'PENDING' },
+      },
     });
-    const { section, save } = setup(expert);
-    const row = mountScenario(section, expert, 'scenario3');
 
-    expect(row.textContent).toContain('Jugadores eliminados');
-    expect(row.textContent).toContain('Spider-Man');
-    expect(row.textContent).toContain('Iron Man');
-    const checkboxes = row.querySelectorAll<HTMLInputElement>('[data-role="eliminated-player"]');
-    expect(checkboxes).toHaveLength(2);
-    checkboxes[1].checked = true;
-    checkboxes[1].dispatchEvent(new Event('change'));
-    await vi.waitFor(() => expect(save).toHaveBeenCalledTimes(1));
-    expect(save.mock.calls[0][0].scenarios.scenario3.eliminatedPlayers).toEqual([2]);
+    const scenario1 = summarize(run, 'scenario1');
+    expect(scenario1.textContent).toContain('Jugadores eliminados: Iron Man');
+    expect(scenario1.querySelector('input, select, textarea, button')).toBeNull();
 
-    const normalRow = mountScenario(setup(run002()).section, run002(), 'scenario3');
-    expect(normalRow.querySelector('[data-role="eliminated-players"]')).toBeNull();
+    const scenario2 = summarize(run, 'scenario2');
+    expect(scenario2.textContent).toContain('Jugadores eliminados: Ninguno');
+    expect(scenario2.querySelector('input, select, textarea, button')).toBeNull();
+
+    const scenario3 = summarize(run, 'scenario3');
+    expect(scenario3.textContent).toContain('Jugadores eliminados: Spider-Man, Iron Man');
+    expect(scenario3.querySelector('input, select, textarea, button')).toBeNull();
+
+    const scenario4 = summarize(run, 'scenario4');
+    expect(scenario4.textContent).toContain('Jugadores eliminados: Ninguno');
+  });
+
+  it('appends nothing to the summary container for Scenario 5', () => {
+    const run = run002({
+      scenarios: {
+        scenario1: { status: 'SUCCESSFUL' },
+        scenario2: { status: 'SUCCESSFUL' },
+        scenario3: { status: 'SUCCESSFUL' },
+        scenario4: { status: 'SUCCESSFUL', evasionCounters: 0 },
+        scenario5: { status: 'SUCCESSFUL' },
+      },
+    });
+    const scenario5 = summarize(run, 'scenario5');
+    expect(scenario5.childNodes).toHaveLength(0);
+  });
+});
+
+describe('campaign 002 scenario controls', () => {
+  it('renders no inline option controls on current, successful, pending or terminal rows', () => {
+    const active = run002({
+      campaignDifficulty: 'EXPERT',
+      scenarioDifficulty: 'EXPERT',
+      players: [
+        { ...player(1, 'Spider-Man'), currentHp: 10 },
+        { ...player(2, 'Iron Man'), currentHp: 9 },
+      ],
+      scenarios: {
+        scenario1: {
+          status: 'SUCCESSFUL',
+          earnedUnits: 3,
+          headhunterDefeated: true,
+          eliminatedPlayers: [1],
+        },
+        scenario2: { status: 'SUCCESSFUL', earnedUnits: 1 },
+        scenario3: { status: 'SUCCESSFUL', earnedUnits: 1 },
+        scenario4: { status: 'SUCCESSFUL', earnedUnits: 1, evasionCounters: 2 },
+        scenario5: { status: 'CURRENT' },
+      },
+    });
+    const { section } = setup(active);
+
+    for (const readOnly of [false, true]) {
+      for (const key of SCENARIO_KEYS) {
+        const row = mountScenario(section, active, key, readOnly);
+        expect(row.querySelector(INLINE_OPTION_SELECTOR)).toBeNull();
+        expect(row.querySelector('input, select, textarea')).toBeNull();
+      }
+    }
+
+    const pending = run002();
+    const pendingRow = mountScenario(setup(pending).section, pending, 'scenario4');
+    expect(pendingRow.querySelector(INLINE_OPTION_SELECTOR)).toBeNull();
   });
 
   it('shows the derived Pincer Maneuver threat on scenario 5', () => {
@@ -453,10 +770,13 @@ describe('campaign 002 scenario controls', () => {
     });
     const { section } = setup(run);
     const row = mountScenario(section, run, 'scenario5');
-    expect(row.textContent).toContain('Amenaza en Pincer Maneuver: 1');
+    const threat = required(row, '[data-role="pincer-threat"]');
+    expect(threat.textContent).toContain('Amenaza en Pincer Maneuver: 1');
 
     const pendingRow = mountScenario(setup(run002()).section, run002(), 'scenario5');
-    expect(pendingRow.textContent).toContain('Amenaza en Pincer Maneuver: —');
+    expect(required(pendingRow, '[data-role="pincer-threat"]').textContent).toContain(
+      'Amenaza en Pincer Maneuver: —',
+    );
   });
 
   it('offers reopen only for the last successful scenario and confirms it', async () => {
@@ -499,31 +819,38 @@ describe('campaign 002 scenario controls', () => {
     expect(save).not.toHaveBeenCalled();
   });
 
-  it('serializes rapid mutations and builds each from the latest saved run', async () => {
+  it('serializes rapid section mutations and builds each from the latest saved run', async () => {
     const run = run002();
+    run.cardsInCollection = ['Carta A'];
     const { section, saves, resolvers } = deferredSetup();
-    const row = mountScenario(section, run, 'scenario3');
+    section.render(run, false);
 
-    const checkbox = row.querySelector<HTMLInputElement>('[data-role="headhunter-defeated"]');
-    if (checkbox) {
-      checkbox.checked = true;
-      checkbox.dispatchEvent(new Event('change'));
-    }
-    const input = row.querySelector<HTMLInputElement>('[data-role="earned-units"]');
-    if (input) {
-      input.value = '4';
-      input.dispatchEvent(new Event('change'));
-    }
+    section.element.querySelector<HTMLButtonElement>('[data-action="add-collection-card"]')?.click();
+    const firstInput = section.element.querySelector<HTMLInputElement>(
+      '[data-role="collection-input"]',
+    );
+    if (firstInput) firstInput.value = 'Carta B';
+    section.element
+      .querySelector<HTMLButtonElement>('[data-action="save-collection-card"]')
+      ?.click();
+
+    section.element.querySelector<HTMLButtonElement>('[data-action="add-collection-card"]')?.click();
+    const inputs = section.element.querySelectorAll<HTMLInputElement>(
+      '[data-role="collection-input"]',
+    );
+    if (inputs[1]) inputs[1].value = 'Carta C';
+    section.element
+      .querySelectorAll<HTMLButtonElement>('[data-action="save-collection-card"]')[1]
+      ?.click();
 
     await vi.waitFor(() => expect(saves).toHaveLength(1));
     resolvers[0]();
     await vi.waitFor(() => expect(saves).toHaveLength(2));
-    expect(saves[1].scenarios.scenario3.headhunterDefeated).toBe(true);
-    expect(saves[1].scenarios.scenario3.earnedUnits).toBe(4);
+    expect(saves[1].cardsInCollection).toEqual(['Carta A', 'Carta B', 'Carta C']);
     resolvers[1]();
   });
 
-  it('stops queued mutations after a failed save', async () => {
+  it('stops queued section mutations after a failed save', async () => {
     const run = run002();
     const saves: CampaignRun[] = [];
     const resolvers: Array<(saved: boolean) => void> = [];
@@ -534,18 +861,25 @@ describe('campaign 002 scenario controls', () => {
       });
     });
     const section = createCampaign002Section({ save, confirm: () => true, notify: vi.fn() });
-    const row = mountScenario(section, run, 'scenario3');
+    section.render(run, false);
 
-    const checkbox = row.querySelector<HTMLInputElement>('[data-role="headhunter-defeated"]');
-    if (checkbox) {
-      checkbox.checked = true;
-      checkbox.dispatchEvent(new Event('change'));
-    }
-    const input = row.querySelector<HTMLInputElement>('[data-role="earned-units"]');
-    if (input) {
-      input.value = '4';
-      input.dispatchEvent(new Event('change'));
-    }
+    section.element.querySelector<HTMLButtonElement>('[data-action="add-collection-card"]')?.click();
+    const firstInput = section.element.querySelector<HTMLInputElement>(
+      '[data-role="collection-input"]',
+    );
+    if (firstInput) firstInput.value = 'Carta B';
+    section.element
+      .querySelector<HTMLButtonElement>('[data-action="save-collection-card"]')
+      ?.click();
+
+    section.element.querySelector<HTMLButtonElement>('[data-action="add-collection-card"]')?.click();
+    const secondInput = section.element.querySelectorAll<HTMLInputElement>(
+      '[data-role="collection-input"]',
+    )[1];
+    if (secondInput) secondInput.value = 'Carta C';
+    section.element
+      .querySelectorAll<HTMLButtonElement>('[data-action="save-collection-card"]')[1]
+      ?.click();
 
     await vi.waitFor(() => expect(saves).toHaveLength(1));
     resolvers[0](false);
@@ -554,17 +888,22 @@ describe('campaign 002 scenario controls', () => {
     expect(saves).toHaveLength(1);
   });
 
-  it('shows the stored 002 scenario data disabled in terminal runs', () => {
+  it('renders terminal scenario summaries read-only without interactive option controls', () => {
     const run = run002({
       status: 'COMPLETED',
       campaignDifficulty: 'EXPERT',
       scenarioDifficulty: 'EXPERT',
       players: [
-        { playerNumber: 1, ...makeValidNormalPlayer({ heroeName: 'Spider-Man' }), currentHp: 10 },
-        { playerNumber: 2, ...makeValidNormalPlayer({ heroeName: 'Iron Man' }), currentHp: 9 },
+        { ...player(1, 'Spider-Man'), currentHp: 10 },
+        { ...player(2, 'Iron Man'), currentHp: 9 },
       ],
       scenarios: {
-        scenario1: { status: 'SUCCESSFUL', earnedUnits: 3, headhunterDefeated: true },
+        scenario1: {
+          status: 'SUCCESSFUL',
+          earnedUnits: 3,
+          headhunterDefeated: true,
+          eliminatedPlayers: [1],
+        },
         scenario2: { status: 'SUCCESSFUL', earnedUnits: 1 },
         scenario3: { status: 'SUCCESSFUL', earnedUnits: 1 },
         scenario4: { status: 'SUCCESSFUL', earnedUnits: 1, evasionCounters: 2 },
@@ -574,21 +913,22 @@ describe('campaign 002 scenario controls', () => {
     const { section } = setup(run);
 
     const row = mountScenario(section, run, 'scenario1', true);
-    const earned = row.querySelector<HTMLInputElement>('[data-role="earned-units"]');
-    const headhunter = row.querySelector<HTMLInputElement>('[data-role="headhunter-defeated"]');
-    expect(earned?.disabled).toBe(true);
-    expect(earned?.value).toBe('3');
-    expect(headhunter?.disabled).toBe(true);
-    expect(headhunter?.checked).toBe(true);
-    expect(
-      row.querySelectorAll<HTMLInputElement>('[data-role="eliminated-player"]')[0]?.disabled,
-    ).toBe(true);
+    expect(row.querySelector(INLINE_OPTION_SELECTOR)).toBeNull();
     expect(row.querySelector('[data-action="reopen-scenario"]')).toBeNull();
     expect(row.querySelector('[data-action="revert-scenario"]')).toBeNull();
+    expect(row.querySelector('input, select, textarea, button')).toBeNull();
+
+    const summary = summarize(run, 'scenario1');
+    expect(summary.textContent).toContain('Unidades conseguidas: 3');
+    expect(summary.textContent).toContain('Cazador de cabezas derrotado: Sí');
+    expect(summary.textContent).toContain('Jugadores eliminados: Spider-Man');
+    expect(summary.querySelector('input, select, textarea, button')).toBeNull();
 
     const evasionRow = mountScenario(section, run, 'scenario4', true);
-    const evasion = evasionRow.querySelector<HTMLInputElement>('[data-role="evasion-counters"]');
-    expect(evasion?.disabled).toBe(true);
-    expect(evasion?.value).toBe('2');
+    expect(evasionRow.querySelector(INLINE_OPTION_SELECTOR)).toBeNull();
+    expect(evasionRow.querySelector('input, select, textarea, button')).toBeNull();
+    const evasionSummary = summarize(run, 'scenario4');
+    expect(evasionSummary.textContent).toContain('Contadores de Evasión: 2');
+    expect(evasionSummary.querySelector('input, select, textarea, button')).toBeNull();
   });
 });

@@ -38,6 +38,7 @@ This directory contains two specification trees with different purposes. Some nu
 | `026-solid-architecture/` | SOLID declaration and per-feature branch rule; campaign registry for identity, scenarios, policies, validators and initializers; domain purity and run detail extension registry. |
 | `027-trail-navigation/` | Activatable trail navigation: every non-current level opens its view, the `Volver` control is removed, and specs 020, 021, 022, 023 and 025 are amended. |
 | `028-run-filter-responsive-panel/` | Responsive run filter panel: collapsible behind `Filtros` below the wide threshold, sticky sidebar at 1200 CSS px content width, per-group inline dropdown triggers showing only selected values and the `Mis partidas`-only `Campaña` filter; amends specs 002 and 022. |
+| `029-scenario-success-modal/` | Shared scenario success modal for campaigns 001–008: row `Superado` opens a native dialog editing scenario-row options on a draft and persisting options plus result in one write; read-only Spanish summaries after success; in-modal vs external blocked-success handling; campaign 001 rescued allies/weapons and `heroeSpecificAlly`-based removed-ally options; campaign 010 excluded. |
 
 **Typical artifacts:** `spec.md` (WHAT/WHY, acceptance criteria), `clarification.md` (QA review; historical/non-normative unless promoted by a decision or spec update), and, when planned, `plan.md`, `tasks.md`, and evidence/analysis artifacts.
 
@@ -91,3 +92,4 @@ This directory contains two specification trees with different purposes. Some nu
 - [`decisions-2026-12-15-solid.md`](./decisions-2026-12-15-solid.md) — decisions D-118…D-126 for feature 026, SOLID declaration, feature branches and codebase readaptation.
 - [`decisions-2026-12-16-trail-navigation.md`](./decisions-2026-12-16-trail-navigation.md) — decisions D-127…D-130 for feature 027, activatable trail navigation replacing the back control.
 - [`decisions-2026-12-16-run-filter-panel.md`](./decisions-2026-12-16-run-filter-panel.md) — decisions D-131…D-138 for feature 028, the responsive run filter panel, per-group dropdowns and the `Mis partidas` campaign filter.
+- [`decisions-2026-12-17-scenario-success-modal.md`](./decisions-2026-12-17-scenario-success-modal.md) — decisions D-139…D-149 for feature 029, the shared scenario success modal, campaign 001 ally/weapon/specific-ally changes and the 010 exception.

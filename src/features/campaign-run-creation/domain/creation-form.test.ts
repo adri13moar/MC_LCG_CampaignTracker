@@ -14,9 +14,9 @@ import { PLAYABLE_CAMPAIGN_IDS, isPlayableCampaign } from './playable-campaigns'
 const TODAY = '2026-12-10';
 
 const CATALOG: readonly HeroCatalogEntry[] = [
-  { heroeId: 'AAA1', heroeName: 'Alpha', heroeAlterEgo: 'A', heroePrintedHp: 10 },
-  { heroeId: 'BBB2', heroeName: 'Beta', heroeAlterEgo: 'B', heroePrintedHp: 12 },
-  { heroeId: 'CCC3', heroeName: 'Gamma', heroeAlterEgo: 'C', heroePrintedHp: 14 },
+  { heroeId: 'AAA1', heroeName: 'Alpha', heroeAlterEgo: 'A', heroePrintedHp: 10, heroeSpecificAlly: [] },
+  { heroeId: 'BBB2', heroeName: 'Beta', heroeAlterEgo: 'B', heroePrintedHp: 12, heroeSpecificAlly: [] },
+  { heroeId: 'CCC3', heroeName: 'Gamma', heroeAlterEgo: 'C', heroePrintedHp: 14, heroeSpecificAlly: [] },
 ];
 
 const SCENARIO_KEYS = ['scenario1', 'scenario2', 'scenario3'];

@@ -6,6 +6,7 @@ import type { TabSync } from '../../run-lifecycle/data/tab-sync';
 import { makeValidRun } from '../../run-lifecycle/domain/test-fixtures';
 import { createRunDetailScreen } from './run-detail-screen';
 import type { RunDetailDeps, RunDetailScreen } from './run-detail-screen';
+import { clickSucceedAndConfirm, removeSuccessDialog } from './scenario-success-test-helpers';
 
 const RUN_ID = '001-SMPP-LEADERSHIP-001';
 const TODAY = '2026-11-23';
@@ -69,6 +70,7 @@ function scenarioStatus(element: HTMLElement, key: string): string | undefined {
 afterEach(() => {
   for (const element of mounted) element.remove();
   mounted.length = 0;
+  removeSuccessDialog();
 });
 
 describe('run detail persistence integration', () => {
@@ -81,11 +83,7 @@ describe('run detail persistence integration', () => {
     await writer.load();
     await reader.load();
 
-    const succeed = writer.element.querySelector<HTMLButtonElement>(
-      '[data-action="succeed"][data-scenario="scenario1"]',
-    );
-    if (succeed === null) throw new Error('Missing success action');
-    succeed.click();
+    clickSucceedAndConfirm(writer.element, 'scenario1');
 
     await vi.waitFor(() => {
       expect(scenarioStatus(reader.element, 'scenario1')).toBe('SUCCESSFUL');

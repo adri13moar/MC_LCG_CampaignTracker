@@ -101,6 +101,43 @@ describe('campaign detail extension sections', () => {
     expect(typeof section.appendScenarioControls).toBe('function');
     section.dispose();
   });
+
+  it.each(['001', '002', '003', '004', '005', '008'])(
+    'exposes scenario modal option and summary hooks for campaign %s',
+    (campaignId) => {
+      const section = requireExtension(campaignId).createSection(makeContext());
+
+      expect(typeof section.appendScenarioOptions).toBe('function');
+      expect(typeof section.appendScenarioSummary).toBe('function');
+      section.dispose();
+    },
+  );
+
+  it.each(['002', '008'])('exposes in-modal success validation for campaign %s', (campaignId) => {
+    const section = requireExtension(campaignId).createSection(makeContext());
+
+    expect(typeof section.validateScenarioSuccess).toBe('function');
+    section.dispose();
+  });
+
+  it.each(['005', '006'])('exposes the external modal confirm block for campaign %s', (campaignId) => {
+    const section = requireExtension(campaignId).createSection(makeContext());
+
+    expect(typeof section.isSuccessBlocked).toBe('function');
+    section.dispose();
+  });
+
+  it('keeps campaign 010 without success modal hooks', () => {
+    const extension = requireExtension('010');
+    const section = extension.createSection(makeContext());
+
+    expect(extension.includeScenarioList).toBe(false);
+    expect(typeof section.appendScenarioOptions).toBe('undefined');
+    expect(typeof section.appendScenarioSummary).toBe('undefined');
+    expect(typeof section.validateScenarioSuccess).toBe('undefined');
+    expect(typeof section.appendScenarioControls).toBe('undefined');
+    section.dispose();
+  });
 });
 
 describe('campaign detail extension flags and hooks', () => {

@@ -7,6 +7,12 @@ import type { CampaignRun } from '../../run-lifecycle/domain/campaign-run';
 import { makeValidExpertPlayer, makeValidRun } from '../../run-lifecycle/domain/test-fixtures';
 import { createRunDetailScreen } from './run-detail-screen';
 import type { RunDetailDeps } from './run-detail-screen';
+import {
+  cancelSuccessDialog,
+  clickSucceedAndConfirm,
+  openSuccessDialog,
+  removeSuccessDialog,
+} from './scenario-success-test-helpers';
 
 const TODAY = '2026-11-23';
 const RUN_ID = '001-SMPP-LEADERSHIP-001';
@@ -103,6 +109,7 @@ function required(root: HTMLElement, selector: string): HTMLElement {
 afterEach(() => {
   mounted?.remove();
   mounted = null;
+  removeSuccessDialog();
 });
 
 describe('run detail screen', () => {
@@ -234,12 +241,34 @@ describe('run detail screen', () => {
     const element = mount(screen);
     await screen.load();
 
-    required(element, '[data-action="succeed"][data-scenario="scenario1"]').click();
+    clickSucceedAndConfirm(element, 'scenario1');
     await vi.waitFor(() => expect(put).toHaveBeenCalledOnce());
 
     const stored = await repository.get(RUN_ID);
     expect(stored?.scenarios.scenario1.status).toBe('SUCCESSFUL');
     expect(stored?.scenarios.scenario2.status).toBe('CURRENT');
+  });
+
+  it('opens the success dialog on the row button and discards edits on Cancelar and Escape', async () => {
+    const repository = new InMemoryRunRepository([normalRun()]);
+    const put = vi.spyOn(repository, 'put');
+    const screen = createRunDetailScreen(createDeps(normalRun(), {}, repository));
+    const element = mount(screen);
+    await screen.load();
+
+    const dialog = openSuccessDialog(element, 'scenario1');
+    expect(dialog.open).toBe(true);
+    expect(put).not.toHaveBeenCalled();
+
+    cancelSuccessDialog();
+    expect(document.querySelector('[data-role="scenario-success-dialog"]')).toBeNull();
+    expect(put).not.toHaveBeenCalled();
+
+    const second = openSuccessDialog(element, 'scenario1');
+    second.dispatchEvent(new KeyboardEvent('keydown', { key: 'Escape', bubbles: true }));
+    expect(document.querySelector('[data-role="scenario-success-dialog"]')).toBeNull();
+    expect(put).not.toHaveBeenCalled();
+    expect((await repository.get(RUN_ID))?.scenarios.scenario1.status).toBe('CURRENT');
   });
 
   it('does not offer a success action for a pending scenario', async () => {
@@ -274,11 +303,12 @@ describe('run detail screen', () => {
     const element = mount(screen);
     await screen.load();
 
-    required(element, '[data-action="succeed"][data-scenario="scenario1"]').click();
+    clickSucceedAndConfirm(element, 'scenario1');
     await vi.waitFor(() => expect(element.dataset.state).toBe('error'));
     expect(element.dataset.errorKind).toBe('save');
     expect(deps.notify).toHaveBeenCalled();
     expect((await repository.get(RUN_ID))?.scenarios.scenario1.status).toBe('CURRENT');
+    expect(document.querySelector('[data-role="scenario-success-dialog"]')).toBeNull();
   });
 
   it('shows current HP only in Expert and uses the hero catalog for base HP', async () => {

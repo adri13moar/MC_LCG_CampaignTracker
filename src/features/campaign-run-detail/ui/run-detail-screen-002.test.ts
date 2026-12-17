@@ -11,10 +11,20 @@ import {
 } from '../../run-lifecycle/domain/test-fixtures';
 import { createRunDetailScreen } from './run-detail-screen';
 import type { RunDetailDeps } from './run-detail-screen';
+import {
+  cancelSuccessDialog,
+  clickSucceedAndConfirm,
+  confirmSuccessDialog,
+  openSuccessDialog,
+  removeSuccessDialog,
+} from './scenario-success-test-helpers';
 
 const TODAY = '2026-12-09';
 const RUN_ID = '002-DEV-TEST';
 const NAMES = ['Hermandad de los Badoon', 'Infiltrados en el museo', 'Huida del museo', 'Nébula', 'Ronan el Acusador'];
+
+const INLINE_SCENARIO_OPTION_SELECTOR =
+  '[data-role="earned-units"], [data-role="headhunter-defeated"], [data-role="evasion-counters"], [data-role="eliminated-players"], [data-role="eliminated-player"]';
 
 type RunOverrides = Partial<Omit<CampaignRun, 'scenarios'>> & {
   scenarios?: CampaignRun['scenarios'];
@@ -116,10 +126,20 @@ function createDeps(
   };
 }
 
-function required(root: HTMLElement, selector: string): HTMLElement {
-  const element = root.querySelector<HTMLElement>(selector);
+function required<T extends HTMLElement = HTMLElement>(root: ParentNode, selector: string): T {
+  const element = root.querySelector<T>(selector);
   if (element === null) throw new Error(`Expected element matching ${selector}`);
   return element;
+}
+
+function setInputValue(input: HTMLInputElement, value: string): void {
+  input.value = value;
+  input.dispatchEvent(new Event('change', { bubbles: true }));
+}
+
+function setCheckbox(input: HTMLInputElement, checked: boolean): void {
+  input.checked = checked;
+  input.dispatchEvent(new Event('change', { bubbles: true }));
 }
 
 async function mountRun(
@@ -135,6 +155,7 @@ async function mountRun(
 }
 
 afterEach(() => {
+  removeSuccessDialog();
   document.body.replaceChildren();
   vi.restoreAllMocks();
 });
@@ -198,27 +219,228 @@ describe('campaign 002 run detail', () => {
     const repository = new FailingRepository([run]);
     const { deps, element } = await mountRun(run, repository);
 
-    const input = required(element, '[data-role="earned-units"]') as HTMLInputElement;
-    input.value = '4';
-    input.dispatchEvent(new Event('change'));
+    const dialog = openSuccessDialog(element, 'scenario2');
+    const input = required<HTMLInputElement>(dialog, '[data-role="earned-units"]');
+    setInputValue(input, '4');
+    expect((await repository.get(RUN_ID))?.scenarios.scenario2.earnedUnits).toBe(0);
+
+    confirmSuccessDialog();
 
     await vi.waitFor(() => expect(element.dataset.errorKind).toBe('save'));
     expect(deps.notify).toHaveBeenCalledWith('No se pudo guardar el cambio. Inténtalo de nuevo.');
-    expect((await repository.get(RUN_ID))?.scenarios.scenario1.earnedUnits).toBe(3);
+    expect((await repository.get(RUN_ID))?.scenarios.scenario2.status).toBe('CURRENT');
+    expect((await repository.get(RUN_ID))?.scenarios.scenario2.earnedUnits).toBe(0);
     expect(required(element, '[data-action="retry"]')).toBeTruthy();
+    await vi.waitFor(() =>
+      expect(document.querySelector('[data-role="scenario-success-dialog"]')).toBeNull(),
+    );
   });
 
-  it('blocks scenario 4 success until the evasion counters are recorded', async () => {
+  it('keeps Scenario 1 option edits in the modal draft until confirm and then renders a read-only summary', async () => {
+    const run = run002({
+      scenarios: {
+        scenario1: { status: 'CURRENT', earnedUnits: 0 },
+        scenario2: { status: 'PENDING' },
+        scenario3: { status: 'PENDING' },
+        scenario4: { status: 'PENDING' },
+        scenario5: { status: 'PENDING' },
+      },
+    });
+    const repository = new InMemoryRunRepository([run]);
+    const put = vi.spyOn(repository, 'put');
+    const { element } = await mountRun(run, repository);
+
+    expect(element.querySelector(INLINE_SCENARIO_OPTION_SELECTOR)).toBeNull();
+
+    const dialog = openSuccessDialog(element, 'scenario1');
+    setInputValue(required<HTMLInputElement>(dialog, '[data-role="earned-units"]'), '3');
+    setCheckbox(required<HTMLInputElement>(dialog, '[data-role="headhunter-defeated"]'), true);
+    expect(put).not.toHaveBeenCalled();
+    expect((await repository.get(RUN_ID))?.scenarios.scenario1.status).toBe('CURRENT');
+
+    cancelSuccessDialog();
+    expect(document.querySelector('[data-role="scenario-success-dialog"]')).toBeNull();
+    expect(put).not.toHaveBeenCalled();
+    expect((await repository.get(RUN_ID))?.scenarios.scenario1.earnedUnits).toBe(0);
+    expect(
+      required(element, '[data-role="scenario-row"][data-scenario="scenario1"]').querySelector(
+        '[data-role="scenario-options-summary"]',
+      ),
+    ).toBeNull();
+
+    const reopened = openSuccessDialog(element, 'scenario1');
+    const reopenedEarned = required<HTMLInputElement>(reopened, '[data-role="earned-units"]');
+    expect(reopenedEarned.value).toBe('0');
+    expect(
+      required<HTMLInputElement>(reopened, '[data-role="headhunter-defeated"]').checked,
+    ).toBe(false);
+
+    setInputValue(reopenedEarned, '3');
+    setCheckbox(required<HTMLInputElement>(reopened, '[data-role="headhunter-defeated"]'), true);
+
+    confirmSuccessDialog();
+    await vi.waitFor(async () => {
+      const stored = await repository.get(RUN_ID);
+      expect(stored?.scenarios.scenario1.status).toBe('SUCCESSFUL');
+      expect(stored?.scenarios.scenario1.earnedUnits).toBe(3);
+      expect(stored?.scenarios.scenario1.headhunterDefeated).toBe(true);
+      expect(stored?.scenarios.scenario2.status).toBe('CURRENT');
+    });
+    expect(put).toHaveBeenCalledOnce();
+
+    await vi.waitFor(() => {
+      const row = required(element, '[data-role="scenario-row"][data-scenario="scenario1"]');
+      const summary = required(row, '[data-role="scenario-options-summary"]');
+      expect(summary.textContent).toContain('Unidades conseguidas: 3');
+      expect(summary.textContent).toContain('Cazador de cabezas derrotado: Sí');
+      expect(summary.querySelector('input, select, textarea, button')).toBeNull();
+    });
+    expect(element.querySelector(INLINE_SCENARIO_OPTION_SELECTOR)).toBeNull();
+  });
+
+  it('keeps Scenario 4 success blocked inside the modal until evasion counters are recorded', async () => {
     const run = beforeFinal002();
     const repository = new InMemoryRunRepository([run]);
-    const { deps, element } = await mountRun(run, repository);
+    const put = vi.spyOn(repository, 'put');
+    const { element } = await mountRun(run, repository);
 
-    required(element, '[data-action="succeed"][data-scenario="scenario4"]').click();
+    const succeed = required<HTMLButtonElement>(
+      element,
+      '[data-action="succeed"][data-scenario="scenario4"]',
+    );
+    expect(succeed.disabled).toBe(false);
+    const dialog = openSuccessDialog(element, 'scenario4');
 
-    expect(deps.notify).toHaveBeenCalledWith(
+    confirmSuccessDialog();
+    expect(document.querySelector('[data-role="scenario-success-dialog"]')).toBe(dialog);
+    const blocked = required(
+      dialog,
+      '[data-role="scenario-success-message"] [data-role="success-blocked"]',
+    );
+    expect(blocked.textContent).toBe(
       'Registra los Contadores de Evasión antes de superar el escenario.',
     );
+    expect(put).not.toHaveBeenCalled();
     expect((await repository.get(RUN_ID))?.scenarios.scenario4.status).toBe('CURRENT');
+    expect((await repository.get(RUN_ID))?.scenarios.scenario4.evasionCounters).toBeNull();
+
+    const evasion = required<HTMLInputElement>(dialog, '[data-role="evasion-counters"]');
+    setInputValue(evasion, '2');
+    const earned = required<HTMLInputElement>(dialog, '[data-role="earned-units"]');
+    setInputValue(earned, '1');
+    const headhunter = required<HTMLInputElement>(dialog, '[data-role="headhunter-defeated"]');
+    setCheckbox(headhunter, true);
+    expect(put).not.toHaveBeenCalled();
+
+    confirmSuccessDialog();
+    await vi.waitFor(async () => {
+      const stored = await repository.get(RUN_ID);
+      expect(stored?.scenarios.scenario4.status).toBe('SUCCESSFUL');
+      expect(stored?.scenarios.scenario4.evasionCounters).toBe(2);
+      expect(stored?.scenarios.scenario4.earnedUnits).toBe(1);
+      expect(stored?.scenarios.scenario4.headhunterDefeated).toBe(true);
+      expect(stored?.scenarios.scenario5.status).toBe('CURRENT');
+    });
+    expect(put).toHaveBeenCalledTimes(1);
+  });
+
+  it('captures Expert ending HP and eliminated players from the modal and summarizes them', async () => {
+    const run = run002({
+      playerCount: 2,
+      campaignDifficulty: 'EXPERT',
+      scenarioDifficulty: 'EXPERT',
+      players: [
+        {
+          playerNumber: 1,
+          ...makeValidExpertPlayer({
+            playerName: 'Jugador 1',
+            heroeName: 'Spider-Man',
+            currentHp: 10,
+          }),
+        },
+        {
+          playerNumber: 2,
+          ...makeValidExpertPlayer({
+            playerName: 'Jugador 2',
+            heroeName: 'Iron Man',
+            currentHp: 9,
+          }),
+        },
+      ],
+      scenarios: {
+        scenario1: { status: 'CURRENT', earnedUnits: 0 },
+        scenario2: { status: 'PENDING' },
+        scenario3: { status: 'PENDING' },
+        scenario4: { status: 'PENDING' },
+        scenario5: { status: 'PENDING' },
+      },
+    });
+    const repository = new InMemoryRunRepository([run]);
+    const { element } = await mountRun(run, repository);
+
+    const dialog = openSuccessDialog(element, 'scenario1');
+    const fieldset = required<HTMLFieldSetElement>(dialog, '[data-role="eliminated-players"]');
+    expect(fieldset.querySelector('legend')?.textContent).toBe('Jugadores eliminados');
+    const eliminated = fieldset.querySelectorAll<HTMLInputElement>(
+      '[data-role="eliminated-player"]',
+    );
+    expect(eliminated).toHaveLength(2);
+    expect(eliminated[0].closest('label')?.textContent).toContain('Spider-Man');
+    expect(eliminated[1].closest('label')?.textContent).toContain('Iron Man');
+    setCheckbox(eliminated[1], true);
+
+    confirmSuccessDialog();
+    await vi.waitFor(async () => {
+      const stored = await repository.get(RUN_ID);
+      expect(stored?.scenarios.scenario1.status).toBe('SUCCESSFUL');
+      expect(stored?.scenarios.scenario1.endingHp).toEqual({ 1: 10, 2: 9 });
+      expect(stored?.scenarios.scenario1.eliminatedPlayers).toEqual([2]);
+      expect(stored?.scenarios.scenario2.status).toBe('CURRENT');
+    });
+
+    await vi.waitFor(() => {
+      const row = required(element, '[data-role="scenario-row"][data-scenario="scenario1"]');
+      const summary = required(row, '[data-role="scenario-options-summary"]');
+      expect(summary.textContent).toContain('Unidades conseguidas: 0');
+      expect(summary.textContent).toContain('Cazador de cabezas derrotado: No');
+      expect(summary.textContent).toContain('Jugadores eliminados: Iron Man');
+      expect(summary.querySelector('input, select, textarea, button')).toBeNull();
+      expect(required(row, '[data-role="ending-hp"]').textContent).toBe('HP al final: J1 10, J2 9');
+    });
+  });
+
+  it('opens an empty Scenario 5 modal, keeps the pincer threat informational and confirms', async () => {
+    const run = run002({
+      scenarios: {
+        scenario1: { status: 'SUCCESSFUL' },
+        scenario2: { status: 'SUCCESSFUL' },
+        scenario3: { status: 'SUCCESSFUL' },
+        scenario4: { status: 'SUCCESSFUL', evasionCounters: 2 },
+        scenario5: { status: 'CURRENT' },
+      },
+    });
+    const repository = new InMemoryRunRepository([run]);
+    const { element } = await mountRun(run, repository);
+
+    const row = required(element, '[data-role="scenario-row"][data-scenario="scenario5"]');
+    expect(required(row, '[data-role="pincer-threat"]').textContent).toContain(
+      'Amenaza en Pincer Maneuver: 1',
+    );
+    expect(row.querySelector(INLINE_SCENARIO_OPTION_SELECTOR)).toBeNull();
+
+    const dialog = openSuccessDialog(element, 'scenario5');
+    expect(required(dialog, '[data-role="scenario-success-options"]').childNodes).toHaveLength(0);
+    expect(dialog.querySelector(INLINE_SCENARIO_OPTION_SELECTOR)).toBeNull();
+    cancelSuccessDialog();
+    expect(document.querySelector('[data-role="scenario-success-dialog"]')).toBeNull();
+
+    clickSucceedAndConfirm(element, 'scenario5');
+    await vi.waitFor(async () => {
+      const stored = await repository.get(RUN_ID);
+      expect(stored?.scenarios.scenario5.status).toBe('SUCCESSFUL');
+      expect(stored?.status).toBe('COMPLETED');
+      expect(stored?.endDate).toBe(TODAY);
+    });
   });
 
   it('records the Expert final defeat as LOST', async () => {
@@ -292,20 +514,29 @@ describe('campaign 002 run detail', () => {
     await vi.waitFor(() => expectedAvailable(element, '1', 5));
   });
 
-  it('renders a terminal 002 run read-only with its stored scenario data visible', async () => {
+  it('renders a terminal 002 run read-only with scenario summaries and no interactive option controls', async () => {
     const run = final002('EXPERT');
     run.status = 'LOST';
     run.endDate = TODAY;
     const { element } = await mountRun(run);
 
-    const earned = required(element, '[data-role="earned-units"]') as HTMLInputElement;
-    expect(earned.disabled).toBe(true);
-    const headhunter = required(element, '[data-role="headhunter-defeated"]') as HTMLInputElement;
-    expect(headhunter.disabled).toBe(true);
-    const evasion = required(element, '[data-role="evasion-counters"]') as HTMLInputElement;
-    expect(evasion.disabled).toBe(true);
-    expect(evasion.value).toBe('2');
-    expect(element.querySelector('[data-action="revert-scenario"]')).toBeNull();
+    expect(element.querySelector(INLINE_SCENARIO_OPTION_SELECTOR)).toBeNull();
+
+    const scenario4Row = required(element, '[data-role="scenario-row"][data-scenario="scenario4"]');
+    const summary = required(scenario4Row, '[data-role="scenario-options-summary"]');
+    expect(summary.textContent).toContain('Unidades conseguidas: 1');
+    expect(summary.textContent).toContain('Cazador de cabezas derrotado: No');
+    expect(summary.textContent).toContain('Contadores de Evasión: 2');
+    expect(summary.textContent).toContain('Jugadores eliminados: Ninguno');
+    expect(summary.querySelector('input, select, textarea, button')).toBeNull();
+    expect(scenario4Row.querySelector('[data-action="revert-scenario"]')).toBeNull();
+    expect(element.querySelector('[data-action="succeed"]')).toBeNull();
+    expect(
+      required(
+        element,
+        '[data-role="scenario-row"][data-scenario="scenario5"] [data-role="pincer-threat"]',
+      ).textContent,
+    ).toContain('Amenaza en Pincer Maneuver: 1');
     expect(
       (required(element, '[data-action="add-market-card"]') as HTMLButtonElement).disabled,
     ).toBe(true);
@@ -318,17 +549,22 @@ describe('campaign 002 run detail', () => {
     const run = withEarnedUnits();
     run.hasPowerGemControl = 'Nadie';
     const repository = new InMemoryRunRepository([run]);
+    const put = vi.spyOn(repository, 'put');
     const { element } = await mountRun(run, repository);
 
-    const input = required(element, '[data-role="earned-units"]') as HTMLInputElement;
-    input.value = '4';
-    input.dispatchEvent(new Event('change'));
+    const dialog = openSuccessDialog(element, 'scenario2');
+    const input = required<HTMLInputElement>(dialog, '[data-role="earned-units"]');
+    setInputValue(input, '4');
+    expect(put).not.toHaveBeenCalled();
 
+    confirmSuccessDialog();
     await vi.waitFor(async () => {
       const stored = await repository.get(RUN_ID);
-      expect(stored?.scenarios.scenario1.earnedUnits).toBe(4);
+      expect(stored?.scenarios.scenario2.status).toBe('SUCCESSFUL');
+      expect(stored?.scenarios.scenario2.earnedUnits).toBe(4);
       expect(stored?.hasPowerGemControl).toBeNull();
     });
+    expect(put).toHaveBeenCalledOnce();
   });
 });
 

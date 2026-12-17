@@ -19,7 +19,7 @@ export type AllyResult =
   | { ok: false; reason: AllyFailureReason; holder?: number };
 
 export function canEditAllies(run: CampaignRun): boolean {
-  return run.scenarios.scenario3?.status === 'CURRENT';
+  return run.status === 'IN_PROGRESS' && run.scenarios.scenario3?.status === 'CURRENT';
 }
 
 function findHolder(run: CampaignRun, ally: RedSkullRescuedAlly, exceptPlayerNumber: number): number | undefined {

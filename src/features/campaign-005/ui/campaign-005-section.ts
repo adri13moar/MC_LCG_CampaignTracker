@@ -1,6 +1,8 @@
 import type { CampaignRun, PlayerData } from '../../run-lifecycle/domain/campaign-run';
+import type { ScenarioOptionsHandlers } from '../../campaign-run-detail/ui/campaign-detail-registry';
 import {
   CAPTURED_ALLIES,
+  capturedAllySpanishName,
   setCapturedAlly,
   setRemovedAlliesNote,
   setScenarioDefeat,
@@ -11,6 +13,7 @@ import {
   setFuturePastVictoryFlag,
   toggleFuturePastCard,
 } from '../domain/future-past';
+import type { EffectiveJubilee } from '../domain/jubilee';
 import { readEffectiveJubilee, setJubileeInPlay, setJubileeRemoved } from '../domain/jubilee';
 import {
   availableRoles,
@@ -33,7 +36,6 @@ import {
 } from '../domain/run-fields';
 import {
   availableUpgradeCards,
-  isUpgradeScenarioEditable,
   isUpgradeUnlocked,
   randomUpgrade,
   toggleUpgrade,
@@ -55,6 +57,13 @@ export interface Campaign005Section {
     readOnly: boolean,
   ): void;
   appendScenarioControls(row: HTMLElement, run: CampaignRun, key: string, readOnly: boolean): void;
+  appendScenarioOptions(
+    container: HTMLElement,
+    run: CampaignRun,
+    key: string,
+    handlers: ScenarioOptionsHandlers,
+  ): void;
+  appendScenarioSummary(container: HTMLElement, run: CampaignRun, key: string): void;
   isSuccessBlocked(run: CampaignRun, key: string): string | undefined;
   dispose(): void;
 }
@@ -77,6 +86,8 @@ const MESSAGES: Record<string, string> = {
   UNKNOWN_DEFEAT: 'El registro de derrota no es válido.',
   JUBILEE_LOCKED: 'Júbilo ya está retirada por un escenario anterior.',
 };
+
+const OPTION_FALLBACK_ERROR = 'No se pudo aplicar el cambio de campaña.';
 
 function action(name: string, label: string): HTMLButtonElement {
   const button = document.createElement('button');
@@ -120,6 +131,16 @@ function checkbox(
   return label;
 }
 
+function scenarioNumberFromKey(key: string): number {
+  return Number(key.replace('scenario', ''));
+}
+
+function jubileeInPlay(effective: EffectiveJubilee, scenarioNumber: number): boolean {
+  if (scenarioNumber === 2) return effective.scenario2InPlay;
+  if (scenarioNumber === 3) return effective.scenario3InPlay;
+  return effective.scenario4InPlay;
+}
+
 export function createCampaign005Section(deps: Campaign005SectionDeps): Campaign005Section {
   const element = document.createElement('section');
   element.dataset.role = 'campaign-005-section';
@@ -135,7 +156,7 @@ export function createCampaign005Section(deps: Campaign005SectionDeps): Campaign
 
         const result = operation(run);
         if (!result.ok) {
-          deps.notify(MESSAGES[result.error] ?? 'No se pudo aplicar el cambio de campaña.');
+          deps.notify(MESSAGES[result.error] ?? OPTION_FALLBACK_ERROR);
           return;
         }
 
@@ -277,33 +298,51 @@ export function createCampaign005Section(deps: Campaign005SectionDeps): Campaign
     panel.append(container);
   }
 
-  function defeatControl(
+  function applyModalResult(
+    result: SectionResult,
+    handlers: ScenarioOptionsHandlers,
+  ): void {
+    if (result.ok) {
+      handlers.apply(result.run);
+      return;
+    }
+    handlers.notify(MESSAGES[result.error] ?? OPTION_FALLBACK_ERROR);
+  }
+
+  function isModalScenarioEditable(run: CampaignRun, key: string): boolean {
+    return run.status === 'IN_PROGRESS' && run.scenarios[key]?.status === 'CURRENT';
+  }
+
+  function appendDefeatOptions(
+    container: HTMLElement,
     run: CampaignRun,
     key: string,
-    readOnly: boolean,
-  ): HTMLElement | undefined {
+    handlers: ScenarioOptionsHandlers,
+  ): void {
     const definition = CAMPAIGN_005_DEFEATS.find((defeat) => defeat.scenario === key);
-    if (definition === undefined) return undefined;
-    const status = run.scenarios[key]?.status;
-    const editable =
-      definition.scenario === 'scenario5'
-        ? status === 'CURRENT'
-        : status === 'CURRENT' || status === 'SUCCESSFUL';
-    return checkbox(
-      definition.label,
-      readScenarioDefeats(run)[definition.field],
-      readOnly || !editable,
-      'scenario-defeat',
-      { field: definition.field },
-      (checked) => commit((current) => setScenarioDefeat(current, definition.field, checked)),
+    if (definition === undefined) return;
+    container.append(
+      checkbox(
+        definition.label,
+        readScenarioDefeats(run)[definition.field],
+        !isModalScenarioEditable(run, key),
+        'scenario-defeat',
+        { field: definition.field },
+        (checked) =>
+          applyModalResult(setScenarioDefeat(run, definition.field, checked), handlers),
+      ),
     );
   }
 
-  function upgradeControls(run: CampaignRun, key: string, readOnly: boolean): HTMLElement[] {
-    const scenarioNumber = Number(key.replace('scenario', ''));
-    const groups: HTMLElement[] = [];
+  function appendUpgradeOptions(
+    container: HTMLElement,
+    run: CampaignRun,
+    key: string,
+    handlers: ScenarioOptionsHandlers,
+  ): void {
+    const scenarioNumber = scenarioNumberFromKey(key);
     const unlocked = isUpgradeUnlocked(run, scenarioNumber);
-    const editable = isUpgradeScenarioEditable(run, scenarioNumber);
+    const editable = isModalScenarioEditable(run, key);
 
     for (const player of run.players) {
       if (player.role === undefined) continue;
@@ -324,12 +363,13 @@ export function createCampaign005Section(deps: Campaign005SectionDeps): Campaign
           checkbox(
             card.spanishName,
             used.includes(card.cardNumber),
-            readOnly || !unlocked || !editable,
+            !unlocked || !editable,
             'role-upgrade',
             { card: String(card.cardNumber) },
             () =>
-              commit((current) =>
-                toggleUpgrade(current, player.playerNumber, scenarioNumber, card.cardNumber),
+              applyModalResult(
+                toggleUpgrade(run, player.playerNumber, scenarioNumber, card.cardNumber),
+                handlers,
               ),
           ),
         );
@@ -338,47 +378,45 @@ export function createCampaign005Section(deps: Campaign005SectionDeps): Campaign
       const random = action('random-upgrade', 'Aleatorio');
       random.dataset.player = String(player.playerNumber);
       random.disabled =
-        readOnly ||
         !unlocked ||
         !editable ||
         availableUpgradeCards(run, player.playerNumber, scenarioNumber).length === 0;
       random.addEventListener('click', () => {
-        commit((current) =>
-          randomUpgrade(current, player.playerNumber, scenarioNumber, deps.random),
+        applyModalResult(
+          randomUpgrade(run, player.playerNumber, scenarioNumber, deps.random),
+          handlers,
         );
       });
       fieldset.append(random);
-      groups.push(fieldset);
+      container.append(fieldset);
     }
-    return groups;
   }
 
-  function jubileeControls(run: CampaignRun, key: string, readOnly: boolean): HTMLElement[] {
-    if (key !== 'scenario2' && key !== 'scenario3' && key !== 'scenario4') return [];
-    const scenarioNumber = Number(key.replace('scenario', '')) as 2 | 3 | 4;
-    const status = run.scenarios[key]?.status;
-    const editable = status === 'CURRENT' || status === 'SUCCESSFUL';
+  function appendJubileeOptions(
+    container: HTMLElement,
+    run: CampaignRun,
+    key: string,
+    handlers: ScenarioOptionsHandlers,
+  ): void {
+    if (key !== 'scenario2' && key !== 'scenario3' && key !== 'scenario4') return;
+    const scenarioNumber = scenarioNumberFromKey(key) as 2 | 3 | 4;
+    const editable = isModalScenarioEditable(run, key);
     const effective = readEffectiveJubilee(run);
-    const controls: HTMLElement[] = [];
 
     const inPlayLocked =
       scenarioNumber === 3
         ? effective.scenario3InPlayLocked
         : scenarioNumber === 4 && effective.scenario4InPlayLocked;
-    const inPlay =
-      scenarioNumber === 2
-        ? effective.scenario2InPlay
-        : scenarioNumber === 3
-          ? effective.scenario3InPlay
-          : effective.scenario4InPlay;
-    controls.push(
+    const inPlay = jubileeInPlay(effective, scenarioNumber);
+    container.append(
       checkbox(
         `Júbilo está en juego (Escenario ${scenarioNumber})`,
         inPlay,
-        readOnly || !editable || inPlayLocked,
+        !editable || inPlayLocked,
         'jubilee-in-play',
         { scenario: String(scenarioNumber) },
-        (checked) => commit((current) => setJubileeInPlay(current, scenarioNumber, checked)),
+        (checked) =>
+          applyModalResult(setJubileeInPlay(run, scenarioNumber, checked), handlers),
       ),
     );
 
@@ -387,27 +425,31 @@ export function createCampaign005Section(deps: Campaign005SectionDeps): Campaign
         scenarioNumber === 4 ? effective.scenario4RemovedLocked : false;
       const removed =
         scenarioNumber === 3 ? effective.scenario3Removed : effective.scenario4Removed;
-      controls.push(
+      container.append(
         checkbox(
           `Júbilo retirada de la campaña (Escenario ${scenarioNumber})`,
           removed,
-          readOnly || !editable || removedLocked,
+          !editable || removedLocked,
           'jubilee-removed',
           { scenario: String(scenarioNumber) },
           (checked) =>
-            commit((current) =>
-              setJubileeRemoved(current, scenarioNumber as 3 | 4, checked),
+            applyModalResult(
+              setJubileeRemoved(run, scenarioNumber as 3 | 4, checked),
+              handlers,
             ),
         ),
       );
     }
-    return controls;
   }
 
-  function alliedControls(run: CampaignRun, key: string, readOnly: boolean): HTMLElement[] {
+  function appendAlliedOptions(
+    container: HTMLElement,
+    run: CampaignRun,
+    key: string,
+    handlers: ScenarioOptionsHandlers,
+  ): void {
     if (key === 'scenario2') {
-      const status = run.scenarios.scenario2?.status;
-      const editable = status === 'CURRENT' || status === 'SUCCESSFUL';
+      const editable = isModalScenarioEditable(run, key);
       const selected = readCapturedAllies(run).scenario2CapturedAllies;
       const fieldset = document.createElement('fieldset');
       fieldset.dataset.role = 'captured-allies';
@@ -419,63 +461,131 @@ export function createCampaign005Section(deps: Campaign005SectionDeps): Campaign
           checkbox(
             ally.spanishName,
             selected.includes(ally.ally),
-            readOnly || !editable,
+            !editable,
             'captured-ally',
             { ally: ally.ally },
-            (checked) => commit((current) => setCapturedAlly(current, ally.ally, checked)),
+            (checked) =>
+              applyModalResult(setCapturedAlly(run, ally.ally, checked), handlers),
           ),
         );
       }
-      return [fieldset];
+      container.append(fieldset);
+      return;
     }
 
     if (key === 'scenario3') {
-      const status = run.scenarios.scenario3?.status;
-      const editable = status === 'CURRENT' || status === 'SUCCESSFUL';
+      const editable = isModalScenarioEditable(run, key);
       const label = document.createElement('label');
       label.append('Aliados retirados de la campaña (Escenario 3)');
       const textarea = document.createElement('textarea');
       textarea.dataset.role = 'removed-allies-note';
       textarea.value = readCapturedAllies(run).scenario3RemovedAllies;
-      textarea.disabled = readOnly || !editable;
+      textarea.disabled = !editable;
       textarea.addEventListener('change', () => {
         const value = textarea.value;
-        commit((current) => setRemovedAlliesNote(current, value));
+        applyModalResult(setRemovedAlliesNote(run, value), handlers);
       });
       label.append(textarea);
-      return [label];
+      container.append(label);
     }
-    return [];
   }
 
-  function appendScenarioControls(
-    row: HTMLElement,
+  function appendScenarioOptions(
+    container: HTMLElement,
     run: CampaignRun,
     key: string,
-    readOnly: boolean,
+    handlers: ScenarioOptionsHandlers,
   ): void {
-    currentRun = run;
     if (run.scenarios[key] === undefined) return;
+    appendDefeatOptions(container, run, key, handlers);
+    appendUpgradeOptions(container, run, key, handlers);
+    appendJubileeOptions(container, run, key, handlers);
+    appendAlliedOptions(container, run, key, handlers);
+  }
 
-    const container = document.createElement('div');
-    container.dataset.role = 'campaign-005-scenario-controls';
-    container.dataset.scenario = key;
+  function appendScenarioSummary(
+    container: HTMLElement,
+    run: CampaignRun,
+    key: string,
+  ): void {
+    const definition = CAMPAIGN_005_DEFEATS.find((defeat) => defeat.scenario === key);
+    if (definition === undefined) return;
 
-    const defeat = defeatControl(run, key, readOnly);
-    if (defeat) container.append(defeat);
-    for (const group of upgradeControls(run, key, readOnly)) container.append(group);
-    for (const control of jubileeControls(run, key, readOnly)) container.append(control);
-    for (const control of alliedControls(run, key, readOnly)) container.append(control);
+    const scenarioNumber = scenarioNumberFromKey(key);
+    const defeats = readScenarioDefeats(run);
+    container.append(
+      field(
+        'scenario-defeat',
+        `${definition.label}: ${defeats[definition.field] ? 'Sí' : 'No'}`,
+      ),
+    );
 
-    const blocked = isSuccessBlocked(run, key);
-    if (blocked !== undefined && !readOnly) {
-      const message = document.createElement('p');
-      message.dataset.role = 'success-blocked';
-      message.textContent = blocked;
-      container.append(message);
+    for (const player of run.players) {
+      if (player.role === undefined) continue;
+      const role = findRole(player.role);
+      if (role === undefined) continue;
+      const used = readRoleUpgradesForScenario(player, scenarioNumber);
+      const names = used
+        .map((cardNumber) => role.cards.find((card) => card.cardNumber === cardNumber)?.spanishName)
+        .filter((name): name is string => name !== undefined);
+      container.append(
+        field(
+          'role-upgrades',
+          `Mejoras de función (Escenario ${scenarioNumber}) — ${player.playerName}: ${
+            names.length > 0 ? names.join(', ') : 'Ninguna'
+          }`,
+        ),
+      );
     }
 
-    row.append(container);
+    const effective = readEffectiveJubilee(run);
+
+    if (key === 'scenario2') {
+      const allies = readCapturedAllies(run).scenario2CapturedAllies;
+      const names = allies
+        .map((ally) => capturedAllySpanishName(ally) ?? ally)
+        .join(', ');
+      container.append(
+        field('captured-allies', `Aliados capturados (Escenario 2): ${names || 'Ninguno'}`),
+      );
+    }
+
+    if (key === 'scenario3') {
+      const note = readCapturedAllies(run).scenario3RemovedAllies.trim();
+      container.append(
+        field(
+          'removed-allies-note',
+          `Aliados retirados de la campaña (Escenario 3): ${note || 'Ninguno'}`,
+        ),
+      );
+    }
+
+    if (key === 'scenario2' || key === 'scenario3' || key === 'scenario4') {
+      const inPlay = jubileeInPlay(effective, scenarioNumber);
+      container.append(
+        field(
+          'jubilee-in-play',
+          `Júbilo está en juego (Escenario ${scenarioNumber}): ${inPlay ? 'Sí' : 'No'}`,
+        ),
+      );
+    }
+
+    if (key === 'scenario3' || key === 'scenario4') {
+      const removed =
+        key === 'scenario3' ? effective.scenario3Removed : effective.scenario4Removed;
+      container.append(
+        field(
+          'jubilee-removed',
+          `Júbilo retirada de la campaña (Escenario ${scenarioNumber}): ${
+            removed ? 'Sí' : 'No'
+          }`,
+        ),
+      );
+    }
+  }
+
+  function appendScenarioControls(_row: HTMLElement, run: CampaignRun): void {
+    currentRun = run;
   }
 
   function isSuccessBlocked(run: CampaignRun, key: string): string | undefined {
@@ -488,6 +598,8 @@ export function createCampaign005Section(deps: Campaign005SectionDeps): Campaign
     render,
     appendPlayerControls,
     appendScenarioControls,
+    appendScenarioOptions,
+    appendScenarioSummary,
     isSuccessBlocked,
     dispose() {
       currentRun = undefined;

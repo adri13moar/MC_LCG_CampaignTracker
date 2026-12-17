@@ -2,6 +2,12 @@ import { afterEach, describe, expect, it, vi } from 'vitest';
 
 import { InMemoryRunRepository } from '../features/run-lifecycle/data/run-repository';
 import type { TabSync } from '../features/run-lifecycle/data/tab-sync';
+import {
+  cancelSuccessDialog,
+  clickSucceedAndConfirm,
+  openSuccessDialog,
+  removeSuccessDialog,
+} from '../features/campaign-run-detail/ui/scenario-success-test-helpers';
 import { SEED_RUN_IDS, buildSeedRun } from './seed-run';
 import { mountSeededRunDetail } from './seeded-run-detail';
 import type { SeededRunDetailDeps, SeededRunDetailHandle } from './seeded-run-detail';
@@ -57,6 +63,7 @@ async function mountDetail(
 
 afterEach(() => {
   for (const element of mountedElements.splice(0)) element.remove();
+  removeSuccessDialog();
 });
 
 describe('seeded run detail preview helper', () => {
@@ -87,7 +94,7 @@ describe('seeded run detail preview helper', () => {
     const put = vi.spyOn(repository, 'put').mockRejectedValueOnce(new Error('Save failed'));
     const { host, status } = await mountDetail(repository);
 
-    required(host, '[data-action="succeed"][data-scenario="scenario1"]').click();
+    clickSucceedAndConfirm(host, 'scenario1');
     await vi.waitFor(() => {
       expect(status.textContent).toBe('No se pudo guardar el cambio. Inténtalo de nuevo.');
     });
@@ -129,16 +136,27 @@ describe('seeded run detail preview helper', () => {
     const { host } = await mountDetail(repository, SEED_RUN_IDS.CAMPAIGN_003_MID);
 
     expect(required(host, '[data-role="run-detail"]').dataset.campaign).toBe('003');
-    expect(required(host, '[data-role="campaign-003-flags"]')).toBeTruthy();
+    expect(host.querySelector('[data-role="campaign-003-flags"]')).toBeNull();
     expect(required(host, '[data-field="scenario-name"]').textContent).toBe('Fauces Negras');
     expect(
       required(host, '[data-role="scenario-row"][data-scenario="scenario5"] [data-field="scenario-name"]')
         .textContent,
     ).toBe('Loki');
     expect(
-      (required(host, '[data-role="campaign-003-flag"][data-field="hasCosmoBeenAdded"]') as HTMLInputElement)
-        .checked,
+      required(
+        host,
+        '[data-role="scenario-row"][data-scenario="scenario1"] [data-role="scenario-options-summary"]',
+      ).textContent,
+    ).toContain('Cosmo añadido a la reserva');
+
+    const dialog = openSuccessDialog(host, 'scenario4');
+    expect(
+      (required(
+        dialog,
+        '[data-role="campaign-003-flag"][data-field="hasNornStoneBeenAdded"]',
+      ) as HTMLInputElement).checked,
     ).toBe(true);
+    cancelSuccessDialog();
   });
 
   it('mounts the campaign 005 mid-campaign demo through the real detail screen', async () => {
@@ -169,8 +187,11 @@ describe('seeded run detail preview helper', () => {
         .checked,
     ).toBe(false);
     expect(
-      (required(host, '[data-role="jubilee-in-play"]') as HTMLInputElement).checked,
-    ).toBe(true);
+      required(
+        host,
+        '[data-role="scenario-row"][data-scenario="scenario3"] [data-role="scenario-options-summary"]',
+      ).textContent,
+    ).toContain('Júbilo está en juego (Escenario 3): Sí');
   });
 
   it('mounts the campaign 006 mid-campaign demo through the real detail screen', async () => {

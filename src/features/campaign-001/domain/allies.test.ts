@@ -58,7 +58,7 @@ describe('campaign 001 rescued allies', () => {
     expect(removeRescuedAlly(run, 9, 'ELEKTRA')).toEqual({ ok: false, reason: 'UNKNOWN_PLAYER' });
   });
 
-  it('enables editing only while scenario3 is CURRENT', () => {
+  it('enables editing only while scenario3 is CURRENT in an IN_PROGRESS run', () => {
     for (const status of ['CURRENT', 'PENDING', 'SUCCESSFUL', 'FAILED'] as const) {
       const run = runWithPlayers(1, { scenarios: scenario3(status) });
       expect(canEditAllies(run)).toBe(status === 'CURRENT');
@@ -66,6 +66,11 @@ describe('campaign 001 rescued allies', () => {
         expect(addRescuedAlly(run, 1, 'ELEKTRA')).toEqual({ ok: false, reason: 'SCENARIO_NOT_CURRENT' });
         expect(removeRescuedAlly(run, 1, 'ELEKTRA')).toEqual({ ok: false, reason: 'SCENARIO_NOT_CURRENT' });
       }
+    }
+    for (const status of ['COMPLETED', 'ABANDONED', 'LOST'] as const) {
+      const run = runWithPlayers(1, { scenarios: scenario3('CURRENT'), status });
+      expect(canEditAllies(run)).toBe(false);
+      expect(addRescuedAlly(run, 1, 'ELEKTRA')).toEqual({ ok: false, reason: 'SCENARIO_NOT_CURRENT' });
     }
   });
 

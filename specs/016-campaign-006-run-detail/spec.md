@@ -192,3 +192,7 @@ Stryfe defeat, preview demos and playable creation.
 | D-73 | Six side schemes read as defaults; fixed tuple. |
 | D-74 | Explicit reversion actions with locks/resets. |
 | D-75 | Injectable randomizer, reset on reversion. |
+
+### Feature 029 amendment (2026-12-17)
+
+The success modal has no campaign 006 scenario-row options and successful rows add no option summary. Scenario 1 Marauder/Morlock prerequisites disable the modal confirm with the existing messages and the inline row block is removed; row `Reabrir escenario`/`Revertir a pendiente` actions and the section-level Marauders, saved Morlocks, Hope damage and side schemes are unchanged. See `specs/029-scenario-success-modal/spec.md` (D-139–D-149).

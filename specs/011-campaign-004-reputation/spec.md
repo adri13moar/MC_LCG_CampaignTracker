@@ -399,3 +399,7 @@ below restates a rule, the referenced artifact wins.
 - **D-47**: Retrying a `FAILED` scenario clears its campaign 004 data immediately, as a campaign-specific override of the common preserve-on-retry rule, so the replay starts from defaults.
 - **D-33–D-37**, **D-38–D-40**: the feature 009 assistant contract and the feature 010 scope and preview decisions reused here.
 - **2026-09-18**: aspects may change between scenarios in all difficulties.
+
+### Feature 029 amendment (2026-12-17)
+
+The scenario reputation calculator, community-service select/`Aleatorio`, Waking Nightmare, Last Ones Standing and final reputation score are edited inside the shared scenario success modal on an in-memory draft while the scenario is `CURRENT`; successful rows show read-only Spanish summaries and edits persist once on confirm together with the result, still applying the reputation transition and milestone events once. The section-level reputation track, Osborn Tech and S.H.I.E.L.D. Tech are unchanged. See `specs/029-scenario-success-modal/spec.md` (D-139–D-149).

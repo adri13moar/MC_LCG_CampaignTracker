@@ -22,17 +22,17 @@ All technical keys, code variables, and schema types are defined in **English**,
 - The campaign has 5 scenarios played in order: Crossbones → Absorbing Man → Taskmaster → Arnim Zola → Red Skull.
 - Victory or defeat of each scenario is determined and recorded manually by the player. No automatic calculation is performed.
 - The campaign `status` is derived automatically from scenario statuses: if all scenarios are `SUCCESSFUL`, the campaign status becomes `"COMPLETED"`. If at least one scenario is `CURRENT`, the status is `"IN_PROGRESS"`. If the last scenario is `FAILED` while `campaignDifficulty` is `"EXPERT"`, the status becomes `"LOST"` (terminal). If no scenario is `CURRENT` and not all scenarios are `SUCCESSFUL` (e.g., the last scenario is `FAILED` in Normal difficulty), the status remains `"IN_PROGRESS"`. User-driven status transitions (per `specs/campaigns/data_spec.md` "Valid Status Transitions") take precedence over the derived status while a manual override is active. The player can explicitly mark the campaign as `"ABANDONED"` at any time.
-- Scenario data can be entered and edited when the scenario is `CURRENT` or `SUCCESSFUL`. Fields are locked when the scenario is `PENDING` or `FAILED`, following the common editability rules in `specs/campaigns/data_spec.md` with the override that `SUCCESSFUL` scenarios remain editable (per FR-32 in the functional spec).
+- Scenario options can be entered and edited only inside the scenario success modal while the scenario is `CURRENT` in an `IN_PROGRESS` run (feature 029, D-140, D-141). After success the row shows a read-only Spanish summary; fields are locked when `PENDING` or `FAILED`, and terminal runs are read-only. This replaces the previous override that kept `SUCCESSFUL` scenarios editable. Campaign-level section tracks keep their existing editability.
 - When the campaign transitions to `COMPLETED`, any `CURRENT` scenario automatically becomes `SUCCESSFUL`. When the campaign transitions to `ABANDONED`, all non-`SUCCESSFUL` scenarios become `PENDING`.
 - Player configuration, campaign difficulty, and scenario difficulty rules per `specs/campaigns/data_spec.md`.
-- Scenario status reversion follows the common rules in `specs/campaigns/data_spec.md`: SUCCESSFUL → PENDING = the reverted scenario's specific data reverts (per-player fields only when the granting scenario reverts: `rescuedAlly` to `[]` on Scenario 3 revert, `techUpgrade` to `undefined` on Scenario 1 revert, `basicUpgrade` to `undefined` on Scenario 2 revert; a Scenario 4 revert re-evaluates `basicUpgrade.tier`. `obligations` are a campaign-level record and are NOT reverted); SUCCESSFUL → CURRENT = data preserved, editing re-enabled; CURRENT → PENDING = all data reverts, fields locked.
+- Scenario status reversion follows the common rules in `specs/campaigns/data_spec.md`: SUCCESSFUL → PENDING = the reverted scenario's specific data reverts (per-player fields only when the granting scenario reverts: `rescuedAlly` to `[]` on Scenario 3 revert, `techUpgrade` to `undefined` on Scenario 1 revert, `basicUpgrade` to `undefined` on Scenario 2 revert; a Scenario 4 revert re-evaluates `basicUpgrade.tier`. `obligations` are a campaign-level record and are NOT reverted); SUCCESSFUL → CURRENT = data preserved, modal editing re-enabled; CURRENT → PENDING = all data reverts, fields locked.
 - When the campaign is reverted from `COMPLETED` or `LOST` to `IN_PROGRESS`, only the last scenario (scenario5) changes from `SUCCESSFUL` (from `COMPLETED`) or from `FAILED` (from `LOST`) to `CURRENT`. All other scenario statuses and per-player data (`techUpgrade`, `basicUpgrade`, `rescuedAlly`, `obligations`) are preserved unchanged. Reverting from `ABANDONED` to `IN_PROGRESS` follows the common rule: the first non-`SUCCESSFUL` scenario is set to `CURRENT`, `endDate` is cleared to `null`, and all per-player data is preserved. After reversion, `basicUpgrade.tier` is re-evaluated when Scenario 4 conditions change.
 
 ### Common contract deviations
 
 | Common rule | Campaign behavior | Declaration |
 |---|---|---|
-| Scenario data editability | Scenario-specific fields remain editable while the scenario is `SUCCESSFUL`, for error correction (FR-32). | `[OVERRIDE, declared]` |
+| Scenario data editability | Scenario-row options are editable only in the scenario success modal while `CURRENT`; `SUCCESSFUL` rows show read-only Spanish summaries (amended by feature 029, D-141, overriding the former `SUCCESSFUL` edit override). | `[BASE RULE, aligned]` |
 | Scenario status reversion | Per-player fields revert only when the scenario that granted them reverts; `basicUpgrade.tier` is re-evaluated on Scenario 4 reversion. | `[BASE RULE, aligned]` |
 | Campaign status | `COMPLETED` when every scenario is `SUCCESSFUL`; `LOST` when Scenario 5 is `FAILED` in `EXPERT`. | `[BASE RULE, aligned]` |
 
@@ -92,7 +92,7 @@ interface RedSkullPlayerSpecificData {
   obligations: RedSkullObligation[];     // NORMAL: always an empty array [] (field present but not used/shown). EXPERT: players may add before each scenario (except the first). Empty array [] if none. Max 4 per player across the entire campaign.
   techUpgrade?: RedSkullTechUpgrade;     // Assigned after Scenario 1 is SUCCESSFUL via draft; immutable once assigned. Undefined if not yet assigned.
   basicUpgrade?: RedSkullBasicUpgrade;   // Assigned after Scenario 2 is SUCCESSFUL; tier starts as "BASIC"; undefined if not yet assigned. UI shows "No disponible" placeholder when undefined.
-  rescuedAlly?: RedSkullRescuedAlly[];   // Assigned in Scenario 3 (Taskmaster); max 4 per player. No ally may be repeated across players. Empty array [] if no allies rescued (stays as [] when all removed, not undefined). Enabled only when Scenario 3 is CURRENT; disabled when PENDING or SUCCESSFUL. Includes a remove button per ally.
+  rescuedAlly?: RedSkullRescuedAlly[];   // Assigned in Scenario 3 (Taskmaster) inside the Scenario 3 success modal; max 4 per player. No ally may be repeated across players. Empty array [] if no allies rescued (stays as [] when all removed, not undefined). Not shown in the run until assigned; read-only summary after Scenario 3 is SUCCESSFUL. (Feature 029, D-143.)
 }
 
 export interface RedSkullPlayerData extends CommonPlayerData, RedSkullPlayerSpecificData {}
@@ -119,7 +119,7 @@ export interface Scenario4Data extends ScenarioEntry {
   hydraPrisonDefeated: boolean;      // Default: false
   playersEndedInHeroMode: number[];  // Default: []; Array of player numbers (1..4); must be valid active playerNumbers
   playersEngagedWithEnemy: number[]; // Default: []; Players who ended the scenario still engaged with a minion. Array of player numbers (1..4); must be valid active playerNumbers. Used in the Scenario 5 setup in Expert.
-  alliesRemovedFromCampaign: RedSkullRescuedAlly[]; // Default: []; Allies that were held in the Hydra Prison when it was not defeated; they are withdrawn from the campaign and cannot be included in any deck for the rest of the campaign.
+  alliesRemovedFromCampaign: string[]; // Default: []; max 4 unique non-empty strings formatted "heroName - allyName" (one option per non-empty entry of each run player's hero `heroeSpecificAlly` list in the hero catalog, or legacy rescued-ally key strings preserved for compatibility). Allies removed from the campaign and unavailable for the rest of the campaign. Cleared when hydraPrisonDefeated is true. (Feature 029, D-145.)
 }
 
 // Scenario 5: Red Skull — no specific scenario-level data.
@@ -172,20 +172,20 @@ For each active player (from 1 to 4), the following fields are added to their pl
 | `obligations` | Array\<Enum\> (max 4) | NORMAL: always an empty array `[]` (field present but not used/shown). EXPERT: players may add before each scenario (except the first). Empty array `[]` if none. Max 4 per player across the entire campaign. Multiple players can share the same obligation type, but a single player cannot have duplicate types. | Obligaciones | Read-only list (max 4 rows) + "Aleatorio" button (opens popup); when all 4 assigned, button is replaced by text: "Todas las obligaciones han sido añadidas al mazo del jugador" |
 | `techUpgrade` | Enum (optional) | Tech Upgrade card assigned after Scenario 1 is SUCCESSFUL. Undefined if Scenario 1 has not been completed. | Mejora de Tecnología | Dropdown (disabled until Scenario 1 is SUCCESSFUL) |
 | `basicUpgrade` | Object (optional) | Basic/Improved Upgrade card assigned after Scenario 2 is SUCCESSFUL. Undefined if Scenario 2 has not been completed — UI shows placeholder "No disponible". When present, contains `type` (BasicUpgradeType) and `tier` (BasicUpgradeTier, initial: `"BASIC"`). | Mejora básica / Nivel de Mejora | Dropdown (type) + Toggle (tier); disabled until Scenario 2 is SUCCESSFUL |
-| `rescuedAlly` | Array\<Enum\> (max 4, optional) | Allies rescued in Scenario 3 (Taskmaster). A player can rescue up to 4 allies. No ally may be repeated across players. Empty array `[]` if no allies rescued. Enabled only when Scenario 3 is `CURRENT`; disabled when `PENDING` or `SUCCESSFUL`. Includes a remove button per ally. If a duplicate is detected across players, a warning is shown. | Aliado rescatado | Multi-select Dropdown (max 4) + Remove button per ally (enabled only when Scenario 3 is CURRENT) |
+| `rescuedAlly` | Array\<Enum\> (max 4, optional) | Allies rescued in Scenario 3 (Taskmaster). A player can rescue up to 4 allies. No ally may be repeated across players. Empty array `[]` if no allies rescued. Selected per player inside the Scenario 3 success modal while Scenario 3 is `CURRENT`; not shown in the run until assigned; after success a read-only summary lists assigned allies. If a duplicate is detected across players in the draft, a warning is shown. | Aliado rescatado | Per-player checkbox groups inside the Scenario 3 success modal (max 4 each, globally unique) + read-only summary after success |
 
 **Option Display Labels (ES):**
 
 - **Obligations:** Algoritmo de Zola, Emergencia médica, Ley marcial, Propaganda antiheroica.
 - **Tech Upgrades:** Cañón láser, Teletransportador de emergencia, Escáner táctico, Estimulantes adrenales.
 - **Basic Upgrades:** "Mejora básica de Recuperación", "Mejora básica de Defensa", "Mejora básica de Ataque", "Mejora básica de Intervención" (Dynamic tier title change to *Mejora superior de...* when upgraded).
-- **Rescued Allies:** Shang-Chi, Tigre blanco, Caballero Luna, Elektra (multi-select, max 4 per player).
+- **Rescued Allies:** Shang-Chi, Tigre blanco, Caballero Luna, Elektra (per-player checkbox groups inside the Scenario 3 success modal; max 4 per player, globally unique).
 
 #### 2. Scenario 1: Crossbones (Scenario 1)
 
 | Technical Key | Type | Description | UI Label (ES) | UI Component |
 |---|---|---|---|---|
-| `scenario1.experimentalWeaponsAdded` | Array\<Enum\> | Experimental Weapons added to the Encounter Deck. Selected manually by players. May be empty. Default: `[]`. Editable during and after Scenario 1. | "Armas experimentales añadidas al mazo de Encuentros" | Checkbox Group |
+| `scenario1.experimentalWeaponsAdded` | Array\<Enum\> | Experimental Weapons added to the Encounter Deck. Selected manually by players inside the Scenario 1 success modal while Scenario 1 is `CURRENT`; hidden from the run until at least one weapon is assigned. May be empty; default: `[]`. (Feature 029, D-144.) | "Armas experimentales añadidas al mazo de Encuentros" | Checkbox Group inside the success modal + read-only summary after success when non-empty |
 
 **Option Display Labels (ES):**
 
@@ -198,13 +198,13 @@ For each active player (from 1 to 4), the following fields are added to their pl
 
 | Technical Key | Type | Description | UI Label (ES) | UI Component |
 |---|---|---|---|---|
-| `scenario2.delayCountersOnMainScheme` | Integer | Total Delay counters remaining on the main scheme. Min value: 0. No decimals allowed. If the value is negative, it is forced to 0. If the value is a decimal, it is rounded to the nearest integer. Higher values indicate a worse position for the players. Entered manually by the player. Default: `0`. Editable during and after Scenario 2. | "Número de contadores de Demora sobre el Plan principal" | Stepper / Number Input with +/- buttons (integer only) |
+| `scenario2.delayCountersOnMainScheme` | Integer | Total Delay counters remaining on the main scheme. Min value: 0. No decimals allowed. If the value is negative, it is forced to 0. If the value is a decimal, it is rounded to the nearest integer. Higher values indicate a worse position for the players. Entered manually by the player in the Scenario 2 success modal while `CURRENT`; read-only summary after success. Default: `0`. | "Número de contadores de Demora sobre el Plan principal" | Stepper / Number Input inside the success modal + read-only summary |
 
 #### 3b. Scenario 3: Taskmaster (Scenario 3)
 
 | Technical Key | Type | Description | UI Label (ES) | UI Component |
 |---|---|---|---|---|
-| `scenario3.rescuedAlliesCount` | Integer | Total number of allies rescued across all players in this scenario. Integer ≥ 0. Default: `0`. Editable during and after Scenario 3. | Total de aliados rescatados | Stepper / Number Input with +/- buttons (integer only) |
+| `scenario3.rescuedAlliesCount` | Integer | Total number of allies rescued across all players in this scenario. Integer ≥ 0. Default: `0`. Entered inside the Scenario 3 success modal while `CURRENT` (with the per-player rescued allies); read-only summary after success. | Total de aliados rescatados | Number Input inside the success modal + read-only summary |
 
 > **Note:** The final HP of each player at the end of a scenario in `EXPERT` campaign difficulty is captured in the common field `scenarios[key].endingHp` (rule "Ending HP Capture" of `specs/campaigns/data_spec.md`), edited and shown on the hero sheet. It is not duplicated as a campaign field in this specification.
 
@@ -212,10 +212,10 @@ For each active player (from 1 to 4), the following fields are added to their pl
 
 | Technical Key | Type | Description | UI Label (ES) | UI Component |
 |---|---|---|---|---|
-| `scenario4.hydraPrisonDefeated` | Boolean | Whether the "Prisión de Hydra" side scheme was defeated during the scenario. Global for all players. Required for Basic → Improved upgrade eligibility. Default: `false`. | "¿Se derrotó la Prisión de Hydra?" | Checkbox |
-| `scenario4.playersEndedInHeroMode` | Array\<Integer\> | Players who ended the scenario in Hero mode. Each player must have ended in Hero mode individually to be eligible for the Basic → Improved upgrade. Values must correspond to active players only (1..playerCount). Invalid numbers (outside range) are ignored. Default: `[]`. | "Jugadores que acabaron en modo Héroe" | Dynamic Checkbox Group (Labeled by active Hero Names) |
-| `scenario4.playersEngagedWithEnemy` | Array\<Integer\> | Players engaged with an enemy at the end of the scenario. In Expert, each recorded player deals themselves an encounter card during Scenario 5 setup. Values must correspond to active players only (1..playerCount). Invalid numbers (outside range) are ignored. Default: `[]`. | Jugadores enfrentados a Esbirros | Dynamic Checkbox Group (Labeled by active Hero Names) |
-| `scenario4.alliesRemovedFromCampaign` | Array\<Enum\> | Allies that were underneath the Hydra Prison side scheme when it was NOT defeated. These allies are removed from the campaign: they cannot be included in any deck for the remainder of the campaign. Only should be recorded when `hydraPrisonDefeated` is `false`. Max 4. Default: `[]`. | "Aliados retirados de la campaña" | Multi-select Dropdown (max 4), disabled while `hydraPrisonDefeated` is `true` |
+| `scenario4.hydraPrisonDefeated` | Boolean | Whether the "Prisión de Hydra" side scheme was defeated during the scenario. Global for all players. Required for Basic → Improved upgrade eligibility. Default: `false`. Edited in the Scenario 4 success modal while `CURRENT`; read-only summary after success. | "¿Se derrotó la Prisión de Hydra?" | Checkbox inside the success modal + read-only summary |
+| `scenario4.playersEndedInHeroMode` | Array\<Integer\> | Players who ended the scenario in Hero mode. Each player must have ended in Hero mode individually to be eligible for the Basic → Improved upgrade. Values must correspond to active players only (1..playerCount). Invalid numbers (outside range) are ignored. Default: `[]`. Edited in the Scenario 4 success modal while `CURRENT`; read-only summary after success. | "Jugadores que acabaron en modo Héroe" | Dynamic Checkbox Group inside the success modal (labeled by active Hero Names) + read-only summary |
+| `scenario4.playersEngagedWithEnemy` | Array\<Integer\> | Players engaged with an enemy at the end of the scenario. In Expert, each recorded player deals themselves an encounter card during Scenario 5 setup. Values must correspond to active players only (1..playerCount). Invalid numbers (outside range) are ignored. Default: `[]`. Edited in the Scenario 4 success modal while `CURRENT`; read-only summary after success. | Jugadores enfrentados a Esbirros | Dynamic Checkbox Group inside the success modal (labeled by active Hero Names) + read-only summary |
+| `scenario4.alliesRemovedFromCampaign` | Array\<String\> (max 4) | Allies removed when the Hydra Prison side scheme was NOT defeated. Options are every non-empty entry of each run player's hero `heroeSpecificAlly` list from the hero catalog, one option per entry, labeled and stored as the exact string `heroName - allyName`; heroes with an empty list or blank entry contribute no option; legacy rescued-ally key strings are preserved and removable. Only recorded when `hydraPrisonDefeated` is `false`; cleared and disabled when it is `true`. Default: `[]`. | "Aliados retirados de la campaña" | Multi-select Checkbox Group inside the success modal (disabled when `hydraPrisonDefeated` is `true`) + read-only summary |
 
 #### 5. Campaign Name (Campaign Name)
 
@@ -261,7 +261,7 @@ The tier transitions automatically:
 
 - **IMPROVED → BASIC (reversal)**: if any of the above conditions ceases to be met (e.g., player changes their answer in `playersEndedInHeroMode`), the tier automatically reverts to `"BASIC"`.
 
-- **Terminal state blocking**: if the campaign status is `"COMPLETED"`, `"ABANDONED"`, or `"LOST"`, automatic tier transitions are blocked. The tier remains frozen at its current value. Editing scenario 4 data fields remains possible in terminal states (per the SUCCESSFUL editability override); the tier stays frozen and is re-evaluated only when the campaign is reverted to `IN_PROGRESS`.
+- **Terminal state blocking**: if the campaign status is `"COMPLETED"`, `"ABANDONED"`, or `"LOST"`, automatic tier transitions are blocked. The tier remains frozen at its current value. Scenario 4 data fields are not editable in terminal states (feature 029, D-148); the tier stays frozen and is re-evaluated only when the campaign is reverted to `IN_PROGRESS`.
 
 No user action is required for either transition (except in terminal states where transitions are blocked).
 
@@ -278,7 +278,7 @@ When `campaignDifficulty === "EXPERT"`, before each scenario begins (except the 
 
 #### Rescued Ally Uniqueness
 
-The `rescuedAlly` field accepts up to 4 values per player. Allies are rescued in Scenario 3 (Taskmaster). No ally may be repeated across players — each ally can only be assigned to one player in the entire campaign. If no ally is rescued, the field remains as `[]` (empty array). Validation requires checking all `players[].rescuedAlly` arrays globally — no value may appear in more than one player's array. If a duplicate is detected, a warning is shown to the player: "Este aliado ya está seleccionado por otro jugador." Each ally entry includes a remove button for error correction. If all allies are removed, the field remains as `[]` (not `undefined`). The field is freely modifiable by the player while Scenario 3 is `CURRENT`.
+The `rescuedAlly` field accepts up to 4 values per player. Allies are rescued in Scenario 3 (Taskmaster) and are selected per player inside the Scenario 3 success modal while Scenario 3 is `CURRENT` (feature 029, D-143); they are not shown in the run until assigned. No ally may be repeated across players — each ally can only be assigned to one player in the entire campaign. If no ally is rescued, the field remains as `[]` (empty array). Validation requires checking all `players[].rescuedAlly` arrays globally — no value may appear in more than one player's array. If a duplicate is detected, the conflicting option is disabled and a warning is shown: "Este aliado ya está seleccionado por otro jugador". Selected allies can be unchecked in the modal draft to remove them. If all allies are removed, the field remains as `[]` (not `undefined`). The changes are applied to the modal draft and persisted when the scenario result is confirmed with `Superado`.
 
 #### Scenario3Data Validation
 
@@ -297,9 +297,9 @@ If a scenario is not yet `SUCCESSFUL`, the corresponding upgrade field remains `
 #### Scenario4Data Validation
 
 - `playersEngagedWithEnemy`: values must correspond to valid active playerNumbers (1..playerCount). Invalid numbers outside the range are ignored. In Expert difficulty, the system may display an informational notice when Scenario 5 starts indicating that each recorded player must deal themselves an encounter card.
-- `alliesRemovedFromCampaign`: must be empty when `hydraPrisonDefeated === true` (a warning is shown if the list is non-empty while the prison is marked defeated). When `hydraPrisonDefeated === false`, the user may record any subset of the 4 rescued ally types (Shang-Chi, White Tiger, Moon Knight, Elektra) up to 4 total. The same ally type may not appear more than once in the list.
-- The UI disables `alliesRemovedFromCampaign` while `hydraPrisonDefeated` is `true` and shows the field as editable only when `hydraPrisonDefeated` is `false`.
-- The system displays a warning if any ally present in `alliesRemovedFromCampaign` is also present in any player's `rescuedAlly` list, indicating that the ally is now removed from the campaign for the remainder.
+- `alliesRemovedFromCampaign`: must be empty when `hydraPrisonDefeated === true` (a warning is shown if the list is non-empty while the prison is marked defeated). When `hydraPrisonDefeated === false`, the user may record up to 4 unique plain strings from every non-empty entry in the run heroes' `heroeSpecificAlly` lists formatted `heroName - allyName`; heroes with an empty list or blank entry contribute no option, and duplicates collapse. Previously stored legacy strings (for example rescued-ally keys) are preserved, shown for removal when editing, and displayed unchanged in summaries. The same string may not appear more than once in the list.
+- The UI disables `alliesRemovedFromCampaign` while `hydraPrisonDefeated` is `true` and offers it only inside the Scenario 4 success modal while the scenario is `CURRENT`; after success the summary is read-only.
+- The system displays a warning if any removed entry's ally name matches an ally present in any player's `rescuedAlly` list (for legacy keys, map the key to its rescued ally name), indicating that the ally is now removed from the campaign for the remainder.
 
 #### Campaign Defeat (Expert)
 
@@ -321,21 +321,21 @@ When `basicUpgrade.tier` transitions (either direction) due to changes in `scena
 
 #### Rescued Ally UI
 
-The rescued ally UI shows a multi-select dropdown (max 4 selections). Each selected ally is displayed as a row with a remove button (X) to clear that specific selection. If any ally in any player's list is also selected by another player, a warning message is displayed: "Este aliado ya está seleccionado por otro jugador." If all allies are removed, the field remains as `[]` (empty array), not `undefined`.
+Inside the Scenario 3 success modal (while Scenario 3 is `CURRENT`), each player has rescued ally selection controls listing the 4 rescued ally options; selected allies are shown as checked options that can be unchecked in the modal draft to remove them. The player panel and run detail show no rescued ally controls until Scenario 3 is `SUCCESSFUL`; after success a read-only summary shows the rescued count and each player's assigned allies only when assigned. If an ally in the draft is also selected by another player, the conflicting option is disabled and the warning "Este aliado ya está seleccionado por otro jugador" is displayed with the holder. If all allies are removed, the field remains as `[]` (empty array), not `undefined`. (Feature 029, D-143.)
 
-#### Rescued Ally Gating
+#### Scenario Success Modal
 
-The rescued ally field is enabled only when Scenario 3 (Taskmaster) is `CURRENT`. When the scenario is `PENDING` or `SUCCESSFUL`, the field is disabled and not editable. This means allies can only be added or removed during active gameplay of Scenario 3.
+All scenario-row option fields for Scenario 1–4 are rendered only inside the shared native dialog opened by the row `Superado` action, edited on an in-memory draft, and persisted only when that modal's `Superado` button confirms the result. `Cancelar` or Escape discards draft changes. After success the row shows a read-only Spanish summary of recorded choices and no editable option controls; reverting to `CURRENT` opens the modal pre-filled, and reverting to `PENDING` resets the options. Terminal runs are read-only; the former exception allowing completed Scenario 4 edits in terminal runs is removed. (Feature 029, D-140, D-141, D-148.)
 
 #### Scenario-Gated Fields
 
 Player-specific fields that depend on scenario completion (`techUpgrade`, `basicUpgrade`) must be disabled in the UI until the corresponding scenario reaches `SUCCESSFUL` status. `techUpgrade` is immutable once assigned (no editing after draft finalization). When `basicUpgrade` is `undefined` (Scenario 2 not yet completed), the UI shows a placeholder: "No disponible".
 
-`rescuedAlly` has different gating: it is enabled only when Scenario 3 is `CURRENT` (during active gameplay). When Scenario 3 is `PENDING` or `SUCCESSFUL`, the field is disabled and not editable. This means allies can only be added or removed during active gameplay of Scenario 3, not before or after.
+`rescuedAlly` has different gating: it is editable only inside the Scenario 3 success modal while Scenario 3 is `CURRENT` in an `IN_PROGRESS` run. When Scenario 3 is `PENDING`, `SUCCESSFUL`, or `FAILED`, no rescued ally controls are rendered; after success a read-only summary lists assigned allies only when assigned. Retrying a failed Scenario 3 returns it to `CURRENT`.
 
 #### Scenario Data Entry
 
-Scenario data fields (`experimentalWeaponsAdded`, `delayCountersOnMainScheme`, `rescuedAlliesCount`, `hydraPrisonDefeated`, `playersEndedInHeroMode`, `playersEngagedWithEnemy`, `alliesRemovedFromCampaign`) follow the common editability rules in `specs/campaigns/data_spec.md` with the override that `SUCCESSFUL` scenarios remain editable (per FR-32 in the functional spec): editable when `CURRENT` or `SUCCESSFUL`, locked when `PENDING` or `FAILED`. The final HP per player (`scenarios[].endingHp`) follows its own common editability rules.
+Scenario data fields (`experimentalWeaponsAdded`, `delayCountersOnMainScheme`, `rescuedAlliesCount`, `hydraPrisonDefeated`, `playersEndedInHeroMode`, `playersEngagedWithEnemy`, `alliesRemovedFromCampaign`) follow the common editability rules in `specs/campaigns/data_spec.md` with the feature 029 override: editable only inside the scenario success modal while the scenario is `CURRENT` in an `IN_PROGRESS` run; read-only Spanish summary when `SUCCESSFUL`; locked with no inline option controls when `PENDING` or `FAILED`; terminal runs read-only. The final HP per player (`scenarios[].endingHp`) follows its own common editability rules.
 
 ### Out of Scope
 

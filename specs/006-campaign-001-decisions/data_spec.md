@@ -76,7 +76,12 @@ No existing field, run ID, scenario key or IndexedDB schema version changes.
 
 ## 3. Validation on backup import
 
-- Every array contains only keys from its catalog and contains no duplicates.
+- `obligations` and `rescuedAlly` contain only catalog keys and no duplicates.
+- `experimentalWeaponsAdded` contains only experimental-weapon catalog keys and no duplicates.
+- `alliesRemovedFromCampaign` is an array of up to 4 unique non-empty plain strings; it accepts
+  both new `heroName - allyName` entries (from each run hero's `heroeSpecificAlly` entries) and
+  legacy rescued-ally key strings preserved for compatibility, and rejects duplicates or blank
+  entries.
 - `obligations` and `rescuedAlly` contain at most four keys.
 - `basicUpgrade.tier` is `BASIC` or `IMPROVED`; `basicUpgrade.type` is a catalog key.
 - `drafts.*.turnOrder` contains each active player number exactly once; `resolutions` keys are

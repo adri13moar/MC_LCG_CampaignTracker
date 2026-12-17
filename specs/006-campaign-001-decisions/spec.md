@@ -91,8 +91,9 @@ terminal run.
 
 ### User Story 3 — Rescue allies in Scenario 3 (Priority: P1)
 
-Players add or remove rescued allies only while `scenario3` is `CURRENT`, with global ally
-uniqueness across the group.
+Inside the Scenario 3 success modal while `scenario3` is `CURRENT`, players add or remove
+rescued allies on the draft, with global ally uniqueness across the group; after success a
+read-only summary lists assigned allies (feature 029).
 
 **Why this priority**: It is a per-player decision with cross-player constraints and a
 specific editing window.
@@ -102,15 +103,17 @@ verify the second assignment is blocked and the warning names the holder.
 
 **Acceptance Scenarios**:
 
-1. **Given** `scenario3` is `CURRENT`, **When** a player adds an ally, **Then** it is appended
-   to that player's `rescuedAlly` array, up to four allies.
+1. **Given** the Scenario 3 success modal is open with `scenario3` `CURRENT`, **When** a player
+   adds an ally to the draft, **Then** it is appended to that player's `rescuedAlly` array, up to
+   four allies, and persisted only when the scenario result is confirmed.
 2. **Given** an ally is already held by another player, **When** a player tries to add it,
    **Then** the assignment is blocked, the option is disabled, and the warning
    `Este aliado ya está seleccionado por otro jugador` is shown.
 3. **Given** a player removes their last ally, **When** the removal is stored, **Then** the
    field is `[]`, not undefined.
 4. **Given** `scenario3` is `PENDING`, `SUCCESSFUL` or `FAILED`, **When** the view opens, **Then**
-   the ally controls are disabled; retrying to `CURRENT` re-enables them.
+   no rescued-ally controls are rendered (successful rows show the read-only summary); retrying
+   to `CURRENT` re-enables modal selection.
 5. **Given** `rescuedAlliesCount` differs from the sum of all `rescuedAlly` arrays, **When** the
    view opens, **Then** a non-blocking warning is displayed.
 
@@ -147,8 +150,9 @@ captured `endingHp`.
 
 ### User Story 5 — Record scenario data (Priority: P1)
 
-Players record the campaign-log fields for Scenarios 1–4 while the scenario is `CURRENT` or
-`SUCCESSFUL`.
+Players record the campaign-log fields for Scenarios 1–4 inside the shared success modal while
+the scenario is `CURRENT`; `SUCCESSFUL` rows show read-only Spanish summaries and must be
+reverted to `CURRENT` to edit (feature 029).
 
 **Why this priority**: These fields drive the upgrade tier, the Expert Scenario 5 setup and the
 final ally bookkeeping.
@@ -169,13 +173,15 @@ the correct controls are editable or locked, including stepper normalization.
    are ignored.
 5. **Given** a scenario is `PENDING` or `FAILED`, **When** the view opens, **Then** its data
    controls are disabled.
-6. **Given** the run is terminal, **When** a `SUCCESSFUL` Scenario 4 field is edited, **Then**
-   the edit is stored but the basic-upgrade tier remains frozen.
+6. **Given** the run is terminal, **When** the view opens, **Then** Scenario 4 fields are
+   read-only, no option controls or modal actions are shown, and the basic-upgrade tier stays
+   frozen (feature 029, D-148).
 
 ### User Story 6 — Apply end-of-campaign ally removal (Priority: P1)
 
-Players record allies withdrawn when the Hydra prison was not defeated and see warnings when a
-withdrawn ally is still held by a player.
+Inside the Scenario 4 success modal while `scenario4` is `CURRENT`, players record allies
+withdrawn when the Hydra prison was not defeated and see warnings when a withdrawn ally is still
+held by a player; after success a read-only summary shows the recorded values (feature 029).
 
 **Why this priority**: It completes the campaign-001 log and was explicitly listed as deferred
 in Spec 005.
@@ -185,12 +191,15 @@ player, then mark the prison defeated and verify the list is cleared and locked 
 
 **Acceptance Scenarios**:
 
-1. **Given** `scenario4` is `CURRENT` or `SUCCESSFUL` and the prison is undefeated, **When** the
-   player selects up to four allies, **Then** they are stored in `alliesRemovedFromCampaign`.
+1. **Given** the Scenario 4 success modal is open with `scenario4` `CURRENT` and the prison
+   undefeated, **When** the player selects up to four removed-ally options from the run heroes'
+   `heroeSpecificAlly` entries, **Then** they are stored in `alliesRemovedFromCampaign` as plain
+   `heroName - allyName` strings.
 2. **Given** the prison is defeated, **When** the panel renders, **Then** the field is disabled,
    forced to `[]`, and a warning is shown if a stored value is encountered.
-3. **Given** a withdrawn ally is also present in any player's `rescuedAlly`, **When** the view
-   renders, **Then** a warning states the ally is removed for the rest of the campaign.
+3. **Given** a withdrawn ally is also present in any player's `rescuedAlly`, **When** the modal
+   or read-only summary renders, **Then** a warning states the ally is removed for the rest of
+   the campaign.
 
 ### User Story 7 — Revert scenario data with the full cascade (Priority: P1)
 
@@ -243,7 +252,8 @@ no write on load, and correct disabling in each terminal status.
 2. **Given** a legacy run with no scenario data, **When** the view opens, **Then** documented
    defaults are used for display only until the player edits a field.
 3. **Given** a run with a `COMPLETED`, `ABANDONED` or `LOST` status, **When** the view opens,
-   **Then** all draft, ally, obligation and scenario-data controls are disabled.
+   **Then** no scenario-option, draft, ally or obligation controls are rendered, terminal actions
+   are disabled and summaries remain read-only (feature 029).
 4. **Given** a corrupt optional field value, **When** the view opens, **Then** the field is
    reported as unavailable without discarding the rest of the run.
 
@@ -256,7 +266,8 @@ no write on load, and correct disabling in each terminal status.
 - Negative and fractional delay counters; more than four weapons or allies selected.
 - A tab-sync notification arriving mid-draft or mid-edit.
 - Reverting Scenario 1, 2, 3 or 4 and reverting a terminal run.
-- Terminal runs whose Scenario 4 data is still editable while the tier is frozen.
+- Terminal runs are fully read-only; the former Scenario 4 editing exception is removed
+  (feature 029, D-148).
 - Backup export/import and run duplication carrying the new optional fields and draft state.
 - Legacy runs missing one or all of the new fields.
 
@@ -311,10 +322,10 @@ is not restated normatively here.
 
 ### Rescued allies
 
-- **F006-FR-021**: WHILE `scenario3` is `CURRENT`, THE SYSTEM SHALL allow each player to add up to four rescued allies from the static catalog.
-- **F006-FR-022**: IF an ally is already held by another player, THEN THE SYSTEM SHALL disable that option, block the assignment, and show `Este aliado ya está seleccionado por otro jugador`.
-- **F006-FR-023**: WHEN a player removes their last rescued ally, THE SYSTEM SHALL store `[]`.
-- **F006-FR-024**: WHILE `scenario3` is `PENDING`, `SUCCESSFUL` or `FAILED`, THE SYSTEM SHALL disable rescued ally controls.
+- **F006-FR-021**: WHILE `scenario3` is `CURRENT`, THE SYSTEM SHALL allow each player to add up to four rescued allies from the static catalog inside the Scenario 3 success modal draft (amended by feature 029, D-140/D-143); confirming `Superado` persists the choices and rescued allies are not shown in the run until assigned.
+- **F006-FR-022**: IF an ally is already held by another player in the Scenario 3 modal draft, THEN THE SYSTEM SHALL disable that option, block the assignment, and show `Este aliado ya está seleccionado por otro jugador`.
+- **F006-FR-023**: WHEN a player removes their last rescued ally in the modal draft, THE SYSTEM SHALL store `[]`.
+- **F006-FR-024**: WHEN `scenario3` is `PENDING`, `SUCCESSFUL` or `FAILED`, THE SYSTEM SHALL NOT render rescued ally controls; after success a read-only summary lists assigned allies only when assigned, and no allies are shown in the run before assignment (amended by feature 029).
 - **F006-FR-025**: WHEN `rescuedAlliesCount` does not match the total number of rescued allies, THE SYSTEM SHALL show a non-blocking warning.
 - **F006-FR-026**: THE SYSTEM SHALL display `No disponible` for missing optional player fields without mutating the run.
 
@@ -331,7 +342,7 @@ is not restated normatively here.
 
 ### Scenario data entry
 
-- **F006-FR-035**: WHILE a scenario is `CURRENT` or `SUCCESSFUL`, THE SYSTEM SHALL enable its campaign-001 data fields; WHILE it is `PENDING` or `FAILED`, THE SYSTEM SHALL disable them.
+- **F006-FR-035**: WHILE a scenario is `CURRENT` in an `IN_PROGRESS` run, THE SYSTEM SHALL enable its campaign-001 option fields only inside the scenario success modal on an in-memory draft (amended by feature 029, D-140/D-141); WHEN it is `SUCCESSFUL`, THEN THE SYSTEM SHALL render a read-only Spanish summary and no inline option controls; WHEN `PENDING`, `FAILED`, or terminal, THEN THE SYSTEM SHALL render no option controls.
 - **F006-FR-036**: THE SYSTEM SHALL store `experimentalWeaponsAdded` as an array of at most four weapons from the static catalog, using `[]` when none are selected.
 - **F006-FR-037**: THE SYSTEM SHALL store `delayCountersOnMainScheme` as a non-negative integer, forcing negative values to 0 and rounding decimals to the nearest integer.
 - **F006-FR-038**: THE SYSTEM SHALL store `rescuedAlliesCount` as a non-negative integer.
@@ -339,13 +350,10 @@ is not restated normatively here.
 - **F006-FR-040**: THE SYSTEM SHALL store `playersEndedInHeroMode` and `playersEngagedWithEnemy` as arrays of active player numbers only, ignoring values outside 1..`playerCount`.
 - **F006-FR-041**: THE SYSTEM SHALL label the Scenario 4 dynamic checkbox groups with the active players' hero names.
 - **F006-FR-042**: IN `EXPERT`, THE SYSTEM SHALL show an informational notice at Scenario 5 setup for each player recorded in `playersEngagedWithEnemy`.
-- **F006-FR-043**: THE SYSTEM SHALL allow editing of `SUCCESSFUL` Scenario 4 fields in a terminal run while keeping the basic-upgrade tier frozen.
-
-### End-of-campaign ally removal
-
-- **F006-FR-044**: WHILE `scenario4` is `CURRENT` or `SUCCESSFUL` and `hydraPrisonDefeated` is `false`, THE SYSTEM SHALL allow up to four allies in `alliesRemovedFromCampaign`.
-- **F006-FR-045**: WHEN `hydraPrisonDefeated` is `true`, THE SYSTEM SHALL disable `alliesRemovedFromCampaign`, keep it as `[]`, and warn if a stored value is encountered.
-- **F006-FR-046**: WHEN a withdrawn ally is also present in any player's `rescuedAlly`, THE SYSTEM SHALL warn that the ally is removed for the rest of the campaign.
+- **F006-FR-043**: Removed by feature 029 (D-148): terminal runs are fully read-only and `SUCCESSFUL` Scenario 4 fields are not editable; the former terminal-run edit exception no longer applies.
+- **F006-FR-044**: WHILE `scenario4` is `CURRENT` and `hydraPrisonDefeated` is `false`, THE SYSTEM SHALL offer up to four unique removed-ally options inside the Scenario 4 success modal equal to every non-empty entry of each run player's hero catalog `heroeSpecificAlly` list formatted `heroName - allyName`, stored as plain strings; heroes with an empty list or blank entry contribute no option, and legacy stored strings are preserved and removable (amended by feature 029, D-145/D-149).
+- **F006-FR-045**: WHEN `hydraPrisonDefeated` is `true`, THE SYSTEM SHALL disable and clear `alliesRemovedFromCampaign` to `[]` and warn if a stored value was encountered; legacy strings are displayed unchanged in read-only summaries.
+- **F006-FR-046**: WHEN a withdrawn entry's ally name (or legacy rescued-ally key mapped to its name) matches an ally present in any player's `rescuedAlly`, THE SYSTEM SHALL warn that the ally is removed for the rest of the campaign.
 
 ### Reversion
 
@@ -361,7 +369,7 @@ is not restated normatively here.
 
 ### Presentation and validation
 
-- **F006-FR-056**: WHILE the run status is terminal, THE SYSTEM SHALL disable all draft, ally, obligation and scenario-data controls introduced by this spec.
+- **F006-FR-056**: WHILE the run status is terminal, THE SYSTEM SHALL render no scenario-option controls, draft, ally, obligation or scenario-data editors; terminal runs are read-only (amended by feature 029, D-148).
 - **F006-FR-057**: THE SYSTEM SHALL present every new label, option and message in European Spanish, quoted verbatim from the campaign 001 artifacts where one exists.
 - **F006-FR-058**: THE SYSTEM SHALL persist each accepted change immediately through the Spec 004 repository and retry path, and SHALL NOT report a failed change as saved.
 - **F006-FR-059**: THE SYSTEM SHALL keep the detail layout responsive at 360, 640 and 1024 pixels and SHALL reuse the Spec 003 visual tokens.

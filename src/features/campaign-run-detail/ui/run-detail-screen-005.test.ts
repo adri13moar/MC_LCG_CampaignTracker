@@ -11,6 +11,12 @@ import {
 } from '../../run-lifecycle/domain/test-fixtures';
 import { createRunDetailScreen } from './run-detail-screen';
 import type { RunDetailDeps } from './run-detail-screen';
+import {
+  cancelSuccessDialog,
+  confirmSuccessDialog,
+  openSuccessDialog,
+  removeSuccessDialog,
+} from './scenario-success-test-helpers';
 
 const TODAY = '2026-12-09';
 const RUN_ID = '005-DEV-TEST';
@@ -92,8 +98,11 @@ function createDeps(
   };
 }
 
-function required(root: HTMLElement, selector: string): HTMLElement {
-  const element = root.querySelector<HTMLElement>(selector);
+function required<T extends HTMLElement = HTMLElement>(
+  root: ParentNode,
+  selector: string,
+): T {
+  const element = root.querySelector<T>(selector);
   if (element === null) throw new Error(`Expected element matching ${selector}`);
   return element;
 }
@@ -110,12 +119,18 @@ async function mountRun(
   return { deps, element: screen.element, screen };
 }
 
+function toggleCheckbox(input: HTMLInputElement, checked: boolean): void {
+  input.checked = checked;
+  input.dispatchEvent(new Event('change', { bubbles: true }));
+}
+
 afterEach(() => {
   document.body.replaceChildren();
+  removeSuccessDialog();
 });
 
 describe('campaign 005 run detail', () => {
-  it('blocks scenario 1 without roles and persists role selection', async () => {
+  it('enables scenario 1 without roles and blocks the modal confirm until roles are unique', async () => {
     const run = run005();
     const repository = new InMemoryRunRepository([run]);
     const { element } = await mountRun(run, repository);
@@ -125,57 +140,128 @@ describe('campaign 005 run detail', () => {
         (field) => field.textContent,
       ),
     ).toEqual(NAMES);
-    const succeed = required(element, '[data-action="succeed"][data-scenario="scenario1"]') as HTMLButtonElement;
-    expect(succeed.disabled).toBe(true);
-    expect(element.textContent).toContain('Asigna un rol único a cada jugador');
+    const row = required(element, '[data-role="scenario-row"][data-scenario="scenario1"]');
+    const succeed = required<HTMLButtonElement>(
+      row,
+      '[data-action="succeed"][data-scenario="scenario1"]',
+    );
+    expect(succeed.disabled).toBe(false);
+    expect(row.querySelector('[data-role="success-blocked"]')).toBeNull();
+    expect(
+      element.querySelector(
+        '[data-role="role-upgrade"], [data-role="scenario-defeat"], [data-role="captured-ally"]',
+      ),
+    ).toBeNull();
 
-    const first = required(element, '[data-role="role-select"][data-player="1"]') as HTMLSelectElement;
+    const blockedDialog = openSuccessDialog(element, 'scenario1');
+    const blockedMessage =
+      'Asigna un rol único a cada jugador antes de superar el escenario 1.';
+    const blockedConfirm = required<HTMLButtonElement>(
+      blockedDialog,
+      '[data-action="confirm-success"]',
+    );
+    expect(blockedConfirm.disabled).toBe(true);
+    expect(blockedConfirm.title).toBe(blockedMessage);
+    expect(
+      required(blockedDialog, '[data-role="scenario-success-message"]').textContent,
+    ).toContain(blockedMessage);
+    cancelSuccessDialog();
+    expect(document.querySelector('[data-role="scenario-success-dialog"]')).toBeNull();
+
+    const first = required<HTMLSelectElement>(
+      element,
+      '[data-role="role-select"][data-player="1"]',
+    );
     first.value = 'BRAWLER';
     first.dispatchEvent(new Event('change'));
     await vi.waitFor(async () => {
       expect((await repository.get(RUN_ID))?.players[0].role).toBe('BRAWLER');
     });
 
-    const second = required(element, '[data-role="role-select"][data-player="2"]') as HTMLSelectElement;
+    const second = required<HTMLSelectElement>(
+      element,
+      '[data-role="role-select"][data-player="2"]',
+    );
     second.value = 'DEFENDER';
     second.dispatchEvent(new Event('change'));
     await vi.waitFor(async () => {
       expect((await repository.get(RUN_ID))?.players[1].role).toBe('DEFENDER');
     });
+    await vi.waitFor(() => {
+      const player2 = required(
+        element,
+        '[data-role="campaign-005-role"][data-player="2"]',
+      );
+      expect(required(player2, '[data-field="role-aspects"]').textContent).toBe(
+        'Justicia + Protección',
+      );
+    });
 
-    await vi.waitFor(() =>
-      expect(
-        (required(element, '[data-action="succeed"][data-scenario="scenario1"]') as HTMLButtonElement)
-          .disabled,
-      ).toBe(false),
+    const reopened = openSuccessDialog(element, 'scenario1');
+    const confirm = required<HTMLButtonElement>(
+      reopened,
+      '[data-action="confirm-success"]',
     );
-    required(element, '[data-action="succeed"][data-scenario="scenario1"]').click();
+    expect(confirm.disabled).toBe(false);
+    expect(confirm.title).toBe('');
+    confirmSuccessDialog();
+
     await vi.waitFor(async () => {
-      expect((await repository.get(RUN_ID))?.scenarios.scenario1.status).toBe('SUCCESSFUL');
+      const stored = await repository.get(RUN_ID);
+      expect(stored?.scenarios.scenario1.status).toBe('SUCCESSFUL');
+      expect(stored?.players[0].role).toBe('BRAWLER');
+      expect(stored?.players[1].role).toBe('DEFENDER');
+    });
+    await vi.waitFor(() =>
+      expect(document.querySelector('[data-role="scenario-success-dialog"]')).toBeNull(),
+    );
+    await vi.waitFor(() => {
       expect(
-        (required(element, '[data-role="role-select"][data-player="1"]') as HTMLSelectElement)
+        required<HTMLSelectElement>(element, '[data-role="role-select"][data-player="1"]')
           .disabled,
       ).toBe(true);
     });
   });
 
-  it('persists role upgrades and gates the next scenario', async () => {
+  it('applies role upgrades inside the modal, persists once on confirm and gates the next scenario', async () => {
     const run = run005();
     run.players[0].role = 'BRAWLER';
     run.players[0].roleAspects = ['Aggression', 'Protection'];
+    run.players[1].role = 'DEFENDER';
+    run.players[1].roleAspects = ['Justice', 'Protection'];
     const repository = new InMemoryRunRepository([run]);
+    const put = vi.spyOn(repository, 'put');
     const { element } = await mountRun(run, repository);
 
-    const checkbox = required(
-      element,
+    const row = required(element, '[data-role="scenario-row"][data-scenario="scenario1"]');
+    expect(row.querySelector('[data-role="role-upgrade"]')).toBeNull();
+
+    const dialog = openSuccessDialog(element, 'scenario1');
+    const checkbox = required<HTMLInputElement>(
+      dialog,
       '[data-role="role-upgrade"][data-card="176"]',
-    ) as HTMLInputElement;
+    );
     expect(checkbox.disabled).toBe(false);
-    checkbox.checked = true;
-    checkbox.dispatchEvent(new Event('change'));
+    expect(checkbox.closest('label')?.textContent).toContain('Golpe de gracia');
+    toggleCheckbox(checkbox, true);
+
+    expect(put).not.toHaveBeenCalled();
+    expect((await repository.get(RUN_ID))?.scenarios.scenario1.status).toBe('CURRENT');
+    expect((await repository.get(RUN_ID))?.players[0].roleUpgradesUsed?.[1]).toBeUndefined();
+    expect(
+      required<HTMLInputElement>(dialog, '[data-role="role-upgrade"][data-card="176"]').checked,
+    ).toBe(true);
+
+    confirmSuccessDialog();
+    await vi.waitFor(() => expect(put).toHaveBeenCalledTimes(1));
     await vi.waitFor(async () => {
-      expect((await repository.get(RUN_ID))?.players[0].roleUpgradesUsed?.[1]).toEqual([176]);
+      const stored = await repository.get(RUN_ID);
+      expect(stored?.scenarios.scenario1.status).toBe('SUCCESSFUL');
+      expect(stored?.players[0].roleUpgradesUsed?.[1]).toEqual([176]);
     });
+    await vi.waitFor(() =>
+      expect(document.querySelector('[data-role="scenario-success-dialog"]')).toBeNull(),
+    );
 
     const gated = run005({
       scenarios: {
@@ -188,15 +274,60 @@ describe('campaign 005 run detail', () => {
     });
     gated.players[0].role = 'BRAWLER';
     const gatedMount = await mountRun(gated);
-    expect(
-      (required(
+    const gatedRow = required(
       gatedMount.element,
-      '[data-role="scenario-row"][data-scenario="scenario2"] [data-role="role-upgrade"]',
-    ) as HTMLInputElement).disabled,
+      '[data-role="scenario-row"][data-scenario="scenario2"]',
+    );
+    expect(gatedRow.querySelector('[data-role="role-upgrade"]')).toBeNull();
+    const gatedDialog = openSuccessDialog(gatedMount.element, 'scenario2');
+    expect(
+      required<HTMLInputElement>(
+        gatedDialog,
+        '[data-role="role-upgrade"][data-card="176"]',
+      ).disabled,
     ).toBe(true);
+    cancelSuccessDialog();
   });
 
-  it('persists Future Past, victory display, allies and Jubilee', async () => {
+  it('discards modal option edits on Cancelar and Escape without saving', async () => {
+    const run = run005();
+    run.scenarios.scenario2 = { status: 'CURRENT' };
+    const repository = new InMemoryRunRepository([run]);
+    const put = vi.spyOn(repository, 'put');
+    const { element } = await mountRun(run, repository);
+
+    const dialog = openSuccessDialog(element, 'scenario2');
+    const rictor = required<HTMLInputElement>(
+      dialog,
+      '[data-role="captured-ally"][data-ally="RICTOR"]',
+    );
+    toggleCheckbox(rictor, true);
+    expect(
+      required<HTMLInputElement>(dialog, '[data-role="captured-ally"][data-ally="RICTOR"]')
+        .checked,
+    ).toBe(true);
+    expect(put).not.toHaveBeenCalled();
+    expect((await repository.get(RUN_ID))?.capturedAllies?.scenario2CapturedAllies).toBeUndefined();
+
+    cancelSuccessDialog();
+    expect(put).not.toHaveBeenCalled();
+    expect(await repository.get(RUN_ID)).toEqual(run);
+
+    const reopened = openSuccessDialog(element, 'scenario2');
+    const reopenedRictor = required<HTMLInputElement>(
+      reopened,
+      '[data-role="captured-ally"][data-ally="RICTOR"]',
+    );
+    expect(reopenedRictor.checked).toBe(false);
+    reopened.dispatchEvent(
+      new KeyboardEvent('keydown', { key: 'Escape', bubbles: true }),
+    );
+    expect(document.querySelector('[data-role="scenario-success-dialog"]')).toBeNull();
+    expect(put).not.toHaveBeenCalled();
+    expect(await repository.get(RUN_ID)).toEqual(run);
+  });
+
+  it('persists Future Past cards and victory display from the section controls', async () => {
     const run = run005();
     run.scenarios.scenario2 = { status: 'CURRENT' };
     run.scenarios.scenario3 = { status: 'CURRENT' };
@@ -204,56 +335,102 @@ describe('campaign 005 run detail', () => {
     const repository = new InMemoryRunRepository([run]);
     const { element } = await mountRun(run, repository);
 
-    const futurePast = required(
+    const futurePast = required<HTMLInputElement>(
       element,
       '[data-role="future-past-card"][data-card="NIMROD"][data-scenario="1"]',
-    ) as HTMLInputElement;
-    futurePast.checked = true;
-    futurePast.dispatchEvent(new Event('change'));
+    );
+    toggleCheckbox(futurePast, true);
     await vi.waitFor(async () => {
       expect((await repository.get(RUN_ID))?.futurePastEncounterDeck?.[1]).toEqual(['NIMROD']);
     });
 
-    const victory = required(
+    const victory = required<HTMLInputElement>(
       element,
       '[data-role="victory-flag"][data-field="nimrodInVictoryDisplay"]',
-    ) as HTMLInputElement;
-    victory.checked = true;
-    victory.dispatchEvent(new Event('change'));
+    );
+    toggleCheckbox(victory, true);
     await vi.waitFor(async () => {
       expect(
         (await repository.get(RUN_ID))?.futurePastVictoryDisplay?.nimrodInVictoryDisplay,
       ).toBe(true);
     });
+  });
 
-    const rictor = required(
-      element,
+  it('records captured allies, the removed-allies note and Jubilee inside the modal and shows read-only summaries', async () => {
+    const run = run005();
+    run.scenarios.scenario2 = { status: 'CURRENT' };
+    run.scenarios.scenario3 = { status: 'CURRENT' };
+    run.scenarios.scenario4 = { status: 'CURRENT' };
+    const repository = new InMemoryRunRepository([run]);
+    const { element } = await mountRun(run, repository);
+
+    const secondDialog = openSuccessDialog(element, 'scenario2');
+    const rictor = required<HTMLInputElement>(
+      secondDialog,
       '[data-role="captured-ally"][data-ally="RICTOR"]',
-    ) as HTMLInputElement;
-    rictor.checked = true;
-    rictor.dispatchEvent(new Event('change'));
+    );
+    toggleCheckbox(rictor, true);
+    expect(
+      (await repository.get(RUN_ID))?.capturedAllies?.scenario2CapturedAllies,
+    ).toBeUndefined();
+    confirmSuccessDialog();
     await vi.waitFor(async () => {
-      expect((await repository.get(RUN_ID))?.capturedAllies?.scenario2CapturedAllies).toEqual([
-        'RICTOR',
-      ]);
+      const stored = await repository.get(RUN_ID);
+      expect(stored?.scenarios.scenario2.status).toBe('SUCCESSFUL');
+      expect(stored?.capturedAllies?.scenario2CapturedAllies).toEqual(['RICTOR']);
     });
+    await vi.waitFor(() =>
+      expect(document.querySelector('[data-role="scenario-success-dialog"]')).toBeNull(),
+    );
 
-    const note = required(element, '[data-role="removed-allies-note"]') as HTMLTextAreaElement;
-    note.value = '  Rictor  ';
-    note.dispatchEvent(new Event('change'));
-    await vi.waitFor(async () => {
-      expect((await repository.get(RUN_ID))?.capturedAllies?.scenario3RemovedAllies).toBe('Rictor');
-    });
-
-    const removed = required(
+    const secondRow = required(
       element,
+      '[data-role="scenario-row"][data-scenario="scenario2"]',
+    );
+    const secondSummary = required(secondRow, '[data-role="scenario-options-summary"]');
+    expect(secondSummary.textContent).toContain('Aliados capturados (Escenario 2): Rictor');
+    expect(secondSummary.querySelector('input, select, textarea, button')).toBeNull();
+    expect(secondRow.querySelector('[data-role="captured-ally"]')).toBeNull();
+
+    const thirdDialog = openSuccessDialog(element, 'scenario3');
+    const note = required<HTMLTextAreaElement>(
+      thirdDialog,
+      '[data-role="removed-allies-note"]',
+    );
+    note.value = '  Rictor  ';
+    note.dispatchEvent(new Event('change', { bubbles: true }));
+    const removed = required<HTMLInputElement>(
+      thirdDialog,
       '[data-role="jubilee-removed"][data-scenario="3"]',
-    ) as HTMLInputElement;
-    removed.checked = true;
-    removed.dispatchEvent(new Event('change'));
+    );
+    toggleCheckbox(removed, true);
+    expect((await repository.get(RUN_ID))?.capturedAllies?.scenario3RemovedAllies).toBeUndefined();
+    expect((await repository.get(RUN_ID))?.jubileeState?.scenario3Removed).toBeUndefined();
+    confirmSuccessDialog();
     await vi.waitFor(async () => {
-      expect((await repository.get(RUN_ID))?.jubileeState?.scenario3Removed).toBe(true);
+      const stored = await repository.get(RUN_ID);
+      expect(stored?.scenarios.scenario3.status).toBe('SUCCESSFUL');
+      expect(stored?.capturedAllies?.scenario3RemovedAllies).toBe('Rictor');
+      expect(stored?.jubileeState?.scenario3Removed).toBe(true);
     });
+    await vi.waitFor(() =>
+      expect(document.querySelector('[data-role="scenario-success-dialog"]')).toBeNull(),
+    );
+
+    const thirdRow = required(
+      element,
+      '[data-role="scenario-row"][data-scenario="scenario3"]',
+    );
+    const thirdSummary = required(thirdRow, '[data-role="scenario-options-summary"]');
+    expect(thirdSummary.textContent).toContain(
+      'Aliados retirados de la campaña (Escenario 3): Rictor',
+    );
+    expect(thirdSummary.textContent).toContain(
+      'Júbilo retirada de la campaña (Escenario 3): Sí',
+    );
+    expect(thirdSummary.querySelector('input, select, textarea, button')).toBeNull();
+    expect(thirdRow.querySelector('[data-role="removed-allies-note"]')).toBeNull();
+    expect(thirdRow.querySelector('[data-role="jubilee-removed"]')).toBeNull();
   });
 
   it('sets LOST on the Expert final defeat and offers no Normal final defeat', async () => {
@@ -278,42 +455,70 @@ describe('campaign 005 run detail', () => {
     }
   });
 
-  it('keeps the previous state and reports a failed save', async () => {
+  it('keeps the previous state and reports a failed save confirmed from the modal', async () => {
     class FailingRepository extends InMemoryRunRepository {
       override put(): Promise<void> {
         return Promise.reject(new Error('storage full'));
       }
     }
     const run = run005();
+    run.players[0].role = 'BRAWLER';
+    run.players[1].role = 'DEFENDER';
     const repository = new FailingRepository([run]);
     const { deps, element } = await mountRun(run, repository);
 
-    const select = required(element, '[data-role="role-select"][data-player="1"]') as HTMLSelectElement;
-    select.value = 'BRAWLER';
-    select.dispatchEvent(new Event('change'));
+    const dialog = openSuccessDialog(element, 'scenario1');
+    const checkbox = required<HTMLInputElement>(
+      dialog,
+      '[data-role="role-upgrade"][data-card="176"]',
+    );
+    toggleCheckbox(checkbox, true);
+    confirmSuccessDialog();
 
     await vi.waitFor(() => expect(element.dataset.errorKind).toBe('save'));
+    expect(element.dataset.state).toBe('error');
     expect(deps.notify).toHaveBeenCalledWith('No se pudo guardar el cambio. Inténtalo de nuevo.');
-    expect((await repository.get(RUN_ID))?.players[0].role).toBeUndefined();
+    await vi.waitFor(() =>
+      expect(document.querySelector('[data-role="scenario-success-dialog"]')).toBeNull(),
+    );
+    const stored = await repository.get(RUN_ID);
+    expect(stored?.scenarios.scenario1.status).toBe('CURRENT');
+    expect(stored?.players[0].roleUpgradesUsed).toBeUndefined();
   });
 
-  it('disables 005 controls in a completed run while notes stay editable', async () => {
+  it('renders terminal 005 runs read-only with read-only summaries and no inline option controls', async () => {
     const run = final005('EXPERT');
     run.status = 'COMPLETED';
     run.endDate = TODAY;
     run.players[0].role = 'BRAWLER';
+    run.scenarioDefeats = {
+      scaredPoliceDefeated: true,
+      enemyOfMyEnemyDefeated: true,
+      locatePrisonersDefeated: true,
+    };
+    run.capturedAllies = { scenario2CapturedAllies: ['RICTOR'] };
+    run.jubileeState = { scenario3InPlay: true, scenario3Removed: true };
     const { element } = await mountRun(run);
 
     expect(
-      (required(element, '[data-role="role-select"][data-player="1"]') as HTMLSelectElement)
+      required<HTMLSelectElement>(element, '[data-role="role-select"][data-player="1"]')
         .disabled,
     ).toBe(true);
     expect(
-      (required(element, '[data-role="role-upgrade"]') as HTMLInputElement).disabled,
+      required<HTMLInputElement>(element, '[data-role="victory-flag"]').disabled,
     ).toBe(true);
     expect(
-      (required(element, '[data-role="victory-flag"]') as HTMLInputElement).disabled,
+      required<HTMLTextAreaElement>(element, '[data-role="notes"]').disabled,
     ).toBe(true);
-    expect((required(element, '[data-role="notes"]') as HTMLTextAreaElement).disabled).toBe(true);
+    expect(element.querySelector('[data-role="role-upgrade"]')).toBeNull();
+    expect(element.querySelector('[data-role="scenario-defeat"]')).toBeNull();
+    expect(element.querySelector('[data-role="captured-ally"]')).toBeNull();
+    expect(element.querySelector('[data-action="succeed"]')).toBeNull();
+    expect(element.querySelector('[data-role="scenario-success-dialog"]')).toBeNull();
+
+    const row = required(element, '[data-role="scenario-row"][data-scenario="scenario2"]');
+    const summary = required(row, '[data-role="scenario-options-summary"]');
+    expect(summary.textContent).toContain('Aliados capturados (Escenario 2): Rictor');
+    expect(summary.querySelector('input, select, textarea, button')).toBeNull();
   });
 });

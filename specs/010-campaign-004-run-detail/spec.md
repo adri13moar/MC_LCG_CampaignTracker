@@ -300,3 +300,7 @@ restates a rule, the campaign, common or referenced feature artifact wins.
 - **D-19**, **D-20**, **D-21**, **D-22**, **D-23**: the campaign 001 detail-slice decisions reused by the shared screen.
 - **D-29**, **D-30**: one development preview page and fresh full-flow demos.
 - **2026-09-18**: aspects may change between scenarios in all difficulties.
+
+### Feature 029 amendment (2026-12-17)
+
+Campaign 004 scenario options (calculator, community service, Waking Nightmare, Last Ones Standing and final score) move into the shared scenario success modal; `SUCCESSFUL` rows show read-only Spanish summaries. `Reiniciar escenario` and `Empezar` stay row actions outside the modal. Confirming preserves the reputation transition and milestone dialogs; the section-level reputation track, Osborn Tech and S.H.I.E.L.D. Tech keep their existing behavior. See `specs/029-scenario-success-modal/spec.md` (D-139–D-149).

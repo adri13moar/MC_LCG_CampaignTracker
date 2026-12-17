@@ -1,4 +1,5 @@
 import type { CampaignRun, ScenarioEntry } from '../../run-lifecycle/domain/campaign-run';
+import type { ScenarioOptionsHandlers } from '../../campaign-run-detail/ui/campaign-detail-registry';
 import {
   availableCommunityServiceCards,
   selectCommunityServiceCard,
@@ -19,7 +20,12 @@ import {
 } from '../domain/scenario-assets';
 import { CAMPAIGN_004_SCENARIO_KEYS } from '../domain/scenarios';
 import { readReputationCalculator } from '../domain/run-fields';
-import { SINISTER_ASSAULT_VILLAINS } from '../data/catalogs';
+import {
+  COMMUNITY_SERVICE_CARDS,
+  SINISTER_ASSAULT_VILLAINS,
+  catalogCardBySetNumber,
+} from '../data/catalogs';
+import { campaign004ErrorMessage } from './campaign-004-messages';
 
 export interface Campaign004UiDeps {
   apply(
@@ -27,6 +33,11 @@ export interface Campaign004UiDeps {
   ): Promise<boolean>;
   transition(result: Campaign004FrontierResult): Promise<boolean>;
   confirm(message: string): boolean;
+  random?: () => number;
+}
+
+interface Campaign004OptionsDeps {
+  random?: () => number;
 }
 
 const CONDITION_LABELS: Readonly<Record<ReputationConditionKey, string>> = {
@@ -36,6 +47,8 @@ const CONDITION_LABELS: Readonly<Record<ReputationConditionKey, string>> = {
   under18AccelerationTokens: 'Hay menos de 1 ficha de Aceleración en juego',
   noHeroDefeated: 'Ningún Superhéroe ha sido derrotado',
 };
+
+const CALCULATOR_SCENARIO_KEYS = ['scenario1', 'scenario2', 'scenario3', 'scenario4'] as const;
 
 function action(name: string, label: string): HTMLButtonElement {
   const button = document.createElement('button');
@@ -52,16 +65,37 @@ function field(role: string, value: string): HTMLElement {
   return element;
 }
 
+function summaryText(container: HTMLElement, value: string): void {
+  const element = document.createElement('span');
+  element.textContent = value;
+  container.append(element);
+}
+
 function scenarioEntry(run: CampaignRun, key: string): ScenarioEntry {
   return run.scenarios[key] ?? { status: 'PENDING' };
 }
 
-function appendCalculator(
+function isCalculatorScenarioKey(key: string): boolean {
+  return (CALCULATOR_SCENARIO_KEYS as readonly string[]).includes(key);
+}
+
+function applyMutation(
+  result: Campaign004MutationResult,
+  handlers: ScenarioOptionsHandlers,
+): void {
+  if (result.ok) {
+    handlers.apply(result.run);
+    return;
+  }
+  handlers.notify(campaign004ErrorMessage(result.error));
+}
+
+function appendCalculatorOptions(
   container: HTMLElement,
   run: CampaignRun,
   key: string,
   editable: boolean,
-  deps: Campaign004UiDeps,
+  handlers: ScenarioOptionsHandlers,
 ): void {
   const calculator = readReputationCalculator(scenarioEntry(run, key));
   const victoryLabel = document.createElement('label');
@@ -75,7 +109,7 @@ function appendCalculator(
   victory.value = String(calculator.victoryPoints);
   victory.disabled = !editable;
   victory.addEventListener('change', () => {
-    void deps.apply((current) => setVictoryPoints(current, key, Number(victory.value)));
+    applyMutation(setVictoryPoints(run, key, Number(victory.value)), handlers);
   });
   victoryLabel.append(victory);
   container.append(victoryLabel);
@@ -90,7 +124,7 @@ function appendCalculator(
     checkbox.checked = calculator[condition];
     checkbox.disabled = !editable;
     checkbox.addEventListener('change', () => {
-      void deps.apply((current) => setReputationCondition(current, key, condition, checkbox.checked));
+      applyMutation(setReputationCondition(run, key, condition, checkbox.checked), handlers);
     });
     label.append(checkbox, document.createTextNode(labelText));
     container.append(label);
@@ -98,12 +132,13 @@ function appendCalculator(
   container.append(field('scenario-reputation-total', `Total de reputación: ${calculateScenarioReputation(scenarioEntry(run, key))}`));
 }
 
-function appendCommunityService(
+function appendCommunityServiceOptions(
   container: HTMLElement,
   run: CampaignRun,
   key: string,
   editable: boolean,
-  deps: Campaign004UiDeps,
+  handlers: ScenarioOptionsHandlers,
+  random: (() => number) | undefined,
 ): void {
   const available = availableCommunityServiceCards(run, key);
   const label = document.createElement('label');
@@ -125,25 +160,28 @@ function appendCommunityService(
   const stored = scenarioEntry(run, key).communityServiceCard;
   select.value = typeof stored === 'string' ? stored : '';
   select.addEventListener('change', () => {
-    void deps.apply((current) => selectCommunityServiceCard(current, key, select.value || undefined));
+    applyMutation(
+      selectCommunityServiceCard(run, key, select.value || undefined),
+      handlers,
+    );
   });
   label.append(select);
   container.append(label);
 
-  const random = action('community-random', 'Aleatorio');
-  random.dataset.scenario = key;
-  random.disabled = !editable || available.length === 0;
-  random.addEventListener('click', () => {
-    void deps.apply((current) => selectRandomCommunityServiceCard(current, key));
+  const randomButton = action('community-random', 'Aleatorio');
+  randomButton.dataset.scenario = key;
+  randomButton.disabled = !editable || available.length === 0;
+  randomButton.addEventListener('click', () => {
+    applyMutation(selectRandomCommunityServiceCard(run, key, random), handlers);
   });
-  container.append(random);
+  container.append(randomButton);
 }
 
-function appendNightmare(
+function appendNightmareOptions(
   container: HTMLElement,
   run: CampaignRun,
   editable: boolean,
-  deps: Campaign004UiDeps,
+  handlers: ScenarioOptionsHandlers,
 ): void {
   const stored = scenarioEntry(run, 'scenario3').wakingNightmareCount;
   const count = typeof stored === 'number' ? stored : 0;
@@ -157,7 +195,7 @@ function appendNightmare(
   input.value = String(count);
   input.disabled = !editable;
   input.addEventListener('change', () => {
-    void deps.apply((current) => setWakingNightmareCount(current, Number(input.value)));
+    applyMutation(setWakingNightmareCount(run, Number(input.value)), handlers);
   });
   label.append(input);
   container.append(label);
@@ -165,21 +203,21 @@ function appendNightmare(
   const decrement = action('nightmare-decrement', '−');
   decrement.disabled = !editable || count === 0;
   decrement.addEventListener('click', () => {
-    void deps.apply((current) => setWakingNightmareCount(current, count - 1));
+    applyMutation(setWakingNightmareCount(run, count - 1), handlers);
   });
   const increment = action('nightmare-increment', '+');
   increment.disabled = !editable;
   increment.addEventListener('click', () => {
-    void deps.apply((current) => setWakingNightmareCount(current, count + 1));
+    applyMutation(setWakingNightmareCount(run, count + 1), handlers);
   });
   container.append(decrement, increment);
 }
 
-function appendVillains(
+function appendVillainOptions(
   container: HTMLElement,
   run: CampaignRun,
   editable: boolean,
-  deps: Campaign004UiDeps,
+  handlers: ScenarioOptionsHandlers,
 ): void {
   container.append(field('light-at-end-threat', `Amenaza en "Light at the End": ${lightAtTheEndThreat(run) ?? '—'}`));
   const stored = scenarioEntry(run, 'scenario4').lastOnesStanding;
@@ -197,7 +235,7 @@ function appendVillains(
     remove.dataset.villain = villainName;
     remove.disabled = !editable;
     remove.addEventListener('click', () => {
-      void deps.apply((current) => removeLastOnesStandingVillain(current, villainName));
+      applyMutation(removeLastOnesStandingVillain(run, villainName), handlers);
     });
     item.append(remove);
     list.append(item);
@@ -217,16 +255,16 @@ function appendVillains(
   add.disabled = !editable || selected.length >= 6 || select.options.length === 0;
   add.addEventListener('click', () => {
     if (select.value === '') return;
-    void deps.apply((current) => addLastOnesStandingVillain(current, select.value));
+    applyMutation(addLastOnesStandingVillain(run, select.value), handlers);
   });
   container.append(select, add);
 }
 
-function appendFinalScore(
+function appendFinalScoreOptions(
   container: HTMLElement,
   run: CampaignRun,
   editable: boolean,
-  deps: Campaign004UiDeps,
+  handlers: ScenarioOptionsHandlers,
 ): void {
   const inherited = inheritedLastOnesStanding(run);
   container.append(field('inherited-villains', `Últimos en pie: ${inherited.length > 0 ? inherited.join(', ') : '—'}`));
@@ -243,7 +281,10 @@ function appendFinalScore(
   input.value = proposal === undefined ? '' : String(proposal);
   input.disabled = !editable;
   input.addEventListener('change', () => {
-    void deps.apply((current) => setFinalReputationScore(current, input.value === '' ? null : Number(input.value)));
+    applyMutation(
+      setFinalReputationScore(run, input.value === '' ? null : Number(input.value)),
+      handlers,
+    );
   });
   label.append(input);
   container.append(label);
@@ -251,7 +292,7 @@ function appendFinalScore(
   const clear = action('clear-final-score', 'Borrar puntuación');
   clear.disabled = !editable;
   clear.addEventListener('click', () => {
-    void deps.apply((current) => setFinalReputationScore(current, null));
+    applyMutation(setFinalReputationScore(run, null), handlers);
   });
   container.append(clear);
 }
@@ -287,6 +328,90 @@ function appendFrontierActions(
   }
 }
 
+export function appendCampaign004ScenarioOptions(
+  container: HTMLElement,
+  run: CampaignRun,
+  key: string,
+  handlers: ScenarioOptionsHandlers,
+  optionsDeps: Campaign004OptionsDeps = {},
+): void {
+  const entry = scenarioEntry(run, key);
+  const editable = run.status === 'IN_PROGRESS' && entry.status === 'CURRENT';
+
+  if (isCalculatorScenarioKey(key)) {
+    appendCalculatorOptions(container, run, key, editable, handlers);
+    appendCommunityServiceOptions(container, run, key, editable, handlers, optionsDeps.random);
+  }
+  if (key === 'scenario3') appendNightmareOptions(container, run, editable, handlers);
+  if (key === 'scenario4') appendVillainOptions(container, run, editable, handlers);
+  if (key === 'scenario5') appendFinalScoreOptions(container, run, editable, handlers);
+}
+
+function appendCalculatorSummary(container: HTMLElement, run: CampaignRun, key: string): void {
+  const entry = scenarioEntry(run, key);
+  const calculator = readReputationCalculator(entry);
+  summaryText(container, `Puntos de Victoria: ${calculator.victoryPoints}`);
+  const checked = (Object.entries(CONDITION_LABELS) as [ReputationConditionKey, string][])
+    .filter(([condition]) => calculator[condition])
+    .map(([, label]) => label);
+  summaryText(
+    container,
+    `Condiciones de reputación: ${checked.length === 0 ? 'Ninguna' : checked.join(', ')}`,
+  );
+  summaryText(container, `Total de reputación: ${calculateScenarioReputation(entry)}`);
+  const storedCard = entry.communityServiceCard;
+  const card = typeof storedCard === 'string'
+    ? catalogCardBySetNumber(COMMUNITY_SERVICE_CARDS, storedCard)
+    : undefined;
+  summaryText(
+    container,
+    `Carta de Servicio Comunitario: ${card?.spanishName ?? 'Sin carta'}`,
+  );
+}
+
+export function appendCampaign004ScenarioSummary(
+  container: HTMLElement,
+  run: CampaignRun,
+  key: string,
+): void {
+  if (isCalculatorScenarioKey(key)) {
+    appendCalculatorSummary(container, run, key);
+    if (key === 'scenario3') {
+      const stored = scenarioEntry(run, key).wakingNightmareCount;
+      summaryText(
+        container,
+        `Pesadilla despierta: ${typeof stored === 'number' ? stored : 0}`,
+      );
+    }
+    if (key === 'scenario4') {
+      summaryText(
+        container,
+        `Amenaza en "Light at the End": ${lightAtTheEndThreat(run) ?? '—'}`,
+      );
+      const storedVillains = scenarioEntry(run, key).lastOnesStanding;
+      const villains = Array.isArray(storedVillains) ? storedVillains : [];
+      summaryText(
+        container,
+        `Últimos en pie: ${villains.length > 0 ? villains.join(', ') : '—'}`,
+      );
+    }
+    return;
+  }
+
+  if (key === 'scenario5') {
+    const storedScore = run.scenarios.scenario5?.finalReputationScore;
+    summaryText(
+      container,
+      `Puntuación de reputación final: ${typeof storedScore === 'number' ? storedScore : '—'}`,
+    );
+    const inherited = inheritedLastOnesStanding(run);
+    summaryText(
+      container,
+      `Últimos en pie: ${inherited.length > 0 ? inherited.join(', ') : '—'}`,
+    );
+  }
+}
+
 export function appendCampaign004ScenarioControls(
   row: HTMLElement,
   run: CampaignRun,
@@ -297,16 +422,6 @@ export function appendCampaign004ScenarioControls(
   const container = document.createElement('div');
   container.dataset.role = 'campaign004-scenario-controls';
   container.dataset.scenario = key;
-  const entry = scenarioEntry(run, key);
-  const editable = !readOnly && run.status === 'IN_PROGRESS' && entry.status === 'CURRENT';
-
-  if (['scenario1', 'scenario2', 'scenario3', 'scenario4'].includes(key)) {
-    appendCalculator(container, run, key, editable, deps);
-    appendCommunityService(container, run, key, editable, deps);
-  }
-  if (key === 'scenario3') appendNightmare(container, run, editable, deps);
-  if (key === 'scenario4') appendVillains(container, run, editable, deps);
-  if (key === 'scenario5') appendFinalScore(container, run, editable, deps);
   appendFrontierActions(container, run, key, readOnly, deps);
   row.append(container);
 }

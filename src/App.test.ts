@@ -10,6 +10,11 @@ import { encodeBackup } from './features/run-lifecycle/domain/backup-codec';
 import { makeValidRun } from './features/run-lifecycle/domain/test-fixtures';
 import { App } from './App';
 import type { AppDeps } from './App';
+import {
+  cancelSuccessDialog,
+  openSuccessDialog,
+  removeSuccessDialog,
+} from './features/campaign-run-detail/ui/scenario-success-test-helpers';
 
 let mounted: HTMLElement | null = null;
 
@@ -61,6 +66,7 @@ function required(root: HTMLElement, selector: string): HTMLElement {
 afterEach(() => {
   mounted?.remove();
   mounted = null;
+  removeSuccessDialog();
 });
 
 describe('App navigation shell', () => {
@@ -271,8 +277,12 @@ describe('App run creation navigation', () => {
 
     await vi.waitFor(() => expect(app.dataset.view).toBe('run-detail'));
     await vi.waitFor(() =>
-      expect(app.querySelector('[data-role="campaign-003-flags"]')).not.toBeNull(),
+      expect(app.querySelector('[data-role="scenario-row"][data-scenario="scenario1"]')).not.toBeNull(),
     );
+    expect(app.querySelector('[data-role="campaign-003-flags"]')).toBeNull();
+    const dialog = openSuccessDialog(app, 'scenario1');
+    expect(dialog.querySelector('[data-role="campaign-003-flags"]')).not.toBeNull();
+    cancelSuccessDialog();
 
     const created = (await deps.repository.getAll()).find((run) => run.campaignId === '003');
     expect(created?.runId).toBe('003-CAAM-JUSTICE-001');

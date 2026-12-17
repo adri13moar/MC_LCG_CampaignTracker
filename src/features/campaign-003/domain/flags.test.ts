@@ -81,32 +81,52 @@ describe('campaign 003 narrative flags', () => {
     expect(readCampaign003Flag(undefined, 'hasCosmoBeenAdded')).toBe(false);
   });
 
-  it('toggles a flag while the scenario is current or successful', () => {
+  it('toggles a flag while the scenario is current in an in-progress run', () => {
     const source = run003();
     const current = setCampaign003Flag(source, 'scenario1', 'hasCosmoBeenAdded', true);
     expect(current.ok).toBe(true);
     if (!current.ok) return;
     expect(current.run.scenarios.scenario1.hasCosmoBeenAdded).toBe(true);
+    expect(current.run.scenarios.scenario1.status).toBe('CURRENT');
     expect(current.run).not.toBe(source);
     expect(source.scenarios.scenario1.hasCosmoBeenAdded).toBeUndefined();
-
-    const successful = run003({
-      scenarios: { ...run003().scenarios, scenario1: { status: 'SUCCESSFUL' } },
-    });
-    const toggled = setCampaign003Flag(successful, 'scenario1', 'hasCosmoBeenAdded', true);
-    expect(toggled.ok).toBe(true);
   });
 
-  it('keeps flags editable after the run is completed or abandoned', () => {
-    for (const status of ['COMPLETED', 'ABANDONED'] as const) {
-      const run = run003({
+  it('rejects flag edits once the scenario is successful', () => {
+    for (const value of [true, false]) {
+      const successful = run003({
+        scenarios: { ...run003().scenarios, scenario1: { status: 'SUCCESSFUL', hasCosmoBeenAdded: false } },
+      });
+      expect(setCampaign003Flag(successful, 'scenario1', 'hasCosmoBeenAdded', value)).toEqual({
+        ok: false,
+        error: 'FLAG_NOT_EDITABLE',
+      });
+    }
+  });
+
+  it('rejects flag edits in completed, abandoned and lost runs', () => {
+    for (const status of ['COMPLETED', 'ABANDONED', 'LOST'] as const) {
+      const currentScenarioRun = run003({
+        status,
+        endDate: '2026-12-10',
+        scenarios: { ...run003().scenarios, scenario1: { status: 'CURRENT' } },
+      });
+      expect(setCampaign003Flag(currentScenarioRun, 'scenario1', 'hasCosmoBeenAdded', true)).toEqual({
+        ok: false,
+        error: 'FLAG_NOT_EDITABLE',
+      });
+
+      const successfulScenarioRun = run003({
         status,
         endDate: '2026-12-10',
         scenarios: { ...run003().scenarios, scenario1: { status: 'SUCCESSFUL' } },
       });
-      const result = setCampaign003Flag(run, 'scenario1', 'hasCosmoBeenAdded', true);
-      expect(result.ok).toBe(true);
-      if (result.ok) expect(result.run.status).toBe(status);
+      expect(
+        setCampaign003Flag(successfulScenarioRun, 'scenario1', 'hasCosmoBeenAdded', true),
+      ).toEqual({
+        ok: false,
+        error: 'FLAG_NOT_EDITABLE',
+      });
     }
   });
 

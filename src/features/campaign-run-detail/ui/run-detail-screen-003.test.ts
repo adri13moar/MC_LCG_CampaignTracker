@@ -11,6 +11,13 @@ import {
 } from '../../run-lifecycle/domain/test-fixtures';
 import { createRunDetailScreen } from './run-detail-screen';
 import type { RunDetailDeps } from './run-detail-screen';
+import {
+  cancelSuccessDialog,
+  clickSucceedAndConfirm,
+  confirmSuccessDialog,
+  openSuccessDialog,
+  removeSuccessDialog,
+} from './scenario-success-test-helpers';
 
 const TODAY = '2026-12-09';
 const RUN_ID = '003-DEV-TEST';
@@ -92,10 +99,14 @@ function createDeps(
   };
 }
 
-function required(root: HTMLElement, selector: string): HTMLElement {
+function required(root: ParentNode, selector: string): HTMLElement {
   const element = root.querySelector<HTMLElement>(selector);
   if (element === null) throw new Error(`Expected element matching ${selector}`);
   return element;
+}
+
+function requiredInput(root: ParentNode, selector: string): HTMLInputElement {
+  return required(root, selector) as HTMLInputElement;
 }
 
 async function mountRun(
@@ -110,12 +121,18 @@ async function mountRun(
   return { deps, element: screen.element, screen };
 }
 
+function toggleCheckbox(input: HTMLInputElement, checked: boolean): void {
+  input.checked = checked;
+  input.dispatchEvent(new Event('change', { bubbles: true }));
+}
+
 afterEach(() => {
   document.body.replaceChildren();
+  removeSuccessDialog();
 });
 
 describe('campaign 003 run detail', () => {
-  it('renders the checkbox groups and source labels without mutating the run', async () => {
+  it('renders no inline flag controls and opens the success dialog from the row button', async () => {
     const run = run003();
     const repository = new InMemoryRunRepository([run]);
     const { element } = await mountRun(run, repository);
@@ -125,12 +142,139 @@ describe('campaign 003 run detail', () => {
         (field) => field.textContent,
       ),
     ).toEqual(NAMES);
-    expect(element.querySelector('[data-role="campaign-003-flags"]')).not.toBeNull();
-    expect(element.textContent).toContain('Cosmo añadido a la reserva');
-    expect(
-      element.querySelectorAll('[data-role="campaign-003-flag"]'),
-    ).toHaveLength(9);
+    expect(element.querySelector('[data-role="campaign-003-flags"]')).toBeNull();
+    expect(element.querySelector('[data-role="campaign-003-flag"]')).toBeNull();
+    expect(element.textContent).not.toContain('Cosmo añadido a la reserva');
     expect(await repository.get(RUN_ID)).toEqual(run);
+
+    const dialog = openSuccessDialog(element, 'scenario1');
+    expect(dialog.open).toBe(true);
+    expect(dialog.getAttribute('aria-modal')).toBe('true');
+    cancelSuccessDialog();
+    expect(document.querySelector('[data-role="scenario-success-dialog"]')).toBeNull();
+  });
+
+  it('opens the success dialog with the current scenario flags and discards draft edits on Cancelar', async () => {
+    const run = run003();
+    const repository = new InMemoryRunRepository([run]);
+    const put = vi.spyOn(repository, 'put');
+    const { element } = await mountRun(run, repository);
+
+    const dialog = openSuccessDialog(element, 'scenario1');
+    expect(dialog.querySelector('[data-role="campaign-003-flags"]')).not.toBeNull();
+    expect(dialog.querySelectorAll('[data-role="campaign-003-flag"]')).toHaveLength(2);
+    expect(dialog.textContent).toContain('Cosmo añadido a la reserva');
+    expect(dialog.textContent).toContain('Violación de seguridad añadida a la reserva');
+
+    const cosmo = requiredInput(
+      dialog,
+      '[data-role="campaign-003-flag"][data-field="hasCosmoBeenAdded"]',
+    );
+    expect(cosmo.checked).toBe(false);
+    toggleCheckbox(cosmo, true);
+
+    expect(put).not.toHaveBeenCalled();
+    const refreshedCosmo = requiredInput(
+      dialog,
+      '[data-role="campaign-003-flag"][data-field="hasCosmoBeenAdded"]',
+    );
+    expect(refreshedCosmo.checked).toBe(true);
+
+    cancelSuccessDialog();
+    expect(document.querySelector('[data-role="scenario-success-dialog"]')).toBeNull();
+    expect(put).not.toHaveBeenCalled();
+    expect(await repository.get(RUN_ID)).toEqual(run);
+
+    const reopened = openSuccessDialog(element, 'scenario1');
+    const reopenedCosmo = requiredInput(
+      reopened,
+      '[data-role="campaign-003-flag"][data-field="hasCosmoBeenAdded"]',
+    );
+    expect(reopenedCosmo.checked).toBe(false);
+    cancelSuccessDialog();
+  });
+
+  it('saves the chosen flags and the success result together and shows a read-only summary', async () => {
+    const run = run003();
+    const repository = new InMemoryRunRepository([run]);
+    const put = vi.spyOn(repository, 'put');
+    const { element } = await mountRun(run, repository);
+
+    const dialog = openSuccessDialog(element, 'scenario1');
+    const cosmo = requiredInput(
+      dialog,
+      '[data-role="campaign-003-flag"][data-field="hasCosmoBeenAdded"]',
+    );
+    toggleCheckbox(cosmo, true);
+    expect(put).not.toHaveBeenCalled();
+
+    confirmSuccessDialog();
+    await vi.waitFor(() => expect(put).toHaveBeenCalledTimes(1));
+    await vi.waitFor(() =>
+      expect(document.querySelector('[data-role="scenario-success-dialog"]')).toBeNull(),
+    );
+
+    const stored = await repository.get(RUN_ID);
+    expect(stored?.scenarios.scenario1.status).toBe('SUCCESSFUL');
+    expect(stored?.scenarios.scenario1.hasCosmoBeenAdded).toBe(true);
+    expect(stored?.scenarios.scenario1.hasSecurityBreachBeenAdded).toBeUndefined();
+    expect(stored?.scenarios.scenario2.status).toBe('CURRENT');
+
+    const row = required(element, '[data-role="scenario-row"][data-scenario="scenario1"]');
+    const summary = required(row, '[data-role="scenario-options-summary"]');
+    expect(summary.textContent).toContain('Registro de campaña: ');
+    expect(summary.textContent).toContain('Cosmo añadido a la reserva');
+    expect(summary.textContent).not.toContain('Violación de seguridad añadida a la reserva');
+    expect(summary.querySelector('input, select, textarea, button')).toBeNull();
+
+    expect(element.querySelector('[data-role="campaign-003-flag"]')).toBeNull();
+    expect(element.querySelector('[data-role="campaign-003-flags"]')).toBeNull();
+    const nextRow = required(element, '[data-role="scenario-row"][data-scenario="scenario2"]');
+    expect(nextRow.querySelector('[data-role="scenario-options-summary"]')).toBeNull();
+  });
+
+  it('shows the empty campaign log message for a successful scenario without checked flags', async () => {
+    const completed = run003({
+      status: 'COMPLETED',
+      endDate: TODAY,
+      scenarios: {
+        scenario1: { status: 'SUCCESSFUL' },
+        scenario2: { status: 'SUCCESSFUL' },
+        scenario3: { status: 'SUCCESSFUL' },
+        scenario4: { status: 'SUCCESSFUL' },
+        scenario5: { status: 'SUCCESSFUL' },
+      },
+    });
+    const repository = new InMemoryRunRepository([completed]);
+    const { element } = await mountRun(completed, repository);
+
+    const row = required(element, '[data-role="scenario-row"][data-scenario="scenario1"]');
+    const summary = required(row, '[data-role="scenario-options-summary"]');
+    expect(summary.textContent).toContain('Sin registros de campaña.');
+    expect(summary.querySelector('input, select, textarea, button')).toBeNull();
+  });
+
+  it('renders no flag controls in the Scenario 5 modal and no summary on its successful row', async () => {
+    const finalRun = final003('NORMAL');
+    const repository = new InMemoryRunRepository([finalRun]);
+    const { element } = await mountRun(finalRun, repository);
+
+    const dialog = openSuccessDialog(element, 'scenario5');
+    expect(dialog.querySelector('[data-role="campaign-003-flags"]')).toBeNull();
+    expect(dialog.querySelector('[data-role="campaign-003-flag"]')).toBeNull();
+    expect(dialog.querySelectorAll('input[type="checkbox"]')).toHaveLength(0);
+    cancelSuccessDialog();
+
+    const completed = final003('NORMAL');
+    completed.status = 'COMPLETED';
+    completed.endDate = TODAY;
+    completed.scenarios.scenario5 = { status: 'SUCCESSFUL' };
+    const completedMount = await mountRun(completed, new InMemoryRunRepository([completed]));
+    const row5 = required(
+      completedMount.element,
+      '[data-role="scenario-row"][data-scenario="scenario5"]',
+    );
+    expect(row5.querySelector('[data-role="scenario-options-summary"]')).toBeNull();
   });
 
   it('shows the unsupported state for a campaign without definitions', async () => {
@@ -138,6 +282,7 @@ describe('campaign 003 run detail', () => {
 
     expect(element.dataset.state).toBe('unsupported');
     expect(element.querySelector('[data-role="campaign-003-flags"]')).toBeNull();
+    expect(element.querySelector('[data-role="scenario-success-dialog"]')).toBeNull();
   });
 
   it('shows the inconsistent state for a missing or unknown scenario key', async () => {
@@ -165,24 +310,7 @@ describe('campaign 003 run detail', () => {
     }
   });
 
-  it('persists a checkbox toggle', async () => {
-    const run = run003();
-    const repository = new InMemoryRunRepository([run]);
-    const { element } = await mountRun(run, repository);
-
-    const checkbox = required(
-      element,
-      '[data-role="campaign-003-flag"][data-field="hasCosmoBeenAdded"]',
-    ) as HTMLInputElement;
-    checkbox.checked = true;
-    checkbox.dispatchEvent(new Event('change'));
-
-    await vi.waitFor(async () => {
-      expect((await repository.get(RUN_ID))?.scenarios.scenario1.hasCosmoBeenAdded).toBe(true);
-    });
-  });
-
-  it('keeps the previous state and reports a failed checkbox save', async () => {
+  it('keeps the previous state and reports a failed save confirmed from the modal', async () => {
     class FailingRepository extends InMemoryRunRepository {
       override put(): Promise<void> {
         return Promise.reject(new Error('storage full'));
@@ -192,36 +320,44 @@ describe('campaign 003 run detail', () => {
     const repository = new FailingRepository([run]);
     const { deps, element } = await mountRun(run, repository);
 
-    const checkbox = required(
-      element,
+    const dialog = openSuccessDialog(element, 'scenario1');
+    const cosmo = requiredInput(
+      dialog,
       '[data-role="campaign-003-flag"][data-field="hasCosmoBeenAdded"]',
-    ) as HTMLInputElement;
-    checkbox.checked = true;
-    checkbox.dispatchEvent(new Event('change'));
+    );
+    toggleCheckbox(cosmo, true);
+    confirmSuccessDialog();
 
     await vi.waitFor(() => expect(element.dataset.errorKind).toBe('save'));
+    expect(element.dataset.state).toBe('error');
     expect(deps.notify).toHaveBeenCalledWith('No se pudo guardar el cambio. Inténtalo de nuevo.');
-    expect((await repository.get(RUN_ID))?.scenarios.scenario1.hasCosmoBeenAdded).toBeUndefined();
+    await vi.waitFor(() =>
+      expect(document.querySelector('[data-role="scenario-success-dialog"]')).toBeNull(),
+    );
+    const stored = await repository.get(RUN_ID);
+    expect(stored?.scenarios.scenario1.status).toBe('CURRENT');
+    expect(stored?.scenarios.scenario1.hasCosmoBeenAdded).toBeUndefined();
   });
 
-  it('reloads an external checkbox change after tab synchronization', async () => {
+  it('reloads an external flag change after tab synchronization', async () => {
     const tabSync = createTabSync();
     const run = run003();
     const repository = new InMemoryRunRepository([run]);
     const { element } = await mountRun(run, repository, { tabSync });
 
     const changed = structuredClone(run);
-    changed.scenarios.scenario1.hasCosmoBeenAdded = true;
+    changed.scenarios.scenario1 = { status: 'SUCCESSFUL', hasCosmoBeenAdded: true };
+    changed.scenarios.scenario2 = { status: 'CURRENT' };
     await repository.put(changed);
     tabSync.listener();
 
     await vi.waitFor(() => {
-      const checkbox = required(
-        element,
-        '[data-role="campaign-003-flag"][data-field="hasCosmoBeenAdded"]',
-      ) as HTMLInputElement;
-      expect(checkbox.checked).toBe(true);
+      const row = required(element, '[data-role="scenario-row"][data-scenario="scenario1"]');
+      const summary = required(row, '[data-role="scenario-options-summary"]');
+      expect(summary.textContent).toContain('Cosmo añadido a la reserva');
     });
+    expect(element.querySelector('[data-role="campaign-003-flag"]')).toBeNull();
+    expect(element.querySelector('[data-role="campaign-003-flags"]')).toBeNull();
   });
 
   it('advances and completes the campaign', async () => {
@@ -229,7 +365,7 @@ describe('campaign 003 run detail', () => {
     const repository = new InMemoryRunRepository([run]);
     const { element } = await mountRun(run, repository);
 
-    required(element, '[data-action="succeed"][data-scenario="scenario1"]').click();
+    clickSucceedAndConfirm(element, 'scenario1');
     await vi.waitFor(async () => {
       expect((await repository.get(RUN_ID))?.scenarios.scenario2.status).toBe('CURRENT');
     });
@@ -237,7 +373,7 @@ describe('campaign 003 run detail', () => {
     const final = final003('NORMAL');
     const finalRepository = new InMemoryRunRepository([final]);
     const finalMount = await mountRun(final, finalRepository);
-    required(finalMount.element, '[data-action="succeed"][data-scenario="scenario5"]').click();
+    clickSucceedAndConfirm(finalMount.element, 'scenario5');
     await vi.waitFor(async () => {
       const stored = await finalRepository.get(RUN_ID);
       expect(stored?.status).toBe('COMPLETED');
@@ -267,7 +403,7 @@ describe('campaign 003 run detail', () => {
     }
   });
 
-  it('reverts a scenario with its flags reset after confirmation', async () => {
+  it('reverts a scenario with its flags reset and removes its summary after confirmation', async () => {
     const run = run003({
       scenarios: {
         scenario1: { status: 'SUCCESSFUL', hasCosmoBeenAdded: true },
@@ -281,6 +417,10 @@ describe('campaign 003 run detail', () => {
     const { deps, element } = await mountRun(run, repository);
 
     const row = required(element, '[data-role="scenario-row"][data-scenario="scenario1"]');
+    const summary = required(row, '[data-role="scenario-options-summary"]');
+    expect(summary.textContent).toContain('Cosmo añadido a la reserva');
+    expect(summary.textContent).not.toContain('Violación de seguridad añadida a la reserva');
+
     required(row, '[data-action="revert-scenario"]').click();
 
     expect(deps.confirm).toHaveBeenCalledTimes(1);
@@ -291,9 +431,49 @@ describe('campaign 003 run detail', () => {
       expect(stored?.scenarios.scenario2.status).toBe('PENDING');
       expect(stored?.scenarios.scenario2.hasShawarmaBeenAdded).toBe(false);
     });
+    await vi.waitFor(() => {
+      expect(element.querySelector('[data-role="scenario-options-summary"]')).toBeNull();
+    });
   });
 
-  it('keeps flags and notes editable in a completed run', async () => {
+  it('reopens the last successful scenario preserving stored flags and pre-fills the modal', async () => {
+    const run = run003({
+      scenarios: {
+        scenario1: { status: 'SUCCESSFUL', hasCosmoBeenAdded: true },
+        scenario2: { status: 'CURRENT' },
+        scenario3: { status: 'PENDING' },
+        scenario4: { status: 'PENDING' },
+        scenario5: { status: 'PENDING' },
+      },
+    });
+    const repository = new InMemoryRunRepository([run]);
+    const { element } = await mountRun(run, repository);
+
+    const row = required(element, '[data-role="scenario-row"][data-scenario="scenario1"]');
+    required(row, '[data-action="reopen-scenario"]').click();
+
+    await vi.waitFor(async () => {
+      const stored = await repository.get(RUN_ID);
+      expect(stored?.scenarios.scenario1.status).toBe('CURRENT');
+      expect(stored?.scenarios.scenario1.hasCosmoBeenAdded).toBe(true);
+      expect(stored?.scenarios.scenario2.status).toBe('PENDING');
+    });
+    await vi.waitFor(() =>
+      expect(
+        element.querySelector('[data-action="succeed"][data-scenario="scenario1"]'),
+      ).not.toBeNull(),
+    );
+
+    const dialog = openSuccessDialog(element, 'scenario1');
+    const cosmo = requiredInput(
+      dialog,
+      '[data-role="campaign-003-flag"][data-field="hasCosmoBeenAdded"]',
+    );
+    expect(cosmo.checked).toBe(true);
+    cancelSuccessDialog();
+  });
+
+  it('renders terminal runs read-only with read-only flag summaries and editable notes', async () => {
     const run = final003('NORMAL');
     run.status = 'COMPLETED';
     run.endDate = TODAY;
@@ -301,17 +481,20 @@ describe('campaign 003 run detail', () => {
     const repository = new InMemoryRunRepository([run]);
     const { element } = await mountRun(run, repository);
 
-    const checkbox = required(
-      element,
-      '[data-role="campaign-003-flag"][data-field="hasCosmoBeenAdded"]',
-    ) as HTMLInputElement;
-    expect(checkbox.disabled).toBe(false);
-    expect(checkbox.checked).toBe(true);
+    expect(element.querySelector('[data-role="campaign-003-flag"]')).toBeNull();
+    expect(element.querySelector('[data-role="campaign-003-flags"]')).toBeNull();
+
+    const row = required(element, '[data-role="scenario-row"][data-scenario="scenario1"]');
+    const summary = required(row, '[data-role="scenario-options-summary"]');
+    expect(summary.textContent).toContain('Cosmo añadido a la reserva');
+    expect(summary.textContent).not.toContain('Violación de seguridad añadida a la reserva');
+    expect(summary.querySelector('input, select, textarea, button')).toBeNull();
 
     const notes = required(element, '[data-role="notes"]') as HTMLTextAreaElement;
     expect(notes.disabled).toBe(false);
 
     expect(element.querySelector('[data-action="revert-scenario"]')).toBeNull();
+    expect(element.querySelector('[data-action="reopen-scenario"]')).toBeNull();
     expect(element.querySelector('[data-action="succeed"]')).toBeNull();
     expect(required(element, '[data-action="reopen"]')).toBeTruthy();
 
@@ -320,20 +503,33 @@ describe('campaign 003 run detail', () => {
     expect(element.querySelector('[data-action="complete-campaign"]')).toBeNull();
     expect(element.querySelector('[data-action="lose-campaign"]')).toBeNull();
 
-    checkbox.checked = false;
-    checkbox.dispatchEvent(new Event('change'));
+    notes.value = 'Nota final de la campaña';
+    notes.dispatchEvent(new Event('change'));
     await vi.waitFor(async () => {
       const stored = await repository.get(RUN_ID);
       expect(stored?.status).toBe('COMPLETED');
       expect(stored?.endDate).toBe(TODAY);
-      expect(stored?.scenarios.scenario1.hasCosmoBeenAdded).toBe(false);
+      expect(stored?.notes).toBe('Nota final de la campaña');
     });
+  });
 
-    notes.value = 'Nota final de la campaña';
-    notes.dispatchEvent(new Event('change'));
-    await vi.waitFor(async () => {
-      expect((await repository.get(RUN_ID))?.notes).toBe('Nota final de la campaña');
+  it('captures ending HP on Expert success confirmed through the modal', async () => {
+    const run = run003({
+      campaignDifficulty: 'EXPERT',
+      scenarioDifficulty: 'EXPERT',
+      players: players(1, 'EXPERT'),
     });
+    const repository = new InMemoryRunRepository([run]);
+    const { element } = await mountRun(run, repository);
+
+    clickSucceedAndConfirm(element, 'scenario1');
+    await vi.waitFor(async () => {
+      const stored = await repository.get(RUN_ID);
+      expect(stored?.scenarios.scenario1.status).toBe('SUCCESSFUL');
+      expect(stored?.scenarios.scenario1.endingHp).toEqual({ 1: 10 });
+    });
+    const endingHp = required(element, '[data-role="scenario-row"][data-scenario="scenario1"] [data-role="ending-hp"]');
+    expect(endingHp.textContent).toContain('HP al final: J1 10');
   });
 
   it('disables HP editing in a completed Expert run', async () => {

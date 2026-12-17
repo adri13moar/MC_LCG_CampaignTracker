@@ -450,3 +450,7 @@ are applied by this specification and its plan:
 | D-63 | Campaign 003 flag editability follows scenario status, not run status: `CURRENT`/`SUCCESSFUL` flags stay editable after `COMPLETED`/`ABANDONED`, including notes; all other terminal controls remain disabled. |
 | D-64 | Campaign 003 joins the playable set; creation writes no campaign fields. |
 | D-65 | Campaign 003 implements `Reabrir escenario` (last successful, flags preserved) and `Revertir a pendiente` (cascade reset), mirroring the 001/002 pattern, so `003 FR-6`/`003 FR-7` are reachable. |
+
+### Feature 029 amendment (2026-12-17)
+
+Campaign 003 campaign-log flags move into the shared scenario success modal and edit only while the scenario is `CURRENT` in an `IN_PROGRESS` run; successful rows show read-only Spanish summaries (`Sin registros de campaña.` when none). This supersedes D-63: flags are no longer editable after `COMPLETED`/`ABANDONED`. Row `Superado` opens the modal; reversion actions stay on successful rows. See `specs/029-scenario-success-modal/spec.md` (D-139–D-149).

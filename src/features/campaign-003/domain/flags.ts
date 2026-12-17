@@ -63,8 +63,6 @@ export const CAMPAIGN_003_FLAGS: readonly Campaign003FlagDefinition[] = [
   { scenario: 'scenario4', field: 'hasOdinBeenAdded', label: 'Odín añadido a la reserva' },
 ];
 
-const EDITABLE_STATUSES = ['CURRENT', 'SUCCESSFUL'] as const;
-
 export type Campaign003MutationError = 'UNKNOWN_SCENARIO' | 'UNKNOWN_FLAG' | 'FLAG_NOT_EDITABLE';
 
 export type Campaign003MutationResult =
@@ -85,7 +83,7 @@ export function readCampaign003Flag(
   return entry?.[field] === true;
 }
 
-/** Toggles one flag while its scenario is current or successful, even after the run ends. */
+/** Toggles one flag while its scenario is current in an in-progress run. */
 export function setCampaign003Flag(
   run: CampaignRun,
   key: string,
@@ -102,7 +100,7 @@ export function setCampaign003Flag(
 
   const entry = run.scenarios[key];
   if (entry === undefined) return { ok: false, error: 'UNKNOWN_SCENARIO' };
-  if (!(EDITABLE_STATUSES as readonly string[]).includes(entry.status)) {
+  if (run.status !== 'IN_PROGRESS' || entry.status !== 'CURRENT') {
     return { ok: false, error: 'FLAG_NOT_EDITABLE' };
   }
 

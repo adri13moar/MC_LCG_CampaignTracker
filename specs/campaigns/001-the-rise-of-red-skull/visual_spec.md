@@ -282,7 +282,6 @@ Estilo: Tarjeta con header de color de aspecto
 │  - Obligación: [dropdown]       │
 │  - Tech Upgrade: [dropdown]     │
 │  - Mejora Básica: [toggle]      │
-│  - Aliados: [checkboxes]        │
 │                                 │
 │  ▓▓ Borde: 1px solid var(--surface-border) ▓▓
 │  ▓▓ Shadow: var(--shadow-md) ▓▓
@@ -373,25 +372,41 @@ Estilo: Badge pill con color semántico
 }
 ```
 
-**Multi-Select Dropdown (Rescued Allies):**
+**Rescued Allies in the Scenario 3 Success Modal (Feature 029):**
+The previous inline multi-select dropdown in the player panel is replaced by per-player checkbox
+groups inside the shared scenario success modal (while Scenario 3 is `CURRENT`). Each player's
+group uses the same checkbox styling below; conflicting options are disabled with the muted
+blocked style and a title/message showing the holder. After success, assigned allies appear as
+read-only summary text in the Scenario 3 row; nothing is shown in the run before assignment.
+
+**Scenario Success Modal and Read-Only Summary (Feature 029):**
 ```css
-.select--multi {
+.scenario-success-dialog {
   background: var(--surface-elevated);
-  border: var(--border-width-card) solid var(--surface-border);
   color: var(--text-primary);
+  border: var(--border-width-card) solid var(--surface-border);
+  border-radius: var(--radius-card);
+  padding: var(--space-4);
+  max-width: 36rem;
+  width: calc(100vw - 2 * var(--space-4));
+  max-height: 85vh;
+  overflow-y: auto;
+}
+.scenario-success-dialog::backdrop {
+  background: color-mix(in srgb, var(--surface-base) 80%, transparent);
+}
+.scenario-options-summary {
+  border-top: var(--border-width-card) solid var(--surface-border);
+  color: var(--text-secondary);
   font-family: var(--font-body);
   font-size: var(--text-body);
-  border-radius: var(--radius-button);
-  padding: var(--space-2) var(--space-3);
-}
-.select--multi:focus {
-  outline: none;
-  box-shadow: 0 0 0 2px var(--hydra-gold);
-  border-color: var(--hydra-gold);
+  padding-top: var(--space-2);
 }
 ```
-Selected items: rows with remove button (X)
-Blocked items: muted color + tooltip showing assigned player
+The modal uses the native dialog element with a titled heading, option body and footer buttons
+`Cancelar` and `Superado`; its confirm button shows the disabled style when an external
+prerequisite blocks success, with the blocking Spanish message visible in the modal. Summary
+blocks are plain text rows on successful scenarios, never inputs.
 
 **Checkbox (Custom):**
 ```css
