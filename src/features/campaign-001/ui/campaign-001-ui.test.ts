@@ -224,6 +224,39 @@ describe('campaign 001 detail controls', () => {
     );
   });
 
+  it('restores carried HP when adding an obligation and prefills the scenario success modal', async () => {
+    const run = expertRun('scenario2');
+    const { element, repository } = await mountScreen(run);
+    const firstPlayer = required(element, '[data-role="player-entry"][data-player="1"]');
+    expect(required(firstPlayer, '[data-role="current-hp"]').textContent).toBe('HP actual: 6');
+
+    required(firstPlayer, '[data-action="add-obligation"]').click();
+    const popup = required(firstPlayer, '[data-role="obligation-popup"]');
+    required(popup, '[data-action="select-obligation"][data-obligation="ZOLA_ALGORITHM"]').click();
+
+    await vi.waitFor(async () => {
+      const stored = await repository.get(RUN_ID);
+      expect(stored?.players[0].obligations).toContain('ZOLA_ALGORITHM');
+      expect(stored?.players[0].currentHp).toBe(10);
+    });
+    await vi.waitFor(() => {
+      expect(
+        required(
+          element,
+          '[data-role="player-entry"][data-player="1"] [data-role="current-hp"]',
+        ).textContent,
+      ).toBe('HP actual: 10');
+    });
+
+    const dialog = openSuccessDialog(element, 'scenario2');
+    const playerOneHp = required<HTMLInputElement>(
+      dialog,
+      '[data-role="ending-hp-input"][data-player="1"]',
+    );
+    expect(playerOneHp.value).toBe('10');
+    cancelSuccessDialog();
+  });
+
   it('opens the tech draft after scenario 1 succeeds and persists the resolution', async () => {
     const repository = new InMemoryRunRepository([expertRun('scenario1')]);
     const { element, notify } = await mountScreen(expertRun('scenario1'), repository);
@@ -551,7 +584,20 @@ describe('campaign 001 detail controls', () => {
     const { element } = await mountScreen(run);
 
     const dialog = openSuccessDialog(element, 'scenario5');
-    expect(required(dialog, '[data-role="scenario-success-options"]').childNodes).toHaveLength(0);
+    const options = required(dialog, '[data-role="scenario-success-options"]');
+    expect(options.children).toHaveLength(1);
+    const hpFieldset = required(options, '[data-role="ending-hp-fields"]');
+    expect(hpFieldset.tagName).toBe('FIELDSET');
+    expect(options.children[0]).toBe(hpFieldset);
+    expect(
+      options.querySelectorAll('input[type="checkbox"], select, textarea, button'),
+    ).toHaveLength(0);
+    expect(
+      dialog.querySelector(
+        '[data-role="weapon-checkbox"], [data-role="rescued-ally"], [data-role="delay-counter"], ' +
+          '[data-role="removed-ally"], [data-role="hydra-prison-defeated"]',
+      ),
+    ).toBeNull();
     cancelSuccessDialog();
 
     const successful = expertRun('scenario5', {

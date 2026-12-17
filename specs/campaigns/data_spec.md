@@ -184,7 +184,7 @@ The following enum values are used internally in code. The UI must display them 
 | `heroeName` | String | Name of the superhero selected from the predefined catalog. Two players cannot pick the same hero in the same playthrough. | `Superhéroe` | Dropdown (catalog) |
 | `heroeId` | String | Hero identifier copied from the catalog when creating the run. Stored in IndexedDB for RunId stability. | (internal) | (n/a) |
 | `aspect` | Enum | Main aspect of the player's deck. Values: `LEADERSHIP`, `JUSTICE`, `AGGRESSION`, `PROTECTION`, `POOL`. Two players may share the same aspect. Editable between scenarios at all difficulties (`NORMAL` and `EXPERT`), per the rulebook (developer decision 2026-09-18). | `Aspecto` | Dropdown |
-| `currentHp` | Integer \| null | Hit points remaining between scenarios. Required when `campaignDifficulty` is `EXPERT` (non-negative integer, validated with `Number.isInteger()`). `null` when `campaignDifficulty` is `NORMAL`. | `Vida actual` | Numeric Input |
+| `currentHp` | Integer \| null | Hit points remaining between scenarios. Required when `campaignDifficulty` is `EXPERT` (non-negative integer, validated with `Number.isInteger()`). `null` when `campaignDifficulty` is `NORMAL`. For Expert runs of active campaigns 001–008 it is the read-only carried HP shown as `HP actual` and entered per player in the scenario success modal; campaign 010 keeps its inline numeric input (feature 030, D-150–D-153). | `Vida actual` / `HP actual` | Read-only text (Expert, campaigns 001–008); Numeric Input (campaign 010) |
 
 ### 3. Campaign Notes (Run-Level, Optional)
 
@@ -202,7 +202,7 @@ The size of the `players` array must strictly equal `playerCount`. This constrai
 
 ### Expert HP Rule
 
-If `campaignDifficulty === "EXPERT"`, the field `currentHp` must be a non-negative integer for each player. Validation uses `Number.isInteger(currentHp)` at runtime. If `currentHp` is negative, it is forced to 0. `currentHp` must not exceed the hero's base HP from the catalog (`heroData.heroePrintedHp`). If `currentHp` exceeds the base HP, it is capped at the base HP value.
+If `campaignDifficulty === "EXPERT"`, the field `currentHp` must be a non-negative integer for each player. Validation uses `Number.isInteger(currentHp)` at runtime. If `currentHp` is negative, it is forced to 0. `currentHp` must not exceed the hero's base HP from the catalog (`heroData.heroePrintedHp`). If `currentHp` exceeds the base HP, it is capped at the base HP value. For active campaigns 001–008, Expert `currentHp` is the read-only carried value in the hero panel and is entered through the scenario success modal (feature 030; see the amendment below).
 
 If `campaignDifficulty` is `"NORMAL"`, `currentHp` is `null` and the field is not displayed. If `currentHp` is `null` when `campaignDifficulty` is `"EXPERT"`, the system must reject the save and display an error.
 
@@ -212,13 +212,21 @@ If `campaignDifficulty` is `"NORMAL"`, `currentHp` is `null` and the field is no
 
 ### Ending HP Capture
 
-When a scenario transitions to `"SUCCESSFUL"` and `campaignDifficulty === "EXPERT"`, the system automatically captures `endingHp` for each player by copying the current value of `currentHp`. This value is stored in `scenarios[key].endingHp[playerNumber]`.
+When a scenario transitions to `"SUCCESSFUL"` and `campaignDifficulty === "EXPERT"`, the system automatically captures `endingHp` for each player by copying the current value of `currentHp`. This value is stored in `scenarios[key].endingHp[playerNumber]`. For active campaigns 001–008 (feature 030, D-151), the values come from the scenario success modal's `HP al final` fieldset and are persisted with the `SUCCESSFUL` result in one write; campaign 010 does not use `endingHp` (D-153).
 
 When a scenario transitions to `"SUCCESSFUL"` and `campaignDifficulty === "NORMAL"`, `endingHp` is not captured (remains `undefined`).
 
 ### Current HP Initialization
 
 When a scenario becomes `"CURRENT"`, if `campaignDifficulty === "EXPERT"`, `currentHp` for each player is initialized with the `endingHp` value from the last completed scenario (the most recent `"SUCCESSFUL"` scenario with a stored `endingHp`). If no previous `endingHp` exists (e.g., first scenario), `currentHp` is initialized with the hero's base HP from the catalog.
+
+### Feature 030 Amendment — Expert Ending HP Modal (D-150–D-154)
+
+- **Hero panel:** For Expert runs of active campaigns 001–008, `currentHp` is the read-only carried value displayed as `Vida actual`/`HP actual` with no numeric input; `HP impreso` stays read-only from the hero catalog (D-150).
+- **Success modal:** The shared scenario success modal renders a `HP al final` fieldset with one numeric input per player, prefilled from the scenario's preserved `endingHp` when present or from carried `currentHp` (falling back to printed HP). On confirm, inputs are validated and clamped to 0..printed HP: empty or non-integer input shows `Los puntos de vida no son válidos.`, and an unknown hero shows `No se encontró el héroe en el catálogo.`, both inside the modal without saving (D-151).
+- **Persistence and carry:** Confirming a valid Expert modal stores `scenarios[key].endingHp[playerNumber]` and the `SUCCESSFUL` result in one write, and initializes the next scenario's `currentHp` from the captured ending HP (D-151).
+- **Scenario card:** Expert `SUCCESSFUL` scenario cards render `HP al final: J1 10, J2 9`, one entry per player in ascending player-number order; Normal runs and scenarios without stored `endingHp` render no ending HP line (D-152).
+- **Campaign 010 and compatibility:** Campaign 010 keeps its existing inline Expert HP input, scenario grid and `scenario-completed` checkbox, and does not use `endingHp` (D-153). Persisted data shapes, IndexedDB schema and backup format are unchanged; existing reversion, retry, campaign 001 obligation restoration and post-success behavior keep their semantics (D-154).
 
 ### Catalog Data Preservation
 
@@ -360,8 +368,8 @@ The hero sheet is a derived view computed from existing data. It is always avail
 - **Hero identity**: `heroeName`, `heroeAlterEgo` (from hero catalog via `heroeId`)
 - **Base HP**: `heroePrintedHp` (from hero catalog, read-only reference)
 - **Aspect**: `aspect` (from player data)
-- **Current HP**: `currentHp` (from player data, editable in Expert mode)
-- **HP progression**: Array of `{ scenarioName, endingHp }` for each completed scenario (from `scenarios[key].endingHp` in Expert mode). Empty in Normal mode.
+- **Current HP**: `currentHp` (from player data; read-only carried HP as `HP actual` in Expert campaigns 001–008, inline editable input in Expert campaign 010, hidden in Normal mode)
+- **HP progression**: Array of `{ scenarioName, endingHp }` for each completed scenario (from `scenarios[key].endingHp` in Expert mode, captured by the scenario success modal for active campaigns 001–008; unused in campaign 010). Empty in Normal mode.
 - **Campaign context**: `campaignName`, `campaignDifficulty`, `scenarioDifficulty`, `status`
 
 The hero sheet is computed in real-time from the campaign run data. No separate persistence is required.

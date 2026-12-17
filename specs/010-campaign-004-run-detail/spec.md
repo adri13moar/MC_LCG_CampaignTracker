@@ -304,3 +304,7 @@ restates a rule, the campaign, common or referenced feature artifact wins.
 ### Feature 029 amendment (2026-12-17)
 
 Campaign 004 scenario options (calculator, community service, Waking Nightmare, Last Ones Standing and final score) move into the shared scenario success modal; `SUCCESSFUL` rows show read-only Spanish summaries. `Reiniciar escenario` and `Empezar` stay row actions outside the modal. Confirming preserves the reputation transition and milestone dialogs; the section-level reputation track, Osborn Tech and S.H.I.E.L.D. Tech keep their existing behavior. See `specs/029-scenario-success-modal/spec.md` (D-139–D-149).
+
+### Feature 030 amendment (2026-12-17)
+
+For Expert runs of campaign 004, the hero-panel `HP actual` becomes a read-only carried value and the shared scenario success modal captures each player's ending HP in its `HP al final` fieldset; confirming stores the ending HP and scenario result in one write and carries the HP into the next scenario, whose scenario card shows `HP al final: J1 10, J2 9` in ascending player-number order. Normal runs omit the Expert HP fieldset, and stored shapes are unchanged. See `specs/030-expert-ending-hp-modal/spec.md` (D-150–D-154).

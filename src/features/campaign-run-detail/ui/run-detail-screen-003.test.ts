@@ -532,14 +532,19 @@ describe('campaign 003 run detail', () => {
     expect(endingHp.textContent).toContain('HP al final: J1 10');
   });
 
-  it('disables HP editing in a completed Expert run', async () => {
+  it('renders carried HP as read-only non-input text in a completed Expert run', async () => {
     const run = final003('EXPERT');
     run.status = 'COMPLETED';
     run.endDate = TODAY;
+    run.players[0].currentHp = 7;
     const { element } = await mountRun(run);
 
-    const hp = required(element, '[data-role="current-hp"]') as HTMLInputElement;
-    expect(hp.disabled).toBe(true);
+    const hp = required(element, '[data-role="current-hp"]');
+    expect(hp.tagName).not.toBe('INPUT');
+    expect(hp.textContent).toBe('HP actual: 7');
+    expect(hp.hasAttribute('disabled')).toBe(false);
+    expect(element.querySelector('input[data-role="current-hp"]')).toBeNull();
+    expect(element.querySelector('[data-role="player-entry"] input[type="number"]')).toBeNull();
     expect(element.querySelector('[data-action="complete-campaign"]')).toBeNull();
     expect(element.querySelector('[data-action="lose-campaign"]')).toBeNull();
   });

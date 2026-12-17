@@ -1,7 +1,9 @@
 import { afterEach, describe, expect, it, vi } from 'vitest';
 
 import type { CampaignRun } from '../../run-lifecycle/domain/campaign-run';
-import { makeValidRun } from '../../run-lifecycle/domain/test-fixtures';
+import { makeValidExpertPlayer, makeValidRun } from '../../run-lifecycle/domain/test-fixtures';
+import type { HeroCatalogEntry } from '../data/hero-catalog';
+import type { HeroLookup, ProgressError } from '../domain/scenario-progress';
 import { openScenarioSuccessDialog } from './scenario-success-dialog';
 
 afterEach(() => {
@@ -20,6 +22,97 @@ function required(root: ParentNode, selector: string): HTMLElement {
 
 function requiredDialog(): HTMLDialogElement {
   return required(document, '[data-role="scenario-success-dialog"]') as HTMLDialogElement;
+}
+
+const heroLookup: HeroLookup = (heroeId): HeroCatalogEntry | undefined => {
+  if (heroeId === 'SMPP') {
+    return {
+      heroeId: 'SMPP',
+      heroeName: 'Spider-Man',
+      heroeAlterEgo: 'Peter Parker',
+      heroePrintedHp: 10,
+      heroeSpecificAlly: [],
+    };
+  }
+  if (heroeId === 'HULK') {
+    return {
+      heroeId: 'HULK',
+      heroeName: 'Hulk',
+      heroeAlterEgo: 'Bruce Banner',
+      heroePrintedHp: 18,
+      heroeSpecificAlly: [],
+    };
+  }
+  return undefined;
+};
+
+function endingHpErrorMessage(error: ProgressError): string {
+  return error === 'UNKNOWN_HERO'
+    ? 'No se encontró el héroe en el catálogo.'
+    : 'Los puntos de vida no son válidos.';
+}
+
+const endingHpDep = {
+  lookup: heroLookup,
+  errorMessage: endingHpErrorMessage,
+};
+
+function expertRun(
+  overrides: { player1CurrentHp?: number | null; player2HeroeId?: string } = {},
+): CampaignRun {
+  return makeValidRun({
+    campaignDifficulty: 'EXPERT',
+    scenarioDifficulty: 'EXPERT',
+    playerCount: 2,
+    players: [
+      {
+        playerNumber: 1,
+        ...makeValidExpertPlayer({
+          heroeName: 'Spider-Man',
+          currentHp: overrides.player1CurrentHp === undefined ? 7 : overrides.player1CurrentHp,
+        }),
+      },
+      {
+        playerNumber: 2,
+        ...makeValidExpertPlayer({
+          playerName: 'Luis',
+          heroeId: overrides.player2HeroeId ?? 'HULK',
+          heroeName: overrides.player2HeroeId === 'UNKNOWN' ? 'Héroe Desconocido' : 'Hulk',
+          currentHp: 15,
+        }),
+      },
+    ],
+    scenarios: {
+      scenario1: { status: 'CURRENT' },
+      scenario2: { status: 'PENDING' },
+      scenario3: { status: 'PENDING' },
+      scenario4: { status: 'PENDING' },
+      scenario5: { status: 'PENDING' },
+    },
+  });
+}
+
+function endingHpInput(root: ParentNode, playerNumber: number): HTMLInputElement {
+  return required(
+    root,
+    `[data-role="ending-hp-input"][data-player="${playerNumber}"]`,
+  ) as HTMLInputElement;
+}
+
+function setInputValue(input: HTMLInputElement, value: string): void {
+  input.value = value;
+  input.dispatchEvent(new Event('input', { bubbles: true }));
+  input.dispatchEvent(new Event('change', { bubbles: true }));
+}
+
+function labelTextFor(input: HTMLInputElement): string {
+  const wrapping = input.closest('label');
+  if (wrapping !== null) return wrapping.textContent ?? '';
+  if (input.id !== '') {
+    const labelled = document.querySelector<HTMLLabelElement>(`label[for="${input.id}"]`);
+    if (labelled !== null) return labelled.textContent ?? '';
+  }
+  return '';
 }
 
 describe('scenario success dialog', () => {
@@ -298,5 +391,196 @@ describe('scenario success dialog', () => {
     detached.remove();
     required(document, '[data-action="cancel-success"]').click();
     expect(document.activeElement).toBe(content);
+  });
+
+  it('renders the Expert ending HP fieldset before campaign options with per-player inputs', () => {
+    openScenarioSuccessDialog({
+      scenarioName: 'Calavera',
+      run: expertRun(),
+      opener: null,
+      renderOptions: (container: HTMLElement) => {
+        const input = document.createElement('input');
+        input.dataset.role = 'test-option';
+        container.append(input);
+      },
+      endingHp: endingHpDep,
+      confirm: vi.fn(() => Promise.resolve()),
+    });
+
+    const dialog = requiredDialog();
+    const fieldset = required(dialog, '[data-role="ending-hp-fields"]');
+    expect(fieldset.tagName).toBe('FIELDSET');
+    expect(required(fieldset, 'legend').textContent).toBe('HP al final');
+    const option = required(dialog, '[data-role="test-option"]');
+    expect(fieldset.compareDocumentPosition(option) & Node.DOCUMENT_POSITION_FOLLOWING).toBeTruthy();
+
+    const input1 = endingHpInput(fieldset, 1);
+    expect(input1.type).toBe('number');
+    expect(input1.min).toBe('0');
+    expect(input1.max).toBe('10');
+    expect(input1.value).toBe('7');
+    const label1 = labelTextFor(input1);
+    expect(label1).toContain('J1');
+    expect(label1).toContain('Spider-Man');
+
+    const input2 = endingHpInput(fieldset, 2);
+    expect(input2.type).toBe('number');
+    expect(input2.min).toBe('0');
+    expect(input2.max).toBe('18');
+    expect(input2.value).toBe('15');
+    const label2 = labelTextFor(input2);
+    expect(label2).toContain('J2');
+    expect(label2).toContain('Hulk');
+  });
+
+  it('falls back to printed HP when a draft player has no carried currentHp', () => {
+    openScenarioSuccessDialog({
+      scenarioName: 'Calavera',
+      run: expertRun({ player1CurrentHp: null }),
+      opener: null,
+      renderOptions: () => {},
+      endingHp: endingHpDep,
+      confirm: vi.fn(() => Promise.resolve()),
+    });
+
+    const input1 = endingHpInput(requiredDialog(), 1);
+    expect(input1.value).toBe('10');
+    expect(input1.max).toBe('10');
+  });
+
+  it('preserves typed HP values across campaign option re-renders', () => {
+    const confirm = vi.fn(() => Promise.resolve());
+    openScenarioSuccessDialog({
+      scenarioName: 'Calavera',
+      run: expertRun(),
+      opener: null,
+      renderOptions: (container, draft, handlers) => {
+        const input = document.createElement('input');
+        input.dataset.role = 'test-option';
+        input.value = draft.notes ?? '';
+        input.addEventListener('change', () => {
+          handlers.apply({ ...draft, notes: input.value });
+        });
+        container.append(input);
+      },
+      endingHp: endingHpDep,
+      confirm,
+    });
+
+    const dialog = requiredDialog();
+    const firstHpInput = endingHpInput(dialog, 1);
+    setInputValue(firstHpInput, '4');
+    const option = required(dialog, '[data-role="test-option"]') as HTMLInputElement;
+    option.value = 'edited';
+    option.dispatchEvent(new Event('change', { bubbles: true }));
+
+    const recreatedHpInput = endingHpInput(dialog, 1);
+    expect(recreatedHpInput).not.toBe(firstHpInput);
+    expect(recreatedHpInput.value).toBe('4');
+    expect(endingHpInput(dialog, 2).value).toBe('15');
+    expect((required(dialog, '[data-role="test-option"]') as HTMLInputElement).value).toBe('edited');
+    expect(confirm).not.toHaveBeenCalled();
+  });
+
+  it('resolves raw HP inputs against the latest draft and clamps them on confirm', async () => {
+    const confirm = vi.fn(async (draft: CampaignRun) => { void draft; });
+    openScenarioSuccessDialog({
+      scenarioName: 'Calavera',
+      run: expertRun(),
+      opener: null,
+      renderOptions: (container, draft, handlers) => {
+        const button = document.createElement('button');
+        button.type = 'button';
+        button.dataset.role = 'apply-notes';
+        button.addEventListener('click', () => handlers.apply({ ...draft, notes: 'ready' }));
+        container.append(button);
+      },
+      endingHp: endingHpDep,
+      confirm,
+    });
+
+    const dialog = requiredDialog();
+    setInputValue(endingHpInput(dialog, 1), '-3');
+    setInputValue(endingHpInput(dialog, 2), '99');
+    required(dialog, '[data-role="apply-notes"]').click();
+    required(dialog, '[data-action="confirm-success"]').click();
+
+    await vi.waitFor(() => expect(confirm).toHaveBeenCalledOnce());
+    const submitted = confirm.mock.calls[0]?.[0];
+    expect(submitted?.notes).toBe('ready');
+    expect(submitted?.players.map((player) => player.currentHp)).toEqual([0, 18]);
+    await vi.waitFor(() => {
+      expect(document.querySelector('[data-role="scenario-success-dialog"]')).toBeNull();
+    });
+  });
+
+  it('shows the mapped INVALID_HP message and stays open for empty or decimal HP input', () => {
+    const confirm = vi.fn(async (draft: CampaignRun) => { void draft; });
+    openScenarioSuccessDialog({
+      scenarioName: 'Calavera',
+      run: expertRun(),
+      opener: null,
+      renderOptions: () => {},
+      endingHp: endingHpDep,
+      confirm,
+    });
+
+    const dialog = requiredDialog();
+    setInputValue(endingHpInput(dialog, 1), '');
+    required(dialog, '[data-action="confirm-success"]').click();
+
+    expect(confirm).not.toHaveBeenCalled();
+    expect(document.querySelector('[data-role="scenario-success-dialog"]')).not.toBeNull();
+    expect(dialog.open).toBe(true);
+    expect(
+      required(dialog, '[data-role="scenario-success-message"] [data-role="success-blocked"]').textContent,
+    ).toBe('Los puntos de vida no son válidos.');
+
+    setInputValue(endingHpInput(dialog, 1), '7');
+    setInputValue(endingHpInput(dialog, 2), '10.5');
+    required(dialog, '[data-action="confirm-success"]').click();
+
+    expect(confirm).not.toHaveBeenCalled();
+    expect(document.querySelector('[data-role="scenario-success-dialog"]')).not.toBeNull();
+    expect(
+      required(dialog, '[data-role="scenario-success-message"] [data-role="success-blocked"]').textContent,
+    ).toBe('Los puntos de vida no son válidos.');
+  });
+
+  it('shows the mapped UNKNOWN_HERO message and does not confirm when a hero is unknown', () => {
+    const confirm = vi.fn(async (draft: CampaignRun) => { void draft; });
+    openScenarioSuccessDialog({
+      scenarioName: 'Calavera',
+      run: expertRun({ player2HeroeId: 'UNKNOWN' }),
+      opener: null,
+      renderOptions: () => {},
+      endingHp: endingHpDep,
+      confirm,
+    });
+
+    const dialog = requiredDialog();
+    setInputValue(endingHpInput(dialog, 1), '6');
+    setInputValue(endingHpInput(dialog, 2), '5');
+    required(dialog, '[data-action="confirm-success"]').click();
+
+    expect(confirm).not.toHaveBeenCalled();
+    expect(document.querySelector('[data-role="scenario-success-dialog"]')).not.toBeNull();
+    expect(
+      required(dialog, '[data-role="scenario-success-message"] [data-role="success-blocked"]').textContent,
+    ).toBe('No se encontró el héroe en el catálogo.');
+  });
+
+  it('omits the ending HP fieldset and inputs when the endingHp dependency is absent', () => {
+    openScenarioSuccessDialog({
+      scenarioName: 'Calavera',
+      run: expertRun(),
+      opener: null,
+      renderOptions: () => {},
+      confirm: vi.fn(() => Promise.resolve()),
+    });
+
+    const dialog = requiredDialog();
+    expect(dialog.querySelector('[data-role="ending-hp-fields"]')).toBeNull();
+    expect(dialog.querySelector('[data-role="ending-hp-input"]')).toBeNull();
   });
 });

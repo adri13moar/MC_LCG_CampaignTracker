@@ -148,3 +148,7 @@ Reward/penalty card mechanics, visual redesign, shared-engine refactoring, schem
 | D-87 | `Sortear Villano` fills an unassigned scenario before the first attempt; the villain freezes afterwards. |
 | D-88 | Expert failure records `FAILED` and shows the message; no extra automatic advance. |
 | D-89 | Terminal runs keep the shared read-only lifecycle; attempts are edited after `Reabrir`. |
+
+### Feature 030 amendment (2026-12-17)
+
+Campaign 010 is unchanged by feature 030: Expert runs keep their existing inline editable `HP actual` input, scenario grid and `scenario-completed` checkbox, with no scenario success modal, no `HP al final` modal fieldset and no `endingHp` capture or scenario-card ending HP. Persisted data shapes stay unchanged. See `specs/030-expert-ending-hp-modal/spec.md` (D-153–D-154).

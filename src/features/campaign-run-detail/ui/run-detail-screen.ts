@@ -11,6 +11,7 @@ import { findScenarioKeyIssue, getCampaignScenarioDefinitions } from '../../camp
 import type { CampaignScenarioDefinition } from '../../campaign-registry/domain/campaign-scenarios';
 import type { ProgressError, ScenarioResultValue } from '../domain/scenario-progress';
 import {
+  prepareScenarioSuccessDraft,
   recordCampaignScenarioResult,
   retryFailedScenario,
   setCampaignNotes,
@@ -230,21 +231,30 @@ export function createRunDetailScreen(deps: RunDetailDeps): RunDetailScreen {
         const baseHp = createField('base-hp', `HP impreso: ${hero?.heroePrintedHp ?? '—'}`);
         entry.append(baseHp);
 
-        const hpLabel = document.createElement('label');
-        hpLabel.textContent = 'HP actual';
-        const hpInput = document.createElement('input');
-        hpInput.type = 'number';
-        hpInput.min = '0';
-        hpInput.dataset.role = 'current-hp';
-        hpInput.dataset.player = String(player.playerNumber);
-        hpInput.value = player.currentHp === null ? '' : String(player.currentHp);
-        hpInput.disabled = readOnly;
-        hpInput.addEventListener('change', () => {
-          const value = hpInput.value === '' ? null : Number(hpInput.value);
-          void updateRun((current) => setPlayerHp(current, player.playerNumber, value));
-        });
-        hpLabel.append(hpInput);
-        entry.append(hpLabel);
+        const expertHpEditing = getCampaignDetailExtension(run.campaignId)?.expertHpEditing;
+        if (expertHpEditing === 'inline') {
+          const hpLabel = document.createElement('label');
+          hpLabel.textContent = 'HP actual';
+          const hpInput = document.createElement('input');
+          hpInput.type = 'number';
+          hpInput.min = '0';
+          hpInput.dataset.role = 'current-hp';
+          hpInput.dataset.player = String(player.playerNumber);
+          hpInput.value = player.currentHp === null ? '' : String(player.currentHp);
+          hpInput.disabled = readOnly;
+          hpInput.addEventListener('change', () => {
+            const value = hpInput.value === '' ? null : Number(hpInput.value);
+            void updateRun((current) => setPlayerHp(current, player.playerNumber, value));
+          });
+          hpLabel.append(hpInput);
+          entry.append(hpLabel);
+        } else {
+          const currentHp = document.createElement('span');
+          currentHp.dataset.role = 'current-hp';
+          currentHp.dataset.player = String(player.playerNumber);
+          currentHp.textContent = `HP actual: ${player.currentHp === null ? '—' : player.currentHp}`;
+          entry.append(currentHp);
+        }
       }
 
       const aspectLabel = document.createElement('label');
@@ -301,6 +311,7 @@ export function createRunDetailScreen(deps: RunDetailDeps): RunDetailScreen {
         const endingHp = createField(
           'ending-hp',
           `HP al final: ${Object.entries(entry.endingHp)
+            .sort(([a], [b]) => Number(a) - Number(b))
             .map(([playerNumber, hp]) => `J${playerNumber} ${hp}`)
             .join(', ')}`,
         );
@@ -375,16 +386,29 @@ export function createRunDetailScreen(deps: RunDetailDeps): RunDetailScreen {
   ): void {
     const run = state.run;
     if (run === undefined) return;
+    const prepared = prepareScenarioSuccessDraft(run, scenarioKey);
+    if (!prepared.ok) {
+      reportError(prepared.error);
+      return;
+    }
     const section = activeSection;
+    const extension = getCampaignDetailExtension(run.campaignId);
     openScenarioSuccessDialog({
       scenarioName,
-      run: structuredClone(run),
+      run: prepared.run,
       opener,
       renderOptions: (container, draft, handlers) => {
         section?.appendScenarioOptions?.(container, draft, scenarioKey, handlers);
       },
       isSuccessBlocked: (draft) => section?.isSuccessBlocked?.(draft, scenarioKey),
       validate: (draft) => section?.validateScenarioSuccess?.(draft, scenarioKey),
+      endingHp:
+        run.campaignDifficulty === 'EXPERT' && extension?.expertHpEditing === 'success-dialog'
+          ? {
+              lookup: getHeroByHeroeId,
+              errorMessage: (error) => PROGRESS_ERROR_MESSAGES[error],
+            }
+          : undefined,
       confirm: (draft) => submitScenarioResult(scenarioKey, 'SUCCESSFUL', draft),
     });
   }

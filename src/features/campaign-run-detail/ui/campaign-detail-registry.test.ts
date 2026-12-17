@@ -160,6 +160,22 @@ describe('campaign detail extension flags and hooks', () => {
     expect(typeof extension.scenarioResultOptions).toBe('function');
     expect(extension.scenarioResultOptions?.(makeRun007(), 'scenario5')).toEqual(['SUCCESSFUL']);
   });
+
+  it.each(['001', '002', '003', '004', '005', '006', '007', '008'])(
+    'declares success-dialog Expert HP editing for campaign %s',
+    (campaignId) => {
+      expect(requireExtension(campaignId).expertHpEditing).toBe('success-dialog');
+    },
+  );
+
+  it('declares inline Expert HP editing for campaign 010', () => {
+    expect(requireExtension('010').expertHpEditing).toBe('inline');
+  });
+
+  it('exposes no Expert HP editing mode for inactive or unknown campaigns', () => {
+    expect(getCampaignDetailExtension('009')?.expertHpEditing).toBeUndefined();
+    expect(getCampaignDetailExtension('unknown')?.expertHpEditing).toBeUndefined();
+  });
 });
 
 describe('campaign 004 detail messages', () => {

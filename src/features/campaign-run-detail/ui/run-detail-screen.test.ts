@@ -10,6 +10,7 @@ import type { RunDetailDeps } from './run-detail-screen';
 import {
   cancelSuccessDialog,
   clickSucceedAndConfirm,
+  confirmSuccessDialog,
   openSuccessDialog,
   removeSuccessDialog,
 } from './scenario-success-test-helpers';
@@ -61,6 +62,34 @@ function finalExpertRun(): CampaignRun {
   };
 }
 
+function expertTwoPlayerRun(): CampaignRun {
+  return makeValidRun({
+    runId: RUN_ID,
+    campaignDifficulty: 'EXPERT',
+    scenarioDifficulty: 'EXPERT',
+    playerCount: 2,
+    players: [
+      { playerNumber: 1, ...makeValidExpertPlayer({ currentHp: 10 }) },
+      {
+        playerNumber: 2,
+        ...makeValidExpertPlayer({
+          playerName: 'Luis',
+          heroeId: 'HULK',
+          heroeName: 'Hulk',
+          currentHp: 18,
+        }),
+      },
+    ],
+    scenarios: {
+      scenario1: { status: 'CURRENT' },
+      scenario2: { status: 'PENDING' },
+      scenario3: { status: 'PENDING' },
+      scenario4: { status: 'PENDING' },
+      scenario5: { status: 'PENDING' },
+    },
+  });
+}
+
 function createTabSync(): TabSync & { listener: () => void } {
   let registered: (() => void) | undefined;
   return {
@@ -104,6 +133,20 @@ function required(root: HTMLElement, selector: string): HTMLElement {
   const element = root.querySelector<HTMLElement>(selector);
   if (element === null) throw new Error(`Expected element matching ${selector}`);
   return element;
+}
+
+function endingHpInput(dialog: HTMLElement, playerNumber: number): HTMLInputElement {
+  return required(
+    dialog,
+    `[data-role="ending-hp-input"][data-player="${playerNumber}"]`,
+  ) as HTMLInputElement;
+}
+
+function setEndingHp(dialog: HTMLElement, playerNumber: number, value: string): void {
+  const input = endingHpInput(dialog, playerNumber);
+  input.value = value;
+  input.dispatchEvent(new Event('input', { bubbles: true }));
+  input.dispatchEvent(new Event('change', { bubbles: true }));
 }
 
 afterEach(() => {
@@ -329,6 +372,50 @@ describe('run detail screen', () => {
     expect(normalElement.querySelector('[data-role="current-hp"]')).toBeNull();
   });
 
+  it('renders Expert carried HP as read-only text in campaigns 001-008 without an HP input', async () => {
+    const run = expertRun();
+    run.players[0].currentHp = 7;
+    const screen = createRunDetailScreen(createDeps(run));
+    const element = mount(screen);
+    await screen.load();
+
+    const entry = required(element, '[data-role="player-entry"][data-player="1"]');
+    const currentHp = required(entry, '[data-role="current-hp"]');
+
+    expect(currentHp.tagName).not.toBe('INPUT');
+    expect(currentHp.textContent).toContain('HP actual');
+    expect(currentHp.textContent).toContain('7');
+    expect(entry.querySelector('input[data-role="current-hp"]')).toBeNull();
+    expect(entry.querySelector('input[type="number"]')).toBeNull();
+    expect(required(entry, '[data-field="base-hp"]').textContent).toContain('10');
+  });
+
+  it('shows the new carried HP in the read-only Expert hero panel after confirming ending HP', async () => {
+    const run = expertRun();
+    const repository = new InMemoryRunRepository([run]);
+    const screen = createRunDetailScreen(createDeps(run, {}, repository));
+    const element = mount(screen);
+    await screen.load();
+
+    const dialog = openSuccessDialog(element, 'scenario1');
+    setEndingHp(dialog, 1, '8');
+    confirmSuccessDialog();
+
+    await vi.waitFor(() => {
+      const currentHp = required(
+        element,
+        '[data-role="player-entry"][data-player="1"] [data-role="current-hp"]',
+      );
+      expect(currentHp.textContent).toContain('8');
+    });
+    const currentHp = required(
+      element,
+      '[data-role="player-entry"][data-player="1"] [data-role="current-hp"]',
+    );
+    expect(currentHp.tagName).not.toBe('INPUT');
+    expect((await repository.get(RUN_ID))?.players[0].currentHp).toBe(8);
+  });
+
   it('edits aspect and notes with immediate persistence', async () => {
     const repository = new InMemoryRunRepository([normalRun()]);
     const screen = createRunDetailScreen(createDeps(normalRun(), {}, repository));
@@ -414,5 +501,196 @@ describe('run detail screen', () => {
 
     expect(element.dataset.state).toBe('loading');
     expect(element.querySelector('[data-role="run-summary"]')).toBeNull();
+  });
+
+  it('prefills Expert ending HP from carried HP and persists clamped values in one write', async () => {
+    const run = expertTwoPlayerRun();
+    const repository = new InMemoryRunRepository([run]);
+    const put = vi.spyOn(repository, 'put');
+    const screen = createRunDetailScreen(createDeps(run, {}, repository));
+    const element = mount(screen);
+    await screen.load();
+
+    const dialog = openSuccessDialog(element, 'scenario1');
+    expect(required(dialog, '[data-role="ending-hp-fields"]').tagName).toBe('FIELDSET');
+    expect(endingHpInput(dialog, 1).value).toBe('10');
+    expect(endingHpInput(dialog, 2).value).toBe('18');
+
+    setEndingHp(dialog, 1, '7');
+    setEndingHp(dialog, 2, '99');
+    confirmSuccessDialog();
+
+    await vi.waitFor(() => expect(put).toHaveBeenCalledOnce());
+    const stored = await repository.get(RUN_ID);
+    expect(stored?.scenarios.scenario1.status).toBe('SUCCESSFUL');
+    expect(stored?.scenarios.scenario1.endingHp).toEqual({ 1: 7, 2: 18 });
+    expect(stored?.scenarios.scenario2.status).toBe('CURRENT');
+    expect(stored?.players.map((player) => player.currentHp)).toEqual([7, 18]);
+  });
+
+  it('discards edited Expert ending HP on Cancelar and Escape without persisting', async () => {
+    const run = expertTwoPlayerRun();
+    const repository = new InMemoryRunRepository([run]);
+    const put = vi.spyOn(repository, 'put');
+    const screen = createRunDetailScreen(createDeps(run, {}, repository));
+    const element = mount(screen);
+    await screen.load();
+
+    const cancelledDialog = openSuccessDialog(element, 'scenario1');
+    setEndingHp(cancelledDialog, 1, '4');
+    cancelSuccessDialog();
+    expect(document.querySelector('[data-role="scenario-success-dialog"]')).toBeNull();
+    expect(put).not.toHaveBeenCalled();
+    const afterCancel = await repository.get(RUN_ID);
+    expect(afterCancel?.scenarios.scenario1.status).toBe('CURRENT');
+    expect(afterCancel?.scenarios.scenario1).not.toHaveProperty('endingHp');
+    expect(afterCancel?.players.map((player) => player.currentHp)).toEqual([10, 18]);
+
+    const escapedDialog = openSuccessDialog(element, 'scenario1');
+    setEndingHp(escapedDialog, 2, '5');
+    escapedDialog.dispatchEvent(new KeyboardEvent('keydown', { key: 'Escape', bubbles: true }));
+    expect(document.querySelector('[data-role="scenario-success-dialog"]')).toBeNull();
+    expect(put).not.toHaveBeenCalled();
+    const afterEscape = await repository.get(RUN_ID);
+    expect(afterEscape?.scenarios.scenario1.status).toBe('CURRENT');
+    expect(afterEscape?.scenarios.scenario1).not.toHaveProperty('endingHp');
+    expect(afterEscape?.players.map((player) => player.currentHp)).toEqual([10, 18]);
+  });
+
+  it('shows the invalid HP message for empty or decimal Expert input without persisting', async () => {
+    const run = expertTwoPlayerRun();
+    const repository = new InMemoryRunRepository([run]);
+    const put = vi.spyOn(repository, 'put');
+    const screen = createRunDetailScreen(createDeps(run, {}, repository));
+    const element = mount(screen);
+    await screen.load();
+
+    const dialog = openSuccessDialog(element, 'scenario1');
+    setEndingHp(dialog, 1, '');
+    confirmSuccessDialog();
+
+    expect(put).not.toHaveBeenCalled();
+    expect(document.querySelector('[data-role="scenario-success-dialog"]')).not.toBeNull();
+    expect(dialog.open).toBe(true);
+    expect(
+      required(dialog, '[data-role="scenario-success-message"] [data-role="success-blocked"]').textContent,
+    ).toBe('Los puntos de vida no son válidos.');
+
+    setEndingHp(dialog, 1, '7');
+    setEndingHp(dialog, 2, '10.5');
+    confirmSuccessDialog();
+
+    expect(put).not.toHaveBeenCalled();
+    expect(document.querySelector('[data-role="scenario-success-dialog"]')).not.toBeNull();
+    expect(dialog.open).toBe(true);
+    expect(
+      required(dialog, '[data-role="scenario-success-message"] [data-role="success-blocked"]').textContent,
+    ).toBe('Los puntos de vida no son válidos.');
+    const stored = await repository.get(RUN_ID);
+    expect(stored?.scenarios.scenario1.status).toBe('CURRENT');
+    expect(stored?.players.map((player) => player.currentHp)).toEqual([10, 18]);
+  });
+
+  it('prefills the Expert modal from preserved endingHp over carried currentHp', async () => {
+    const run = expertRun();
+    run.players[0].currentHp = 9;
+    run.scenarios.scenario1 = { status: 'CURRENT', endingHp: { 1: 4 } };
+    const screen = createRunDetailScreen(createDeps(run));
+    const element = mount(screen);
+    await screen.load();
+
+    const dialog = openSuccessDialog(element, 'scenario1');
+    expect(endingHpInput(dialog, 1).value).toBe('4');
+  });
+
+  it('renders no Expert ending HP fieldset in a Normal modal and stores no endingHp', async () => {
+    const run = normalRun();
+    const repository = new InMemoryRunRepository([run]);
+    const put = vi.spyOn(repository, 'put');
+    const screen = createRunDetailScreen(createDeps(run, {}, repository));
+    const element = mount(screen);
+    await screen.load();
+
+    const dialog = openSuccessDialog(element, 'scenario1');
+    expect(dialog.querySelector('[data-role="ending-hp-fields"]')).toBeNull();
+    expect(dialog.querySelector('[data-role="ending-hp-input"]')).toBeNull();
+    expect(dialog.textContent).not.toContain('HP al final');
+
+    confirmSuccessDialog();
+    await vi.waitFor(() => expect(put).toHaveBeenCalledOnce());
+    const stored = await repository.get(RUN_ID);
+    expect(stored?.scenarios.scenario1.status).toBe('SUCCESSFUL');
+    expect(stored?.scenarios.scenario1).not.toHaveProperty('endingHp');
+  });
+
+  it('still renders the Expert HP fieldset on an empty-options final scenario', async () => {
+    const run = finalExpertRun();
+    const screen = createRunDetailScreen(createDeps(run));
+    const element = mount(screen);
+    await screen.load();
+
+    const dialog = openSuccessDialog(element, 'scenario5');
+    expect(required(dialog, '[data-role="ending-hp-fields"]').tagName).toBe('FIELDSET');
+    expect(endingHpInput(dialog, 1).value).toBe('10');
+  });
+
+  it('renders scenario-card ending HP sorted by player number and omits it in Normal runs', async () => {
+    const expert = expertTwoPlayerRun();
+    expert.scenarios = {
+      scenario1: { status: 'SUCCESSFUL', endingHp: { 2: 7, 1: 10 } },
+      scenario2: { status: 'CURRENT' },
+      scenario3: { status: 'PENDING' },
+      scenario4: { status: 'PENDING' },
+      scenario5: { status: 'PENDING' },
+    };
+    const expertScreen = createRunDetailScreen(createDeps(expert));
+    const expertElement = mount(expertScreen);
+    await expertScreen.load();
+
+    const row = required(
+      expertElement,
+      '[data-role="scenario-row"][data-scenario="scenario1"]',
+    );
+    expect(required(row, '[data-role="ending-hp"]').textContent).toBe('HP al final: J1 10, J2 7');
+
+    expertElement.remove();
+    mounted = null;
+
+    const normal = normalRun();
+    normal.scenarios.scenario1 = { status: 'SUCCESSFUL', endingHp: { 1: 9 } };
+    const normalScreen = createRunDetailScreen(createDeps(normal));
+    const normalElement = mount(normalScreen);
+    await normalScreen.load();
+
+    expect(normalElement.querySelector('[data-role="ending-hp"]')).toBeNull();
+  });
+
+  it('keeps stored Expert HP and result unchanged when saving the modal fails', async () => {
+    class FailingPutRepository extends InMemoryRunRepository {
+      override put(): Promise<void> {
+        return Promise.reject(new Error('storage full'));
+      }
+    }
+    const run = expertRun();
+    const repository = new FailingPutRepository([run]);
+    const deps = createDeps(run, {}, repository);
+    const screen = createRunDetailScreen(deps);
+    const element = mount(screen);
+    await screen.load();
+
+    const dialog = openSuccessDialog(element, 'scenario1');
+    setEndingHp(dialog, 1, '4');
+    confirmSuccessDialog();
+
+    await vi.waitFor(() => expect(element.dataset.state).toBe('error'));
+    expect(element.dataset.errorKind).toBe('save');
+    expect(deps.notify).toHaveBeenCalled();
+    await vi.waitFor(() => {
+      expect(document.querySelector('[data-role="scenario-success-dialog"]')).toBeNull();
+    });
+    const stored = await repository.get(RUN_ID);
+    expect(stored?.scenarios.scenario1.status).toBe('CURRENT');
+    expect(stored?.scenarios.scenario1).not.toHaveProperty('endingHp');
+    expect(stored?.players[0].currentHp).toBe(10);
   });
 });
