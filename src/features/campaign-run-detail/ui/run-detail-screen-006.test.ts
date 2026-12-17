@@ -11,6 +11,12 @@ import {
 } from '../../run-lifecycle/domain/test-fixtures';
 import { createRunDetailScreen } from './run-detail-screen';
 import type { RunDetailDeps } from './run-detail-screen';
+import {
+  cancelSuccessDialog,
+  confirmSuccessDialog,
+  openSuccessDialog,
+  removeSuccessDialog,
+} from './scenario-success-test-helpers';
 
 const TODAY = '2026-12-09';
 const RUN_ID = '006-DEV-TEST';
@@ -92,8 +98,11 @@ function createDeps(
   };
 }
 
-function required(root: HTMLElement, selector: string): HTMLElement {
-  const element = root.querySelector<HTMLElement>(selector);
+function required<T extends HTMLElement = HTMLElement>(
+  root: ParentNode,
+  selector: string,
+): T {
+  const element = root.querySelector<T>(selector);
   if (element === null) throw new Error(`Expected element matching ${selector}`);
   return element;
 }
@@ -110,12 +119,17 @@ async function mountRun(
   return { deps, element: screen.element, screen };
 }
 
+async function waitForRender(element: Element): Promise<void> {
+  await vi.waitFor(() => expect(element.isConnected).toBe(false));
+}
+
 afterEach(() => {
   document.body.replaceChildren();
+  removeSuccessDialog();
 });
 
 describe('campaign 006 run detail', () => {
-  it('renders the labels and blocks scenario 1 until Marauders and Morlocks are set', async () => {
+  it('renders the labels and blocks the modal confirm until Marauders and Morlocks are set', async () => {
     const run = run006();
     const repository = new InMemoryRunRepository([run]);
     const { element } = await mountRun(run, repository);
@@ -126,46 +140,102 @@ describe('campaign 006 run detail', () => {
       ),
     ).toEqual(NAMES);
     expect(element.querySelector('[data-role="campaign-006-section"]')).not.toBeNull();
-    const succeed = required(
-      element,
+    const row = required(element, '[data-role="scenario-row"][data-scenario="scenario1"]');
+    const succeed = required<HTMLButtonElement>(
+      row,
       '[data-action="succeed"][data-scenario="scenario1"]',
-    ) as HTMLButtonElement;
-    expect(succeed.disabled).toBe(true);
-    expect(element.textContent).toContain('Selecciona tres merodeadores únicos');
+    );
+    expect(succeed.disabled).toBe(false);
+    expect(row.querySelector('[data-role="success-blocked"]')).toBeNull();
+    expect(element.querySelector('[data-role="scenario-options-summary"]')).toBeNull();
+
+    const marauderMessage =
+      'Selecciona tres merodeadores únicos antes de superar el escenario 1.';
+    const blockedDialog = openSuccessDialog(element, 'scenario1');
+    expect(
+      required(blockedDialog, '[data-role="scenario-success-options"]').childNodes,
+    ).toHaveLength(0);
+    const blockedConfirm = required<HTMLButtonElement>(
+      blockedDialog,
+      '[data-action="confirm-success"]',
+    );
+    expect(blockedConfirm.disabled).toBe(true);
+    expect(blockedConfirm.title).toBe(marauderMessage);
+    expect(
+      required(blockedDialog, '[data-role="scenario-success-message"]').textContent,
+    ).toContain(marauderMessage);
+    cancelSuccessDialog();
+    expect(document.querySelector('[data-role="scenario-success-dialog"]')).toBeNull();
 
     for (const [slot, marauder] of [
       [0, 'ARCLIGHT'],
       [1, 'BLOCKBUSTER'],
       [2, 'CHIMERA'],
     ] as const) {
-      const select = required(
+      const select = required<HTMLSelectElement>(
         element,
         `[data-role="marauder-select"][data-slot="${slot}"]`,
-      ) as HTMLSelectElement;
+      );
       select.value = marauder;
-      select.dispatchEvent(new Event('change'));
+      select.dispatchEvent(new Event('change', { bubbles: true }));
       await vi.waitFor(async () => {
         expect((await repository.get(RUN_ID))?.defeatedMarauders?.length).toBe(slot + 1);
       });
+      await waitForRender(select);
     }
 
-    const morlocks = required(element, '[data-role="saved-morlocks"]') as HTMLSelectElement;
+    const morlocksMessage =
+      'Indica cuántos morlocks se salvaron (1–4) antes de superar el escenario 1.';
+    const missingMorlocksDialog = openSuccessDialog(element, 'scenario1');
+    const missingMorlocksConfirm = required<HTMLButtonElement>(
+      missingMorlocksDialog,
+      '[data-action="confirm-success"]',
+    );
+    expect(missingMorlocksConfirm.disabled).toBe(true);
+    expect(missingMorlocksConfirm.title).toBe(morlocksMessage);
+    expect(
+      required(missingMorlocksDialog, '[data-role="scenario-success-message"]').textContent,
+    ).toContain(morlocksMessage);
+    cancelSuccessDialog();
+
+    const morlocks = required<HTMLSelectElement>(
+      element,
+      '[data-role="saved-morlocks"]',
+    );
     morlocks.value = '3';
-    morlocks.dispatchEvent(new Event('change'));
+    morlocks.dispatchEvent(new Event('change', { bubbles: true }));
     await vi.waitFor(async () => {
       expect((await repository.get(RUN_ID))?.savedMorlocks).toBe(3);
     });
+    await waitForRender(morlocks);
 
-    await vi.waitFor(() =>
-      expect(
-        (required(element, '[data-action="succeed"][data-scenario="scenario1"]') as HTMLButtonElement)
-          .disabled,
-      ).toBe(false),
+    const readyDialog = openSuccessDialog(element, 'scenario1');
+    expect(
+      required(readyDialog, '[data-role="scenario-success-options"]').childNodes,
+    ).toHaveLength(0);
+    const readyConfirm = required<HTMLButtonElement>(
+      readyDialog,
+      '[data-action="confirm-success"]',
     );
-    required(element, '[data-action="succeed"][data-scenario="scenario1"]').click();
+    expect(readyConfirm.disabled).toBe(false);
+    expect(readyConfirm.title).toBe('');
+    confirmSuccessDialog();
+
     await vi.waitFor(async () => {
       expect((await repository.get(RUN_ID))?.scenarios.scenario1.status).toBe('SUCCESSFUL');
     });
+    await vi.waitFor(() =>
+      expect(document.querySelector('[data-role="scenario-success-dialog"]')).toBeNull(),
+    );
+
+    const successfulRow = required(
+      element,
+      '[data-role="scenario-row"][data-scenario="scenario1"]',
+    );
+    expect(successfulRow.querySelector('[data-role="scenario-options-summary"]')).toBeNull();
+    expect(successfulRow.querySelector('[data-role="success-blocked"]')).toBeNull();
+    expect(required(successfulRow, '[data-action="revert-scenario"]')).toBeTruthy();
+    expect(required(successfulRow, '[data-action="reopen-scenario"]')).toBeTruthy();
   });
 
   it('draws the scenario 2 Marauder and manages a side scheme', async () => {
@@ -187,20 +257,20 @@ describe('campaign 006 run detail', () => {
       expect((await repository.get(RUN_ID))?.marauderScenario2).toBeDefined();
     });
 
-    const scenario = required(
+    const scenario = required<HTMLSelectElement>(
       element,
       '[data-role="side-scheme-row"][data-key="GATHER_THE_TEAM"] [data-role="side-scheme-scenario"]',
-    ) as HTMLSelectElement;
+    );
     scenario.value = '2';
     scenario.dispatchEvent(new Event('change'));
     await vi.waitFor(async () => {
       expect((await repository.get(RUN_ID))?.playerSideSchemes?.[0]?.chosenScenario).toBe(2);
     });
 
-    const achieved = required(
+    const achieved = required<HTMLInputElement>(
       element,
       '[data-role="side-scheme-row"][data-key="GATHER_THE_TEAM"] [data-role="side-scheme-achieved"]',
-    ) as HTMLInputElement;
+    );
     achieved.checked = true;
     achieved.dispatchEvent(new Event('change'));
     await vi.waitFor(async () => {
@@ -270,10 +340,10 @@ describe('campaign 006 run detail', () => {
     const repository = new FailingRepository([run]);
     const { deps, element } = await mountRun(run, repository);
 
-    const select = required(
+    const select = required<HTMLSelectElement>(
       element,
       '[data-role="marauder-select"][data-slot="0"]',
-    ) as HTMLSelectElement;
+    );
     select.value = 'ARCLIGHT';
     select.dispatchEvent(new Event('change'));
 
@@ -282,7 +352,35 @@ describe('campaign 006 run detail', () => {
     expect((await repository.get(RUN_ID))?.defeatedMarauders).toBeUndefined();
   });
 
-  it('disables 006 controls in a completed run', async () => {
+  it('keeps the previous state and reports a failed save confirmed from the modal', async () => {
+    class FailingRepository extends InMemoryRunRepository {
+      override put(): Promise<void> {
+        return Promise.reject(new Error('storage full'));
+      }
+    }
+    const run = run006();
+    run.defeatedMarauders = ['ARCLIGHT', 'BLOCKBUSTER', 'CHIMERA'];
+    run.savedMorlocks = 3;
+    const repository = new FailingRepository([run]);
+    const { deps, element } = await mountRun(run, repository);
+
+    const dialog = openSuccessDialog(element, 'scenario1');
+    expect(
+      required<HTMLButtonElement>(dialog, '[data-action="confirm-success"]').disabled,
+    ).toBe(false);
+    confirmSuccessDialog();
+
+    await vi.waitFor(() => expect(element.dataset.errorKind).toBe('save'));
+    expect(element.dataset.state).toBe('error');
+    expect(deps.notify).toHaveBeenCalledWith('No se pudo guardar el cambio. Inténtalo de nuevo.');
+    await vi.waitFor(() =>
+      expect(document.querySelector('[data-role="scenario-success-dialog"]')).toBeNull(),
+    );
+    const stored = await repository.get(RUN_ID);
+    expect(stored?.scenarios.scenario1.status).toBe('CURRENT');
+  });
+
+  it('disables 006 controls in a completed run without summaries or inline messages', async () => {
     const run = final006('EXPERT');
     run.status = 'COMPLETED';
     run.endDate = TODAY;
@@ -299,5 +397,9 @@ describe('campaign 006 run detail', () => {
       (required(element, '[data-role="side-scheme-scenario"]') as HTMLSelectElement).disabled,
     ).toBe(true);
     expect((required(element, '[data-role="notes"]') as HTMLTextAreaElement).disabled).toBe(true);
+    expect(element.querySelector('[data-role="scenario-options-summary"]')).toBeNull();
+    expect(element.querySelector('[data-role="success-blocked"]')).toBeNull();
+    expect(element.querySelector('[data-action="succeed"]')).toBeNull();
+    expect(element.querySelector('[data-action="revert-scenario"]')).toBeNull();
   });
 });

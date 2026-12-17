@@ -2,7 +2,9 @@ import { afterEach, describe, expect, it, vi } from 'vitest';
 
 import type { CampaignRun } from '../../run-lifecycle/domain/campaign-run';
 import { makeValidNormalPlayer, makeValidRun } from '../../run-lifecycle/domain/test-fixtures';
+import type { ScenarioOptionsHandlers } from '../../campaign-run-detail/ui/campaign-detail-registry';
 import { createCampaign003Section } from './campaign-003-section';
+import type { Campaign003Section } from './campaign-003-section';
 
 function run003(overrides: Parameters<typeof makeValidRun>[0] = {}): CampaignRun {
   return makeValidRun({
@@ -20,8 +22,7 @@ function run003(overrides: Parameters<typeof makeValidRun>[0] = {}): CampaignRun
   });
 }
 
-function setup(run: CampaignRun) {
-  void run;
+function setup() {
   const save = vi.fn(async (next: CampaignRun) => {
     void next;
     return true;
@@ -32,8 +33,14 @@ function setup(run: CampaignRun) {
   return { section, save, notify, confirm };
 }
 
+function required<T extends HTMLElement = HTMLElement>(root: ParentNode, selector: string): T {
+  const element = root.querySelector<T>(selector);
+  if (element === null) throw new Error(`Expected element matching ${selector}`);
+  return element;
+}
+
 function mountScenario(
-  section: ReturnType<typeof setup>['section'],
+  section: Campaign003Section,
   run: CampaignRun,
   key: string,
   readOnly = false,
@@ -44,167 +51,231 @@ function mountScenario(
   return row;
 }
 
+interface OptionsHarness {
+  container: HTMLElement;
+  applied: CampaignRun[];
+  notifications: string[];
+  readonly draft: CampaignRun;
+}
+
+function createOptionsHarness(
+  section: Campaign003Section,
+  run: CampaignRun,
+  scenarioKey: string,
+): OptionsHarness {
+  const container = document.createElement('div');
+  let current = run;
+  const applied: CampaignRun[] = [];
+  const notifications: string[] = [];
+  const handlers: ScenarioOptionsHandlers = {
+    apply(next: CampaignRun) {
+      applied.push(next);
+      current = next;
+      render();
+    },
+    notify(message: string) {
+      notifications.push(message);
+    },
+  };
+  function render(): void {
+    container.replaceChildren();
+    section.appendScenarioOptions(container, current, scenarioKey, handlers);
+  }
+  render();
+  return {
+    container,
+    applied,
+    notifications,
+    get draft() {
+      return current;
+    },
+  };
+}
+
+function changeCheckbox(input: HTMLInputElement, checked: boolean): void {
+  input.checked = checked;
+  input.dispatchEvent(new Event('change', { bubbles: true }));
+}
+
 afterEach(() => {
   document.body.replaceChildren();
 });
 
-describe('campaign 003 narrative controls', () => {
-  it('renders the flags grouped under their scenario with the source labels', () => {
-    const run = run003();
-    const { section } = setup(run);
-
-    const first = mountScenario(section, run, 'scenario1');
-    expect(first.textContent).toContain('Cosmo añadido a la reserva');
-    expect(first.textContent).toContain('Violación de seguridad añadida a la reserva');
-    expect(first.querySelectorAll('[data-role="campaign-003-flag"]')).toHaveLength(2);
-
-    const second = mountScenario(section, run, 'scenario2');
-    expect(second.textContent).toContain('Shawarma añadido a la reserva');
-    expect(second.textContent).toContain('Cisne Negro añadido a la reserva');
-    expect(second.textContent).toContain('Torre de los Vengadores dañada');
-    expect(second.querySelectorAll('[data-role="campaign-003-flag"]')).toHaveLength(3);
-
-    const fifth = mountScenario(section, run, 'scenario5');
-    expect(fifth.querySelector('[data-role="campaign-003-flags"]')).toBeNull();
-  });
-
-  it('renders absent flags unchecked and stores an explicit boolean on toggle', async () => {
-    const run = run003();
-    const { section, save } = setup(run);
-    const row = mountScenario(section, run, 'scenario1');
-
-    const checkbox = row.querySelector<HTMLInputElement>(
-      '[data-role="campaign-003-flag"][data-field="hasCosmoBeenAdded"]',
-    );
-    expect(checkbox?.checked).toBe(false);
-    expect(checkbox?.disabled).toBe(false);
-
-    if (checkbox) {
-      checkbox.checked = true;
-      checkbox.dispatchEvent(new Event('change'));
-    }
-    await vi.waitFor(() => expect(save).toHaveBeenCalledTimes(1));
-    expect(save.mock.calls[0][0].scenarios.scenario1.hasCosmoBeenAdded).toBe(true);
-  });
-
-  it('locks pending and failed scenarios but keeps their stored values', () => {
+describe('campaign 003 modal scenario options', () => {
+  it('renders the scenario flag checkboxes with source labels and stored checked values', () => {
+    const base = run003();
     const run = run003({
       scenarios: {
-        scenario1: { status: 'SUCCESSFUL' },
-        scenario2: { status: 'FAILED', hasShawarmaBeenAdded: true },
-        scenario3: { status: 'CURRENT' },
-        scenario4: { status: 'PENDING' },
-        scenario5: { status: 'PENDING' },
+        ...base.scenarios,
+        scenario1: { status: 'CURRENT', hasCosmoBeenAdded: true },
       },
     });
-    const { section } = setup(run);
+    const { section } = setup();
 
-    const failed = mountScenario(section, run, 'scenario2');
-    const checkbox = failed.querySelector<HTMLInputElement>('[data-role="campaign-003-flag"]');
-    expect(checkbox?.disabled).toBe(true);
-    expect(checkbox?.checked).toBe(true);
+    const first = createOptionsHarness(section, run, 'scenario1');
+    const fieldset = required(first.container, '[data-role="campaign-003-flags"]');
+    expect(fieldset.textContent).toContain('Cosmo añadido a la reserva');
+    expect(fieldset.textContent).toContain('Violación de seguridad añadida a la reserva');
 
-    const pending = mountScenario(section, run, 'scenario4');
-    expect(
-      pending.querySelector<HTMLInputElement>('[data-role="campaign-003-flag"]')?.disabled,
-    ).toBe(true);
-  });
-
-  it('keeps successful flags editable in terminal runs', () => {
-    for (const status of ['COMPLETED', 'ABANDONED'] as const) {
-      const run = run003({ status, endDate: '2026-12-10' });
-      const { section } = setup(run);
-      const row = mountScenario(section, run, 'scenario1', true);
-      const checkbox = row.querySelector<HTMLInputElement>('[data-role="campaign-003-flag"]');
-
-      expect(checkbox?.disabled).toBe(false);
-    }
-  });
-
-  it('serializes rapid toggles and builds each from the latest saved run', async () => {
-    const run = run003();
-    const saves: CampaignRun[] = [];
-    const resolvers: Array<() => void> = [];
-    const save = vi.fn((next: CampaignRun) => {
-      saves.push(next);
-      return new Promise<boolean>((resolve) => {
-        resolvers.push(() => resolve(true));
-      });
-    });
-    const section = createCampaign003Section({ save, confirm: () => true, notify: vi.fn() });
-    const row = mountScenario(section, run, 'scenario1');
-
-    const checkboxes = row.querySelectorAll<HTMLInputElement>('[data-role="campaign-003-flag"]');
-    checkboxes[0].checked = true;
-    checkboxes[0].dispatchEvent(new Event('change'));
-    checkboxes[1].checked = true;
-    checkboxes[1].dispatchEvent(new Event('change'));
-
-    await vi.waitFor(() => expect(saves).toHaveLength(1));
-    resolvers[0]();
-    await vi.waitFor(() => expect(saves).toHaveLength(2));
-    expect(saves[1].scenarios.scenario1.hasCosmoBeenAdded).toBe(true);
-    expect(saves[1].scenarios.scenario1.hasSecurityBreachBeenAdded).toBe(true);
-  });
-
-  it('builds a queued reopen from the latest saved flag state', async () => {
-    const run = run003();
-    const saves: CampaignRun[] = [];
-    const resolvers: Array<() => void> = [];
-    const save = vi.fn((next: CampaignRun) => {
-      saves.push(next);
-      return new Promise<boolean>((resolve) => {
-        resolvers.push(() => resolve(true));
-      });
-    });
-    const section = createCampaign003Section({ save, confirm: () => true, notify: vi.fn() });
-    const row = mountScenario(section, run, 'scenario2');
-
-    const checkbox = row.querySelector<HTMLInputElement>(
-      '[data-role="campaign-003-flag"][data-field="hasShawarmaBeenAdded"]',
+    const cosmo = required<HTMLInputElement>(
+      first.container,
+      '[data-role="campaign-003-flag"][data-field="hasCosmoBeenAdded"]',
     );
-    if (checkbox) {
-      checkbox.checked = true;
-      checkbox.dispatchEvent(new Event('change'));
+    expect(cosmo.checked).toBe(true);
+    expect(cosmo.disabled).toBe(false);
+    const breach = required<HTMLInputElement>(
+      first.container,
+      '[data-role="campaign-003-flag"][data-field="hasSecurityBreachBeenAdded"]',
+    );
+    expect(breach.checked).toBe(false);
+
+    const second = createOptionsHarness(section, run, 'scenario2');
+    expect(second.container.textContent).toContain('Shawarma añadido a la reserva');
+    expect(second.container.textContent).toContain('Cisne Negro añadido a la reserva');
+    expect(second.container.textContent).toContain('Torre de los Vengadores dañada');
+    expect(second.container.querySelectorAll('[data-role="campaign-003-flag"]')).toHaveLength(3);
+  });
+
+  it('renders no flag controls for scenario 5 or an unknown scenario', () => {
+    const { section } = setup();
+    const run = run003();
+
+    for (const key of ['scenario5', 'unknown']) {
+      const harness = createOptionsHarness(section, run, key);
+      expect(harness.container.childNodes).toHaveLength(0);
+      expect(harness.container.querySelector('[data-role="campaign-003-flags"]')).toBeNull();
+      expect(harness.container.querySelectorAll('[data-role="campaign-003-flag"]')).toHaveLength(0);
     }
-    row.querySelector<HTMLButtonElement>('[data-action="reopen-scenario"]')?.click();
-
-    await vi.waitFor(() => expect(saves).toHaveLength(1));
-    resolvers[0]();
-    await vi.waitFor(() => expect(saves).toHaveLength(2));
-    expect(saves[1].scenarios.scenario2.status).toBe('CURRENT');
-    expect(saves[1].scenarios.scenario2.hasShawarmaBeenAdded).toBe(true);
   });
 
-  it('drops queued toggles after a failed save', async () => {
-    const run = run003();
-    const saves: CampaignRun[] = [];
-    const resolvers: Array<(saved: boolean) => void> = [];
-    const save = vi.fn((next: CampaignRun) => {
-      saves.push(next);
-      return new Promise<boolean>((resolve) => {
-        resolvers.push(resolve);
-      });
+  it('applies draft flag edits through handlers and never persists them directly', () => {
+    const base = run003();
+    const run = run003({
+      scenarios: {
+        ...base.scenarios,
+        scenario1: { status: 'CURRENT', hasSecurityBreachBeenAdded: true },
+      },
     });
-    const section = createCampaign003Section({ save, confirm: () => true, notify: vi.fn() });
-    const row = mountScenario(section, run, 'scenario1');
+    const { section, save } = setup();
+    const harness = createOptionsHarness(section, run, 'scenario1');
 
-    const checkboxes = row.querySelectorAll<HTMLInputElement>('[data-role="campaign-003-flag"]');
-    checkboxes[0].checked = true;
-    checkboxes[0].dispatchEvent(new Event('change'));
-    checkboxes[1].checked = true;
-    checkboxes[1].dispatchEvent(new Event('change'));
+    const cosmo = required<HTMLInputElement>(
+      harness.container,
+      '[data-role="campaign-003-flag"][data-field="hasCosmoBeenAdded"]',
+    );
+    changeCheckbox(cosmo, true);
 
-    await vi.waitFor(() => expect(saves).toHaveLength(1));
-    resolvers[0](false);
-    await Promise.resolve();
-    await Promise.resolve();
-    expect(saves).toHaveLength(1);
+    expect(harness.applied).toHaveLength(1);
+    expect(harness.draft.scenarios.scenario1.status).toBe('CURRENT');
+    expect(harness.draft.scenarios.scenario1.hasCosmoBeenAdded).toBe(true);
+    expect(harness.draft.scenarios.scenario1.hasSecurityBreachBeenAdded).toBe(true);
+    expect(harness.notifications).toHaveLength(0);
+    expect(save).not.toHaveBeenCalled();
+
+    const refreshedCosmo = required<HTMLInputElement>(
+      harness.container,
+      '[data-role="campaign-003-flag"][data-field="hasCosmoBeenAdded"]',
+    );
+    expect(refreshedCosmo.checked).toBe(true);
+    changeCheckbox(refreshedCosmo, false);
+
+    expect(harness.applied).toHaveLength(2);
+    expect(harness.draft.scenarios.scenario1.hasCosmoBeenAdded).toBe(false);
+    expect(harness.draft.scenarios.scenario1.hasSecurityBreachBeenAdded).toBe(true);
+    expect(harness.notifications).toHaveLength(0);
+    expect(save).not.toHaveBeenCalled();
   });
 
-  it('offers reopen only for the last successful scenario and confirms both actions', async () => {
+  it('locks flag checkboxes when the draft scenario is not current but preserves stored values', () => {
+    const { section } = setup();
+
+    for (const status of ['PENDING', 'FAILED', 'SUCCESSFUL'] as const) {
+      const base = run003();
+      const run = run003({
+        scenarios: {
+          ...base.scenarios,
+          scenario2: { status, hasShawarmaBeenAdded: true },
+        },
+      });
+      const harness = createOptionsHarness(section, run, 'scenario2');
+      const input = required<HTMLInputElement>(
+        harness.container,
+        '[data-role="campaign-003-flag"][data-field="hasShawarmaBeenAdded"]',
+      );
+      expect(input.checked).toBe(true);
+      expect(input.disabled).toBe(true);
+    }
+  });
+
+  it('summarizes checked flags in Spanish or shows the empty message when none are checked', () => {
+    const run = run003({
+      scenarios: {
+        scenario1: { status: 'SUCCESSFUL', hasCosmoBeenAdded: true },
+        scenario2: { status: 'SUCCESSFUL' },
+        scenario3: { status: 'SUCCESSFUL' },
+        scenario4: {
+          status: 'SUCCESSFUL',
+          hasNornStoneBeenAdded: true,
+          hasOdinBeenAdded: true,
+        },
+        scenario5: { status: 'SUCCESSFUL' },
+      },
+    });
+    const { section } = setup();
+
+    const first = document.createElement('div');
+    section.appendScenarioSummary(first, run, 'scenario1');
+    expect(first.textContent).toContain('Registro de campaña: ');
+    expect(first.textContent).toContain('Cosmo añadido a la reserva');
+    expect(first.textContent).not.toContain('Violación de seguridad añadida a la reserva');
+    expect(first.querySelector('input, select, textarea, button')).toBeNull();
+
+    const empty = document.createElement('div');
+    section.appendScenarioSummary(empty, run, 'scenario2');
+    expect(empty.textContent).toContain('Sin registros de campaña.');
+    expect(empty.textContent).not.toContain('Shawarma añadido a la reserva');
+    expect(empty.textContent).not.toContain('Cisne Negro añadido a la reserva');
+    expect(empty.querySelector('input, select, textarea, button')).toBeNull();
+
+    const two = document.createElement('div');
+    section.appendScenarioSummary(two, run, 'scenario4');
+    expect(two.textContent).toContain('Registro de campaña: ');
+    expect(two.textContent).toContain('Piedra de las nornas añadida a la reserva');
+    expect(two.textContent).toContain('Odín añadido a la reserva');
+    expect(two.querySelector('input, select, textarea, button')).toBeNull();
+
+    for (const key of ['scenario5', 'unknown']) {
+      const none = document.createElement('div');
+      section.appendScenarioSummary(none, run, key);
+      expect(none.childNodes).toHaveLength(0);
+    }
+  });
+});
+
+describe('campaign 003 scenario row controls', () => {
+  it('renders no inline flag controls on current, successful or terminal rows', () => {
+    const { section } = setup();
+    const active = run003();
+
+    for (const key of ['scenario1', 'scenario2', 'scenario3']) {
+      const row = mountScenario(section, active, key);
+      expect(row.querySelector('[data-role="campaign-003-flags"]')).toBeNull();
+      expect(row.querySelector('[data-role="campaign-003-flag"]')).toBeNull();
+      expect(row.querySelector('input[type="checkbox"]')).toBeNull();
+    }
+
+    const completed = run003({ status: 'COMPLETED', endDate: '2026-12-10' });
+    for (const key of ['scenario1', 'scenario2', 'scenario3']) {
+      const row = mountScenario(section, completed, key, true);
+      expect(row.querySelector('[data-role="campaign-003-flags"]')).toBeNull();
+      expect(row.querySelector('[data-role="campaign-003-flag"]')).toBeNull();
+      expect(row.querySelector('input[type="checkbox"]')).toBeNull();
+    }
+  });
+
+  it('offers reopen only for the last successful scenario and confirms the action', async () => {
     const run = run003();
-    const { section, confirm, save } = setup(run);
+    const { section, confirm, save } = setup();
 
     const last = mountScenario(section, run, 'scenario2');
     expect(last.querySelector('[data-action="reopen-scenario"]')).not.toBeNull();
@@ -218,9 +289,31 @@ describe('campaign 003 narrative controls', () => {
     expect(earlier.querySelector('[data-action="revert-scenario"]')).not.toBeNull();
   });
 
+  it('reverts a successful scenario and resets its flags through save after confirmation', async () => {
+    const run = run003({
+      scenarios: {
+        scenario1: { status: 'SUCCESSFUL', hasCosmoBeenAdded: true },
+        scenario2: { status: 'SUCCESSFUL', hasShawarmaBeenAdded: true },
+        scenario3: { status: 'CURRENT' },
+        scenario4: { status: 'PENDING' },
+        scenario5: { status: 'PENDING' },
+      },
+    });
+    const { section, confirm, save } = setup();
+    const row = mountScenario(section, run, 'scenario1');
+
+    row.querySelector<HTMLButtonElement>('[data-action="revert-scenario"]')?.click();
+    expect(confirm).toHaveBeenCalledTimes(1);
+    await vi.waitFor(() => expect(save).toHaveBeenCalledTimes(1));
+    expect(save.mock.calls[0][0].scenarios.scenario1.status).toBe('CURRENT');
+    expect(save.mock.calls[0][0].scenarios.scenario1.hasCosmoBeenAdded).toBe(false);
+    expect(save.mock.calls[0][0].scenarios.scenario2.status).toBe('PENDING');
+    expect(save.mock.calls[0][0].scenarios.scenario2.hasShawarmaBeenAdded).toBe(false);
+  });
+
   it('does not reopen or revert when the confirmation is declined', async () => {
     const run = run003();
-    const { section, confirm, save } = setup(run);
+    const { section, confirm, save } = setup();
     confirm.mockReturnValue(false);
 
     const row = mountScenario(section, run, 'scenario2');
@@ -229,5 +322,21 @@ describe('campaign 003 narrative controls', () => {
 
     await Promise.resolve();
     expect(save).not.toHaveBeenCalled();
+  });
+
+  it('omits reversion actions on current scenarios and terminal runs', () => {
+    const { section } = setup();
+    const active = run003();
+
+    const currentRow = mountScenario(section, active, 'scenario3');
+    expect(currentRow.querySelector('[data-action="reopen-scenario"]')).toBeNull();
+    expect(currentRow.querySelector('[data-action="revert-scenario"]')).toBeNull();
+
+    const completed = run003({ status: 'COMPLETED', endDate: '2026-12-10' });
+    for (const key of ['scenario1', 'scenario2']) {
+      const row = mountScenario(section, completed, key, true);
+      expect(row.querySelector('[data-action="reopen-scenario"]')).toBeNull();
+      expect(row.querySelector('[data-action="revert-scenario"]')).toBeNull();
+    }
   });
 });

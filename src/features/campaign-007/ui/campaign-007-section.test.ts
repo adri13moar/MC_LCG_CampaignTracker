@@ -85,9 +85,22 @@ function setup() {
     return true;
   });
   const notify = vi.fn();
-  const section = createCampaign007Section({ save, notify });
+  const confirm = vi.fn(() => true);
+  const section = createCampaign007Section({ save, notify, confirm });
   document.body.append(section.element);
-  return { section, save, notify };
+  return { section, save, notify, confirm };
+}
+
+function mountScenario(
+  section: ReturnType<typeof setup>['section'],
+  run: CampaignRun,
+  key: string,
+  readOnly = false,
+): HTMLElement {
+  const row = document.createElement('li');
+  document.body.append(row);
+  section.appendScenarioControls(row, run, key, readOnly);
+  return row;
 }
 
 function missionRow(
@@ -286,5 +299,112 @@ describe('campaign 007 section', () => {
     ];
     expect(controls.length).toBeGreaterThan(0);
     for (const control of controls) expect(control.disabled).toBe(true);
+  });
+});
+
+describe('campaign 007 scenario rows', () => {
+  it('renders no scenario-row option controls and keeps missions and overseers in the section', () => {
+    const run = run007();
+    const { section } = setup();
+    section.render(run, false);
+
+    const currentRow = mountScenario(section, run, 'scenario1');
+    expect(currentRow.querySelector('input, select, textarea')).toBeNull();
+    expect(currentRow.querySelector('[data-role="success-blocked"]')).toBeNull();
+    expect(currentRow.querySelector('[data-role="campaign-007-scenario-controls"]')).toBeNull();
+
+    expect(section.element.querySelectorAll('[data-role="mission-row"]')).toHaveLength(5);
+    expect(section.element.querySelectorAll('[data-role="overseer"]')).toHaveLength(5);
+  });
+
+  it('keeps reversion actions without inline options on successful rows', () => {
+    const run = run007(['SUCCESSFUL', 'CURRENT', 'PENDING', 'PENDING', 'PENDING']);
+    const { section } = setup();
+    section.render(run, false);
+
+    const row = mountScenario(section, run, 'scenario1');
+    expect(row.querySelector('input, select, textarea')).toBeNull();
+    expect(row.querySelector('[data-role="success-blocked"]')).toBeNull();
+    expect(row.querySelector('[data-action="reopen-scenario"]')).not.toBeNull();
+    expect(row.querySelector('[data-action="revert-scenario"]')).not.toBeNull();
+  });
+
+  it('offers reopen only for the last successful scenario', () => {
+    const run = run007(['SUCCESSFUL', 'SUCCESSFUL', 'CURRENT', 'PENDING', 'PENDING']);
+    const { section } = setup();
+    section.render(run, false);
+
+    const first = mountScenario(section, run, 'scenario1');
+    expect(first.querySelector('[data-action="reopen-scenario"]')).toBeNull();
+    expect(first.querySelector('[data-action="revert-scenario"]')).not.toBeNull();
+
+    const second = mountScenario(section, run, 'scenario2');
+    expect(second.querySelector('[data-action="reopen-scenario"]')).not.toBeNull();
+    expect(second.querySelector('[data-action="revert-scenario"]')).not.toBeNull();
+  });
+
+  it('reopens the last successful scenario after confirmation', async () => {
+    const run = run007(['SUCCESSFUL', 'CURRENT', 'PENDING', 'PENDING', 'PENDING']);
+    const { section, save, confirm } = setup();
+    section.render(run, false);
+
+    const row = mountScenario(section, run, 'scenario1');
+    row.querySelector<HTMLButtonElement>('[data-action="reopen-scenario"]')!.click();
+    expect(confirm).toHaveBeenCalledWith(
+      '¿Reabrir el escenario? Los escenarios posteriores en curso se reiniciarán.',
+    );
+    await vi.waitFor(() => expect(save).toHaveBeenCalledTimes(1));
+    expect(save.mock.calls[0][0].scenarios.scenario1.status).toBe('CURRENT');
+  });
+
+  it('reverts a successful scenario to pending after confirmation', async () => {
+    const run = run007(['SUCCESSFUL', 'CURRENT', 'PENDING', 'PENDING', 'PENDING']);
+    const { section, save, confirm } = setup();
+    section.render(run, false);
+
+    const row = mountScenario(section, run, 'scenario1');
+    row.querySelector<HTMLButtonElement>('[data-action="revert-scenario"]')!.click();
+    expect(confirm).toHaveBeenCalledWith(
+      '¿Revertir el escenario a pendiente? Se borrarán sus datos y los de los escenarios posteriores.',
+    );
+    await vi.waitFor(() => expect(save).toHaveBeenCalledTimes(1));
+    const saved = save.mock.calls[0][0] as CampaignRun;
+    expect(saved.scenarios.scenario1.status).toBe('CURRENT');
+    expect(saved.scenarios.scenario2.status).toBe('PENDING');
+  });
+
+  it('does not reopen or revert when the confirmation is declined', async () => {
+    const run = run007(['SUCCESSFUL', 'CURRENT', 'PENDING', 'PENDING', 'PENDING']);
+    const { section, save, confirm } = setup();
+    confirm.mockReturnValue(false);
+    section.render(run, false);
+
+    const row = mountScenario(section, run, 'scenario1');
+    row.querySelector<HTMLButtonElement>('[data-action="reopen-scenario"]')!.click();
+    row.querySelector<HTMLButtonElement>('[data-action="revert-scenario"]')!.click();
+
+    await Promise.resolve();
+    expect(confirm).toHaveBeenCalledTimes(2);
+    expect(save).not.toHaveBeenCalled();
+  });
+
+  it('omits reversion actions on current scenarios and terminal runs', () => {
+    const run = run007(['SUCCESSFUL', 'CURRENT', 'PENDING', 'PENDING', 'PENDING']);
+    const { section } = setup();
+
+    const currentRow = mountScenario(section, run, 'scenario2');
+    expect(currentRow.querySelector('[data-action="reopen-scenario"]')).toBeNull();
+    expect(currentRow.querySelector('[data-action="revert-scenario"]')).toBeNull();
+
+    const completed = run007(
+      ['SUCCESSFUL', 'SUCCESSFUL', 'SUCCESSFUL', 'SUCCESSFUL', 'SUCCESSFUL'],
+      'COMPLETED',
+    );
+    for (const key of ['scenario1', 'scenario5']) {
+      const terminalRow = mountScenario(section, completed, key, true);
+      expect(terminalRow.querySelector('input, select, textarea')).toBeNull();
+      expect(terminalRow.querySelector('[data-action="reopen-scenario"]')).toBeNull();
+      expect(terminalRow.querySelector('[data-action="revert-scenario"]')).toBeNull();
+    }
   });
 });

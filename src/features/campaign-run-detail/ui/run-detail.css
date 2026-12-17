@@ -182,6 +182,23 @@
   color: var(--text-secondary);
 }
 
+[data-role="scenario-options-summary"] {
+  display: flex;
+  flex-direction: column;
+  flex: 1 1 100%;
+  gap: var(--space-1);
+  padding: var(--space-2);
+  border: 1px solid var(--surface-border);
+  border-radius: var(--radius-md);
+  background-color: var(--surface-card);
+  font-size: var(--text-sm);
+}
+
+[data-role="scenario-options-summary"] p,
+[data-role="scenario-options-summary"] ul {
+  margin: 0;
+}
+
 /* --- Notes and actions --- */
 
 [data-role="run-detail"] textarea {

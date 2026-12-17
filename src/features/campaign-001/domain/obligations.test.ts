@@ -12,6 +12,7 @@ const lookup = (heroeId: string): HeroCatalogEntry | undefined => ({
   heroeName: 'Spider-Man',
   heroeAlterEgo: 'Peter Parker',
   heroePrintedHp: printedHp,
+  heroeSpecificAlly: [],
 });
 
 function expertRun(playerCount: number, currentHp = 4, scenarioKey = 'scenario2'): CampaignRun {

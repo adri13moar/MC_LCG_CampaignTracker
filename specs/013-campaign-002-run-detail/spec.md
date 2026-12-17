@@ -646,3 +646,7 @@ planning:
 | D-56 | Scenario reversion is implemented in this feature because the 002 unit, Headhunter, evasion and Power Gem rules depend on it. The feature reuses the campaign 001 two-action pattern: `Reabrir escenario` (last `SUCCESSFUL` scenario, data preserved) and `Revertir a pendiente` (destructive reset, confirmation required because it can drive available units negative). |
 | D-57 | Campaign 002 is added to the playable set in this feature, and its creation defaults are initialized by the domain without changing the creation form. |
 | D-58 | Market card costs and artifact eligibility come from the transcribed source datasets; the feature applies the existing campaign 002 visual tokens without a visual redesign. |
+
+### Feature 029 amendment (2026-12-17)
+
+Earned units, the Headhunter checkbox, Scenario 4 evasion counters and Expert eliminated-player checkboxes move into the shared scenario success modal and edit only while `CURRENT`; successful rows show read-only Spanish summaries. Scenario 4 evasion validation runs on modal confirm inside the dialog without saving (the former external row block is removed); Scenario 5 has no modal options and keeps its informational pincer-threat summary in the row. Market, artifacts, units totals, collection and Power Gem controls stay unchanged. See `specs/029-scenario-success-modal/spec.md` (D-139–D-149).

@@ -11,6 +11,13 @@ import {
 } from '../../run-lifecycle/domain/test-fixtures';
 import { createRunDetailScreen } from './run-detail-screen';
 import type { RunDetailDeps } from './run-detail-screen';
+import {
+  cancelSuccessDialog,
+  clickSucceedAndConfirm,
+  confirmSuccessDialog,
+  openSuccessDialog,
+  removeSuccessDialog,
+} from './scenario-success-test-helpers';
 
 const TODAY = '2026-12-09';
 const RUN_ID = '004-DEV-TEST';
@@ -111,7 +118,31 @@ async function mountRun(
 
 afterEach(() => {
   document.body.replaceChildren();
+  removeSuccessDialog();
 });
+
+function expectNoInlineOptionControls(root: ParentNode): void {
+  for (const selector of [
+    '[data-role="victory-points"]',
+    '[data-role="reputation-condition"]',
+    '[data-role="scenario-reputation-total"]',
+    '[data-role="community-service"]',
+    '[data-action="community-random"]',
+    '[data-role="waking-nightmare"]',
+    '[data-action="nightmare-increment"]',
+    '[data-action="nightmare-decrement"]',
+    '[data-role="light-at-end-threat"]',
+    '[data-role="last-ones-standing"]',
+    '[data-role="villain-select"]',
+    '[data-action="add-villain"]',
+    '[data-action="remove-villain"]',
+    '[data-role="inherited-villains"]',
+    '[data-role="final-reputation-score"]',
+    '[data-action="clear-final-score"]',
+  ]) {
+    expect(root.querySelector(selector)).toBeNull();
+  }
+}
 
 describe('campaign 004 run detail entry and data integrity', () => {
   it('opens the themed run with five source labels without changing stored data', async () => {
@@ -166,7 +197,7 @@ describe('campaign 004 results, defeat, retry and lifecycle', () => {
     const repository = new InMemoryRunRepository([run]);
     const { element } = await mountRun(run, repository);
 
-    required(element, '[data-action="succeed"][data-scenario="scenario1"]').click();
+    clickSucceedAndConfirm(element, 'scenario1');
     await vi.waitFor(async () => {
       const stored = await repository.get(RUN_ID);
       expect(stored?.scenarios.scenario1.status).toBe('SUCCESSFUL');
@@ -174,12 +205,56 @@ describe('campaign 004 results, defeat, retry and lifecycle', () => {
     });
   });
 
+  it('opens the success dialog from the row button and discards edits on Cancelar and Escape', async () => {
+    const run = run004();
+    const repository = new InMemoryRunRepository([run]);
+    const put = vi.spyOn(repository, 'put');
+    const { element } = await mountRun(run, repository);
+
+    const dialog = openSuccessDialog(element, 'scenario1');
+    expect(dialog.tagName).toBe('DIALOG');
+    expect(dialog.open).toBe(true);
+    expect(dialog.getAttribute('aria-modal')).toBe('true');
+    expect(dialog.textContent).toContain('Hombre de Arena');
+    expect(dialog.querySelector('[data-action="cancel-success"]')?.textContent).toBe('Cancelar');
+    expect(dialog.querySelector('[data-action="confirm-success"]')?.textContent).toBe('Superado');
+    expect(dialog.querySelector('[data-role="scenario-success-options"] [data-role="victory-points"]')).not.toBeNull();
+    expect(dialog.querySelector('[data-role="scenario-success-options"] [data-role="community-service"]')).not.toBeNull();
+    expect(dialog.querySelector('[data-role="scenario-success-options"] [data-action="community-random"]')).not.toBeNull();
+    expect(dialog.querySelector('[data-action="reset-scenario"]')).toBeNull();
+    expect(dialog.querySelector('[data-action="start-scenario"]')).toBeNull();
+
+    const victory = required(dialog, '[data-role="victory-points"][data-scenario="scenario1"]') as HTMLInputElement;
+    victory.value = '5';
+    victory.dispatchEvent(new Event('change', { bubbles: true }));
+    expect(put).not.toHaveBeenCalled();
+    expect(required(dialog, '[data-role="scenario-reputation-total"]').textContent).toBe('Total de reputación: 5');
+
+    cancelSuccessDialog();
+    expect(document.querySelector('[data-role="scenario-success-dialog"]')).toBeNull();
+    expect(put).not.toHaveBeenCalled();
+    expect(await repository.get(RUN_ID)).toEqual(run);
+
+    const reopened = openSuccessDialog(element, 'scenario1');
+    const condition = required(
+      reopened,
+      '[data-role="reputation-condition"][data-scenario="scenario1"][data-condition="noMinionsInPlay"]',
+    ) as HTMLInputElement;
+    condition.checked = true;
+    condition.dispatchEvent(new Event('change', { bubbles: true }));
+    expect(put).not.toHaveBeenCalled();
+    reopened.dispatchEvent(new KeyboardEvent('keydown', { key: 'Escape', bubbles: true }));
+    expect(document.querySelector('[data-role="scenario-success-dialog"]')).toBeNull();
+    expect(put).not.toHaveBeenCalled();
+    expect(await repository.get(RUN_ID)).toEqual(run);
+  });
+
   it('completes the run after the fifth success', async () => {
     const run = final004('NORMAL');
     const repository = new InMemoryRunRepository([run]);
     const { element } = await mountRun(run, repository);
 
-    required(element, '[data-action="succeed"][data-scenario="scenario5"]').click();
+    clickSucceedAndConfirm(element, 'scenario5');
     await vi.waitFor(async () => {
       expect((await repository.get(RUN_ID))?.status).toBe('COMPLETED');
       expect((await repository.get(RUN_ID))?.endDate).toBe(TODAY);
@@ -224,7 +299,7 @@ describe('campaign 004 results, defeat, retry and lifecycle', () => {
     await vi.waitFor(async () => {
       expect((await repository.get(RUN_ID))?.scenarios.scenario5.status).toBe('CURRENT');
     });
-    required(element, '[data-action="succeed"][data-scenario="scenario5"]').click();
+    clickSucceedAndConfirm(element, 'scenario5');
     await vi.waitFor(async () => expect((await repository.get(RUN_ID))?.status).toBe('COMPLETED'));
   });
 
@@ -249,10 +324,24 @@ describe('campaign 004 results, defeat, retry and lifecycle', () => {
     const repository = new FailingRepository([run]);
     const { deps, element } = await mountRun(run, repository);
 
-    required(element, '[data-action="succeed"][data-scenario="scenario1"]').click();
+    const dialog = openSuccessDialog(element, 'scenario1');
+    const victory = required(
+      dialog,
+      '[data-role="victory-points"][data-scenario="scenario1"]',
+    ) as HTMLInputElement;
+    victory.value = '6';
+    victory.dispatchEvent(new Event('change', { bubbles: true }));
+    expect(await repository.get(RUN_ID)).toEqual(run);
+    confirmSuccessDialog();
+
     await vi.waitFor(() => expect(element.dataset.errorKind).toBe('save'));
     expect(deps.notify).toHaveBeenCalledWith('No se pudo guardar el cambio. Inténtalo de nuevo.');
-    expect((await repository.get(RUN_ID))?.scenarios.scenario1.status).toBe('CURRENT');
+    await vi.waitFor(() =>
+      expect(document.querySelector('[data-role="scenario-success-dialog"]')).toBeNull(),
+    );
+    const stored = await repository.get(RUN_ID);
+    expect(stored?.scenarios.scenario1.status).toBe('CURRENT');
+    expect(stored?.scenarios.scenario1.reputationCalculator).toBeUndefined();
     expect(required(element, '[data-action="retry"]')).toBeTruthy();
   });
 
@@ -265,6 +354,36 @@ describe('campaign 004 results, defeat, retry and lifecycle', () => {
     expect(element.querySelector('[data-action="succeed"]')).toBeNull();
     expect(element.querySelector('[data-action="fail"]')).toBeNull();
     expect(element.querySelector('[data-action="retry-scenario"]')).toBeNull();
+    expect(element.querySelector('[data-action="reset-scenario"]')).toBeNull();
+    expect(element.querySelector('[data-action="start-scenario"]')).toBeNull();
+    expectNoInlineOptionControls(element);
+    expect(element.querySelectorAll('[data-role="scenario-options-summary"]')).toHaveLength(4);
+    const firstSummary = required(
+      element,
+      '[data-role="scenario-row"][data-scenario="scenario1"] [data-role="scenario-options-summary"]',
+    );
+    expect(firstSummary.textContent).toContain('Puntos de Victoria: 0');
+    expect(firstSummary.textContent).toContain('Condiciones de reputación: Ninguna');
+    expect(firstSummary.textContent).toContain('Total de reputación: 0');
+    expect(firstSummary.textContent).toContain('Carta de Servicio Comunitario: Sin carta');
+    expect(firstSummary.querySelector('input, select, textarea, button')).toBeNull();
+    const thirdSummary = required(
+      element,
+      '[data-role="scenario-row"][data-scenario="scenario3"] [data-role="scenario-options-summary"]',
+    );
+    expect(thirdSummary.textContent).toContain('Pesadilla despierta: 0');
+    expect(thirdSummary.querySelector('input, select, textarea, button')).toBeNull();
+    const fourthSummary = required(
+      element,
+      '[data-role="scenario-row"][data-scenario="scenario4"] [data-role="scenario-options-summary"]',
+    );
+    expect(fourthSummary.textContent).toContain('Últimos en pie: —');
+    expect(fourthSummary.querySelector('input, select, textarea, button')).toBeNull();
+    expect(
+      element.querySelector(
+        '[data-role="scenario-row"][data-scenario="scenario5"] [data-role="scenario-options-summary"]',
+      ),
+    ).toBeNull();
     expect((required(element, '[data-role="current-hp"]') as HTMLInputElement).disabled).toBe(true);
     expect((required(element, '[data-role="aspect"]') as HTMLSelectElement).disabled).toBe(true);
     expect((required(element, '[data-role="notes"]') as HTMLTextAreaElement).disabled).toBe(true);
@@ -316,7 +435,7 @@ describe('campaign 004 players, labels, notes and synchronization', () => {
       });
     }
 
-    required(element, '[data-action="succeed"][data-scenario="scenario1"]').click();
+    clickSucceedAndConfirm(element, 'scenario1');
     await vi.waitFor(async () => {
       expect((await repository.get(RUN_ID))?.scenarios.scenario1.status).toBe('SUCCESSFUL');
     });
@@ -335,7 +454,7 @@ describe('campaign 004 players, labels, notes and synchronization', () => {
     const { element } = await mountRun(run, repository);
     expect(element.querySelector('[data-role="current-hp"]')).toBeNull();
 
-    required(element, '[data-action="succeed"][data-scenario="scenario1"]').click();
+    clickSucceedAndConfirm(element, 'scenario1');
     await vi.waitFor(async () => {
       expect((await repository.get(RUN_ID))?.scenarios.scenario1.status).toBe('SUCCESSFUL');
     });
@@ -362,8 +481,14 @@ describe('campaign 004 players, labels, notes and synchronization', () => {
     });
     const missingRepository = new InMemoryRunRepository([missing]);
     const missingScreen = await mountRun(missing, missingRepository);
-    required(missingScreen.element, '[data-action="succeed"]').click();
-    await vi.waitFor(() => expect(missingScreen.deps.notify).toHaveBeenCalled());
+    openSuccessDialog(missingScreen.element, 'scenario1');
+    confirmSuccessDialog();
+    await vi.waitFor(() =>
+      expect(missingScreen.deps.notify).toHaveBeenCalledWith('Los puntos de vida no son válidos.'),
+    );
+    await vi.waitFor(() =>
+      expect(document.querySelector('[data-role="scenario-success-dialog"]')).toBeNull(),
+    );
     expect((await missingRepository.get(RUN_ID))?.scenarios.scenario1.status).toBe('CURRENT');
   });
 

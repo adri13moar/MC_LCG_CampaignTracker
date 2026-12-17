@@ -16,6 +16,12 @@ import { initializeCampaign007Run } from '../../campaign-007/domain/creation';
 import { readMission, readMissionForScenario } from '../../campaign-007/domain/run-fields';
 import { createRunDetailScreen } from './run-detail-screen';
 import type { RunDetailDeps } from './run-detail-screen';
+import {
+  cancelSuccessDialog,
+  confirmSuccessDialog,
+  openSuccessDialog,
+  removeSuccessDialog,
+} from './scenario-success-test-helpers';
 
 const TODAY = '2026-12-11';
 const RUN_ID = '007-DEV-TEST';
@@ -138,6 +144,7 @@ async function mountRun(
 }
 
 afterEach(() => {
+  removeSuccessDialog();
   document.body.replaceChildren();
 });
 
@@ -160,7 +167,9 @@ describe('campaign 007 run detail', () => {
       defeated.element,
       '[data-role="scenario-row"][data-scenario="scenario5"]',
     );
-    expect(defeatedRow.querySelector('[data-action="succeed"]')).not.toBeNull();
+    const defeatedSucceed = defeatedRow.querySelector<HTMLButtonElement>('[data-action="succeed"]');
+    expect(defeatedSucceed).not.toBeNull();
+    expect(defeatedSucceed?.disabled).toBe(false);
     expect(defeatedRow.querySelector('[data-action="fail"]')).toBeNull();
 
     const notDefeated = await mountRun(finalRun({ isNotDefeated: true }));
@@ -185,10 +194,13 @@ describe('campaign 007 run detail', () => {
     const repository = new InMemoryRunRepository([run]);
     const { element } = await mountRun(run, repository);
 
-    required(
-      element,
-      '[data-role="scenario-row"][data-scenario="scenario5"] [data-action="succeed"]',
-    ).click();
+    const dialog = openSuccessDialog(element, 'scenario5');
+    expect(dialog.open).toBe(true);
+    expect(
+      dialog.querySelector('[data-role="scenario-success-options"]')?.childNodes,
+    ).toHaveLength(0);
+    expect(dialog.querySelector('input, select, textarea')).toBeNull();
+    confirmSuccessDialog();
 
     await vi.waitFor(async () => {
       const stored = await repository.get(RUN_ID);
@@ -196,6 +208,29 @@ describe('campaign 007 run detail', () => {
       expect(stored?.campaignResult).toBe('WIN');
       expect(stored?.endDate).toBe(TODAY);
     });
+  });
+
+  it('opens an empty options modal for a current scenario with no inline controls', async () => {
+    const run = run007();
+    const repository = new InMemoryRunRepository([run]);
+    const { element } = await mountRun(run, repository);
+
+    const row = required(element, '[data-role="scenario-row"][data-scenario="scenario1"]');
+    expect(row.querySelector('input, select, textarea')).toBeNull();
+    expect(row.querySelector('[data-role="success-blocked"]')).toBeNull();
+    expect(row.querySelector('[data-action="reopen-scenario"]')).toBeNull();
+    expect(row.querySelector('[data-action="revert-scenario"]')).toBeNull();
+
+    const dialog = openSuccessDialog(element, 'scenario1');
+    expect(dialog.open).toBe(true);
+    expect(dialog.getAttribute('aria-modal')).toBe('true');
+    const options = dialog.querySelector('[data-role="scenario-success-options"]');
+    expect(options?.childNodes).toHaveLength(0);
+    expect(dialog.querySelector('[data-action="cancel-success"]')?.textContent).toBe('Cancelar');
+    expect(dialog.querySelector('[data-action="confirm-success"]')?.textContent).toBe('Superado');
+    cancelSuccessDialog();
+    expect(document.querySelector('[data-role="scenario-success-dialog"]')).toBeNull();
+    expect(await repository.get(RUN_ID)).toEqual(run);
   });
 
   it('loses the campaign when scenario 5 fails on a normal run with the professor not defeated', async () => {
@@ -230,18 +265,46 @@ describe('campaign 007 run detail', () => {
     const repository = new InMemoryRunRepository([run]);
     const { element } = await mountRun(run, repository);
 
-    required(
-      element,
-      '[data-role="scenario-row"][data-scenario="scenario1"] [data-action="succeed"]',
-    ).click();
+    const dialog = openSuccessDialog(element, 'scenario1');
+    expect(
+      dialog.querySelector('[data-role="scenario-success-options"]')?.childNodes,
+    ).toHaveLength(0);
+    confirmSuccessDialog();
 
     await vi.waitFor(async () => {
       const stored = await repository.get(RUN_ID);
+      expect(stored?.scenarios.scenario1?.status).toBe('SUCCESSFUL');
       expect(stored?.scenarios.scenario2?.status).toBe('CURRENT');
       const assigned = readMissionForScenario(stored as CampaignRun, 2);
       expect(assigned).toBeDefined();
       expect(assigned?.missionKey).not.toBe('PROTECT_PROFESSOR');
     });
+  });
+
+  it('keeps the previous state and reports a failed save confirmed from the modal', async () => {
+    class FailingRepository extends InMemoryRunRepository {
+      override put(): Promise<void> {
+        return Promise.reject(new Error('storage full'));
+      }
+    }
+    const run = run007();
+    const repository = new FailingRepository([run]);
+    const { deps, element } = await mountRun(run, repository);
+
+    const dialog = openSuccessDialog(element, 'scenario1');
+    expect(
+      dialog.querySelector('[data-role="scenario-success-options"]')?.childNodes,
+    ).toHaveLength(0);
+    confirmSuccessDialog();
+
+    await vi.waitFor(() => expect(element.dataset.errorKind).toBe('save'));
+    expect(element.dataset.state).toBe('error');
+    expect(deps.notify).toHaveBeenCalledWith('No se pudo guardar el cambio. Inténtalo de nuevo.');
+    await vi.waitFor(() =>
+      expect(document.querySelector('[data-role="scenario-success-dialog"]')).toBeNull(),
+    );
+    const stored = await repository.get(RUN_ID);
+    expect(stored?.scenarios.scenario1.status).toBe('CURRENT');
   });
 
   it('reverts scenario 1 to pending and cascades scenario 2 with its mission unassigned', async () => {

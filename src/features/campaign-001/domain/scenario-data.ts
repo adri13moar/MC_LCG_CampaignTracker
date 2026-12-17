@@ -4,6 +4,7 @@
  */
 import type { CampaignRun, ScenarioEntry } from '../../run-lifecycle/domain/campaign-run';
 import { CAMPAIGN_001_SCENARIO_KEYS } from './scenarios';
+import { RESCUED_ALLIES, getCatalogOption } from '../data/catalogs';
 import {
   EXPERIMENTAL_WEAPON_KEYS,
   RESCUED_ALLY_KEYS,
@@ -18,7 +19,7 @@ export interface ScenarioDataView {
   hydraPrisonDefeated: boolean;
   playersEndedInHeroMode: number[];
   playersEngagedWithEnemy: number[];
-  alliesRemovedFromCampaign: RedSkullRescuedAlly[];
+  alliesRemovedFromCampaign: string[];
 }
 
 export const SCENARIO_DATA_DEFAULTS: ScenarioDataView = {
@@ -56,6 +57,19 @@ function catalogArray<TKey extends string>(
   for (const entry of value) {
     if (typeof entry !== 'string' || !keys.includes(entry as TKey) || result.includes(entry as TKey)) continue;
     result.push(entry as TKey);
+    if (result.length === max) break;
+  }
+  return result;
+}
+
+function removedAllyArray(value: unknown, max: number, fallback: string[]): string[] {
+  if (!Array.isArray(value)) return fallback;
+  const result: string[] = [];
+  for (const entry of value) {
+    if (typeof entry !== 'string') continue;
+    const normalized = entry.trim();
+    if (normalized === '' || result.includes(normalized)) continue;
+    result.push(normalized);
     if (result.length === max) break;
   }
   return result;
@@ -103,9 +117,8 @@ export function readScenarioData(entry: ScenarioEntry | undefined): ScenarioData
     playersEngagedWithEnemy: Array.isArray(entry.playersEngagedWithEnemy)
       ? (entry.playersEngagedWithEnemy.filter((value) => Number.isInteger(value)) as number[])
       : [],
-    alliesRemovedFromCampaign: catalogArray(
+    alliesRemovedFromCampaign: removedAllyArray(
       entry.alliesRemovedFromCampaign,
-      RESCUED_ALLY_KEYS,
       4,
       SCENARIO_DATA_DEFAULTS.alliesRemovedFromCampaign,
     ),
@@ -113,8 +126,8 @@ export function readScenarioData(entry: ScenarioEntry | undefined): ScenarioData
 }
 
 export function isScenarioDataEditable(run: CampaignRun, scenarioKey: string): boolean {
-  const status = run.scenarios[scenarioKey]?.status;
-  return status === 'CURRENT' || status === 'SUCCESSFUL';
+  if (run.status !== 'IN_PROGRESS') return false;
+  return run.scenarios[scenarioKey]?.status === 'CURRENT';
 }
 
 export function updateScenarioData(
@@ -154,12 +167,11 @@ export function updateScenarioData(
       patch.playersEngagedWithEnemy === undefined
         ? current.playersEngagedWithEnemy
         : playerNumbers(patch.playersEngagedWithEnemy, run.playerCount),
-    alliesRemovedFromCampaign:
-      patch.alliesRemovedFromCampaign === undefined || prisonDefeated
-        ? prisonDefeated
-          ? []
-          : current.alliesRemovedFromCampaign
-        : catalogArray(patch.alliesRemovedFromCampaign, RESCUED_ALLY_KEYS, 4, []),
+    alliesRemovedFromCampaign: prisonDefeated
+      ? []
+      : patch.alliesRemovedFromCampaign === undefined
+        ? current.alliesRemovedFromCampaign
+        : removedAllyArray(patch.alliesRemovedFromCampaign, 4, []),
   };
 
   const cloned = structuredClone(run);
@@ -167,11 +179,43 @@ export function updateScenarioData(
   return { ok: true, run: cloned };
 }
 
-export function withdrawnAllyWarnings(run: CampaignRun): RedSkullRescuedAlly[] {
-  const removed = readScenarioData(run.scenarios.scenario4).alliesRemovedFromCampaign;
-  if (readScenarioData(run.scenarios.scenario4).hydraPrisonDefeated) return [];
-  const held = new Set(run.players.flatMap((player) => player.rescuedAlly ?? []));
-  return removed.filter((ally) => held.has(ally));
+const ALLY_NAME_BY_KEY = new Map<string, string>(
+  RESCUED_ALLY_KEYS.map((key) => [
+    key,
+    getCatalogOption(RESCUED_ALLIES, key)?.spanishName ?? key,
+  ]),
+);
+
+function isLegacyRescuedAllyKey(entry: string): entry is RedSkullRescuedAlly {
+  return (RESCUED_ALLY_KEYS as readonly string[]).includes(entry);
+}
+
+function removedAllyName(entry: string): string {
+  if (isLegacyRescuedAllyKey(entry)) return ALLY_NAME_BY_KEY.get(entry) ?? entry;
+  const separator = entry.lastIndexOf(' - ');
+  return separator >= 0 ? entry.slice(separator + 3).trim() : entry.trim();
+}
+
+/**
+ * Display names of removed allies that are also rescued by any player. Legacy
+ * rescued-ally keys are matched by key; new `heroName - allyName` entries match
+ * when their ally name equals a rescued ally's Spanish name.
+ */
+export function withdrawnAllyWarnings(run: CampaignRun): string[] {
+  const data = readScenarioData(run.scenarios.scenario4);
+  if (data.hydraPrisonDefeated) return [];
+  const rescuedKeys = new Set(run.players.flatMap((player) => player.rescuedAlly ?? []));
+  const rescuedNames = new Set(
+    [...rescuedKeys].map((key) => ALLY_NAME_BY_KEY.get(key) ?? key),
+  );
+  const warnings: string[] = [];
+  for (const entry of data.alliesRemovedFromCampaign) {
+    const legacyMatch = isLegacyRescuedAllyKey(entry) && rescuedKeys.has(entry);
+    const name = removedAllyName(entry);
+    const nameMatch = !isLegacyRescuedAllyKey(entry) && rescuedNames.has(name);
+    if ((legacyMatch || nameMatch) && !warnings.includes(name)) warnings.push(name);
+  }
+  return warnings;
 }
 
 export function prisonDefeatedWithRemovals(run: CampaignRun): boolean {

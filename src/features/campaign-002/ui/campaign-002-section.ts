@@ -1,6 +1,7 @@
 import type { CampaignRun, PlayerData } from '../../run-lifecycle/domain/campaign-run';
+import type { ScenarioOptionsHandlers } from '../../campaign-run-detail/ui/campaign-detail-registry';
 import { GALACTIC_ARTIFACTS, MARKET_CARDS } from '../data/catalogs';
-import { campaign002ScenarioName } from '../domain/scenarios';
+import { campaign002ScenarioName, isCampaign002ScenarioKey } from '../domain/scenarios';
 import {
   addArtifact,
   addCollectionCard,
@@ -29,6 +30,7 @@ import {
   readPurchasedMarketCards,
 } from '../domain/run-fields';
 import {
+  campaign002ResultGuard,
   headhunterDefeatCount,
   headhunterEncounterSet,
   pincerManeuverThreat,
@@ -62,6 +64,14 @@ export interface Campaign002Section {
     readOnly: boolean,
   ): void;
   appendScenarioControls(row: HTMLElement, run: CampaignRun, key: string, readOnly: boolean): void;
+  appendScenarioOptions(
+    container: HTMLElement,
+    run: CampaignRun,
+    key: string,
+    handlers: ScenarioOptionsHandlers,
+  ): void;
+  appendScenarioSummary(container: HTMLElement, run: CampaignRun, key: string): void;
+  validateScenarioSuccess(run: CampaignRun, key: string): string | undefined;
   dispose(): void;
 }
 
@@ -101,6 +111,8 @@ const REOPEN_CONFIRMATION =
   '¿Reabrir el escenario? Los escenarios posteriores en curso se reiniciarán.';
 const REVERT_CONFIRMATION =
   '¿Revertir el escenario a pendiente? Se borrarán sus datos y los de los escenarios posteriores.';
+const EVASION_REQUIRED_MESSAGE =
+  'Registra los Contadores de Evasión antes de superar el escenario.';
 
 function action(name: string, label: string): HTMLButtonElement {
   const button = document.createElement('button');
@@ -404,30 +416,155 @@ export function createCampaign002Section(deps: Campaign002SectionDeps): Campaign
     panel.append(marketContainer);
   }
 
-  function appendHeadhunterControl(
+  function applyOptionMutation(
+    result: Campaign002MutationResult,
+    handlers: ScenarioOptionsHandlers,
+  ): void {
+    if (result.ok) {
+      handlers.apply(result.run);
+      return;
+    }
+    handlers.notify(MESSAGES[result.error]);
+  }
+
+  function appendScenarioOptions(
     container: HTMLElement,
     run: CampaignRun,
     key: string,
-    readOnly: boolean,
+    handlers: ScenarioOptionsHandlers,
   ): void {
+    if (!isCampaign002ScenarioKey(key) || key === 'scenario5') return;
     const entry = run.scenarios[key];
     if (entry === undefined) return;
-    const label = document.createElement('label');
-    label.append('¿Ha sido derrotado el Cazador de cabezas?');
-    const checkbox = document.createElement('input');
-    checkbox.type = 'checkbox';
-    checkbox.dataset.role = 'headhunter-defeated';
-    checkbox.setAttribute(
+    const editable = run.status === 'IN_PROGRESS' && entry.status === 'CURRENT';
+    const scenarioName = campaign002ScenarioName(key) ?? key;
+
+    const unitsLabel = document.createElement('label');
+    unitsLabel.append('Unidades conseguidas');
+    const units = document.createElement('input');
+    units.type = 'number';
+    units.min = '0';
+    units.dataset.role = 'earned-units';
+    units.setAttribute(
       'aria-label',
-      `¿Ha sido derrotado el Cazador de cabezas en ${campaign002ScenarioName(key) ?? key}?`,
+      `Unidades conseguidas en ${scenarioName}`,
     );
-    checkbox.checked = readHeadhunterDefeated(entry);
-    checkbox.disabled = readOnly || entry.status !== 'CURRENT';
-    checkbox.addEventListener('change', () =>
-      commit((current) => setHeadhunterDefeated(current, key, checkbox.checked)),
+    units.value = String(readEarnedUnits(entry));
+    units.disabled = !editable;
+    units.addEventListener('change', () => {
+      applyOptionMutation(setEarnedUnits(run, key, Number(units.value)), handlers);
+    });
+    unitsLabel.append(units);
+    container.append(unitsLabel);
+
+    const headhunterLabel = document.createElement('label');
+    headhunterLabel.append('¿Ha sido derrotado el Cazador de cabezas?');
+    const headhunter = document.createElement('input');
+    headhunter.type = 'checkbox';
+    headhunter.dataset.role = 'headhunter-defeated';
+    headhunter.setAttribute(
+      'aria-label',
+      `¿Ha sido derrotado el Cazador de cabezas en ${scenarioName}?`,
     );
-    label.append(checkbox);
-    container.append(label);
+    headhunter.checked = readHeadhunterDefeated(entry);
+    headhunter.disabled = !editable;
+    headhunter.addEventListener('change', () => {
+      applyOptionMutation(setHeadhunterDefeated(run, key, headhunter.checked), handlers);
+    });
+    headhunterLabel.append(headhunter);
+    container.append(headhunterLabel);
+
+    if (key === 'scenario4') {
+      const evasionLabel = document.createElement('label');
+      evasionLabel.append('Contadores de Evasión');
+      const evasion = document.createElement('input');
+      evasion.type = 'number';
+      evasion.min = '0';
+      evasion.max = '3';
+      evasion.dataset.role = 'evasion-counters';
+      evasion.setAttribute(
+        'aria-label',
+        `Contadores de Evasión de ${scenarioName}`,
+      );
+      const stored = readEvasionCounters(entry);
+      evasion.value = stored === null ? '' : String(stored);
+      evasion.disabled = !editable;
+      evasion.addEventListener('change', () => {
+        applyOptionMutation(setEvasionCounters(run, Number(evasion.value)), handlers);
+      });
+      evasionLabel.append(evasion);
+      container.append(evasionLabel);
+    }
+
+    if (run.campaignDifficulty === 'EXPERT') {
+      const fieldset = document.createElement('fieldset');
+      fieldset.dataset.role = 'eliminated-players';
+      const legend = document.createElement('legend');
+      legend.textContent = 'Jugadores eliminados';
+      fieldset.append(legend);
+      const eliminated = readEliminatedPlayers(entry, run.playerCount);
+      for (const player of run.players) {
+        const label = document.createElement('label');
+        label.append(player.heroeName);
+        const checkbox = document.createElement('input');
+        checkbox.type = 'checkbox';
+        checkbox.dataset.role = 'eliminated-player';
+        checkbox.dataset.player = String(player.playerNumber);
+        checkbox.checked = eliminated.includes(player.playerNumber);
+        checkbox.disabled = !editable;
+        checkbox.addEventListener('change', () => {
+          const selected = [...fieldset.querySelectorAll<HTMLInputElement>(
+            '[data-role="eliminated-player"]',
+          )]
+            .filter((input) => input.checked)
+            .map((input) => Number(input.dataset.player));
+          applyOptionMutation(setEliminatedPlayers(run, key, selected), handlers);
+        });
+        label.append(checkbox);
+        fieldset.append(label);
+      }
+      container.append(fieldset);
+    }
+  }
+
+  function appendScenarioSummary(container: HTMLElement, run: CampaignRun, key: string): void {
+    if (!isCampaign002ScenarioKey(key) || key === 'scenario5') return;
+    const entry = run.scenarios[key];
+    if (entry === undefined) return;
+
+    container.append(
+      field('earned-units-summary', `Unidades conseguidas: ${readEarnedUnits(entry)}`),
+    );
+    container.append(
+      field(
+        'headhunter-summary',
+        `Cazador de cabezas derrotado: ${readHeadhunterDefeated(entry) ? 'Sí' : 'No'}`,
+      ),
+    );
+    if (key === 'scenario4') {
+      const counters = readEvasionCounters(entry);
+      container.append(
+        field('evasion-summary', `Contadores de Evasión: ${counters === null ? '—' : counters}`),
+      );
+    }
+    if (run.campaignDifficulty === 'EXPERT') {
+      const eliminated = readEliminatedPlayers(entry, run.playerCount);
+      const names = run.players
+        .filter((player) => eliminated.includes(player.playerNumber))
+        .map((player) => player.heroeName);
+      container.append(
+        field(
+          'eliminated-players-summary',
+          `Jugadores eliminados: ${names.length === 0 ? 'Ninguno' : names.join(', ')}`,
+        ),
+      );
+    }
+  }
+
+  function validateScenarioSuccess(run: CampaignRun, key: string): string | undefined {
+    return campaign002ResultGuard(run, key, 'SUCCESSFUL') !== undefined
+      ? EVASION_REQUIRED_MESSAGE
+      : undefined;
   }
 
   function appendScenarioControls(
@@ -443,82 +580,6 @@ export function createCampaign002Section(deps: Campaign002SectionDeps): Campaign
     const container = document.createElement('div');
     container.dataset.role = 'campaign-002-scenario-controls';
     container.dataset.scenario = key;
-
-    const isUnitScenario = key !== 'scenario5';
-    if (isUnitScenario) {
-      const label = document.createElement('label');
-      label.append('Unidades conseguidas');
-      const input = document.createElement('input');
-      input.type = 'number';
-      input.min = '0';
-      input.dataset.role = 'earned-units';
-      input.setAttribute(
-        'aria-label',
-        `Unidades conseguidas en ${campaign002ScenarioName(key) ?? key}`,
-      );
-      input.value = String(readEarnedUnits(entry));
-      input.disabled = readOnly || entry.status === 'PENDING';
-      input.addEventListener('change', () =>
-        commit((current) => setEarnedUnits(current, key, Number(input.value))),
-      );
-      label.append(input);
-      container.append(label);
-    }
-
-    appendHeadhunterControl(container, run, key, readOnly);
-
-    if (key === 'scenario4') {
-      const label = document.createElement('label');
-      label.append('Contadores de Evasión');
-      const input = document.createElement('input');
-      input.type = 'number';
-      input.min = '0';
-      input.max = '3';
-      input.dataset.role = 'evasion-counters';
-      input.setAttribute(
-        'aria-label',
-        `Contadores de Evasión de ${campaign002ScenarioName(key) ?? key}`,
-      );
-      const stored = readEvasionCounters(entry);
-      input.value = stored === null ? '' : String(stored);
-      input.disabled = readOnly || entry.status !== 'CURRENT';
-      input.addEventListener('change', () =>
-        commit((current) => setEvasionCounters(current, Number(input.value))),
-      );
-      label.append(input);
-      container.append(label);
-    }
-
-    const isExpert = run.campaignDifficulty === 'EXPERT';
-    if (isUnitScenario && isExpert) {
-      const fieldset = document.createElement('fieldset');
-      fieldset.dataset.role = 'eliminated-players';
-      const legend = document.createElement('legend');
-      legend.textContent = 'Jugadores eliminados';
-      fieldset.append(legend);
-      const eliminated = readEliminatedPlayers(entry, run.playerCount);
-      for (const player of run.players) {
-        const label = document.createElement('label');
-        label.append(player.heroeName);
-        const checkbox = document.createElement('input');
-        checkbox.type = 'checkbox';
-        checkbox.dataset.role = 'eliminated-player';
-        checkbox.dataset.player = String(player.playerNumber);
-        checkbox.checked = eliminated.includes(player.playerNumber);
-        checkbox.disabled = readOnly || entry.status !== 'CURRENT';
-        checkbox.addEventListener('change', () => {
-          const selected = [...fieldset.querySelectorAll<HTMLInputElement>(
-            '[data-role="eliminated-player"]',
-          )]
-            .filter((input) => input.checked)
-            .map((input) => Number(input.dataset.player));
-          commit((current) => setEliminatedPlayers(current, key, selected));
-        });
-        label.append(checkbox);
-        fieldset.append(label);
-      }
-      container.append(fieldset);
-    }
 
     if (key === 'scenario5') {
       const threat = pincerManeuverThreat(run);
@@ -555,6 +616,9 @@ export function createCampaign002Section(deps: Campaign002SectionDeps): Campaign
     render,
     appendPlayerControls,
     appendScenarioControls,
+    appendScenarioOptions,
+    appendScenarioSummary,
+    validateScenarioSuccess,
     dispose() {
       currentRun = undefined;
       element.replaceChildren();

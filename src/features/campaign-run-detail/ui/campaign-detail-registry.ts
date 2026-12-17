@@ -8,10 +8,11 @@ import {
   appendPlayerControls,
   appendReversionControls,
   appendScenarioControls,
+  appendScenarioOptions,
+  appendScenarioSummary,
 } from '../../campaign-001/ui/decision-controls';
 import { openDraftAfterSuccess, reevaluateBasicUpgradeTier } from '../../campaign-001/domain/upgrades';
 import { createCampaign002Section } from '../../campaign-002/ui/campaign-002-section';
-import { campaign002ResultGuard } from '../../campaign-002/domain/scenario-data';
 import { normalizeCampaign002Run } from '../../campaign-002/domain/run-fields';
 import { createCampaign003Section } from '../../campaign-003/ui/campaign-003-section';
 import { applyReputationTransition } from '../../campaign-004/domain/reputation';
@@ -47,6 +48,13 @@ export interface CampaignDetailContext {
   random: () => number;
 }
 
+export interface ScenarioOptionsHandlers {
+  /** Replaces the modal draft run and re-renders the scenario option body. */
+  apply(nextRun: CampaignRun): void;
+  /** Shows a validation message inside the modal without closing or saving. */
+  notify(message: string): void;
+}
+
 export interface CampaignDetailSection {
   element?: HTMLElement;
   render?(run: CampaignRun, readOnly: boolean): void;
@@ -62,6 +70,14 @@ export interface CampaignDetailSection {
     scenarioKey: string,
     readOnly: boolean,
   ): void;
+  appendScenarioOptions?(
+    container: HTMLElement,
+    run: CampaignRun,
+    scenarioKey: string,
+    handlers: ScenarioOptionsHandlers,
+  ): void;
+  appendScenarioSummary?(container: HTMLElement, run: CampaignRun, scenarioKey: string): void;
+  validateScenarioSuccess?(run: CampaignRun, scenarioKey: string): string | undefined;
   isSuccessBlocked?(run: CampaignRun, scenarioKey: string): string | undefined;
   showMilestones?(events: readonly ReputationMilestoneEvent[]): void;
   dispose(): void;
@@ -117,13 +133,14 @@ const CAMPAIGN_001_EXTENSION: CampaignDetailExtension = {
         appendPlayerControls(entry, run, player, readOnly, handlers);
       },
       appendScenarioControls(row, run, scenarioKey, readOnly) {
-        // FR-043 is a narrow exception to FR-056: completed Scenario 4 bookkeeping
-        // stays editable in a terminal run while the upgrade tier remains frozen.
-        const scenarioReadOnly =
-          readOnly &&
-          !(scenarioKey === 'scenario4' && run.scenarios[scenarioKey]?.status === 'SUCCESSFUL');
-        appendScenarioControls(row, run, scenarioKey, scenarioReadOnly, handlers);
+        appendScenarioControls(row, run, scenarioKey, readOnly, handlers);
         appendReversionControls(row, run, scenarioKey, handlers);
+      },
+      appendScenarioOptions(container, run, scenarioKey, scenarioHandlers) {
+        appendScenarioOptions(container, run, scenarioKey, scenarioHandlers);
+      },
+      appendScenarioSummary(container, run, scenarioKey) {
+        appendScenarioSummary(container, run, scenarioKey);
       },
     };
   },
@@ -152,15 +169,15 @@ const CAMPAIGN_002_EXTENSION: CampaignDetailExtension = {
         section.appendPlayerControls(entry, run, player, readOnly),
       appendScenarioControls: (row, run, key, readOnly) =>
         section.appendScenarioControls(row, run, key, readOnly),
+      appendScenarioOptions: (container, run, key, handlers) =>
+        section.appendScenarioOptions(container, run, key, handlers),
+      appendScenarioSummary: (container, run, key) =>
+        section.appendScenarioSummary(container, run, key),
+      validateScenarioSuccess: (run, key) => section.validateScenarioSuccess(run, key),
       dispose: () => section.dispose(),
     };
   },
   prepareSave: normalizeCampaign002Run,
-  scenarioResultGuard(run, scenarioKey, result) {
-    return campaign002ResultGuard(run, scenarioKey, result) !== undefined
-      ? 'Registra los Contadores de Evasión antes de superar el escenario.'
-      : undefined;
-  },
 };
 
 const CAMPAIGN_003_EXTENSION: CampaignDetailExtension = {
@@ -173,6 +190,10 @@ const CAMPAIGN_003_EXTENSION: CampaignDetailExtension = {
     return {
       appendScenarioControls: (row, run, key, readOnly) =>
         section.appendScenarioControls(row, run, key, readOnly),
+      appendScenarioOptions: (container, run, key, handlers) =>
+        section.appendScenarioOptions(container, run, key, handlers),
+      appendScenarioSummary: (container, run, key) =>
+        section.appendScenarioSummary(container, run, key),
       dispose: () => section.dispose(),
     };
   },
@@ -205,12 +226,17 @@ const CAMPAIGN_004_EXTENSION: CampaignDetailExtension = {
       apply,
       transition,
       confirm: context.confirm,
+      random: context.random,
     });
     return {
       element: section.element,
       render: (run, readOnly) => section.render(run, readOnly),
       appendScenarioControls: (row, run, key, readOnly) =>
         section.appendScenarioControls(row, run, key, readOnly),
+      appendScenarioOptions: (container, run, key, handlers) =>
+        section.appendScenarioOptions(container, run, key, handlers),
+      appendScenarioSummary: (container, run, key) =>
+        section.appendScenarioSummary(container, run, key),
       showMilestones: (events) => section.showMilestones(events),
       dispose: () => section.dispose(),
     };
@@ -252,6 +278,10 @@ const CAMPAIGN_005_EXTENSION: CampaignDetailExtension = {
         section.appendPlayerControls(entry, run, player, readOnly),
       appendScenarioControls: (row, run, key, readOnly) =>
         section.appendScenarioControls(row, run, key, readOnly),
+      appendScenarioOptions: (container, run, key, handlers) =>
+        section.appendScenarioOptions(container, run, key, handlers),
+      appendScenarioSummary: (container, run, key) =>
+        section.appendScenarioSummary(container, run, key),
       isSuccessBlocked: (run, key) => section.isSuccessBlocked(run, key),
       dispose: () => section.dispose(),
     };
@@ -336,7 +366,11 @@ const CAMPAIGN_008_EXTENSION: CampaignDetailExtension = {
       render: (run, readOnly) => section.render(run, readOnly),
       appendScenarioControls: (row, run, key, readOnly) =>
         section.appendScenarioControls(row, run, key, readOnly),
-      isSuccessBlocked: (run, key) => section.isSuccessBlocked(run, key),
+      appendScenarioOptions: (container, run, key, handlers) =>
+        section.appendScenarioOptions(container, run, key, handlers),
+      appendScenarioSummary: (container, run, key) =>
+        section.appendScenarioSummary(container, run, key),
+      validateScenarioSuccess: (run, key) => section.validateScenarioSuccess(run, key),
       dispose: () => section.dispose(),
     };
   },

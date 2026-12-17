@@ -120,8 +120,9 @@ Heroes are loaded from a predefined JSON catalog located at `.sources/data/super
 - `heroeName`: Display name shown in the UI.
 - `heroePrintedHp`: Base hit points for the hero as printed on the hero card.
 - `heroeAlterEgo`: Alter ego name.
+- `heroeSpecificAlly`: Ordered list of the hero's specific ally card names (`string[]`), empty when the hero has none; a hero may have zero, one or more entries. Standardized from the single/numbered source fields and added by feature 029 for campaign 001 Scenario 4 removed-ally options; campaign runs never persist this value.
 
-The hero selection in the player form uses a dropdown populated from this catalog. When a hero is selected, `heroeName` is set to the catalog entry's `heroeName`, `heroeId` is copied from the catalog entry's `heroeId`, and `heroeAlterEgo`/`heroePrintedHp` are referenced live from the catalog (never persisted in the run). The catalog is read-only at runtime; only `heroeId` and `heroeName` are preserved locally in each run (developer decision 2026-09-20: live reference for `heroeAlterEgo`/`heroePrintedHp`).
+The hero selection in the player form uses a dropdown populated from this catalog. When a hero is selected, `heroeName` is set to the catalog entry's `heroeName`, `heroeId` is copied from the catalog entry's `heroeId`, and `heroeAlterEgo`/`heroePrintedHp` are referenced live from the catalog (never persisted in the run). The catalog is read-only at runtime; only `heroeId` and `heroeName` are preserved locally in each run (developer decision 2026-09-20: live reference for `heroeAlterEgo`/`heroePrintedHp`). `heroeSpecificAlly` is also read live from the catalog (D-146).
 
 If the JSON catalog fails to load (missing, corrupted, or network error), the hero dropdown will be empty and the user cannot select heroes. Run creation is blocked until the catalog is available.
 
@@ -329,8 +330,8 @@ Campaign-specific scenario data fields have different editability states dependi
 
 | Status | Fields | Data Display |
 |---|---|---|
-| `CURRENT` | Editable (unlocked) | Entered data |
-| `SUCCESSFUL` | Read-only (locked) | Entered data |
+| `CURRENT` | Editable (unlocked) inside the scenario success modal, only while the run is `IN_PROGRESS` (feature 029) | Entered data |
+| `SUCCESSFUL` | Read-only (locked) | Read-only Spanish summary of recorded values |
 | `PENDING` | Read-only (locked) | Visual indicator (not yet reached) |
 | `FAILED` | Read-only (locked; reopens on retry via `FAILED` → `CURRENT`) | Entered data from failed attempt |
 
@@ -338,6 +339,7 @@ Campaign-specific scenario data fields have different editability states dependi
 
 - When a scenario transitions from `"SUCCESSFUL"` to `"CURRENT"`, fields are unlocked and existing data is preserved for editing.
 - When a scenario transitions from `"CURRENT"` to `"PENDING"`, fields are locked and data is reset to defaults.
+- **Amendment by feature 029 (D-140, D-141):** for active campaigns 001–008, scenario-row option fields are editable only inside the shared scenario success modal opened from a `CURRENT` scenario row's `Superado` action while the run is `IN_PROGRESS`. The modal edits an in-memory draft and persists options plus the `SUCCESSFUL` result in one write; `Cancelar` discards the draft. After success, the scenario row shows a read-only summary and no inline option controls; reverting to `CURRENT` reopens the modal pre-filled, and reverting to `PENDING` resets the options. Campaign 010 keeps its own scenario grid. Terminal runs are read-only. Campaign-level section tracks keep their existing editability.
 
 ### Campaign Minimum Scenarios
 

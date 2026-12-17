@@ -1,0 +1,126 @@
+/* ============================================
+   SCENARIO SUCCESS DIALOG
+   Shared modal shell for editing scenario options
+   and confirming `Superado` in one save.
+   ============================================ */
+
+[data-role="scenario-success-dialog"] {
+  width: min(720px, calc(100% - var(--space-4)));
+  max-height: 85vh;
+  overflow: auto;
+  padding: var(--space-4);
+  color: var(--text-primary);
+  border: 1px solid var(--surface-border);
+  border-radius: var(--radius-md);
+  background-color: var(--surface-elevated);
+  font-family: var(--font-sans);
+}
+
+[data-role="scenario-success-dialog"]::backdrop {
+  background-color: var(--surface-base);
+  opacity: 0.85;
+}
+
+[data-role="scenario-success-dialog"] h2 {
+  margin: 0 0 var(--space-3);
+  font-family: var(--font-display);
+  color: var(--text-primary);
+}
+
+[data-role="scenario-success-options"] {
+  display: flex;
+  flex-direction: column;
+  gap: var(--space-3);
+}
+
+[data-role="scenario-success-options"] fieldset {
+  display: flex;
+  flex-direction: column;
+  gap: var(--space-2);
+  margin: 0;
+  padding: var(--space-2);
+  border: 1px solid var(--surface-border);
+  border-radius: var(--radius-md);
+}
+
+[data-role="scenario-success-options"] label {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: var(--space-2);
+  min-height: 44px;
+  font-size: var(--text-sm);
+}
+
+[data-role="scenario-success-options"] input,
+[data-role="scenario-success-options"] select {
+  min-height: 44px;
+  padding: var(--space-2);
+  color: var(--text-primary);
+  border: 1px solid var(--surface-border);
+  border-radius: var(--radius-md);
+  background-color: var(--surface-input);
+  font-family: var(--font-sans);
+  font-size: var(--text-sm);
+}
+
+[data-role="scenario-success-options"] input[type="checkbox"] {
+  width: 44px;
+}
+
+[data-role="scenario-success-message"] [data-role="success-blocked"] {
+  margin: 0 0 var(--space-3);
+  color: var(--color-warning);
+  font-size: var(--text-sm);
+  font-weight: 600;
+}
+
+[data-role="scenario-success-actions"] {
+  display: flex;
+  flex-wrap: wrap;
+  justify-content: flex-end;
+  gap: var(--space-2);
+  margin-top: var(--space-4);
+}
+
+[data-role="scenario-success-actions"] button {
+  min-width: 44px;
+  min-height: 44px;
+  padding: var(--space-2) var(--space-3);
+  color: var(--text-primary);
+  border: 1px solid var(--surface-border);
+  border-radius: var(--radius-md);
+  background-color: var(--surface-card);
+  font-family: var(--font-sans);
+  cursor: pointer;
+}
+
+[data-role="scenario-success-actions"] button:disabled {
+  cursor: not-allowed;
+  opacity: 0.6;
+}
+
+@media (max-width: 480px) {
+  [data-role="scenario-success-dialog"] {
+    width: calc(100% - var(--space-2));
+    max-height: 90vh;
+  }
+
+  [data-role="scenario-success-options"] label {
+    align-items: flex-start;
+    flex-direction: column;
+  }
+
+  [data-role="scenario-success-options"] input,
+  [data-role="scenario-success-options"] select {
+    width: 100%;
+  }
+
+  [data-role="scenario-success-actions"] {
+    flex-direction: column-reverse;
+  }
+
+  [data-role="scenario-success-actions"] button {
+    width: 100%;
+  }
+}

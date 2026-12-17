@@ -25,6 +25,7 @@ import type {
   CampaignDetailExtension,
   CampaignDetailSection,
 } from './campaign-detail-registry';
+import { openScenarioSuccessDialog } from './scenario-success-dialog';
 
 export interface RunDetailDeps {
   runId: string;
@@ -323,11 +324,8 @@ export function createRunDetailScreen(deps: RunDetailDeps): RunDetailScreen {
         if (allowSucceed) {
           const succeed = createActionButton('succeed', SUCCEED_LABEL);
           succeed.dataset.scenario = scenario.key;
-          const blocked = activeSection?.isSuccessBlocked?.(run, scenario.key);
-          succeed.disabled = blocked !== undefined;
-          if (blocked !== undefined) succeed.title = blocked;
           succeed.addEventListener('click', () => {
-            void submitScenarioResult(scenario.key, 'SUCCESSFUL');
+            openScenarioSuccessModal(scenario.key, scenario.name, succeed);
           });
           row.append(succeed);
         }
@@ -357,10 +355,38 @@ export function createRunDetailScreen(deps: RunDetailDeps): RunDetailScreen {
 
       activeSection?.appendScenarioControls?.(row, run, scenario.key, readOnly);
 
+      if (entry.status === 'SUCCESSFUL') {
+        const summary = document.createElement('div');
+        summary.dataset.role = 'scenario-options-summary';
+        activeSection?.appendScenarioSummary?.(summary, run, scenario.key);
+        if (summary.childNodes.length > 0) row.append(summary);
+      }
+
       list.append(row);
     }
 
     return list;
+  }
+
+  function openScenarioSuccessModal(
+    scenarioKey: string,
+    scenarioName: string,
+    opener: HTMLElement,
+  ): void {
+    const run = state.run;
+    if (run === undefined) return;
+    const section = activeSection;
+    openScenarioSuccessDialog({
+      scenarioName,
+      run: structuredClone(run),
+      opener,
+      renderOptions: (container, draft, handlers) => {
+        section?.appendScenarioOptions?.(container, draft, scenarioKey, handlers);
+      },
+      isSuccessBlocked: (draft) => section?.isSuccessBlocked?.(draft, scenarioKey),
+      validate: (draft) => section?.validateScenarioSuccess?.(draft, scenarioKey),
+      confirm: (draft) => submitScenarioResult(scenarioKey, 'SUCCESSFUL', draft),
+    });
   }
 
   function renderReady(): void {
@@ -499,8 +525,12 @@ export function createRunDetailScreen(deps: RunDetailDeps): RunDetailScreen {
     await persist(result.run);
   }
 
-  async function submitScenarioResult(key: string, result: ScenarioResultValue): Promise<void> {
-    const run = state.run;
+  async function submitScenarioResult(
+    key: string,
+    result: ScenarioResultValue,
+    draftRun?: CampaignRun,
+  ): Promise<void> {
+    const run = draftRun ?? state.run;
     if (run === undefined) return;
 
     const extension = getCampaignDetailExtension(run.campaignId);

@@ -2,23 +2,33 @@ import { afterEach, describe, expect, it, vi } from 'vitest';
 
 import { InMemoryRunRepository } from '../../run-lifecycle/data/run-repository';
 import type { TabSync } from '../../run-lifecycle/data/tab-sync';
-import type { CampaignRun } from '../../run-lifecycle/domain/campaign-run';
+import type { CampaignRun, ScenarioEntry, ScenarioStatus } from '../../run-lifecycle/domain/campaign-run';
 import { makeValidExpertPlayer, makeValidRun } from '../../run-lifecycle/domain/test-fixtures';
 import { createRunDetailScreen } from '../../campaign-run-detail/ui/run-detail-screen';
 import type { RunDetailDeps } from '../../campaign-run-detail/ui/run-detail-screen';
+import {
+  cancelSuccessDialog,
+  confirmSuccessDialog,
+  openSuccessDialog,
+  removeSuccessDialog,
+} from '../../campaign-run-detail/ui/scenario-success-test-helpers';
 
 const RUN_ID = '001-SMPP-LEADERSHIP-001';
 const TODAY = '2026-11-23';
+const ALLY_HELD_MESSAGE = 'Este aliado ya está seleccionado por otro jugador';
 let mounted: HTMLElement | null = null;
 
-function scenarioMap(current: string): Record<string, { status: 'SUCCESSFUL' | 'CURRENT' | 'PENDING' | 'FAILED' }> {
+function scenarioMap(
+  current: string,
+  overrides: Record<string, Partial<ScenarioEntry>> = {},
+): Record<string, ScenarioEntry> {
   const keys = ['scenario1', 'scenario2', 'scenario3', 'scenario4', 'scenario5'];
   return Object.fromEntries(
     keys.map((key) => {
       const index = keys.indexOf(key);
       const currentIndex = keys.indexOf(current);
-      const status = index < currentIndex ? 'SUCCESSFUL' : index === currentIndex ? 'CURRENT' : 'PENDING';
-      return [key, { status }];
+      const status: ScenarioStatus = index < currentIndex ? 'SUCCESSFUL' : index === currentIndex ? 'CURRENT' : 'PENDING';
+      return [key, { status, ...overrides[key] }];
     }),
   );
 }
@@ -63,19 +73,30 @@ async function mountScreen(
   return { element: screen.element, repository, notify };
 }
 
-function required(root: HTMLElement, selector: string): HTMLElement {
-  const element = root.querySelector<HTMLElement>(selector);
+function required<T extends HTMLElement = HTMLElement>(root: ParentNode, selector: string): T {
+  const element = root.querySelector<T>(selector);
   if (element === null) throw new Error(`Expected element matching ${selector}`);
   return element;
+}
+
+function setCheckbox(input: HTMLInputElement, checked: boolean): void {
+  input.checked = checked;
+  input.dispatchEvent(new Event('change', { bubbles: true }));
+}
+
+function setInputValue(input: HTMLInputElement, value: string): void {
+  input.value = value;
+  input.dispatchEvent(new Event('change', { bubbles: true }));
 }
 
 afterEach(() => {
   mounted?.remove();
   mounted = null;
+  removeSuccessDialog();
 });
 
 describe('campaign 001 detail controls', () => {
-  it('renders upgrade, ally and obligation controls only where the rules allow them', async () => {
+  it('renders upgrade and obligation controls while keeping rescued allies out of the player panel', async () => {
     const run = expertRun('scenario2', {
       players: [1, 2].map((playerNumber) => ({
         playerNumber,
@@ -94,8 +115,9 @@ describe('campaign 001 detail controls', () => {
     const firstPlayer = required(element, '[data-role="player-entry"][data-player="1"]');
     expect(required(firstPlayer, '[data-field="tech-upgrade"]').textContent).toBe('Cañón láser');
     expect(required(firstPlayer, '[data-field="basic-upgrade"]').textContent).toContain('Mejora básica de Ataque');
-    expect(required(firstPlayer, '[data-role="rescued-ally"]')).toBeTruthy();
     expect(required(firstPlayer, '[data-action="add-obligation"]')).toBeTruthy();
+    expect(firstPlayer.querySelector('[data-role="rescued-ally"]')).toBeNull();
+    expect(element.querySelector('[data-role="rescued-ally-checkbox"]')).toBeNull();
   });
 
   it('shows No disponible placeholders for a legacy run without writing on load', async () => {
@@ -106,24 +128,71 @@ describe('campaign 001 detail controls', () => {
     const firstPlayer = required(element, '[data-role="player-entry"][data-player="1"]');
     expect(required(firstPlayer, '[data-field="tech-upgrade"]').textContent).toBe('No disponible');
     expect(required(firstPlayer, '[data-field="basic-upgrade"]').textContent).toBe('No disponible');
-    expect(required(firstPlayer, '[data-field="rescued-ally"]').textContent).toBe('No disponible');
+    expect(firstPlayer.querySelector('[data-role="rescued-ally"]')).toBeNull();
     expect(put).not.toHaveBeenCalled();
   });
 
-  it('explains an ally already held by another player', async () => {
+  it('explains an ally already held by another player inside the Scenario 3 modal', async () => {
     const run = expertRun('scenario3');
-    run.players[0].rescuedAlly = ['WHITE_TIGER' as never];
+    run.players[0].rescuedAlly = ['WHITE_TIGER'];
     const { element } = await mountScreen(run);
 
-    const held = [...element.querySelectorAll<HTMLInputElement>('[data-role="rescued-ally-checkbox"]')].filter(
+    const dialog = openSuccessDialog(element, 'scenario3');
+    expect(dialog.textContent).toContain('Superado — Supervisor');
+
+    const held = [...dialog.querySelectorAll<HTMLInputElement>('[data-role="rescued-ally-checkbox"]')].filter(
       (input) => input.getAttribute('aria-label') === 'Tigre Blanco',
     );
-    expect(held.length).toBeGreaterThan(1);
+    expect(held).toHaveLength(2);
     const blocked = held.find((input) => input.disabled);
     expect(blocked).toBeDefined();
+    expect(blocked?.title).toBe(ALLY_HELD_MESSAGE);
     expect(
       blocked?.closest('[data-role="rescued-ally"]')?.textContent,
-    ).toContain('Este aliado ya está seleccionado por otro jugador');
+    ).toContain(ALLY_HELD_MESSAGE);
+
+    const warning = required(dialog, '[data-role="ally-count-warning"]');
+    expect(warning.textContent).toContain(
+      'El número de aliados rescatados no coincide con la lista.',
+    );
+  });
+
+  it('assigns rescued allies in the Scenario 3 modal and summarizes them after success', async () => {
+    const run = expertRun('scenario3');
+    const { element, repository } = await mountScreen(run);
+
+    const dialog = openSuccessDialog(element, 'scenario3');
+    const count = required<HTMLInputElement>(dialog, '[data-role="rescued-allies-count"]');
+    setInputValue(count, '1');
+
+    const playerOne = required(dialog, '[data-role="rescued-ally"][data-player="1"]');
+    const elektra = required<HTMLInputElement>(
+      playerOne,
+      '[data-role="rescued-ally-checkbox"][data-ally="ELEKTRA"]',
+    );
+    setCheckbox(elektra, true);
+
+    expect(dialog.querySelector('[data-role="ally-count-warning"]')).toBeNull();
+    expect((await repository.get(RUN_ID))?.players[0].rescuedAlly).toBeUndefined();
+
+    confirmSuccessDialog();
+    await vi.waitFor(async () => {
+      const stored = await repository.get(RUN_ID);
+      expect(stored?.scenarios.scenario3.status).toBe('SUCCESSFUL');
+      expect(stored?.scenarios.scenario3.rescuedAlliesCount).toBe(1);
+      expect(stored?.players[0].rescuedAlly).toEqual(['ELEKTRA']);
+    });
+
+    await vi.waitFor(() => {
+      const summary = required(
+        element,
+        '[data-role="scenario-row"][data-scenario="scenario3"] [data-role="scenario-options-summary"]',
+      );
+      expect(summary.textContent).toContain('Total de aliados rescatados: 1');
+      expect(summary.textContent).toContain('Spider-Man');
+      expect(summary.textContent).toContain('Elektra');
+      expect(summary.querySelector('input, select, textarea, button')).toBeNull();
+    });
   });
 
   it('opens the obligation popup, adds an unassigned obligation and shows the four-obligation message', async () => {
@@ -159,7 +228,9 @@ describe('campaign 001 detail controls', () => {
     const repository = new InMemoryRunRepository([expertRun('scenario1')]);
     const { element, notify } = await mountScreen(expertRun('scenario1'), repository);
 
-    required(element, '[data-action="succeed"][data-scenario="scenario1"]').click();
+    openSuccessDialog(element, 'scenario1').querySelector<HTMLButtonElement>(
+      '[data-action="confirm-success"]',
+    )?.click();
     await vi.waitFor(() => {
       expect((required(element, '[data-role="tech-upgrade-select"]') as HTMLSelectElement).disabled).toBe(false);
     });
@@ -191,81 +262,307 @@ describe('campaign 001 detail controls', () => {
     });
   });
 
-  it('renders scenario data fields only while editable and supports reversion', async () => {
-    const run = expertRun('scenario2');
+  it('keeps Scenario 1 weapons out of the run until assigned and summarizes them after success', async () => {
+    const run = expertRun('scenario1');
     const { element, repository } = await mountScreen(run);
 
-    expect(required(element, '[data-role="scenario-row"][data-scenario="scenario1"] [data-role="weapon-checkbox"]'))
-      .toBeTruthy();
-    expect(element.querySelector('[data-role="scenario-row"][data-scenario="scenario4"] [data-role="hydra-prison-defeated"]'))
-      .toBeNull();
+    expect(element.querySelector('[data-role="weapon-checkbox"]')).toBeNull();
+    expect(
+      required(element, '[data-role="scenario-row"][data-scenario="scenario1"]').querySelector(
+        '[data-role="scenario-options-summary"]',
+      ),
+    ).toBeNull();
 
-    const firstWeapon = required(element, '[data-role="weapon-checkbox"][data-weapon="LASER_RIFLE"]') as HTMLInputElement;
-    firstWeapon.checked = true;
-    firstWeapon.dispatchEvent(new Event('change', { bubbles: true }));
-    await vi.waitFor(async () => {
-      expect((await repository.get(RUN_ID))?.scenarios.scenario1.experimentalWeaponsAdded).toEqual(['LASER_RIFLE']);
-    });
+    const dialog = openSuccessDialog(element, 'scenario1');
+    expect(dialog.querySelectorAll('[data-role="weapon-checkbox"]')).toHaveLength(4);
+    const laser = required<HTMLInputElement>(
+      dialog,
+      '[data-role="weapon-checkbox"][data-weapon="LASER_RIFLE"]',
+    );
+    setCheckbox(laser, true);
 
-    required(element, '[data-action="revert-scenario"][data-scenario="scenario1"][data-target="PENDING"]').click();
+    confirmSuccessDialog();
     await vi.waitFor(async () => {
       const stored = await repository.get(RUN_ID);
-      expect(stored?.scenarios.scenario1.status).toBe('CURRENT');
-      expect(stored?.scenarios.scenario2.status).toBe('PENDING');
+      expect(stored?.scenarios.scenario1.status).toBe('SUCCESSFUL');
+      expect(stored?.scenarios.scenario1.experimentalWeaponsAdded).toEqual(['LASER_RIFLE']);
+    });
+
+    await vi.waitFor(() => {
+      const summary = required(
+        element,
+        '[data-role="scenario-row"][data-scenario="scenario1"] [data-role="scenario-options-summary"]',
+      );
+      expect(summary.textContent).toContain('Fusil láser');
+      expect(summary.querySelector('input, select, textarea, button')).toBeNull();
+      expect(
+        required(element, '[data-role="scenario-row"][data-scenario="scenario1"]').querySelector(
+          '[data-role="weapon-checkbox"]',
+        ),
+      ).toBeNull();
     });
   });
 
-  it('disables the new controls in a terminal run', async () => {
-    const run = {
-      ...expertRun('scenario2'),
+  it('reopens the Scenario 1 modal pre-filled and resets weapons on reverting to pending', async () => {
+    const run = expertRun('scenario1');
+    const { element, repository } = await mountScreen(run);
+
+    let dialog = openSuccessDialog(element, 'scenario1');
+    setCheckbox(
+      required<HTMLInputElement>(
+        dialog,
+        '[data-role="weapon-checkbox"][data-weapon="LASER_RIFLE"]',
+      ),
+      true,
+    );
+    confirmSuccessDialog();
+    await vi.waitFor(async () => {
+      expect((await repository.get(RUN_ID))?.scenarios.scenario1.status).toBe('SUCCESSFUL');
+    });
+
+    required(
+      element,
+      '[data-action="revert-scenario"][data-scenario="scenario1"][data-target="CURRENT"]',
+    ).click();
+    await vi.waitFor(async () => {
+      expect((await repository.get(RUN_ID))?.scenarios.scenario1.status).toBe('CURRENT');
+    });
+
+    dialog = openSuccessDialog(element, 'scenario1');
+    expect(
+      required<HTMLInputElement>(
+        dialog,
+        '[data-role="weapon-checkbox"][data-weapon="LASER_RIFLE"]',
+      ).checked,
+    ).toBe(true);
+    confirmSuccessDialog();
+    await vi.waitFor(async () => {
+      expect((await repository.get(RUN_ID))?.scenarios.scenario1.status).toBe('SUCCESSFUL');
+    });
+
+    required(
+      element,
+      '[data-action="revert-scenario"][data-scenario="scenario1"][data-target="PENDING"]',
+    ).click();
+    await vi.waitFor(async () => {
+      const stored = await repository.get(RUN_ID);
+      expect(stored?.scenarios.scenario1.status).toBe('CURRENT');
+      expect(stored?.scenarios.scenario1.experimentalWeaponsAdded).toEqual([]);
+    });
+    expect(
+      required(element, '[data-role="scenario-row"][data-scenario="scenario1"]').querySelector(
+        '[data-role="scenario-options-summary"]',
+      ),
+    ).toBeNull();
+  });
+
+  it('keeps Scenario 2 delay counter edits in the dialog draft and persists them with the result on confirm', async () => {
+    const run = expertRun('scenario2');
+    const repository = new InMemoryRunRepository([run]);
+    const put = vi.spyOn(repository, 'put');
+    const { element } = await mountScreen(run, repository);
+
+    expect(element.querySelector('[data-role="delay-counter"]')).toBeNull();
+
+    const dialog = openSuccessDialog(element, 'scenario2');
+    const input = required<HTMLInputElement>(dialog, '[data-role="delay-counter"]');
+    setInputValue(input, '3');
+    expect(put).not.toHaveBeenCalled();
+
+    cancelSuccessDialog();
+    expect(put).not.toHaveBeenCalled();
+    expect((await repository.get(RUN_ID))?.scenarios.scenario2.delayCountersOnMainScheme).toBeUndefined();
+
+    const reopened = openSuccessDialog(element, 'scenario2');
+    const reopenedInput = required<HTMLInputElement>(reopened, '[data-role="delay-counter"]');
+    expect(reopenedInput.value).toBe('0');
+    setInputValue(reopenedInput, '3');
+    confirmSuccessDialog();
+
+    await vi.waitFor(async () => {
+      const stored = await repository.get(RUN_ID);
+      expect(stored?.scenarios.scenario2.status).toBe('SUCCESSFUL');
+      expect(stored?.scenarios.scenario2.delayCountersOnMainScheme).toBe(3);
+    });
+    expect(put).toHaveBeenCalledOnce();
+
+    await vi.waitFor(() => {
+      const row = required(element, '[data-role="scenario-row"][data-scenario="scenario2"]');
+      const summary = required(row, '[data-role="scenario-options-summary"]');
+      expect(summary.textContent).toContain('Contadores de retraso: 3');
+      expect(summary.querySelector('input, select, textarea, button')).toBeNull();
+      expect(row.querySelector('[data-role="delay-counter"]')).toBeNull();
+    });
+  });
+
+  it('preserves legacy removed-ally strings when editing and summarizing Scenario 4', async () => {
+    const run = expertRun('scenario4', {
+      scenarios: scenarioMap('scenario4', {
+        scenario4: { alliesRemovedFromCampaign: ['SHANG_CHI'] },
+      }),
+    });
+    run.players[0].rescuedAlly = ['SHANG_CHI'];
+    const { element, repository } = await mountScreen(run);
+
+    const dialog = openSuccessDialog(element, 'scenario4');
+    const legacy = required<HTMLInputElement>(
+      dialog,
+      '[data-role="removed-ally"][data-ally="SHANG_CHI"]',
+    );
+    expect(legacy.checked).toBe(true);
+    expect(legacy.disabled).toBe(false);
+    expect(dialog.textContent).toContain('Shang-Chi queda eliminada el resto de la campaña.');
+
+    confirmSuccessDialog();
+    await vi.waitFor(async () => {
+      const stored = await repository.get(RUN_ID);
+      expect(stored?.scenarios.scenario4.status).toBe('SUCCESSFUL');
+      expect(stored?.scenarios.scenario4.alliesRemovedFromCampaign).toEqual(['SHANG_CHI']);
+    });
+
+    await vi.waitFor(() => {
+      const summary = required(
+        element,
+        '[data-role="scenario-row"][data-scenario="scenario4"] [data-role="scenario-options-summary"]',
+      );
+      expect(summary.textContent).toContain('SHANG_CHI');
+      expect(summary.textContent).toContain('Shang-Chi queda eliminada el resto de la campaña.');
+      expect(summary.querySelector('input, select, textarea, button')).toBeNull();
+    });
+  });
+
+  it('allows removing a legacy removed-ally string from the Scenario 4 modal', async () => {
+    const run = expertRun('scenario4', {
+      scenarios: scenarioMap('scenario4', {
+        scenario4: { alliesRemovedFromCampaign: ['SHANG_CHI'] },
+      }),
+    });
+    const { element, repository } = await mountScreen(run);
+
+    const dialog = openSuccessDialog(element, 'scenario4');
+    const legacy = required<HTMLInputElement>(
+      dialog,
+      '[data-role="removed-ally"][data-ally="SHANG_CHI"]',
+    );
+    setCheckbox(legacy, false);
+
+    confirmSuccessDialog();
+    await vi.waitFor(async () => {
+      const stored = await repository.get(RUN_ID);
+      expect(stored?.scenarios.scenario4.status).toBe('SUCCESSFUL');
+      expect(stored?.scenarios.scenario4.alliesRemovedFromCampaign).toEqual([]);
+    });
+  });
+
+  it('clears removed allies when the Hydra prison is defeated in the Scenario 4 modal', async () => {
+    const run = expertRun('scenario4', {
+      scenarios: scenarioMap('scenario4', {
+        scenario4: { alliesRemovedFromCampaign: ['SHANG_CHI'] },
+      }),
+    });
+    const { element, repository } = await mountScreen(run);
+
+    const dialog = openSuccessDialog(element, 'scenario4');
+    const prison = required<HTMLInputElement>(dialog, '[data-role="hydra-prison-defeated"]');
+    setCheckbox(prison, true);
+
+    expect(dialog.textContent).toContain(
+      'La cárcel está derrotada; la lista de aliados eliminados se ha vaciado.',
+    );
+    expect((await repository.get(RUN_ID))?.scenarios.scenario4.hydraPrisonDefeated).toBeUndefined();
+
+    confirmSuccessDialog();
+    await vi.waitFor(async () => {
+      const stored = await repository.get(RUN_ID);
+      expect(stored?.scenarios.scenario4.status).toBe('SUCCESSFUL');
+      expect(stored?.scenarios.scenario4.hydraPrisonDefeated).toBe(true);
+      expect(stored?.scenarios.scenario4.alliesRemovedFromCampaign).toEqual([]);
+    });
+
+    await vi.waitFor(() => {
+      const summary = required(
+        element,
+        '[data-role="scenario-row"][data-scenario="scenario4"] [data-role="scenario-options-summary"]',
+      );
+      expect(summary.textContent).toContain('Cárcel de Hydra derrotada: Sí');
+    });
+  });
+
+  it('keeps terminal runs read-only, removing the old Scenario 4 editing exception', async () => {
+    const run = expertRun('scenario5', {
       status: 'COMPLETED' as const,
       endDate: TODAY,
-      scenarios: scenarioMap('scenario5'),
-    };
+      scenarios: scenarioMap('scenario5', {
+        scenario4: {
+          status: 'SUCCESSFUL',
+          hydraPrisonDefeated: true,
+          playersEndedInHeroMode: [1],
+          playersEngagedWithEnemy: [],
+        },
+      }),
+    });
     const { element } = await mountScreen(run);
 
     expect((required(element, '[data-role="tech-upgrade-select"]') as HTMLSelectElement).disabled).toBe(true);
     expect((required(element, '[data-action="add-obligation"]') as HTMLButtonElement).disabled).toBe(true);
-    expect((required(element, '[data-role="rescued-ally-checkbox"]') as HTMLInputElement).disabled).toBe(true);
     expect(element.querySelector('[data-action="revert-scenario"]')).toBeNull();
+    expect(element.querySelector('[data-action="succeed"]')).toBeNull();
+    expect(
+      element.querySelector(
+        '[data-role="hydra-prison-defeated"], [data-role="weapon-checkbox"], [data-role="removed-ally"]',
+      ),
+    ).toBeNull();
+
+    const summary = required(
+      element,
+      '[data-role="scenario-row"][data-scenario="scenario4"] [data-role="scenario-options-summary"]',
+    );
+    expect(summary.textContent).toContain('Cárcel de Hydra derrotada: Sí');
+    expect(summary.textContent).toContain('Jugadores que acabaron en modo Héroe: Spider-Man');
+    expect(summary.querySelector('input, select, textarea, button')).toBeNull();
   });
 
-  it('keeps successful Scenario 4 data editable in a terminal run with a frozen tier', async () => {
-    const run = expertRun('scenario5', {
-      status: 'COMPLETED' as const,
-      endDate: TODAY,
-      players: [1, 2].map((playerNumber) => ({
-        playerNumber,
-        ...makeValidExpertPlayer({ playerName: `Player ${playerNumber}`, currentHp: 6 }),
-        basicUpgrade: { type: 'ATTACK' as const, tier: 'IMPROVED' as const },
-      })),
-      scenarios: {
-        scenario1: { status: 'SUCCESSFUL' as const },
-        scenario2: { status: 'SUCCESSFUL' as const },
-        scenario3: { status: 'SUCCESSFUL' as const },
-        scenario4: { status: 'SUCCESSFUL' as const, hydraPrisonDefeated: false },
-        scenario5: { status: 'SUCCESSFUL' as const },
-      },
-    } as Partial<CampaignRun>);
-    const { element, repository } = await mountScreen(run);
-
-    const prison = required(
-      element,
-      '[data-role="scenario-row"][data-scenario="scenario4"] [data-role="hydra-prison-defeated"]',
-    ) as HTMLInputElement;
-    expect(prison.disabled).toBe(false);
-    prison.checked = true;
-    prison.dispatchEvent(new Event('change', { bubbles: true }));
-
-    await vi.waitFor(async () => {
-      const stored = await repository.get(RUN_ID);
-      expect(stored?.scenarios.scenario4.hydraPrisonDefeated).toBe(true);
-      expect(stored?.players[0].basicUpgrade?.tier).toBe('IMPROVED');
+  it('opens a legacy run with removed-ally strings without writing on load', async () => {
+    const legacy = expertRun('scenario5', {
+      scenarios: scenarioMap('scenario5', {
+        scenario4: {
+          status: 'SUCCESSFUL',
+          hydraPrisonDefeated: false,
+          alliesRemovedFromCampaign: ['SHANG_CHI'],
+        },
+      }),
     });
+    legacy.players[0].rescuedAlly = ['SHANG_CHI'];
+    const repository = new InMemoryRunRepository([legacy]);
+    const put = vi.spyOn(repository, 'put');
+    const { element } = await mountScreen(legacy, repository);
 
-    const weapon = element.querySelector(
-      '[data-role="scenario-row"][data-scenario="scenario1"] [data-role="weapon-checkbox"]',
-    ) as HTMLInputElement | null;
-    expect(weapon?.disabled).toBe(true);
+    expect(put).not.toHaveBeenCalled();
+    const row = required(element, '[data-role="scenario-row"][data-scenario="scenario4"]');
+    const summary = required(row, '[data-role="scenario-options-summary"]');
+    expect(summary.textContent).toContain('SHANG_CHI');
+    expect(summary.textContent).toContain('Shang-Chi queda eliminada el resto de la campaña.');
+    expect(summary.querySelector('input, select, textarea, button')).toBeNull();
+    expect(row.querySelector('[data-role="removed-ally"]')).toBeNull();
+  });
+
+  it('opens an empty Scenario 5 modal and renders no Scenario 5 summary', async () => {
+    const run = expertRun('scenario5');
+    const { element } = await mountScreen(run);
+
+    const dialog = openSuccessDialog(element, 'scenario5');
+    expect(required(dialog, '[data-role="scenario-success-options"]').childNodes).toHaveLength(0);
+    cancelSuccessDialog();
+
+    const successful = expertRun('scenario5', {
+      scenarios: scenarioMap('scenario5', { scenario5: { status: 'SUCCESSFUL' } }),
+    });
+    mounted?.remove();
+    const view = await mountScreen(successful);
+    expect(
+      required(view.element, '[data-role="scenario-row"][data-scenario="scenario5"]').querySelector(
+        '[data-role="scenario-options-summary"]',
+      ),
+    ).toBeNull();
   });
 });

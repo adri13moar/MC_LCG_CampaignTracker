@@ -123,6 +123,18 @@ describe('campaign 010 run detail', () => {
     expect(await repository.get(RUN_ID)).toEqual(run);
   });
 
+  it('keeps the scenario grid and scenario-completed checkbox without the shared success modal', async () => {
+    const run = withAllCompleted(run010());
+    const { element } = await mountRun(run);
+
+    expect(element.querySelector('[data-role="scenario-list"]')).toBeNull();
+    expect(
+      required(element, '[data-role="scenario-completed"][data-scenario="scenario205"]'),
+    ).toBeTruthy();
+    expect(element.querySelector('[data-action="succeed"]')).toBeNull();
+    expect(document.querySelector('[data-role="scenario-success-dialog"]')).toBeNull();
+  });
+
   it('persists a villain assignment from the section', async () => {
     const run = run010();
     const repository = new InMemoryRunRepository([run]);

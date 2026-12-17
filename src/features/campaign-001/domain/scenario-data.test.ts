@@ -41,12 +41,18 @@ describe('campaign 001 scenario data', () => {
     expect(run.scenarios.scenario1).toEqual({ status: 'CURRENT' });
   });
 
-  it('enables fields only while the scenario is CURRENT or SUCCESSFUL', () => {
-    for (const status of ['CURRENT', 'SUCCESSFUL'] as const) {
-      expect(isScenarioDataEditable(runWithScenario('scenario2', status), 'scenario2')).toBe(true);
-    }
-    for (const status of ['PENDING', 'FAILED'] as const) {
+  it('enables fields only while the scenario is CURRENT in an IN_PROGRESS run', () => {
+    expect(isScenarioDataEditable(runWithScenario('scenario2', 'CURRENT'), 'scenario2')).toBe(true);
+    for (const status of ['PENDING', 'SUCCESSFUL', 'FAILED'] as const) {
       const run = runWithScenario('scenario2', status);
+      expect(isScenarioDataEditable(run, 'scenario2')).toBe(false);
+      expect(updateScenarioData(run, 'scenario2', { delayCountersOnMainScheme: 3 })).toEqual({
+        ok: false,
+        reason: 'SCENARIO_NOT_EDITABLE',
+      });
+    }
+    for (const status of ['COMPLETED', 'ABANDONED', 'LOST'] as const) {
+      const run = runWithScenario('scenario2', 'CURRENT', {}, { status });
       expect(isScenarioDataEditable(run, 'scenario2')).toBe(false);
       expect(updateScenarioData(run, 'scenario2', { delayCountersOnMainScheme: 3 })).toEqual({
         ok: false,
@@ -131,8 +137,8 @@ describe('campaign 001 scenario data', () => {
     expect(data.playersEngagedWithEnemy).toEqual([2]);
   });
 
-  it('caps withdrawn allies at four and warns when one is still rescued', () => {
-    const run = runWithScenario('scenario4', 'SUCCESSFUL', {}, {
+  it('stores up to four unique removed-ally strings, preserving legacy keys', () => {
+    const run = runWithScenario('scenario4', 'CURRENT', {}, {
       players: [
         { playerNumber: 1, playerName: 'Ana', heroeId: 'SMPP', heroeName: 'Spider-Man', aspect: 'LEADERSHIP', currentHp: null, rescuedAlly: ['ELEKTRA'] },
         { playerNumber: 2, playerName: 'Beto', heroeId: 'SMPP', heroeName: 'Spider-Man', aspect: 'LEADERSHIP', currentHp: null },
@@ -140,35 +146,64 @@ describe('campaign 001 scenario data', () => {
       ],
     });
     const updated = updateScenarioData(run, 'scenario4', {
-      alliesRemovedFromCampaign: ['ELEKTRA', 'MOON_KNIGHT', 'SHANG_CHI', 'WHITE_TIGER', 'UNKNOWN' as never],
+      alliesRemovedFromCampaign: [
+        'Spider-Man - Elektra',
+        'Spider-Man - Shang-Chi',
+        'Spider-Man - Elektra',
+        '   ',
+        'Spider-Man - Tigre Blanco',
+        'Spider-Man - Caballero Luna',
+        'ELEKTRA',
+      ],
     });
     expect(updated.ok).toBe(true);
     if (!updated.ok) return;
     expect(readScenarioData(updated.run.scenarios.scenario4).alliesRemovedFromCampaign).toEqual([
-      'ELEKTRA',
-      'MOON_KNIGHT',
-      'SHANG_CHI',
-      'WHITE_TIGER',
+      'Spider-Man - Elektra',
+      'Spider-Man - Shang-Chi',
+      'Spider-Man - Tigre Blanco',
+      'Spider-Man - Caballero Luna',
     ]);
-    expect(withdrawnAllyWarnings(updated.run)).toEqual(['ELEKTRA']);
+
+    const legacy = runWithScenario('scenario4', 'CURRENT', {
+      alliesRemovedFromCampaign: ['ELEKTRA'],
+    }, {
+      players: [
+        { playerNumber: 1, playerName: 'Ana', heroeId: 'SMPP', heroeName: 'Spider-Man', aspect: 'LEADERSHIP', currentHp: null, rescuedAlly: ['ELEKTRA'] },
+      ],
+    });
+    expect(readScenarioData(legacy.scenarios.scenario4).alliesRemovedFromCampaign).toEqual(['ELEKTRA']);
+    expect(withdrawnAllyWarnings(legacy)).toEqual(['Elektra']);
+
+    const signatureWarning = runWithScenario('scenario4', 'CURRENT', {
+      alliesRemovedFromCampaign: ['Spider-Man - Elektra'],
+    }, {
+      players: [
+        { playerNumber: 1, playerName: 'Ana', heroeId: 'SMPP', heroeName: 'Spider-Man', aspect: 'LEADERSHIP', currentHp: null, rescuedAlly: ['ELEKTRA'] },
+      ],
+    });
+    expect(withdrawnAllyWarnings(signatureWarning)).toEqual(['Elektra']);
 
     const defeated = updateScenarioData(updated.run, 'scenario4', { hydraPrisonDefeated: true });
     expect(defeated.ok).toBe(true);
     if (!defeated.ok) return;
+    expect(readScenarioData(defeated.run.scenarios.scenario4).alliesRemovedFromCampaign).toEqual([]);
     expect(withdrawnAllyWarnings(defeated.run)).toEqual([]);
-    expect(updateScenarioData(defeated.run, 'scenario4', { alliesRemovedFromCampaign: ['ELEKTRA'] })).toEqual({
+    expect(updateScenarioData(defeated.run, 'scenario4', { alliesRemovedFromCampaign: ['Spider-Man - Elektra'] })).toEqual({
       ok: false,
       reason: 'SCENARIO_NOT_EDITABLE',
     });
   });
 
-  it('warns when a defeated prison still stores withdrawn allies from a legacy run', () => {
-    const run = runWithScenario('scenario4', 'SUCCESSFUL', {
+  it('preserves legacy removed allies while marking the prison defeated', () => {
+    const run = runWithScenario('scenario4', 'CURRENT', {
       hydraPrisonDefeated: true,
       alliesRemovedFromCampaign: ['SHANG_CHI'],
     });
 
-    expect(prisonDefeatedWithRemovals(run)).toBe(true);
     expect(readScenarioData(run.scenarios.scenario4).alliesRemovedFromCampaign).toEqual(['SHANG_CHI']);
+    expect(prisonDefeatedWithRemovals(run)).toBe(true);
   });
+
+
 });

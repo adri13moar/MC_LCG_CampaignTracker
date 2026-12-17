@@ -107,19 +107,45 @@ describe('campaign 006 Marauder and resource controls', () => {
     expect(save.mock.calls[3][0].marauderScenario2).toBeNull();
   });
 
-  it('blocks scenario 1 until Marauders and Morlocks are set', () => {
+  it('reports the scenario 1 prerequisite without rendering an inline blocked message', () => {
     const run = run006();
     const { section } = setup(run);
+    expect(section.isSuccessBlocked(run, 'scenario1')).toBe(
+      'Selecciona tres merodeadores únicos antes de superar el escenario 1.',
+    );
     const row = mountScenario(section, run, 'scenario1');
-    expect(row.querySelector('[data-role="success-blocked"]')?.textContent).toContain(
-      'tres merodeadores únicos',
+    expect(row.querySelector('[data-role="success-blocked"]')).toBeNull();
+    expect(row.textContent).not.toContain('tres merodeadores únicos');
+    expect(row.querySelector('input, select, textarea')).toBeNull();
+
+    const missingMorlocks = run006();
+    missingMorlocks.defeatedMarauders = ['ARCLIGHT', 'BLOCKBUSTER', 'CHIMERA'];
+    expect(setup(missingMorlocks).section.isSuccessBlocked(missingMorlocks, 'scenario1')).toBe(
+      'Indica cuántos morlocks se salvaron (1–4) antes de superar el escenario 1.',
     );
 
     const complete = run006();
     complete.defeatedMarauders = ['ARCLIGHT', 'BLOCKBUSTER', 'CHIMERA'];
     complete.savedMorlocks = 3;
+    expect(setup(complete).section.isSuccessBlocked(complete, 'scenario1')).toBeUndefined();
     const completeRow = mountScenario(setup(complete).section, complete, 'scenario1');
     expect(completeRow.querySelector('[data-role="success-blocked"]')).toBeNull();
+
+    const successful = run006({
+      scenarios: {
+        scenario1: { status: 'SUCCESSFUL' },
+        scenario2: { status: 'CURRENT' },
+        scenario3: { status: 'PENDING' },
+        scenario4: { status: 'PENDING' },
+        scenario5: { status: 'PENDING' },
+      },
+    });
+    const successfulRow = mountScenario(setup(successful).section, successful, 'scenario1');
+    expect(successfulRow.querySelector('[data-role="success-blocked"]')).toBeNull();
+    expect(successfulRow.querySelector('[data-role="scenario-options-summary"]')).toBeNull();
+    expect(successfulRow.querySelector('[data-action="reopen-scenario"]')).not.toBeNull();
+    expect(successfulRow.querySelector('[data-action="revert-scenario"]')).not.toBeNull();
+    expect(successfulRow.querySelector('input, select, textarea')).toBeNull();
   });
 
   it('draws the scenario 2 Marauder deterministically and disables a second draw', async () => {

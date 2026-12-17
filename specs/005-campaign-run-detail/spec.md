@@ -252,3 +252,7 @@ the campaign or common artifact wins.
 - **D-23**: Defer campaign-001 draft mechanics to a later feature; this spec covers only common progress, Expert defeat, and notes.
 - **D-110**: The run summary also shows the completed-scenario count defined by spec 024.
 - **D-112**: The run detail banner reuses the campaign name and cover (or placeholder) from the catalog so it matches the per-campaign run list banner defined by spec 003.
+
+### Feature 029 amendment (2026-12-17)
+
+Scenario-row option controls for campaigns 001–008 move into the shared scenario success modal opened from the row's `Superado` action; they edit an in-memory draft while the scenario is `CURRENT` in an `IN_PROGRESS` run and persist with the result in one write. `SUCCESSFUL` rows show read-only Spanish summaries and require reverting to `CURRENT` to edit; reverting to `PENDING` resets options. The row `Superado` button is no longer disabled by success prerequisites: in-modal validation shows the existing message on confirm and section-owned prerequisites disable the modal confirm. Campaign-level tracks and row transition actions stay in their existing sections and rows; campaign 010 keeps its own scenario grid. See `specs/029-scenario-success-modal/spec.md` (D-139–D-149).

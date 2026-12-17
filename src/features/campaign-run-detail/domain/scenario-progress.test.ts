@@ -18,6 +18,7 @@ const heroLookup = (heroeId: string): HeroCatalogEntry | undefined =>
         heroeName: 'Spiderman (Peter Parker)',
         heroeAlterEgo: 'Peter Parker',
         heroePrintedHp: 10,
+        heroeSpecificAlly: [],
       }
     : undefined;
 

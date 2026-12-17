@@ -331,14 +331,6 @@ export function createCampaign006Section(deps: Campaign006SectionDeps): Campaign
     container.dataset.role = 'campaign-006-scenario-controls';
     container.dataset.scenario = key;
 
-    const blocked = isSuccessBlocked(run, key);
-    if (blocked !== undefined && !readOnly) {
-      const message = document.createElement('p');
-      message.dataset.role = 'success-blocked';
-      message.textContent = blocked;
-      container.append(message);
-    }
-
     if (!readOnly && run.status === 'IN_PROGRESS' && entry.status === 'SUCCESSFUL') {
       if (isLastSuccessful006Scenario(run, key)) {
         const reopen = action('reopen-scenario', 'Reabrir escenario');

@@ -151,3 +151,7 @@ so the shared scenario list and result engine provide progression and HP handlin
 | ID | Effect on this spec |
 |---|---|
 | — | No new decision was needed; the campaign contract and its BR-1–BR-7 govern this feature. |
+
+### Feature 029 amendment (2026-12-17)
+
+The shared success modal has no scenario-row options for campaign 007 and successful rows add no option summary. `scenarioResultOptions` gating of `Superado`/`Derrota final` is unchanged, confirming applies the existing outcome/mission behavior, and reversion actions plus the missions and overseers sections are unchanged. See `specs/029-scenario-success-modal/spec.md` (D-139–D-149).
