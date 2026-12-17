@@ -239,6 +239,30 @@ describe('campaign 010 run detail', () => {
     });
   });
 
+  it('keeps the editable Expert HP input and persists the carried HP', async () => {
+    const run = run010({
+      campaignDifficulty: 'EXPERT',
+      scenarioDifficulty: 'EXPERT',
+      players: players(1).map((player) => ({ ...player, currentHp: 9 })),
+    });
+    const repository = new InMemoryRunRepository([run]);
+    const { element } = await mountRun(run, repository);
+
+    const hp = required(element, '[data-role="current-hp"]');
+    expect(hp).toBeInstanceOf(HTMLInputElement);
+    const input = hp as HTMLInputElement;
+    expect(input.type).toBe('number');
+    expect(input.disabled).toBe(false);
+    expect(input.value).toBe('9');
+
+    input.value = '8';
+    input.dispatchEvent(new Event('change', { bubbles: true }));
+
+    await vi.waitFor(async () => {
+      expect((await repository.get(RUN_ID))?.players[0].currentHp).toBe(8);
+    });
+  });
+
   it('persists removed campaign cards', async () => {
     const run = run010();
     const repository = new InMemoryRunRepository([run]);

@@ -91,6 +91,53 @@ export function setCampaignNotes(run: CampaignRun, notes: string): ProgressResul
   return success(cloned);
 }
 
+export function prepareScenarioSuccessDraft(
+  run: CampaignRun,
+  scenarioKey: string,
+  lookup: HeroLookup = getHeroByHeroeId,
+): ProgressResult {
+  const cloned = structuredClone(run);
+  if (cloned.campaignDifficulty !== 'EXPERT') return success(cloned);
+
+  const preservedHp = cloned.scenarios[scenarioKey]?.endingHp;
+
+  for (const player of cloned.players) {
+    const hero = lookup(player.heroeId);
+    if (hero === undefined) return failure('UNKNOWN_HERO');
+
+    const baseHp = preservedHp?.[player.playerNumber] ?? player.currentHp ?? hero.heroePrintedHp;
+    player.currentHp = capHp(baseHp, hero.heroePrintedHp);
+  }
+
+  return success(cloned);
+}
+
+const HP_INPUT_PATTERN = /^-?\d+$/;
+
+export function resolveEndingHpInputs(
+  run: CampaignRun,
+  rawValues: Readonly<Record<number, string>>,
+  lookup: HeroLookup = getHeroByHeroeId,
+): ProgressResult {
+  if (run.campaignDifficulty !== 'EXPERT') return failure('INVALID_HP');
+
+  const cloned = structuredClone(run);
+
+  for (const player of cloned.players) {
+    const raw = rawValues[player.playerNumber];
+    if (raw === undefined || !HP_INPUT_PATTERN.test(raw.trim())) {
+      return failure('INVALID_HP');
+    }
+
+    const hero = lookup(player.heroeId);
+    if (hero === undefined) return failure('UNKNOWN_HERO');
+
+    player.currentHp = capHp(Number(raw.trim()), hero.heroePrintedHp);
+  }
+
+  return success(cloned);
+}
+
 function captureExpertHp(
   run: CampaignRun,
   lookup: HeroLookup,

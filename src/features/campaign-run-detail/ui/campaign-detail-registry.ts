@@ -109,6 +109,7 @@ export interface CampaignDetailExtension {
   reopenRun?(run: CampaignRun, context: CampaignDetailContext): Promise<void>;
   includeScenarioList?: boolean;
   allowsTerminalNotesEdit?: boolean;
+  expertHpEditing: 'success-dialog' | 'inline';
 }
 
 const SCENARIO_5_GUARD_MESSAGE =
@@ -153,6 +154,7 @@ const CAMPAIGN_001_EXTENSION: CampaignDetailExtension = {
     const next = openDraftAfterSuccess(outcome.run, scenarioKey);
     await context.save(reevaluateBasicUpgradeTier(next));
   },
+  expertHpEditing: 'success-dialog',
 };
 
 const CAMPAIGN_002_EXTENSION: CampaignDetailExtension = {
@@ -178,6 +180,7 @@ const CAMPAIGN_002_EXTENSION: CampaignDetailExtension = {
     };
   },
   prepareSave: normalizeCampaign002Run,
+  expertHpEditing: 'success-dialog',
 };
 
 const CAMPAIGN_003_EXTENSION: CampaignDetailExtension = {
@@ -198,6 +201,7 @@ const CAMPAIGN_003_EXTENSION: CampaignDetailExtension = {
     };
   },
   allowsTerminalNotesEdit: true,
+  expertHpEditing: 'success-dialog',
 };
 
 const CAMPAIGN_004_EXTENSION: CampaignDetailExtension = {
@@ -262,6 +266,7 @@ const CAMPAIGN_004_EXTENSION: CampaignDetailExtension = {
     }
     await context.save(result.run, result.events);
   },
+  expertHpEditing: 'success-dialog',
 };
 
 const CAMPAIGN_005_EXTENSION: CampaignDetailExtension = {
@@ -286,6 +291,7 @@ const CAMPAIGN_005_EXTENSION: CampaignDetailExtension = {
       dispose: () => section.dispose(),
     };
   },
+  expertHpEditing: 'success-dialog',
 };
 
 const CAMPAIGN_006_EXTENSION: CampaignDetailExtension = {
@@ -305,6 +311,7 @@ const CAMPAIGN_006_EXTENSION: CampaignDetailExtension = {
       dispose: () => section.dispose(),
     };
   },
+  expertHpEditing: 'success-dialog',
 };
 
 const CAMPAIGN_007_EXTENSION: CampaignDetailExtension = {
@@ -351,6 +358,7 @@ const CAMPAIGN_007_EXTENSION: CampaignDetailExtension = {
     );
     await withRetry(() => context.repository.put(clearCampaign007Result(reopened)));
   },
+  expertHpEditing: 'success-dialog',
 };
 
 const CAMPAIGN_008_EXTENSION: CampaignDetailExtension = {
@@ -374,6 +382,7 @@ const CAMPAIGN_008_EXTENSION: CampaignDetailExtension = {
       dispose: () => section.dispose(),
     };
   },
+  expertHpEditing: 'success-dialog',
 };
 
 const CAMPAIGN_010_EXTENSION: CampaignDetailExtension = {
@@ -391,6 +400,7 @@ const CAMPAIGN_010_EXTENSION: CampaignDetailExtension = {
     };
   },
   includeScenarioList: false,
+  expertHpEditing: 'inline',
   async reopenRun(run, context) {
     const reopened = reopenCampaign010Run(run);
     await withRetry(() => context.repository.put(reopened));

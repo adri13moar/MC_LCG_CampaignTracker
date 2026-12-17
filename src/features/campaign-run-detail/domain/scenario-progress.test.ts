@@ -2,7 +2,9 @@ import { describe, expect, it } from 'vitest';
 
 import type { HeroCatalogEntry } from '../data/hero-catalog';
 import {
+  prepareScenarioSuccessDraft,
   recordCampaignScenarioResult,
+  resolveEndingHpInputs,
   setCampaignNotes,
   setPlayerAspect,
   setPlayerHp,
@@ -11,16 +13,27 @@ import { makeValidExpertPlayer, makeValidRun } from '../../run-lifecycle/domain/
 
 const TODAY = '2026-11-23';
 
-const heroLookup = (heroeId: string): HeroCatalogEntry | undefined =>
-  heroeId === 'SMPP'
-    ? {
-        heroeId: 'SMPP',
-        heroeName: 'Spiderman (Peter Parker)',
-        heroeAlterEgo: 'Peter Parker',
-        heroePrintedHp: 10,
-        heroeSpecificAlly: [],
-      }
-    : undefined;
+const heroLookup = (heroeId: string): HeroCatalogEntry | undefined => {
+  if (heroeId === 'SMPP') {
+    return {
+      heroeId: 'SMPP',
+      heroeName: 'Spiderman (Peter Parker)',
+      heroeAlterEgo: 'Peter Parker',
+      heroePrintedHp: 10,
+      heroeSpecificAlly: [],
+    };
+  }
+  if (heroeId === 'HULK') {
+    return {
+      heroeId: 'HULK',
+      heroeName: 'Hulk',
+      heroeAlterEgo: 'Bruce Banner',
+      heroePrintedHp: 18,
+      heroeSpecificAlly: [],
+    };
+  }
+  return undefined;
+};
 
 function normalRun() {
   return makeValidRun({
@@ -36,6 +49,22 @@ function expertRun(currentHp: number | null = 10, heroeId = 'SMPP') {
     campaignDifficulty: 'EXPERT',
     scenarioDifficulty: 'EXPERT',
     players: [{ playerNumber: 1, ...makeValidExpertPlayer({ currentHp, heroeId }) }],
+    scenarios: {
+      scenario1: { status: 'CURRENT' },
+      scenario2: { status: 'PENDING' },
+    },
+  });
+}
+
+function expertTwoPlayerRun() {
+  return makeValidRun({
+    campaignDifficulty: 'EXPERT',
+    scenarioDifficulty: 'EXPERT',
+    playerCount: 2,
+    players: [
+      { playerNumber: 1, ...makeValidExpertPlayer({ currentHp: 10 }) },
+      { playerNumber: 2, ...makeValidExpertPlayer({ heroeId: 'HULK', currentHp: 18 }) },
+    ],
     scenarios: {
       scenario1: { status: 'CURRENT' },
       scenario2: { status: 'PENDING' },
@@ -160,6 +189,216 @@ describe('recordCampaignScenarioResult', () => {
       ok: false,
       error: 'FAILED_NOT_ALLOWED',
     });
+  });
+});
+
+describe('prepareScenarioSuccessDraft', () => {
+  it('prepares an Expert draft from carried HP without mutating the run', () => {
+    const run = expertRun(7);
+
+    const result = prepareScenarioSuccessDraft(run, 'scenario1', heroLookup);
+
+    expect(result.ok).toBe(true);
+    if (!result.ok) return;
+    expect(result.run).not.toBe(run);
+    expect(result.run.players[0].currentHp).toBe(7);
+    expect(result.run.scenarios.scenario1).toEqual({ status: 'CURRENT' });
+    expect(run.players[0].currentHp).toBe(7);
+    expect(run.scenarios.scenario1).toEqual({ status: 'CURRENT' });
+  });
+
+  it('prefers preserved scenario endingHp over carried currentHp', () => {
+    const run = makeValidRun({
+      campaignDifficulty: 'EXPERT',
+      scenarioDifficulty: 'EXPERT',
+      players: [{ playerNumber: 1, ...makeValidExpertPlayer({ currentHp: 9 }) }],
+      scenarios: {
+        scenario1: { status: 'CURRENT', endingHp: { 1: 4 } },
+        scenario2: { status: 'PENDING' },
+      },
+    });
+
+    const result = prepareScenarioSuccessDraft(run, 'scenario1', heroLookup);
+
+    expect(result.ok).toBe(true);
+    if (!result.ok) return;
+    expect(result.run.players[0].currentHp).toBe(4);
+    expect(run.players[0].currentHp).toBe(9);
+  });
+
+  it('prepares every player in a multi-player run from preserved or carried HP', () => {
+    const run = makeValidRun({
+      campaignDifficulty: 'EXPERT',
+      scenarioDifficulty: 'EXPERT',
+      playerCount: 2,
+      players: [
+        { playerNumber: 1, ...makeValidExpertPlayer({ currentHp: 9 }) },
+        { playerNumber: 2, ...makeValidExpertPlayer({ heroeId: 'HULK', currentHp: 15 }) },
+      ],
+      scenarios: {
+        scenario1: { status: 'CURRENT', endingHp: { 1: 4 } },
+        scenario2: { status: 'PENDING' },
+      },
+    });
+
+    const result = prepareScenarioSuccessDraft(run, 'scenario1', heroLookup);
+
+    expect(result.ok).toBe(true);
+    if (!result.ok) return;
+    expect(result.run.players.map((player) => player.currentHp)).toEqual([4, 15]);
+  });
+
+  it('falls back to printed HP when carried HP is missing', () => {
+    const result = prepareScenarioSuccessDraft(expertRun(null), 'scenario1', heroLookup);
+
+    expect(result.ok).toBe(true);
+    if (!result.ok) return;
+    expect(result.run.players[0].currentHp).toBe(10);
+  });
+
+  it('clamps prepared HP to 0..printed HP', () => {
+    const overPrinted = prepareScenarioSuccessDraft(expertRun(25), 'scenario1', heroLookup);
+    expect(overPrinted.ok).toBe(true);
+    if (overPrinted.ok) expect(overPrinted.run.players[0].currentHp).toBe(10);
+
+    const preservedOverPrinted = prepareScenarioSuccessDraft(
+      makeValidRun({
+        campaignDifficulty: 'EXPERT',
+        scenarioDifficulty: 'EXPERT',
+        players: [{ playerNumber: 1, ...makeValidExpertPlayer({ currentHp: 9 }) }],
+        scenarios: {
+          scenario1: { status: 'CURRENT', endingHp: { 1: 25 } },
+          scenario2: { status: 'PENDING' },
+        },
+      }),
+      'scenario1',
+      heroLookup,
+    );
+    expect(preservedOverPrinted.ok).toBe(true);
+    if (preservedOverPrinted.ok) expect(preservedOverPrinted.run.players[0].currentHp).toBe(10);
+  });
+
+  it('rejects an unknown hero in Expert', () => {
+    expect(prepareScenarioSuccessDraft(expertRun(10, 'UNKNOWN'), 'scenario1', heroLookup)).toEqual({
+      ok: false,
+      error: 'UNKNOWN_HERO',
+    });
+  });
+
+  it('returns a cloned unchanged Normal run', () => {
+    const run = normalRun();
+
+    const result = prepareScenarioSuccessDraft(run, 'scenario1', heroLookup);
+
+    expect(result.ok).toBe(true);
+    if (!result.ok) return;
+    expect(result.run).toEqual(run);
+    expect(result.run).not.toBe(run);
+    expect(result.run.players[0].currentHp).toBeNull();
+  });
+});
+
+describe('resolveEndingHpInputs', () => {
+  it('resolves raw Expert HP inputs into a cloned run with multiple players', () => {
+    const run = expertTwoPlayerRun();
+
+    const result = resolveEndingHpInputs(run, { 1: '7', 2: '12' }, heroLookup);
+
+    expect(result.ok).toBe(true);
+    if (!result.ok) return;
+    expect(result.run).not.toBe(run);
+    expect(result.run.players.map((player) => player.currentHp)).toEqual([7, 12]);
+    expect(run.players.map((player) => player.currentHp)).toEqual([10, 18]);
+  });
+
+  it('clamps negative and over-printed raw Expert HP values', () => {
+    const negative = resolveEndingHpInputs(expertRun(10), { 1: '-3' }, heroLookup);
+    expect(negative.ok).toBe(true);
+    if (negative.ok) expect(negative.run.players[0].currentHp).toBe(0);
+
+    const overPrinted = resolveEndingHpInputs(expertRun(10), { 1: '25' }, heroLookup);
+    expect(overPrinted.ok).toBe(true);
+    if (overPrinted.ok) expect(overPrinted.run.players[0].currentHp).toBe(10);
+
+    const overPrintedMulti = resolveEndingHpInputs(expertTwoPlayerRun(), { 1: '7', 2: '99' }, heroLookup);
+    expect(overPrintedMulti.ok).toBe(true);
+    if (overPrintedMulti.ok) {
+      expect(overPrintedMulti.run.players.map((player) => player.currentHp)).toEqual([7, 18]);
+    }
+  });
+
+  it('rejects empty, whitespace, decimal, non-numeric and missing raw values', () => {
+    expect(resolveEndingHpInputs(expertRun(10), { 1: '' }, heroLookup)).toEqual({
+      ok: false,
+      error: 'INVALID_HP',
+    });
+    expect(resolveEndingHpInputs(expertRun(10), { 1: '   ' }, heroLookup)).toEqual({
+      ok: false,
+      error: 'INVALID_HP',
+    });
+    expect(resolveEndingHpInputs(expertRun(10), { 1: '10.5' }, heroLookup)).toEqual({
+      ok: false,
+      error: 'INVALID_HP',
+    });
+    expect(resolveEndingHpInputs(expertRun(10), { 1: 'abc' }, heroLookup)).toEqual({
+      ok: false,
+      error: 'INVALID_HP',
+    });
+    expect(resolveEndingHpInputs(expertRun(10), {}, heroLookup)).toEqual({
+      ok: false,
+      error: 'INVALID_HP',
+    });
+    expect(resolveEndingHpInputs(expertTwoPlayerRun(), { 1: '7' }, heroLookup)).toEqual({
+      ok: false,
+      error: 'INVALID_HP',
+    });
+  });
+
+  it('rejects an unknown hero when resolving raw Expert HP', () => {
+    expect(resolveEndingHpInputs(expertRun(10, 'UNKNOWN'), { 1: '5' }, heroLookup)).toEqual({
+      ok: false,
+      error: 'UNKNOWN_HERO',
+    });
+  });
+});
+
+describe('Expert ending HP modal capture flow', () => {
+  it('stores modal ending HP and carries it into the next scenario', () => {
+    const run = expertTwoPlayerRun();
+
+    const draft = prepareScenarioSuccessDraft(run, 'scenario1', heroLookup);
+    expect(draft.ok).toBe(true);
+    if (!draft.ok) return;
+
+    const resolved = resolveEndingHpInputs(draft.run, { 1: '4', 2: '15' }, heroLookup);
+    expect(resolved.ok).toBe(true);
+    if (!resolved.ok) return;
+
+    const result = recordCampaignScenarioResult(resolved.run, 'scenario1', 'SUCCESSFUL', TODAY, heroLookup);
+
+    expect(result.ok).toBe(true);
+    if (!result.ok) return;
+    expect(result.run.scenarios.scenario1).toEqual({
+      status: 'SUCCESSFUL',
+      endingHp: { 1: 4, 2: 15 },
+    });
+    expect(result.run.scenarios.scenario2.status).toBe('CURRENT');
+    expect(result.run.players.map((player) => player.currentHp)).toEqual([4, 15]);
+    expect(run.scenarios.scenario1).toEqual({ status: 'CURRENT' });
+    expect(run.players.map((player) => player.currentHp)).toEqual([10, 18]);
+  });
+
+  it('captures carried HP directly without draft preparation (regression)', () => {
+    const run = expertRun(7);
+
+    const result = recordCampaignScenarioResult(run, 'scenario1', 'SUCCESSFUL', TODAY, heroLookup);
+
+    expect(result.ok).toBe(true);
+    if (!result.ok) return;
+    expect(result.run.scenarios.scenario1).toEqual({ status: 'SUCCESSFUL', endingHp: { 1: 7 } });
+    expect(result.run.scenarios.scenario2.status).toBe('CURRENT');
+    expect(result.run.players[0].currentHp).toBe(7);
+    expect(run.scenarios.scenario1).toEqual({ status: 'CURRENT' });
   });
 });
 

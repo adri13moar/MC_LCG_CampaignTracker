@@ -9,6 +9,10 @@ import {
   makeValidNormalPlayer,
   makeValidRun,
 } from '../../run-lifecycle/domain/test-fixtures';
+import {
+  readReputationCalculator,
+  type Campaign004ScenarioFields,
+} from '../../campaign-004/domain/run-fields';
 import { createRunDetailScreen } from './run-detail-screen';
 import type { RunDetailDeps } from './run-detail-screen';
 import {
@@ -349,6 +353,7 @@ describe('campaign 004 results, defeat, retry and lifecycle', () => {
     const run = final004('EXPERT');
     run.status = status;
     run.endDate = TODAY;
+    run.players[0].currentHp = 7;
     const { element } = await mountRun(run);
 
     expect(element.querySelector('[data-action="succeed"]')).toBeNull();
@@ -384,7 +389,11 @@ describe('campaign 004 results, defeat, retry and lifecycle', () => {
         '[data-role="scenario-row"][data-scenario="scenario5"] [data-role="scenario-options-summary"]',
       ),
     ).toBeNull();
-    expect((required(element, '[data-role="current-hp"]') as HTMLInputElement).disabled).toBe(true);
+    const currentHp = required(element, '[data-role="current-hp"]');
+    expect(currentHp.tagName).not.toBe('INPUT');
+    expect(currentHp.textContent).toBe('HP actual: 7');
+    expect(element.querySelector('input[data-role="current-hp"]')).toBeNull();
+    expect(element.querySelector('[data-role="player-entry"] input[type="number"]')).toBeNull();
     expect((required(element, '[data-role="aspect"]') as HTMLSelectElement).disabled).toBe(true);
     expect((required(element, '[data-role="notes"]') as HTMLTextAreaElement).disabled).toBe(true);
     expect(required(element, '[data-action="reopen"]')).toBeTruthy();
@@ -421,21 +430,22 @@ describe('campaign 004 players, labels, notes and synchronization', () => {
     expect(element.querySelectorAll('[data-role="current-hp"]')).toHaveLength(count);
     expect(element.querySelectorAll('[data-field="base-hp"]')).toHaveLength(count);
 
+    const dialog = openSuccessDialog(element, 'scenario1');
     const values = [-5, 7, 99, 4];
     const expected = [0, 7, 10, 4];
     for (let number = 1; number <= count; number += 1) {
       const input = required(
-        element,
-        `[data-role="current-hp"][data-player="${number}"]`,
+        dialog,
+        `[data-role="ending-hp-input"][data-player="${number}"]`,
       ) as HTMLInputElement;
+      expect(input.value).toBe('10');
       input.value = String(values[number - 1]);
+      input.dispatchEvent(new Event('input', { bubbles: true }));
       input.dispatchEvent(new Event('change', { bubbles: true }));
-      await vi.waitFor(async () => {
-        expect((await repository.get(RUN_ID))?.players[number - 1].currentHp).toBe(expected[number - 1]);
-      });
     }
+    expect(await repository.get(RUN_ID)).toEqual(run);
 
-    clickSucceedAndConfirm(element, 'scenario1');
+    confirmSuccessDialog();
     await vi.waitFor(async () => {
       expect((await repository.get(RUN_ID))?.scenarios.scenario1.status).toBe('SUCCESSFUL');
     });
@@ -446,6 +456,46 @@ describe('campaign 004 players, labels, notes and synchronization', () => {
     expect(stored?.scenarios.scenario1.endingHp).toEqual(expectedEndingHp);
     expect(stored?.players.map((player) => player.currentHp)).toEqual(expected.slice(0, count));
     expect(stored?.scenarios.scenario2.status).toBe('CURRENT');
+  });
+
+  it('runs campaign 004 post-success reputation behavior with modal-edited Expert HP', async () => {
+    const run = run004({
+      campaignDifficulty: 'EXPERT',
+      scenarioDifficulty: 'EXPERT',
+      players: players(1, 'EXPERT'),
+    });
+    const repository = new InMemoryRunRepository([run]);
+    const put = vi.spyOn(repository, 'put');
+    const { element } = await mountRun(run, repository);
+
+    const dialog = openSuccessDialog(element, 'scenario1');
+    const hp = required(
+      dialog,
+      '[data-role="ending-hp-input"][data-player="1"]',
+    ) as HTMLInputElement;
+    hp.value = '7';
+    hp.dispatchEvent(new Event('input', { bubbles: true }));
+    hp.dispatchEvent(new Event('change', { bubbles: true }));
+    const victory = required(
+      dialog,
+      '[data-role="victory-points"][data-scenario="scenario1"]',
+    ) as HTMLInputElement;
+    victory.value = '7';
+    victory.dispatchEvent(new Event('change', { bubbles: true }));
+    confirmSuccessDialog();
+
+    await vi.waitFor(() => expect(put).toHaveBeenCalledTimes(1));
+    const stored = await repository.get(RUN_ID);
+    expect(stored?.scenarios.scenario1.status).toBe('SUCCESSFUL');
+    expect(stored?.scenarios.scenario1.endingHp).toEqual({ 1: 7 });
+    const scenario1 = stored?.scenarios.scenario1 as Campaign004ScenarioFields | undefined;
+    expect(readReputationCalculator(scenario1 ?? {}).victoryPoints).toBe(7);
+    expect(stored?.scenarios.scenario2.status).toBe('CURRENT');
+    expect(stored?.players[0].currentHp).toBe(7);
+    await vi.waitFor(() =>
+      expect(required(element, '[data-role="reputation-track"]').dataset.value).toBe('7'),
+    );
+    expect(required(document.body, '[data-role="milestone-dialog"]').textContent).toContain('Nivel 5');
   });
 
   it('hides HP in Normal and keeps currentHp and endingHp absent', async () => {
@@ -467,29 +517,38 @@ describe('campaign 004 players, labels, notes and synchronization', () => {
   it('rejects fractional or missing Expert HP without replacing the stored value', async () => {
     const run = run004({ campaignDifficulty: 'EXPERT', players: players(1, 'EXPERT') });
     const repository = new InMemoryRunRepository([run]);
-    const { deps, element } = await mountRun(run, repository);
-    const input = required(element, '[data-role="current-hp"]') as HTMLInputElement;
+    const { element } = await mountRun(run, repository);
+
+    const dialog = openSuccessDialog(element, 'scenario1');
+    const input = required(
+      dialog,
+      '[data-role="ending-hp-input"][data-player="1"]',
+    ) as HTMLInputElement;
+    expect(input.value).toBe('10');
 
     input.value = '1.5';
+    input.dispatchEvent(new Event('input', { bubbles: true }));
     input.dispatchEvent(new Event('change', { bubbles: true }));
-    await vi.waitFor(() => expect(deps.notify).toHaveBeenCalledWith('Los puntos de vida no son válidos.'));
-    expect((await repository.get(RUN_ID))?.players[0].currentHp).toBe(10);
-
-    const missing = run004({
-      campaignDifficulty: 'EXPERT',
-      players: [{ ...players(1, 'EXPERT')[0], currentHp: null }],
-    });
-    const missingRepository = new InMemoryRunRepository([missing]);
-    const missingScreen = await mountRun(missing, missingRepository);
-    openSuccessDialog(missingScreen.element, 'scenario1');
     confirmSuccessDialog();
-    await vi.waitFor(() =>
-      expect(missingScreen.deps.notify).toHaveBeenCalledWith('Los puntos de vida no son válidos.'),
-    );
-    await vi.waitFor(() =>
-      expect(document.querySelector('[data-role="scenario-success-dialog"]')).toBeNull(),
-    );
-    expect((await missingRepository.get(RUN_ID))?.scenarios.scenario1.status).toBe('CURRENT');
+
+    expect(document.querySelector('[data-role="scenario-success-dialog"]')).toBe(dialog);
+    expect(dialog.open).toBe(true);
+    expect(
+      required(dialog, '[data-role="scenario-success-message"] [data-role="success-blocked"]').textContent,
+    ).toBe('Los puntos de vida no son válidos.');
+    expect(await repository.get(RUN_ID)).toEqual(run);
+
+    input.value = '';
+    input.dispatchEvent(new Event('input', { bubbles: true }));
+    input.dispatchEvent(new Event('change', { bubbles: true }));
+    confirmSuccessDialog();
+
+    expect(document.querySelector('[data-role="scenario-success-dialog"]')).toBe(dialog);
+    expect(dialog.open).toBe(true);
+    expect(
+      required(dialog, '[data-role="scenario-success-message"] [data-role="success-blocked"]').textContent,
+    ).toBe('Los puntos de vida no son válidos.');
+    expect(await repository.get(RUN_ID)).toEqual(run);
   });
 
   it('uses the shared status and aspect labels and persists aspect changes', async () => {

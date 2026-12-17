@@ -1,4 +1,7 @@
 import type { CampaignRun } from '../../run-lifecycle/domain/campaign-run';
+import { getHeroByHeroeId } from '../data/hero-catalog';
+import type { HeroLookup, ProgressError } from '../domain/scenario-progress';
+import { resolveEndingHpInputs } from '../domain/scenario-progress';
 import type { ScenarioOptionsHandlers } from './campaign-detail-registry';
 
 export interface ScenarioSuccessDialogDeps {
@@ -12,6 +15,10 @@ export interface ScenarioSuccessDialogDeps {
   ): void;
   isSuccessBlocked?(draft: CampaignRun): string | undefined;
   validate?(draft: CampaignRun): string | undefined;
+  endingHp?: {
+    lookup?: HeroLookup;
+    errorMessage(error: ProgressError): string;
+  };
   confirm(draft: CampaignRun): Promise<void> | void;
 }
 
@@ -68,6 +75,17 @@ export function openScenarioSuccessDialog(
   let draft = deps.run;
   let closed = false;
   let confirming = false;
+
+  const endingHpDep = deps.endingHp;
+  const endingHpRaw: Record<number, string> = {};
+  if (endingHpDep !== undefined) {
+    const lookup = endingHpDep.lookup ?? getHeroByHeroeId;
+    for (const player of draft.players) {
+      const hero = lookup(player.heroeId);
+      const initialHp = player.currentHp ?? hero?.heroePrintedHp;
+      endingHpRaw[player.playerNumber] = initialHp === undefined ? '' : String(initialHp);
+    }
+  }
 
   const dialog = document.createElement('dialog');
   dialog.dataset.role = 'scenario-success-dialog';
@@ -134,9 +152,40 @@ export function openScenarioSuccessDialog(
     },
   };
 
+  function renderEndingHpFields(container: HTMLElement): void {
+    if (endingHpDep === undefined) return;
+    const lookup = endingHpDep.lookup ?? getHeroByHeroeId;
+    const fieldset = document.createElement('fieldset');
+    fieldset.dataset.role = 'ending-hp-fields';
+    const legend = document.createElement('legend');
+    legend.textContent = 'HP al final';
+    fieldset.append(legend);
+
+    for (const player of draft.players) {
+      const hero = lookup(player.heroeId);
+      const label = document.createElement('label');
+      label.textContent = `J${player.playerNumber} — ${player.heroeName}`;
+      const input = document.createElement('input');
+      input.type = 'number';
+      input.min = '0';
+      if (hero !== undefined) input.max = String(hero.heroePrintedHp);
+      input.dataset.role = 'ending-hp-input';
+      input.dataset.player = String(player.playerNumber);
+      input.value = endingHpRaw[player.playerNumber] ?? '';
+      input.addEventListener('input', () => {
+        endingHpRaw[player.playerNumber] = input.value;
+      });
+      label.append(input);
+      fieldset.append(label);
+    }
+
+    container.append(fieldset);
+  }
+
   function renderBody(focusInitial: boolean): void {
     const snapshot = focusInitial ? null : captureFocus(body);
     body.replaceChildren();
+    renderEndingHpFields(body);
     deps.renderOptions(body, draft, handlers);
     refreshBlocked();
     if (focusInitial) {
@@ -184,6 +233,18 @@ export function openScenarioSuccessDialog(
   });
   confirmButton.addEventListener('click', () => {
     if (confirming || closed) return;
+    if (endingHpDep !== undefined) {
+      const resolution = resolveEndingHpInputs(
+        draft,
+        endingHpRaw,
+        endingHpDep.lookup ?? getHeroByHeroeId,
+      );
+      if (!resolution.ok) {
+        showMessage(endingHpDep.errorMessage(resolution.error));
+        return;
+      }
+      draft = resolution.run;
+    }
     const blocked = externalBlock();
     if (blocked !== undefined) {
       refreshBlocked();
