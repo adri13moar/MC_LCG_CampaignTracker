@@ -22,7 +22,9 @@ the campaign visual mockup. This feature closes that gap. It adds the upgrade dr
 ally management, Expert obligations, scenario data entry, the full scenario-reversion cascade
 and end-of-campaign ally bookkeeping. It reuses the persistence, lifecycle, retry, tab-sync and
 read-mode contracts of Specs 004 and 005, cites campaign 001 as the single source of rules, and
-does not generalize those rules to other campaigns.
+does not generalize those rules to other campaigns. Feature 033 replaces the original manual
+`Aleatorio` obligation picker with the `Curar` random-obligation healing flow; the obligation
+requirements below reflect that amendment.
 
 ## 2. Needs
 
@@ -117,34 +119,45 @@ verify the second assignment is blocked and the warning names the holder.
 5. **Given** `rescuedAlliesCount` differs from the sum of all `rescuedAlly` arrays, **When** the
    view opens, **Then** a non-blocking warning is displayed.
 
-### User Story 4 — Add Expert obligations before Scenarios 2–5 (Priority: P1)
+### User Story 4 — Heal with a random Expert obligation before Scenarios 2–5 (Priority: P1)
 
-In Expert runs each player may add an unassigned obligation before each scenario from Scenario 2
-onwards; adding one restores printed HP before any ending-HP capture for that scenario.
+In Expert runs each player card has an always-visible `Curar` button; when Scenario 1 is
+complete and the player's current HP is below printed HP, confirming `Curar` randomly adds an
+unassigned obligation and restores printed HP before any ending-HP capture for that scenario
+(feature 033).
 
 **Why this priority**: It is the only decision that mutates common HP data, so ordering with
 Spec 005 must be pinned down.
 
-**Independent Test**: In an Expert run with damaged HP, add an obligation while `scenario2` is
-`CURRENT`, then record success, and verify the restored value is both `currentHp` and the
-captured `endingHp`.
+**Independent Test**: In an Expert run with damaged HP, open `Curar` while `scenario2` is
+`CURRENT`, confirm it, then record success, and verify the added obligation, the restored
+`currentHp` and the captured `endingHp`.
 
 **Acceptance Scenarios**:
 
-1. **Given** an Expert run, **When** a scenario from `scenario2` onwards is `CURRENT`, **Then**
-   the obligation list and `Aleatorio` action are shown for each player.
+1. **Given** an Expert run, **When** a player card renders, **Then** the obligation list and
+   always-visible `Curar` button are shown for each player; the button is enabled only when
+   Scenario 1 is `SUCCESSFUL`, a scenario from `scenario2` onwards is `CURRENT`, the run is
+   `IN_PROGRESS`, `currentHp` is below the hero's printed HP and an unassigned obligation
+   remains (feature 033).
 2. **Given** a Normal run, **When** the view opens, **Then** no obligation controls are shown
    and the field remains `[]`.
-3. **Given** `Aleatorio` is activated, **When** the popup opens, **Then** all four obligations
-   appear with assigned ones muted and unassigned ones emphasized.
-4. **Given** an unassigned obligation is selected, **When** it is added, **Then** the popup
-   closes, the obligation is stored, duplicate types for that player are prevented, and the
-   same type remains available to other players.
-5. **Given** the player's `currentHp` is below the hero's printed HP, **When** an obligation is
-   added, **Then** `currentHp` is restored to the printed HP before the next result capture;
-   if it is already at or above the printed HP, nothing changes.
-6. **Given** a player holds four obligations, **When** the panel renders, **Then** the button is
-   replaced by `Todas las obligaciones han sido añadidas al mazo del jugador`.
+3. **Given** an enabled `Curar` button, **When** it is activated, **Then** a native
+   confirmation dialog opens offering `Cancelar` and `Curar`; cancelling, pressing Escape or
+   closing the dialog changes nothing, draws no random obligation and notifies nothing.
+4. **Given** the confirmation dialog is open, **When** `Curar` is confirmed, **Then** one
+   unassigned obligation is selected uniformly at random from the player's remaining types,
+   appended to the player's `obligations`, persisted, shown by its Spanish label in the dialog,
+   duplicate types for that player are prevented and the same type remains available to other
+   players.
+5. **Given** the player's `currentHp` is below the hero's printed HP, **When** `Curar` is
+   confirmed, **Then** `currentHp` is restored to the printed HP before the next result capture;
+   if it is already at or above the printed HP or missing, `Curar` is disabled and nothing
+   changes.
+6. **Given** a player holds four obligations, **When** the panel renders, **Then** the `Curar`
+   button remains visible but disabled and the message
+   `Todas las obligaciones han sido añadidas al mazo del jugador` is shown; no fifth
+   obligation is added.
 7. **Given** a run is opened with no stored obligations, **When** the panel renders, **Then** an
    empty list is shown without writing a default value back to storage.
 
@@ -252,8 +265,9 @@ no write on load, and correct disabling in each terminal status.
 2. **Given** a legacy run with no scenario data, **When** the view opens, **Then** documented
    defaults are used for display only until the player edits a field.
 3. **Given** a run with a `COMPLETED`, `ABANDONED` or `LOST` status, **When** the view opens,
-   **Then** no scenario-option, draft, ally or obligation controls are rendered, terminal actions
-   are disabled and summaries remain read-only (feature 029).
+   **Then** no editable scenario-option, draft, ally or scenario-data controls are rendered,
+   the `Curar` button remains visible but disabled, terminal actions are disabled and summaries
+   remain read-only (features 029 and 033).
 4. **Given** a corrupt optional field value, **When** the view opens, **Then** the field is
    reported as unavailable without discarding the rest of the run.
 
@@ -283,7 +297,7 @@ restates a campaign rule, the campaign spec wins.
 |---|---|---|
 | Upgrade drafts | C001-FR-06..C001-FR-11, C001-FR-12..C001-FR-18 | Persisted draft state, turn order and gating (D-25) |
 | Rescued allies | C001-FR-19..C001-FR-24 | Additive field shape, UI wiring and count warning |
-| Expert obligations | C001-FR-25..C001-FR-31 | Obligation storage, popup and HP restoration order (D-26) |
+| Expert obligations | C001-FR-25..C001-FR-31 | Obligation storage, `Curar` flow and HP restoration order (D-26; amended by feature 033, D-161–D-164) |
 | Scenario data | C001-FR-32..C001-FR-40, C001-FR-44..C001-FR-48 | Additive fields, validation and UI controls |
 | Reversion | C001-FR-34, C001-FR-42, C001-FR-43 | Persisted cascade and legacy defaults (D-27, D-28) |
 | Catalog data | `data_spec.md` | Typed transcription modules and `setNumber` ordering |
@@ -331,14 +345,14 @@ is not restated normatively here.
 
 ### Expert obligations
 
-- **F006-FR-027**: WHILE the campaign difficulty is `EXPERT` and a scenario from `scenario2` onwards is active, THE SYSTEM SHALL display obligation controls for each player.
+- **F006-FR-027**: WHILE the campaign difficulty is `EXPERT`, THE SYSTEM SHALL display the obligation list and an always-visible `Curar` button for each player; the button SHALL be enabled only when the run is `IN_PROGRESS`, `scenario1` is `SUCCESSFUL`, a scenario from `scenario2` onwards is `CURRENT`, the player's `currentHp` is below the hero catalog printed HP and an unassigned obligation remains (amended by feature 033, D-161).
 - **F006-FR-028**: WHILE the campaign difficulty is `NORMAL`, THE SYSTEM SHALL hide obligation controls and keep `obligations` as `[]`.
-- **F006-FR-029**: WHEN `Aleatorio` is activated, THE SYSTEM SHALL show all four obligations, with already assigned ones muted and unassigned ones emphasized.
-- **F006-FR-030**: WHEN an unassigned obligation is selected, THE SYSTEM SHALL append it to the player's `obligations`, close the popup, and prevent a duplicate type for that player.
+- **F006-FR-029**: WHEN an enabled `Curar` button is activated, THE SYSTEM SHALL open a native confirmation dialog without changing the run or drawing randomness; cancelling, pressing Escape or closing the dialog SHALL change nothing and draw no random obligation (amended by feature 033, D-162).
+- **F006-FR-030**: WHEN `Curar` is confirmed, THE SYSTEM SHALL uniformly select one unassigned obligation at random from the player's remaining obligation types, append it to the player's `obligations`, persist the run, prevent a duplicate type for that player and show the added obligation's Spanish label in the same dialog (amended by feature 033, D-162).
 - **F006-FR-031**: THE SYSTEM SHALL allow the same obligation type to be held by different players.
-- **F006-FR-032**: WHEN an obligation is added in `EXPERT`, THE SYSTEM SHALL restore that player's `currentHp` to the printed HP from the hero catalog before any ending-HP capture for the active scenario.
-- **F006-FR-033**: IF `currentHp` is already at or above the printed HP, THEN THE SYSTEM SHALL leave `currentHp` unchanged when an obligation is added.
-- **F006-FR-034**: WHEN a player holds four obligations, THE SYSTEM SHALL replace the `Aleatorio` control with `Todas las obligaciones han sido añadidas al mazo del jugador`.
+- **F006-FR-032**: WHEN `Curar` adds an obligation in `EXPERT`, THE SYSTEM SHALL restore that player's `currentHp` to the printed HP from the hero catalog before any ending-HP capture for the active scenario (amended by feature 033, D-164).
+- **F006-FR-033**: IF `currentHp` is already at or above the printed HP or is missing, THEN THE SYSTEM SHALL disable `Curar` and SHALL NOT add an obligation or change HP through it (amended by feature 033, D-161).
+- **F006-FR-034**: WHEN a player holds four obligations, THE SYSTEM SHALL keep the `Curar` button visible but disabled and show `Todas las obligaciones han sido añadidas al mazo del jugador`; no fifth obligation SHALL be added (amended by feature 033, D-163).
 
 ### Scenario data entry
 
@@ -369,7 +383,7 @@ is not restated normatively here.
 
 ### Presentation and validation
 
-- **F006-FR-056**: WHILE the run status is terminal, THE SYSTEM SHALL render no scenario-option controls, draft, ally, obligation or scenario-data editors; terminal runs are read-only (amended by feature 029, D-148).
+- **F006-FR-056**: WHILE the run status is terminal, THE SYSTEM SHALL render no editable scenario-option controls, draft, ally, obligation or scenario-data editors; the obligation `Curar` button remains visible but disabled and terminal runs are read-only (amended by features 029 and 033, D-148, D-163).
 - **F006-FR-057**: THE SYSTEM SHALL present every new label, option and message in European Spanish, quoted verbatim from the campaign 001 artifacts where one exists.
 - **F006-FR-058**: THE SYSTEM SHALL persist each accepted change immediately through the Spec 004 repository and retry path, and SHALL NOT report a failed change as saved.
 - **F006-FR-059**: THE SYSTEM SHALL keep the detail layout responsive at 360, 640 and 1024 pixels and SHALL reuse the Spec 003 visual tokens.

@@ -9,13 +9,15 @@ import { CAMPAIGN_001_SCENARIO_KEYS } from '../domain/scenarios';
 import {
   BASIC_UPGRADES,
   EXPERIMENTAL_WEAPONS,
+  OBLIGATIONS,
   RESCUED_ALLIES,
   TECH_UPGRADES,
   getBasicUpgradeLabel,
   getCatalogOption,
 } from '../data/catalogs';
 import { addRescuedAlly, removeRescuedAlly, rescuedAlliesCountMismatch } from '../domain/allies';
-import { addObligation, availableObligations, obligationLimitMessage } from '../domain/obligations';
+import { addRandomObligation, availableObligations, canHeal, obligationLimitMessage } from '../domain/obligations';
+import { openHealDialog } from './heal-dialog';
 import {
   prisonDefeatedWithRemovals,
   readScenarioData,
@@ -29,8 +31,10 @@ import { revertScenario } from '../domain/reversion';
 import type { RedSkullRescuedAlly } from '../domain/run-fields';
 
 export interface DecisionHandlers {
-  apply(next: CampaignRun): void;
+  apply(next: CampaignRun): void | Promise<boolean>;
   notify(message: string): void;
+  random?: () => number;
+  getCurrentRun?: () => CampaignRun | undefined;
 }
 
 const NO_SELECTION = 'No seleccionar';
@@ -57,6 +61,10 @@ const REASON_MESSAGES: Readonly<Record<string, string>> = {
   NOT_RESCUED: 'Ese aliado no está rescatado por este jugador.',
   LIMIT_REACHED: 'No se pueden añadir más opciones.',
   NORMAL_DIFFICULTY: 'Las obligaciones solo existen en Experto.',
+  RUN_NOT_EDITABLE: 'La partida no es editable.',
+  SCENARIO1_NOT_COMPLETE: 'Supera el escenario 1 antes de curar.',
+  UNKNOWN_HERO: 'No se encontró el héroe en el catálogo.',
+  HP_NOT_DAMAGED: 'El héroe ya tiene sus puntos de vida completos.',
   UNKNOWN_OBLIGATION: 'Obligación desconocida.',
   DUPLICATE: 'Ese jugador ya tiene esa obligación.',
   INVALID_FIELD: 'El valor no es válido.',
@@ -67,7 +75,7 @@ type DomainResult = { ok: true; run: CampaignRun } | { ok: false; reason: string
 
 function commit(result: DomainResult, handlers: DecisionHandlers): void {
   if (result.ok) {
-    handlers.apply(result.run);
+    void handlers.apply(result.run);
     return;
   }
   handlers.notify(REASON_MESSAGES[result.reason] ?? 'No se pudo guardar el cambio.');
@@ -174,7 +182,7 @@ function appendObligationControl(
   readOnly: boolean,
   handlers: DecisionHandlers,
 ): void {
-  if (run.campaignDifficulty !== 'EXPERT' || activeScenarioIndex(run) < 1) return;
+  if (run.campaignDifficulty !== 'EXPERT') return;
 
   const container = section('obligation-panel');
   for (const option of availableObligations(run, player.playerNumber)) {
@@ -184,28 +192,38 @@ function appendObligationControl(
   const limit = obligationLimitMessage(run, player.playerNumber);
   if (limit !== undefined) {
     container.append(field('obligation-limit', limit));
-  } else {
-    const add = button('add-obligation', 'Aleatorio');
-    add.disabled = readOnly;
-    add.addEventListener('click', () => {
-      const popup = section('obligation-popup');
-      for (const option of availableObligations(run, player.playerNumber)) {
-        const choice = button('select-obligation', option.spanishName);
-        choice.dataset.obligation = option.key;
-        choice.dataset.assigned = String(option.assigned);
-        choice.disabled = option.assigned || readOnly;
-        choice.addEventListener('click', () => {
-          commit(addObligation(run, player.playerNumber, option.key, getHeroByHeroeId), handlers);
-        });
-        popup.append(choice);
-      }
-      const close = button('close-obligation-popup', 'Cerrar');
-      close.addEventListener('click', () => popup.remove());
-      popup.append(close);
-      container.append(popup);
-    });
-    container.append(add);
   }
+
+  const heal = button('heal', 'Curar');
+  heal.disabled = readOnly || !canHeal(run, player.playerNumber, getHeroByHeroeId);
+  heal.addEventListener('click', () => {
+    openHealDialog({
+      opener: heal,
+      confirm: async () => {
+        const currentRun = handlers.getCurrentRun?.() ?? run;
+        const outcome = addRandomObligation(
+          currentRun,
+          player.playerNumber,
+          getHeroByHeroeId,
+          handlers.random ?? Math.random,
+        );
+        if (!outcome.ok) {
+          return {
+            ok: false,
+            message: REASON_MESSAGES[outcome.reason] ?? 'No se pudo guardar el cambio.',
+          };
+        }
+        const saved = await handlers.apply(outcome.run);
+        if (saved === false) {
+          return { ok: false, message: null };
+        }
+        const obligationName =
+          getCatalogOption(OBLIGATIONS, outcome.obligation)?.spanishName ?? outcome.obligation;
+        return { ok: true, obligationName };
+      },
+    });
+  });
+  container.append(heal);
   entry.append(container);
 }
 
