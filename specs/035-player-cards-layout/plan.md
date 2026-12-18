@@ -4,7 +4,7 @@
 
 ### Technical context
 
-Vanilla TypeScript + Vite, no UI framework and no runtime dependencies. Screens and components are plain DOM factories. Tests use Vitest + jsdom and are co-located with their sources. Styling is native CSS with custom properties; `npm run lint:tokens` requires every referenced token to be declared and forbids hardcoded colors in component rules. jsdom does not evaluate CSS grid, media queries or layout, so automated tests assert the DOM contract of the frame (roles, player count attribute, card order, region order, callback argument isolation) while the responsive column arrangement, overflow behavior and collapsed empty body region are verified manually in a browser, per the constitution's rule that visual components are exempt from snapshot tests. No persistence, no navigation change, no URL or history change.
+Vanilla TypeScript + Vite, no UI framework and no runtime dependencies. Screens and components are plain DOM factories. Tests use Vitest + jsdom and are co-located with their sources. Styling is native CSS with custom properties; `npm run lint:tokens` requires every referenced token to be declared and forbids hardcoded colors in component rules. jsdom does not evaluate CSS layout, so automated tests assert the DOM contract of the frame (roles, player count attribute, card order, region order, callback argument isolation) while the single-column card stack, horizontal header and body content, overflow behavior and collapsed empty body region are verified manually in a browser, per the constitution's rule that visual components are exempt from snapshot tests. No persistence, no navigation change, no URL or history change.
 
 The new shared component lives in a dedicated feature folder, `src/features/player-cards/ui/`, with the factory in `player-cards-frame.ts` and its stylesheet in `player-cards.css`. The factory takes a readonly list of `PlayerCardInput` objects. Each input carries a `playerNumber` and two callbacks, `renderHeader(region)` and optional `renderBody(region)`. The factory creates the frame root, then one card per input, then that card's `player-card-header` region and `player-card-body` region, and only then invokes the card's callbacks with those region elements. This ordering lets the run detail screen call the existing `appendPlayerControls` hook inside the body callback with the already-attached body region as its target, without the caller creating wrapper elements and without exposing region accessors or mutable frame state.
 
@@ -15,18 +15,18 @@ The run detail screen's `createPlayerPanel` becomes a frame-based builder. Sessi
 PASS. The new component is presentational only, imports no domain, data or browser-storage modules, has no campaign knowledge and introduces no dependency (principles I, II, IV, VI). The spec exists before code and its decisions are recorded in `specs/decisions-2026-12-18-player-cards-layout.md` (principle V). The frame contract and every run detail value, handler and role is delivered test-first (principle III), with the existing campaign suites updated only in their wrapper selectors. The migration changes markup ownership and styling targets without touching persisted shapes, IndexedDB schema versions, backups, campaign rules or Spanish player-facing text.
 
 1. Add `createPlayerCardsFrame` and the `PlayerCardInput` type in `src/features/player-cards/ui/player-cards-frame.ts`, exporting the factory only, so the pure layout contract is testable without any screen, run or campaign (F035-FR-001, F035-FR-002, F035-FR-003, F035-FR-004, F035-FR-005).
-2. Create `src/features/player-cards/ui/player-cards.css` with the frame grid, the card surface and the two region flex rows, the three responsive ranges keyed by `data-players`, `min-width: 0` and `overflow-wrap: anywhere` overflow guards and the `:empty` body collapse; import it from `src/main.ts` next to the other screen stylesheets (F035-FR-006, F035-FR-007). CSS is visual and exempt from snapshot tests, so its verification is `lint:tokens` plus the manual browser check.
+2. Create `src/features/player-cards/ui/player-cards.css` with the single-column frame grid, the card surface and the two horizontal wrapping region rows, `min-width: 0` and `overflow-wrap: anywhere` overflow guards and the `:empty` body collapse; import it from `src/main.ts` next to the other screen stylesheets (F035-FR-006, F035-FR-007). CSS is visual and exempt from snapshot tests, so its verification is `lint:tokens` plus the manual browser check.
 3. In `run-detail-screen.ts`, replace `createPlayerPanel` with a builder that calls `createPlayerCardsFrame` with one input per run player: header callback renders the existing hero name, Expert base HP, Expert current HP and aspect controls; body callback invokes `activeSection?.appendPlayerControls?.(region, run, player, readOnly)`. Keep event handlers, re-render flow and read-only rules untouched (F035-FR-008, F035-FR-009, F035-FR-010, F035-FR-011).
 4. In `run-detail.css`, move the former `player-panel` surface rules to `player-card`, move the former `player-entry` flex row to `player-card-header` and `player-card-body`, and retarget every descendant rule from `[data-role="player-entry"]` to `[data-role="player-card"]`, keeping the mobile full-width child rule applying to both regions and the campaign control flex-basis rules intact (F035-FR-012).
 5. Update the affected test fixtures and selectors (`player-panel` to `player-cards` with `data-players`, `player-entry` to `player-card`) and add structure assertions for header and body placement, campaign control placement and read-only behavior, without changing behavioral assertions (F035-FR-013).
-6. Record the manual responsive check in a manual-check note next to the component and complete the documentation closure.
+6. Record the manual layout check in a manual-check note next to the component and complete the documentation closure.
 
 ## 2. File layout
 
 - `src/features/player-cards/ui/player-cards-frame.ts` — frame factory, `PlayerCardInput` interface and region creation; the only production logic added by the feature.
 - `src/features/player-cards/ui/player-cards-frame.test.ts` — frame root role and count, card order and player markers, region order and emptiness, callback call counts and argument isolation, independent frames, empty input list.
 - `src/features/player-cards/ui/player-cards.css` — count-aware grid ranges, card surface, header and body region rows, overflow guards, empty body collapse, token-only declarations.
-- `src/features/player-cards/ui/player-cards.manual-check.md` — manual responsive verification record for the frame.
+- `src/features/player-cards/ui/player-cards.manual-check.md` — manual layout verification record for the frame.
 - `src/main.ts` — import the new component stylesheet.
 - `src/features/campaign-run-detail/ui/run-detail-screen.ts` — frame-based player area, header callback with shared fields, body callback targeting `appendPlayerControls`.
 - `src/features/campaign-run-detail/ui/run-detail.css` — retargeted panel/entry styles to card, header region and body region.
@@ -45,9 +45,9 @@ Each block is RED → GREEN → refactor, with tests written and observed failin
 - Test in `player-cards-frame.test.ts`: root role and `data-players`, card order and `data-player` markers, header and body region order, callback call counts and argument isolation, omitted body callback, empty input list and independent frames.
 - Implement `createPlayerCardsFrame` and `PlayerCardInput` in `player-cards-frame.ts`.
 
-### Block 2 — Frame stylesheet and responsive layout
+### Block 2 — Frame stylesheet and single-column card layout
 
-- Add `player-cards.css` with token-only grid, card, region and overflow rules, the three count-aware responsive ranges and the empty body collapse; import it from `src/main.ts`.
+- Add `player-cards.css` with token-only single-column grid, card, horizontal region rows and overflow rules and the empty body collapse; import it from `src/main.ts`.
 - Verify `npm run lint:tokens`; record the manual browser check in `player-cards.manual-check.md`.
 
 ### Block 3 — Run detail migration
@@ -59,7 +59,7 @@ Each block is RED → GREEN → refactor, with tests written and observed failin
 
 ### Block 4 — Validation and documentation
 
-- Record the manual responsive and visual verification for the run detail screen.
+- Record the manual layout and visual verification for the run detail screen.
 - Check off `tasks.md`, update the decision log entry and run validation commands.
 
 ## 4. Decisions applied
@@ -68,7 +68,7 @@ Each block is RED → GREEN → refactor, with tests written and observed failin
 |---|---|
 | D-165 | Build a dumb composition frame with header and body slots; do not render common player cells in the frame and do not introduce base/override inheritance. |
 | D-166 | Every card renders both a header region and a body region; run detail fills the header with existing common fields, campaigns target the body via the unchanged `appendPlayerControls` hook, and empty body regions stay in the DOM and collapse via CSS. |
-| D-167 | Drive the grid from `data-players` using the campaign 004 visual spec viewport breakpoints and migrate run detail in the same feature, retargeting the former panel/entry roles, styles and test selectors. |
+| D-167 | Keep every card in one vertical column at every viewport width with horizontal wrapping rows inside the header and body regions, and migrate run detail in the same feature, retargeting the former panel/entry roles, styles and test selectors. |
 | D-168 | Keep the frame free of domain and data imports and leave persisted shapes, schemas, backups and the merged `PlayerData` type unchanged. |
 
 ## 5. Risks and mitigations
@@ -86,4 +86,4 @@ Each block is RED → GREEN → refactor, with tests written and observed failin
 - `npm run build` — TypeScript project references and production bundle.
 - `npm run lint` — ESLint.
 - `npm run test:ci` — full Vitest suite, including the new frame suite and the affected run detail, seeded run detail and campaign UI suites.
-- Manual browser checks at viewport widths below 640 CSS px, between 640 and 1023 CSS px and at 1024 CSS px or wider for one to four players, recorded in `src/features/player-cards/ui/player-cards.manual-check.md`.
+- Manual browser checks at narrow (below 640 CSS px) and wide (1024 CSS px or more) viewport widths for one to four players, confirming the single-column card stack and horizontal header and body content, recorded in `src/features/player-cards/ui/player-cards.manual-check.md`.

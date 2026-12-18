@@ -8,7 +8,7 @@
 
 **Input**: User description: "A frame that contains all cards, player cards depending on player count. A player card with common data, such as HP, aspect, etc., which is already mentioned in the common campaign specs, and then a part that is for each specific campaign where each campaign shows its elements." Follow-up: build the shared layout component and adopt it in the run detail screen, with the frame owning layout and named regions only; the run detail screen keeps rendering the common header content and each campaign keeps appending its own player controls into the body region.
 
-This feature's requirements use the `F035-FR-xxx` namespace. It introduces a shared, presentational player-card layout component in `src/features/player-cards/ui/` and makes the run detail screen the first consumer, replacing the current `[data-role="player-panel"]` / `[data-role="player-entry"]` wrappers built by `src/features/campaign-run-detail/ui/run-detail-screen.ts`. The responsive column breakpoints follow the player-card responsive table in `specs/campaigns/004-sinister-motives/visual_spec.md`. This feature must not be confused with the separate player-card controls and per-campaign data already specified in the campaign contracts: it moves markup ownership, not campaign rules, persisted fields, schemas or backups.
+This feature's requirements use the `F035-FR-xxx` namespace. It introduces a shared, presentational player-card layout component in `src/features/player-cards/ui/` and makes the run detail screen the first consumer, replacing the current `[data-role="player-panel"]` / `[data-role="player-entry"]` wrappers built by `src/features/campaign-run-detail/ui/run-detail-screen.ts`. The frame keeps the cards in a single vertical column at every viewport width, with each card's shared header and campaign body regions laid out as horizontal wrapping rows. This feature must not be confused with the separate player-card controls and per-campaign data already specified in the campaign contracts: it moves markup ownership, not campaign rules, persisted fields, schemas or backups.
 
 ## 1. Context and objective
 
@@ -17,7 +17,7 @@ Today the run detail screen builds one panel element and, inside it, one entry p
 The objective is to separate the layout from the content:
 
 - A shared frame component renders one card per player, in player order, and exposes a stable named header region and body region per card. It knows only about layout and ordering: not about campaigns, heroes, aspects, HP rules, run state or persistence.
-- The number of players is reflected on the frame so the stylesheet can arrange the cards for one to four players on mobile, tablet and desktop windows, with the same viewport breakpoints the campaign 004 visual spec defines for player cards.
+- Every card occupies the full available width and the cards stack in one vertical column in player order, while each card's header and body regions lay out their content horizontally and wrap only when needed; the frame still reports the player count on `data-players`.
 - The run detail screen passes its existing shared fields into each card's header region and keeps the `appendPlayerControls` hook contract, retargeted so campaign controls append into the card's body region instead of the whole entry.
 - The migration renames the markup roles from `player-panel` / `player-entry` to the new frame and card roles, updating the affected selectors, styles and test fixtures without changing any visible behavior, rule, field, value or persisted shape.
 
@@ -32,7 +32,7 @@ The objective is to separate the layout from the content:
 ### User stories
 
 - **US1 (P1)**: As the run detail screen, I want a shared frame that renders one card per player with a header region and a body region, so that the common player data and the campaign-specific controls have stable, separated homes that the layout component itself does not need to understand.
-- **US2 (P1)**: As a player viewing a run with one to four players, I want the player cards arranged in columns that match the window width, so that cards stay readable on a phone and use the available width on tablet and desktop without horizontal overflow.
+- **US2 (P1)**: As a player viewing a run with one to four players, I want every player card in a single vertical stack with its content laid out horizontally, so that no card becomes narrow and each player's data reads left to right without horizontal overflow.
 - **US3 (P1)**: As a player using the run detail screen, I want the migrated cards to keep every existing field and control working exactly as before (HP editing, aspect selectors, campaign player controls, read-only and Expert rules), so that the layout change does not alter behavior while the campaign controls appear inside their own body region of the card.
 
 ## 3. User scenarios and testing
@@ -55,21 +55,21 @@ The frame factory receives one input per player in the order the cards must rend
 6. **Given** an empty input list, **When** the frame factory is called, **Then** it returns the `player-cards` frame with `data-players` `0` and no card children, without throwing.
 7. **Given** two separate frame factory calls with identical inputs, **When** both frames are inspected, **Then** they share no element instances, and appending a node to one frame's region does not change the other frame.
 
-### User Story 2 — Count-aware responsive card layout (Priority: P1)
+### User Story 2 — Single-column card stack with horizontal card content (Priority: P1)
 
-The frame carries the player count so the stylesheet can arrange the cards without the screen adding layout classes. The layout component's stylesheet lives with the component, is loaded by the application entry point and uses only declared design tokens. jsdom does not evaluate layout, so the DOM contract (`data-players`, region roles and order) is covered by automated tests and the visual column arrangement is verified manually in a browser at the three breakpoint ranges.
+The frame renders every card in one vertical column at every viewport width; no count-dependent column rules are applied. Each card's header region and body region keep horizontal wrapping rows so the shared fields and campaign controls flow side by side on one line and wrap only when the width requires it. The layout component's stylesheet lives with the component, is loaded by the application entry point and uses only declared design tokens. jsdom does not evaluate layout, so the DOM contract (`data-players`, region roles and order) is covered by automated tests and the single-column arrangement, horizontal content flow, overflow and empty-body collapse are verified manually in a browser at narrow and wide widths.
 
-**Why this priority**: The count-aware arrangement is the visible outcome requested for the frame; a single-column list would keep the old layout and make the component pointless.
+**Why this priority**: Keeping cards full width and stacked avoids the narrow and square multi-column arrangements the developer rejected for three or four players, and horizontal wrapping inside the card keeps the shared fields and campaign controls on a single readable row.
 
-**Independent Test**: Render frames with one, two, three and four players through the run detail screen and a standalone fixture, confirm each frame reports its player count, then verify in a browser at widths below 640 CSS px, between 640 and 1023 CSS px and at 1024 CSS px or more that the cards arrange as specified and never cause horizontal overflow.
+**Independent Test**: Render frames with one, two, three and four players through the run detail screen and a standalone fixture, confirm each frame reports its player count, then verify in a browser at narrow (below 640 CSS px) and wide (1024 CSS px or more) widths that the cards stack in one full-width column with their header and body content flowing horizontally and never cause horizontal overflow.
 
 **Acceptance scenarios**:
 
-1. **Given** a frame with one card, **When** it is rendered, **Then** `data-players` is `1`, and in the browser the single card fills one column at every breakpoint width.
-2. **Given** a frame with two, three or four cards, **When** it is rendered at a viewport narrower than 640 CSS px, **Then** the cards stack in a single column in player order with the shared card gap between them.
-3. **Given** a frame with two, three or four cards, **When** it is rendered at a viewport between 640 and 1023 CSS px, **Then** the cards are arranged in two equal columns and a third or fourth card wraps to the next row.
-4. **Given** a frame with two, three or four cards, **When** it is rendered at a viewport of 1024 CSS px or wider, **Then** the cards use an auto-fit grid of columns no narrower than 280 CSS px, so wider windows place more cards side by side and narrow content wraps.
-5. **Given** a card containing a long unbroken value or a wide campaign control, **When** it is rendered at any breakpoint, **Then** the card does not force its column wider than the available width and the frame does not overflow horizontally.
+1. **Given** a frame with any number of cards from one to four, **When** it is rendered at any viewport width, **Then** the cards occupy a single grid column, each card takes the full available width and the cards stack vertically in player order with the shared card gap between them.
+2. **Given** a frame with two or more cards, **When** it is rendered at 640 CSS px or wider, **Then** the cards still stack in one vertical column and no two cards share a row.
+3. **Given** a card's header region or body region, **When** it is rendered at a width where its content fits, **Then** the region lays its children out horizontally in one row with the shared gap instead of stacking them vertically.
+4. **Given** a card whose header or body content exceeds the available width, **When** it is rendered, **Then** the region wraps its children onto additional lines inside the card without the card or the frame overflowing horizontally.
+5. **Given** a card containing a long unbroken value or a wide campaign control, **When** it is rendered at any width, **Then** the card does not force the column wider than the available width and the frame does not overflow horizontally.
 6. **Given** a card whose body region is empty, **When** it is rendered, **Then** the empty body region contributes no visible gap or spacing inside the card.
 7. **Given** the component stylesheet, **When** validation runs, **Then** every color, spacing, radius and border value resolves through declared design tokens and no campaign stylesheet or theme rule is required by the frame.
 
@@ -100,7 +100,7 @@ The run detail screen builds its player area with the shared frame. Each run pla
 - **F035-FR-003**: Each card MUST contain exactly one `player-card-header` region and one `player-card-body` region as its first and second children respectively, both created before any content callback runs, and the body region MUST be present even when the input supplies no body callback or the callback appends nothing.
 - **F035-FR-004**: The frame MUST invoke a card input's header callback exactly once with that card's header region element and its optional body callback exactly once with that card's body region element; callbacks MUST NOT receive the card element or another card's region, and the region element MUST be the callback's only argument.
 - **F035-FR-005**: The frame module MUST NOT import domain, data or persistence modules, read run state, know campaign identifiers, player counts limits, heroes, aspects, HP rules or user data, and MUST NOT branch on campaign or player identity; it MUST only build layout elements and invoke the supplied callbacks.
-- **F035-FR-006**: The frame stylesheet `src/features/player-cards/ui/player-cards.css` MUST be imported by `src/main.ts` and MUST arrange the frame as a single-column grid below 640 CSS px, two equal columns for two or more cards from a 640 CSS px viewport width up to 1023 CSS px, and a `repeat(auto-fit, minmax(280px, 1fr))` grid from 1024 CSS px upward, keeping one card in a single column at every width and preventing cards and their contents from overflowing their column.
+- **F035-FR-006**: The frame stylesheet `src/features/player-cards/ui/player-cards.css` MUST be imported by `src/main.ts` and MUST arrange the frame as a single vertical column at every viewport width, with each card taking the full available width and no count-dependent column rules; each card header and body region MUST lay its content out as a horizontal wrapping row with the shared gap, and the card and its contents MUST NOT overflow the column.
 - **F035-FR-007**: Every spacing, radius, border and color value in the frame stylesheet MUST resolve through declared design tokens, and the empty body region MUST be visually collapsed without removing the region element from the DOM.
 - **F035-FR-008**: When the run detail screen renders its player area, it MUST use the shared frame instead of the previous panel and entry wrappers, so that the rendered screen contains no `player-panel` or `player-entry` role, and it MUST pass the run's players to the frame in the run's player order.
 - **F035-FR-009**: When the run detail screen fills a player's header region, it MUST keep placing the hero name, the Expert base HP field, the Expert current-HP control (editable input for the campaign extension that declares inline editing, read-only display otherwise) and the aspect controls for the hero aspect policy in the header region, preserving their existing order, labels, handlers, validation and read-only behavior.
@@ -112,7 +112,7 @@ The run detail screen builds its player area with the shared frame. Each run pla
 ## 5. Key entities
 
 - **Player card input**: Presentational input to the frame, holding the player number used for the card data attribute plus the header and optional body content callbacks. It is not persisted and is created per render.
-- **Player cards frame**: Root layout element with the `player-cards` role and a `data-players` count attribute; owns the responsive grid and the order of the cards.
+- **Player cards frame**: Root layout element with the `player-cards` role and a `data-players` count attribute; owns the single-column stack and the order of the cards.
 - **Player card**: Card element with the `player-card` role and a `data-player` marker; owns the two ordered regions and the card surface styling. It is not persisted.
 - **Header region**: First region of a card (`player-card-header`), a slot filled by the consumer with the player's common fields. The frame never inspects or validates its contents.
 - **Body region**: Second region of a card (`player-card-body`), a slot filled by the consumer with campaign-contributed player controls, hidden visually when empty. It replaces the former entry element as the target passed to campaign player-control hooks.
@@ -123,7 +123,7 @@ The run detail screen builds its player area with the shared frame. Each run pla
 - `npm run build`, `npm run lint` and `npm run lint:lang` pass with no strictness, rule or configuration exception introduced.
 - `npm run verify:docs` passes, including the token check over the new stylesheet and all documentation and reference checks.
 - A source search finds no remaining `player-panel` or `player-entry` role reference in production code or stylesheets under `src/`; only negative test assertions that those roles are absent keep naming them.
-- Manual browser verification recorded in a manual-check note confirms the three breakpoint layouts for one to four players, the absence of horizontal overflow, the collapsed empty body region, the preserved control styling and touch target sizes, and the unchanged behavior of the existing run detail controls.
+- Manual browser verification recorded in a manual-check note confirms the single-column card stack and horizontal header/body content for one to four players at narrow and wide widths, the absence of horizontal overflow, the collapsed empty body region, the preserved control styling and touch target sizes, and the unchanged behavior of the existing run detail controls.
 - The frame and its stylesheet contain no campaign identifier, hero, aspect, HP or persistence reference.
 
 ## 7. Assumptions
@@ -132,15 +132,14 @@ The run detail screen builds its player area with the shared frame. Each run pla
 - Duplicate or non-sequential player numbers are not validated by the frame; the run detail screen and creation rules remain responsible for valid player numbering.
 - The frame keeps the repository's plain-element convention: elements are created with `document.createElement('div')` and identified through `data-role` and `data-field` attributes with no new ARIA landmark or heading added in this feature.
 - The frame does not reorder, sort, collapse, filter or drag cards, and it exposes no public re-render or update API; consumers rebuild the frame on each render.
-- The responsive arrangement uses viewport media queries matching the campaign 004 visual spec breakpoints rather than container queries.
+- The frame arranges cards in one vertical column at every viewport width; only the content inside each card's header and body regions wraps horizontally, and the frame applies no count-dependent column rules.
 - The header region's contents stay owned by the run detail screen; the frame does not render common header cells, labels or value formatting and does not move HP, hero or aspect rules into the shared component.
-- The migration keeps the existing visual identity for each player's block by moving the former panel surface styling onto the card, so the change is structural and responsive rather than a redesign.
+- The migration keeps the existing visual identity for each player's block by moving the former panel surface styling onto the card, so the change is structural and layout-only rather than a redesign.
 - The campaign player-control hook contract is changed only in its target element (from entry to body region); its name, argument order, ownership and return behavior stay unchanged.
 - The creation screen's player section form is out of scope and keeps its current markup.
 
 ## 8. Dependencies
 
-- `specs/campaigns/004-sinister-motives/visual_spec.md` — source of the player-card responsive breakpoint table and the 280 CSS px minimum card width reused here.
 - `specs/campaigns/visual_spec.md` — shared card surface, radius and spacing token conventions.
 - `src/features/campaign-run-detail/ui/run-detail-screen.ts` — first and only consumer migrated by this feature.
 - `src/features/campaign-run-detail/ui/campaign-detail-registry.ts` — registry that wires the `appendPlayerControls` hook; its contract shape is preserved.
@@ -154,7 +153,7 @@ The run detail screen builds its player area with the shared frame. Each run pla
 - Rendering the common header cells (hero name, HP, aspects) inside the frame or moving their rules, formatting or validation into a shared component.
 - Moving aspect, hero, HP or other campaign-specific player state into a new base/derived data model, splitting or deprecating the merged `PlayerData` shape, or changing run creation and validation.
 - Migrating the creation screen player sections or any other screen to the frame.
-- Container-query-driven layout for player cards, additional breakpoints, animated reflow, drag-and-drop ordering, collapsing cards or per-card actions.
+- Multi-column, breakpoint-driven or container-query-driven card arrangements, animated reflow, drag-and-drop ordering, collapsing cards or per-card actions.
 - Adding new ARIA landmarks, heading levels, keyboard navigation or focus management beyond the existing controls.
 - Changing campaign rules, scenario data, labels, player counts, persisted shapes, IndexedDB schema versions, backup formats or statistics.
 - Redesigning the visual identity of the card, adding campaign-themed card colors or replacing the shared theme tokens.
@@ -165,5 +164,5 @@ The run detail screen builds its player area with the shared frame. Each run pla
 |---|---|
 | D-165 | Keep the composition design discussed with the developer: a dumb frame owns layout and named regions only, and the common header content stays rendered by the run detail screen inside the header slot instead of the frame rendering base player cells that campaigns override. |
 | D-166 | Every card has a header region and a body region; the run detail screen fills the header with the existing common fields, and the existing campaign `appendPlayerControls` hook targets the body region. An empty body region stays in the DOM and is collapsed with CSS. |
-| D-167 | The count-aware grid is driven by `data-players` with viewport breakpoints matching the campaign 004 visual spec (one column below 640 CSS px, two equal columns from 640 to 1023 CSS px, auto-fit columns of at least 280 CSS px from 1024 CSS px upward). The same feature migrates the run detail screen and retargets the former panel and entry styles, roles and tests. |
+| D-167 | The frame stacks every card in one vertical column at every viewport width, with each card taking the full available width and its header and body regions laying their content out in horizontal wrapping rows. `data-players` stays as the reported player count but does not drive column layout. The same feature migrates the run detail screen and retargets the former panel and entry styles, roles and tests. |
 | D-168 | The frame imports no domain or data modules and this feature does not change persisted shapes, schemas or backups; splitting the merged `PlayerData` type stays a separate future feature. |

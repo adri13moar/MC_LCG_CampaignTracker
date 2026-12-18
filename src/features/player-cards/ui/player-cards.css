@@ -1,6 +1,6 @@
 /* ============================================
    PLAYER CARDS
-   Count-aware responsive grid and card regions.
+   Single-column card stack with horizontal card regions.
    ============================================ */
 
 [data-role="player-cards"] {
@@ -31,20 +31,4 @@
 
 [data-role="player-card-body"]:empty {
   display: none;
-}
-
-@media (min-width: 640px) {
-  [data-role="player-cards"][data-players="2"],
-  [data-role="player-cards"][data-players="3"],
-  [data-role="player-cards"][data-players="4"] {
-    grid-template-columns: repeat(2, minmax(0, 1fr));
-  }
-}
-
-@media (min-width: 1024px) {
-  [data-role="player-cards"][data-players="2"],
-  [data-role="player-cards"][data-players="3"],
-  [data-role="player-cards"][data-players="4"] {
-    grid-template-columns: repeat(auto-fit, minmax(280px, 1fr));
-  }
 }

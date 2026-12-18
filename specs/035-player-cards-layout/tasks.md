@@ -9,9 +9,9 @@ Legend: `[R]` red test, `[G]` green implementation, `[V]` verification. All IDs 
 - [x] T003 `[G]` Implement `createPlayerCardsFrame` and the `PlayerCardInput` interface in `src/features/player-cards/ui/player-cards-frame.ts` as the strict, presentational-only factory with no domain, data or campaign imports.
 - [x] T004 `[V]` Run the `player-cards-frame` suite and confirm it passes.
 
-## Block 2 — Frame stylesheet and responsive layout (F035-FR-006, F035-FR-007)
+## Block 2 — Frame stylesheet and single-column card layout (F035-FR-006, F035-FR-007)
 
-- [x] T005 `[G]` Add `src/features/player-cards/ui/player-cards.css` with token-only frame grid, card surface and header/body region rows, `min-width: 0` and `overflow-wrap: anywhere` overflow guards, single-column base, two equal columns for two or more cards from 640 to 1023 CSS px, `repeat(auto-fit, minmax(280px, 1fr))` from 1024 CSS px upward, and the empty body region collapse; import the stylesheet from `src/main.ts`.
+- [x] T005 `[G]` Add `src/features/player-cards/ui/player-cards.css` with token-only single-column frame grid, card surface and horizontal wrapping header/body region rows, `min-width: 0` and `overflow-wrap: anywhere` overflow guards, full-width cards stacked in one column at every viewport width with no count-dependent column rules, and the empty body region collapse; import the stylesheet from `src/main.ts`.
 - [x] T006 `[V]` Run `npm run lint:tokens` and confirm the new stylesheet passes with no undefined token and no hardcoded color.
 
 ## Block 3 — Run detail migration (F035-FR-008–F035-FR-013)
@@ -23,6 +23,6 @@ Legend: `[R]` red test, `[G]` green implementation, `[V]` verification. All IDs 
 
 ## Block 4 — Validation and documentation (F035-FR-006–F035-FR-013)
 
-- [x] T011 `[V]` Verify the responsive layout manually in a browser for one to four players below 640 CSS px, between 640 and 1023 CSS px and at 1024 CSS px or wider, including a campaign without player controls, long content overflow and preserved control styling; record the checks in `src/features/player-cards/ui/player-cards.manual-check.md`.
+- [x] T011 `[V]` Verify the layout manually in a browser for one to four players at narrow (below 640 CSS px) and wide (1024 CSS px or more) widths, confirming the single-column full-width card stack, horizontal header and body content, including a campaign without player controls, long content overflow and preserved control styling; record the checks in `src/features/player-cards/ui/player-cards.manual-check.md`.
 - [x] T012 `[V]` Check off completed tasks in `specs/035-player-cards-layout/tasks.md` and confirm the decision log entry covers D-165 to D-168.
 - [x] T013 `[V]` Run `npm run verify:docs`, `npm run build`, `npm run lint` and `npm run test:ci`, and confirm no runtime dependency, second persistence mechanism or campaign identifier inside the shared frame was introduced.
