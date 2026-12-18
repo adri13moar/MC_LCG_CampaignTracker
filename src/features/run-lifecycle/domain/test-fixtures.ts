@@ -14,7 +14,7 @@ export function makeValidNormalPlayer(overrides: Partial<PlayerInput> = {}): Pla
     playerName: 'Ana',
     heroeId: 'SMPP',
     heroeName: 'Spider-Man',
-    aspect: 'LEADERSHIP',
+    aspects: ['LEADERSHIP'],
     currentHp: null,
     ...overrides,
   };
@@ -25,7 +25,7 @@ export function makeValidExpertPlayer(overrides: Partial<PlayerInput> = {}): Pla
     playerName: 'Ana',
     heroeId: 'SMPP',
     heroeName: 'Spider-Man',
-    aspect: 'LEADERSHIP',
+    aspects: ['LEADERSHIP'],
     currentHp: 10,
     ...overrides,
   };
@@ -64,7 +64,7 @@ export function makeValidRun(overrides: RunOverrides = {}): CampaignRun {
         playerName: 'Ana',
         heroeId: 'SMPP',
         heroeName: 'Spider-Man',
-        aspect: 'LEADERSHIP',
+        aspects: ['LEADERSHIP'],
         currentHp: null,
       },
     ],

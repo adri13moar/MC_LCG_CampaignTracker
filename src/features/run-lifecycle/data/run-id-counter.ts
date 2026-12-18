@@ -1,5 +1,4 @@
-import type { HeroAspect } from '../domain/campaign-run';
-import { MAX_RUN_ID_SEQUENCE, parseRunId } from '../domain/run-id';
+import { MAX_RUN_ID_SEQUENCE, parseRunId, type RunIdAspect } from '../domain/run-id';
 
 export class RunIdSequenceExhaustedError extends Error {
   constructor(message: string) {
@@ -9,11 +8,11 @@ export class RunIdSequenceExhaustedError extends Error {
 }
 
 export interface RunIdCounterStore {
-  reserve(campaignId: string, heroeId: string, aspect: HeroAspect): Promise<number>;
+  reserve(campaignId: string, heroeId: string, aspect: RunIdAspect): Promise<number>;
   observe(runIds: readonly string[]): Promise<void>;
 }
 
-export function counterKey(campaignId: string, heroeId: string, aspect: HeroAspect): string {
+export function counterKey(campaignId: string, heroeId: string, aspect: RunIdAspect): string {
   return `${campaignId}-${heroeId}-${aspect}`;
 }
 
@@ -45,7 +44,7 @@ export class InMemoryRunIdCounterStore implements RunIdCounterStore {
     }
   }
 
-  async reserve(campaignId: string, heroeId: string, aspect: HeroAspect): Promise<number> {
+  async reserve(campaignId: string, heroeId: string, aspect: RunIdAspect): Promise<number> {
     const combination = counterKey(campaignId, heroeId, aspect);
     const current = this.counters.get(combination) ?? 0;
 

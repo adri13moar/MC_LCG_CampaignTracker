@@ -3,9 +3,15 @@ import { getCampaignCreationFields } from '../../campaign-registry/domain/campai
 import { RunIdSequenceExhaustedError } from '../../run-lifecycle/data/run-id-counter';
 import type { RunIdCounterStore } from '../../run-lifecycle/data/run-id-counter';
 import type { RunRepository } from '../../run-lifecycle/data/run-repository';
-import type { CampaignRun } from '../../run-lifecycle/domain/campaign-run';
-import { ASPECTS, isHeroAspect } from '../../run-lifecycle/domain/aspect-catalog';
+import type { CampaignRun, HeroAspect } from '../../run-lifecycle/domain/campaign-run';
+import { isHeroAspect } from '../../run-lifecycle/domain/aspect-catalog';
+import { getHeroAspectPolicy } from '../../run-lifecycle/domain/hero-aspect-policy';
 import { createRun } from '../../run-lifecycle/domain/lifecycle';
+import { createAspectChip } from '../../run-lifecycle/ui/aspect-chip';
+import {
+  appendAspectOptions,
+  syncPairedAspectOptions,
+} from '../../run-lifecycle/ui/aspect-options';
 import { createCampaignHeader } from '../../shared-theme/ui/campaign-header';
 import { applyCampaignTheme } from '../../shared-theme/theme/campaign-theme';
 import type {
@@ -70,6 +76,7 @@ const ERROR_MESSAGES: Readonly<Record<CreationFieldError, string>> = {
   UNKNOWN_HERO: 'Selecciona un superhéroe.',
   DUPLICATE_HERO: 'Cada jugador debe usar un superhéroe distinto.',
   REQUIRED_ASPECT: 'Selecciona un aspecto.',
+  DUPLICATE_ASPECT: 'Selecciona dos aspectos diferentes.',
   FUTURE_DATE: 'La fecha de inicio no puede ser futura.',
   INVALID_DATE: 'La fecha de inicio no es válida.',
 };
@@ -274,27 +281,25 @@ export function createRunCreationScreen(deps: RunCreationDeps): RunCreationScree
     heroSelect.dataset.field = 'hero';
     fillHeroOptions(heroSelect, index);
     heroSelect.addEventListener('change', () => {
-      updatePlayer(index, { heroeId: heroSelect.value });
+      updatePlayer(index, {
+        heroeId: heroSelect.value,
+        aspect: null,
+        secondaryAspect: null,
+      });
       refreshHeroOptions();
+      renderAspectControls();
       revalidateLive();
     });
 
-    const aspectSelect = document.createElement('select');
-    aspectSelect.className = 'select';
-    aspectSelect.dataset.field = 'aspect';
-    appendPlaceholder(aspectSelect, UNSELECTED_ASPECT_LABEL);
-    for (const aspect of ASPECTS) {
-      const option = document.createElement('option');
-      option.value = aspect.id;
-      option.textContent = aspect.spanishName;
-      aspectSelect.append(option);
+    const aspectContainer = createElement('div', 'player-aspects');
+
+    function renderAspectControls(): void {
+      const current = draft.players[index];
+      if (current === undefined) return;
+      aspectContainer.replaceChildren(...createAspectControls(index, current));
     }
-    aspectSelect.value = player.aspect ?? '';
-    aspectSelect.addEventListener('change', () => {
-      const value = aspectSelect.value;
-      updatePlayer(index, { aspect: isHeroAspect(value) ? value : null });
-      revalidateLive();
-    });
+
+    renderAspectControls();
 
     fieldset.append(
       createField(
@@ -303,10 +308,64 @@ export function createRunCreationScreen(deps: RunCreationDeps): RunCreationScree
         `player${playerNumber}.playerName`,
       ),
       createField(HERO_LABEL, heroSelect, `player${playerNumber}.heroeId`),
-      createField(ASPECT_LABEL, aspectSelect, `player${playerNumber}.aspect`),
+      aspectContainer,
     );
 
     return fieldset;
+  }
+
+  function createAspectSelect(
+    fieldName: 'aspect' | 'secondaryAspect',
+    labelText: string,
+    index: number,
+    value: HeroAspect | null,
+  ): HTMLElement {
+    const playerNumber = index + 1;
+    const select = document.createElement('select');
+    select.className = 'select';
+    select.dataset.field = fieldName;
+    appendPlaceholder(select, UNSELECTED_ASPECT_LABEL);
+    appendAspectOptions(select);
+    select.value = value ?? '';
+    select.addEventListener('change', () => {
+      const next = isHeroAspect(select.value) ? select.value : null;
+      const changes: Partial<PlayerDraft> =
+        fieldName === 'aspect' ? { aspect: next } : { secondaryAspect: next };
+      updatePlayer(index, changes);
+      revalidateLive();
+    });
+    return createField(labelText, select, `player${playerNumber}.${fieldName}`);
+  }
+
+  function createAspectControls(index: number, player: PlayerDraft): HTMLElement[] {
+    const policy = getHeroAspectPolicy(player.heroeId);
+    if (policy === 'MULTIASPECT') {
+      return [createAspectChip([])];
+    }
+    if (policy === 'DUAL_DISTINCT') {
+      const primary = createAspectSelect(
+        'aspect',
+        `${ASPECT_LABEL} 1`,
+        index,
+        player.aspect,
+      );
+      const secondary = createAspectSelect(
+        'secondaryAspect',
+        `${ASPECT_LABEL} 2`,
+        index,
+        player.secondaryAspect,
+      );
+      const primarySelect = primary.querySelector<HTMLSelectElement>('select');
+      const secondarySelect = secondary.querySelector<HTMLSelectElement>('select');
+      if (primarySelect !== null && secondarySelect !== null) {
+        const sync = (): void => syncPairedAspectOptions(primarySelect, secondarySelect);
+        sync();
+        primarySelect.addEventListener('change', sync);
+        secondarySelect.addEventListener('change', sync);
+      }
+      return [primary, secondary];
+    }
+    return [createAspectSelect('aspect', ASPECT_LABEL, index, player.aspect)];
   }
 
   function appendPlaceholder(select: HTMLSelectElement, label: string): void {
@@ -406,6 +465,9 @@ export function createRunCreationScreen(deps: RunCreationDeps): RunCreationScree
       }
       if (playerErrors.aspect !== undefined) {
         showFieldError(`player${playerNumber}.aspect`, playerErrors.aspect);
+      }
+      if (playerErrors.secondaryAspect !== undefined) {
+        showFieldError(`player${playerNumber}.secondaryAspect`, playerErrors.secondaryAspect);
       }
     });
 

@@ -17,12 +17,20 @@ const CATALOG: readonly HeroCatalogEntry[] = [
   { heroeId: 'AAA1', heroeName: 'Alpha', heroeAlterEgo: 'A', heroePrintedHp: 10, heroeSpecificAlly: [] },
   { heroeId: 'BBB2', heroeName: 'Beta', heroeAlterEgo: 'B', heroePrintedHp: 12, heroeSpecificAlly: [] },
   { heroeId: 'CCC3', heroeName: 'Gamma', heroeAlterEgo: 'C', heroePrintedHp: 14, heroeSpecificAlly: [] },
+  { heroeId: 'ADWA', heroeName: 'Adam Warlock', heroeAlterEgo: 'Adam Warlock', heroePrintedHp: 11, heroeSpecificAlly: [] },
+  { heroeId: 'SPWO', heroeName: 'Spiderwoman', heroeAlterEgo: 'Jessica Drew', heroePrintedHp: 11, heroeSpecificAlly: [] },
 ];
 
 const SCENARIO_KEYS = ['scenario1', 'scenario2', 'scenario3'];
 
 function player(overrides: Partial<PlayerDraft> = {}): PlayerDraft {
-  return { playerName: 'Ana', heroeId: 'AAA1', aspect: 'LEADERSHIP', ...overrides };
+  return {
+    playerName: 'Ana',
+    heroeId: 'AAA1',
+    aspect: 'LEADERSHIP',
+    secondaryAspect: null,
+    ...overrides,
+  };
 }
 
 describe('createInitialDraft', () => {
@@ -34,7 +42,9 @@ describe('createInitialDraft', () => {
     expect(draft.playerCount).toBe(1);
     expect(draft.campaignDifficulty).toBe('NORMAL');
     expect(draft.scenarioDifficulty).toBe('NORMAL');
-    expect(draft.players).toEqual([{ playerName: '', heroeId: '', aspect: null }]);
+    expect(draft.players).toEqual([
+      { playerName: '', heroeId: '', aspect: null, secondaryAspect: null },
+    ]);
   });
 
   it('initializes campaign options from the campaign creation field defaults', () => {
@@ -52,8 +62,8 @@ describe('resizeDraftPlayers', () => {
     expect(resized.playerCount).toBe(3);
     expect(resized.players).toEqual([
       player(),
-      { playerName: '', heroeId: '', aspect: null },
-      { playerName: '', heroeId: '', aspect: null },
+      { playerName: '', heroeId: '', aspect: null, secondaryAspect: null },
+      { playerName: '', heroeId: '', aspect: null, secondaryAspect: null },
     ]);
   });
 
@@ -77,7 +87,12 @@ describe('resizeDraftPlayers', () => {
     const grown = resizeDraftPlayers(shrunk, 2);
 
     expect(grown.players[0]).toEqual(player());
-    expect(grown.players[1]).toEqual({ playerName: '', heroeId: '', aspect: null });
+    expect(grown.players[1]).toEqual({
+      playerName: '',
+      heroeId: '',
+      aspect: null,
+      secondaryAspect: null,
+    });
   });
 });
 
@@ -91,7 +106,13 @@ describe('heroOptionsFor', () => {
 
     const options = heroOptionsFor(draft, 0, CATALOG);
 
-    expect(options.map((entry) => entry.heroeId)).toEqual(['AAA1', 'BBB2', 'CCC3']);
+    expect(options.map((entry) => entry.heroeId)).toEqual([
+      'AAA1',
+      'BBB2',
+      'CCC3',
+      'ADWA',
+      'SPWO',
+    ]);
   });
 
   it('excludes the heroes selected by the other players and keeps the catalog order', () => {
@@ -103,7 +124,7 @@ describe('heroOptionsFor', () => {
 
     const options = heroOptionsFor(draft, 0, CATALOG);
 
-    expect(options.map((entry) => entry.heroeId)).toEqual(['AAA1']);
+    expect(options.map((entry) => entry.heroeId)).toEqual(['AAA1', 'ADWA', 'SPWO']);
   });
 
   it('keeps the player own hero in the options so the selection stays visible', () => {
@@ -115,7 +136,7 @@ describe('heroOptionsFor', () => {
 
     const options = heroOptionsFor(draft, 0, CATALOG);
 
-    expect(options.map((entry) => entry.heroeId)).toEqual(['AAA1', 'CCC3']);
+    expect(options.map((entry) => entry.heroeId)).toEqual(['AAA1', 'CCC3', 'ADWA', 'SPWO']);
   });
 });
 
@@ -208,6 +229,126 @@ describe('validateCreationDraft', () => {
 
     expect(result.ok).toBe(true);
   });
+
+  it('ignores secondaryAspect for standard heroes', () => {
+    const withStraySecondary = {
+      ...createInitialDraft('001', TODAY),
+      players: [player({ secondaryAspect: 'JUSTICE' })],
+    };
+    const valid = validateCreationDraft(withStraySecondary, { today: TODAY, catalog: CATALOG });
+
+    expect(valid.ok).toBe(true);
+    expect(valid.errors.players[0]).toEqual({});
+
+    const missingPrimary = {
+      ...createInitialDraft('001', TODAY),
+      players: [player({ aspect: null, secondaryAspect: 'JUSTICE' })],
+    };
+    const invalid = validateCreationDraft(missingPrimary, { today: TODAY, catalog: CATALOG });
+
+    expect(invalid.ok).toBe(false);
+    expect(invalid.errors.players[0]).toEqual({ aspect: 'REQUIRED_ASPECT' });
+    expect(invalid.firstInvalidField).toBe('player1.aspect');
+  });
+
+  it('does not require aspects from Adam Warlock and ignores aspect draft fields', () => {
+    const empty = {
+      ...createInitialDraft('001', TODAY),
+      players: [player({ heroeId: 'ADWA', aspect: null, secondaryAspect: null })],
+    };
+    const emptyResult = validateCreationDraft(empty, { today: TODAY, catalog: CATALOG });
+
+    expect(emptyResult).toEqual({
+      ok: true,
+      errors: { players: [{}] },
+      firstInvalidField: undefined,
+    });
+
+    const populated = {
+      ...createInitialDraft('001', TODAY),
+      players: [player({ heroeId: 'ADWA', aspect: 'JUSTICE', secondaryAspect: 'LEADERSHIP' })],
+    };
+    const populatedResult = validateCreationDraft(populated, {
+      today: TODAY,
+      catalog: CATALOG,
+    });
+
+    expect(populatedResult).toEqual({
+      ok: true,
+      errors: { players: [{}] },
+      firstInvalidField: undefined,
+    });
+  });
+
+  it('requires both Spiderwoman aspects and checks the primary aspect before the secondary one', () => {
+    const draft = {
+      ...createInitialDraft('001', TODAY),
+      players: [player({ heroeId: 'SPWO', aspect: null, secondaryAspect: null })],
+    };
+
+    const result = validateCreationDraft(draft, { today: TODAY, catalog: CATALOG });
+
+    expect(result.ok).toBe(false);
+    expect(result.errors.players[0]).toEqual({
+      aspect: 'REQUIRED_ASPECT',
+      secondaryAspect: 'REQUIRED_ASPECT',
+    });
+    expect(result.firstInvalidField).toBe('player1.aspect');
+  });
+
+  it('requires the first Spiderwoman aspect when only the second one is selected', () => {
+    const draft = {
+      ...createInitialDraft('001', TODAY),
+      players: [player({ heroeId: 'SPWO', aspect: null, secondaryAspect: 'JUSTICE' })],
+    };
+
+    const result = validateCreationDraft(draft, { today: TODAY, catalog: CATALOG });
+
+    expect(result.ok).toBe(false);
+    expect(result.errors.players[0]).toEqual({ aspect: 'REQUIRED_ASPECT' });
+    expect(result.firstInvalidField).toBe('player1.aspect');
+  });
+
+  it('requires the second Spiderwoman aspect when only the first one is selected', () => {
+    const draft = {
+      ...createInitialDraft('001', TODAY),
+      players: [player({ heroeId: 'SPWO', aspect: 'JUSTICE', secondaryAspect: null })],
+    };
+
+    const result = validateCreationDraft(draft, { today: TODAY, catalog: CATALOG });
+
+    expect(result.ok).toBe(false);
+    expect(result.errors.players[0]).toEqual({ secondaryAspect: 'REQUIRED_ASPECT' });
+    expect(result.firstInvalidField).toBe('player1.secondaryAspect');
+  });
+
+  it('rejects duplicate Spiderwoman aspects on the secondary field', () => {
+    const draft = {
+      ...createInitialDraft('001', TODAY),
+      players: [player({ heroeId: 'SPWO', aspect: 'JUSTICE', secondaryAspect: 'JUSTICE' })],
+    };
+
+    const result = validateCreationDraft(draft, { today: TODAY, catalog: CATALOG });
+
+    expect(result.ok).toBe(false);
+    expect(result.errors.players[0]).toEqual({ secondaryAspect: 'DUPLICATE_ASPECT' });
+    expect(result.firstInvalidField).toBe('player1.secondaryAspect');
+  });
+
+  it('accepts Spiderwoman with two distinct aspects', () => {
+    const draft = {
+      ...createInitialDraft('001', TODAY),
+      players: [player({ heroeId: 'SPWO', aspect: 'JUSTICE', secondaryAspect: 'LEADERSHIP' })],
+    };
+
+    const result = validateCreationDraft(draft, { today: TODAY, catalog: CATALOG });
+
+    expect(result).toEqual({
+      ok: true,
+      errors: { players: [{}] },
+      firstInvalidField: undefined,
+    });
+  });
 });
 
 describe('toCreateRunInput', () => {
@@ -231,7 +372,7 @@ describe('toCreateRunInput', () => {
           playerName: 'Ana',
           heroeId: 'AAA1',
           heroeName: 'Alpha',
-          aspect: 'LEADERSHIP',
+          aspects: ['LEADERSHIP'],
           currentHp: null,
         },
       ],
@@ -262,6 +403,84 @@ describe('toCreateRunInput', () => {
     const input = toCreateRunInput(draft, CATALOG, SCENARIO_KEYS);
 
     expect(input.campaignOptions).toEqual({ villainMode: 'RANDOM' });
+  });
+
+  it('ignores a stray secondary aspect for a standard hero', () => {
+    const draft = {
+      ...createInitialDraft('001', TODAY),
+      players: [player({ secondaryAspect: 'JUSTICE' })],
+    };
+
+    const input = toCreateRunInput(draft, CATALOG, SCENARIO_KEYS);
+
+    expect(input.players[0]?.aspects).toEqual(['LEADERSHIP']);
+  });
+
+  it('maps Adam Warlock to an empty aspect list', () => {
+    const emptyDraft = {
+      ...createInitialDraft('001', TODAY),
+      players: [player({ heroeId: 'ADWA', aspect: null, secondaryAspect: null })],
+    };
+    const populatedDraft = {
+      ...createInitialDraft('001', TODAY),
+      players: [player({ heroeId: 'ADWA', aspect: 'JUSTICE', secondaryAspect: 'LEADERSHIP' })],
+    };
+
+    expect(toCreateRunInput(emptyDraft, CATALOG, SCENARIO_KEYS).players[0]?.aspects).toEqual([]);
+    expect(toCreateRunInput(populatedDraft, CATALOG, SCENARIO_KEYS).players[0]?.aspects).toEqual(
+      [],
+    );
+  });
+
+  it('maps Spiderwoman aspects in aspect-catalog order regardless of selection order', () => {
+    const draft = {
+      ...createInitialDraft('001', TODAY),
+      players: [player({ heroeId: 'SPWO', aspect: 'JUSTICE', secondaryAspect: 'LEADERSHIP' })],
+    };
+
+    const input = toCreateRunInput(draft, CATALOG, SCENARIO_KEYS);
+
+    expect(input.players[0]?.aspects).toEqual(['LEADERSHIP', 'JUSTICE']);
+  });
+
+  it('throws when a standard hero is missing its aspect', () => {
+    const draft = {
+      ...createInitialDraft('001', TODAY),
+      players: [player({ aspect: null })],
+    };
+
+    expect(() => toCreateRunInput(draft, CATALOG, SCENARIO_KEYS)).toThrow(
+      'The creation draft is incomplete.',
+    );
+  });
+
+  it('throws when Spiderwoman is missing either aspect', () => {
+    const missingSecondary = {
+      ...createInitialDraft('001', TODAY),
+      players: [player({ heroeId: 'SPWO', aspect: 'JUSTICE', secondaryAspect: null })],
+    };
+    const missingPrimary = {
+      ...createInitialDraft('001', TODAY),
+      players: [player({ heroeId: 'SPWO', aspect: null, secondaryAspect: 'JUSTICE' })],
+    };
+
+    expect(() => toCreateRunInput(missingSecondary, CATALOG, SCENARIO_KEYS)).toThrow(
+      'The creation draft is incomplete.',
+    );
+    expect(() => toCreateRunInput(missingPrimary, CATALOG, SCENARIO_KEYS)).toThrow(
+      'The creation draft is incomplete.',
+    );
+  });
+
+  it('throws when Spiderwoman has the same aspect twice', () => {
+    const draft = {
+      ...createInitialDraft('001', TODAY),
+      players: [player({ heroeId: 'SPWO', aspect: 'LEADERSHIP', secondaryAspect: 'LEADERSHIP' })],
+    };
+
+    expect(() => toCreateRunInput(draft, CATALOG, SCENARIO_KEYS)).toThrow(
+      'The creation draft is incomplete.',
+    );
   });
 });
 

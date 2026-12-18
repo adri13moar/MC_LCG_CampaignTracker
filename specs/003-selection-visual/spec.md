@@ -78,7 +78,7 @@ the modal.
 
 1. **Given** several runs, **When** the list renders, **Then** cards stack in one column (RV-9).
 2. **Given** a run card, **When** it renders, **Then** start date, player count, difficulty, status, completed-scenario count and `Entrar` are visible (RV-10).
-3. **Given** players with aspects, **When** hero chips render, **Then** each chip uses the official aspect color and Spanish label; no chip appears without an aspect (RV-11, D-12).
+3. **Given** players with aspects, **When** hero chips render, **Then** single-aspect chips use the official aspect color and Spanish label, an Adam Warlock player shows a purple `Multiaspecto` chip, a Spiderwoman player shows one diagonally split chip with both colors and labels, and no chip appears when no aspect applies (RV-11, D-12, feature 032 D-158).
 4. **Given** no runs, **When** the screen renders, **Then** `Aún no hay partidas` and `Nueva partida` are the main action (RV-12).
 5. **Given** a run-list load failure, **When** the screen renders, **Then** an error state with retry appears (RV-13).
 6. **Given** sort controls, **When** the toolbar renders, **Then** it uses the active theme's `select` and `btn` components (RV-18, D-15).
@@ -102,7 +102,7 @@ motion and verify animations stop.
 - Loading of campaigns or runs (skeleton placeholders; retry error state on failure).
 - Campaign without runs (invitation empty state).
 - Error loading campaigns or runs (error state with retry).
-- Newly created run without heroes/aspects assigned yet (key data shown, heroes area empty or placeholder).
+- Newly created run without heroes/aspects assigned yet (key data shown, heroes area empty or placeholder); an Adam Warlock player shows the `Multiaspecto` tag (feature 032).
 - Deletion of a run (confirmation with warning).
 
 ## 4. Functional requirements
@@ -130,6 +130,10 @@ tokens, not per campaign:
 | `Protección` | Green | `#2E7D32` | `--aspect-protection` |
 | `Justicia` | Yellow | `#F9A825` | `--aspect-justice` |
 | `Masacrismo` | Pink | `#E91E8C` | `--aspect-pool` |
+| `Multiaspecto` | Purple | `#7B1FA2` | `--aspect-multiaspect` |
+
+The five rows above are the selectable hero aspects; `--aspect-multiaspect` is a
+display-only tag token added by feature 032 for the multiaspect hero policy (D-158).
 
 These tokens are defined in the shared theme stylesheet owned by this feature
 (`src/features/shared-theme/styles/tokens.css`) and are not overwritten by any
@@ -170,11 +174,15 @@ per-campaign `visual_spec.md` or campaign CSS override.
   of players, difficulty, status and completed-scenario count — next to a main
   "Entrar" button.
 - **RV-11**: THE SYSTEM SHALL display on each card the list of the players' heroes,
-  each one accompanied by an aspect chip with its official color:
-  "Liderazgo" blue (`#1565C0`), "Agresividad" red (`#C62828`), "Protección" green
-  (`#2E7D32`), "Justicia" yellow (`#F9A825`), "Masacrismo" pink (`#E91E8C`).
-  The chip is a colored pill bearing the Spanish aspect name; players without an
-  assigned aspect show no chip (D-12).
+  each one accompanied by an aspect chip reflecting the player's stored aspects and
+  hero policy: a single aspect uses its official color (`Liderazgo` blue `#1565C0`,
+  `Agresividad` red `#C62828`, `Protección` green `#2E7D32`, `Justicia` yellow
+  `#F9A825`, `Masacrismo` pink `#E91E8C`) and Spanish label; a player with zero
+  aspects under the multiaspect hero policy (Adam Warlock) shows a purple
+  `Multiaspecto` chip (`--aspect-multiaspect`, `#7B1FA2`); a player with two aspects
+  (Spiderwoman) shows one chip diagonally split between both official colors and
+  labelled with both Spanish aspect labels joined by `+`; players without an applicable
+  aspect show no chip (D-12; feature 032 F032-FR-007, D-158).
 - **RV-12**: WHEN there are no runs for the campaign, THEN THE SYSTEM SHALL display
   an invitation message (`Aún no hay partidas`) next to a prominent "Nueva partida"
   button as the main action.
@@ -220,7 +228,7 @@ per-campaign `visual_spec.md` or campaign CSS override.
 
 - **Neutral theme**: The shared base tokens applied to campaign selection.
 - **Campaign theme**: The per-campaign token overrides applied to run selection.
-- **Aspect chip**: A colored pill with the Spanish aspect label.
+- **Aspect chip**: A colored pill with the Spanish aspect label; a purple `Multiaspecto` tag for a multiaspect hero with zero aspects and a diagonally split two-color chip with both labels for two aspects (feature 032; D-158).
 - **Cover asset**: `public/campaigns/{id}/cover.webp` or its placeholder.
 - **Skeleton card**: The loading placeholder used instead of a campaign or run card.
 
@@ -238,7 +246,7 @@ per-campaign `visual_spec.md` or campaign CSS override.
 
 ## 7. Assumptions
 
-- The three initial doubts are resolved: covers use `public/campaigns/{id}/cover.webp` with a placeholder fallback; aspect mapping uses the five official FFG colors as global tokens; run selection applies the complete campaign `visual_spec.md`.
+- The three initial doubts are resolved: covers use `public/campaigns/{id}/cover.webp` with a placeholder fallback; aspect mapping uses the five official FFG colors as global tokens; run selection applies the complete campaign `visual_spec.md`. Feature 032 adds the purple `--aspect-multiaspect` token for the display-only `Multiaspecto` tag (D-158).
 - Campaign visual specs already exist and are not authored by this feature.
 - The shared theme stylesheet is the single owner of the global aspect tokens.
 
@@ -272,3 +280,7 @@ per-campaign `visual_spec.md` or campaign CSS override.
 | D-17 | Many runs use simple vertical scroll; no pagination or infinite loading. |
 | D-18 | `prefers-reduced-motion` disables entrance and transition animations. |
 | D-112 | The campaign header looks the same on the per-campaign run list, the run detail and the run creation screen: same cover or placeholder, campaign name, watermark and shared content column, with the banner spanning the column edge-to-edge. |
+
+### Feature 032 amendment (2026-12-18)
+
+Adds the purple `--aspect-multiaspect` token (`#7B1FA2`) for the display-only `Multiaspecto` tag shown for Adam Warlock (zero aspects), documents the diagonal split chip showing both colors and labels for Spiderwoman's two aspects, and keeps single-aspect chips unchanged. The tag is not a selectable aspect and appears only as a chip; players without an applicable aspect still show no chip. See `specs/032-hero-aspect-exceptions/spec.md` (F032-FR-007, F032-FR-014; D-158).

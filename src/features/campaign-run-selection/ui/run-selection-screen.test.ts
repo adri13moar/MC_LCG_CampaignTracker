@@ -127,9 +127,29 @@ function expectCardFields(card: HTMLElement, run: CampaignRun, expectedProgress:
     const entry = heroEntries[index];
     if (entry === undefined) throw new Error(`Expected hero entry at index ${index}`);
     expect(textOf(required(entry, '[data-role="hero-name"]'))).toBe(player.heroeName);
-    const chip = required(entry, '[data-role="aspect-chip"]');
-    expect(chip.dataset.value).toBe(player.aspect);
-    expect(textOf(chip)).toBe(ASPECT_LABELS[player.aspect]);
+    const aspectChips = queryAll(entry, '[data-role="aspect-chip"]');
+    expect(aspectChips).toHaveLength(1);
+    const chip = aspectChips[0];
+    if (chip === undefined) throw new Error('Expected an aspect chip');
+    if (player.aspects.length === 0) {
+      expect(chip.dataset.value).toBe('MULTIASPECT');
+      expect(chip.hasAttribute('data-split')).toBe(false);
+      expect(textOf(chip)).toBe('Multiaspecto');
+    } else if (player.aspects.length === 1) {
+      const [aspect] = player.aspects;
+      if (aspect === undefined) throw new Error('Expected one aspect');
+      expect(chip.dataset.value).toBe(aspect);
+      expect(chip.hasAttribute('data-split')).toBe(false);
+      expect(textOf(chip)).toBe(ASPECT_LABELS[aspect]);
+    } else {
+      const [primary, secondary] = player.aspects;
+      if (primary === undefined || secondary === undefined) {
+        throw new Error('Expected two aspects');
+      }
+      expect(chip.hasAttribute('data-value')).toBe(false);
+      expect(chip.dataset.split).toBe(`${primary},${secondary}`);
+      expect(textOf(chip)).toBe(`${ASPECT_LABELS[primary]} + ${ASPECT_LABELS[secondary]}`);
+    }
   });
 
   expect(textOf(required(card, '[data-action="enter"]'))).toBe('Entrar');
@@ -1046,6 +1066,78 @@ describe('createRunSelectionScreen visual hooks', () => {
     expect(query(emptyCard, '[data-role="heroes-empty"]')).not.toBeNull();
   });
 
+  it('renders Multiaspecto and split chips for Adam Warlock and Spiderwoman', async () => {
+    const run = makeValidRun({
+      campaignId: SELECTION_CAMPAIGN_ID,
+      runId: '001-ASPECT-CHIPS-001',
+      playerCount: 3,
+      players: [
+        {
+          playerNumber: 1,
+          playerName: 'Ana',
+          heroeId: 'ADWA',
+          heroeName: 'Adam Warlock',
+          aspects: [],
+          currentHp: null,
+        },
+        {
+          playerNumber: 2,
+          playerName: 'Bea',
+          heroeId: 'SPWO',
+          heroeName: 'Spiderwoman',
+          aspects: ['LEADERSHIP', 'JUSTICE'],
+          currentHp: null,
+        },
+        {
+          playerNumber: 3,
+          playerName: 'Cid',
+          heroeId: 'SMPP',
+          heroeName: 'Spider-Man',
+          aspects: ['PROTECTION'],
+          currentHp: null,
+        },
+      ],
+    });
+    const screen = createRunSelectionScreen(createDeps(new InMemoryRunRepository([run])));
+    mount(screen.element);
+
+    await screen.load();
+
+    const card = cardFor(screen.element, run.runId);
+    const heroEntries = queryAll(
+      required(card, '[data-role="hero-list"]'),
+      '[data-role="hero-entry"]',
+    );
+    expect(heroEntries).toHaveLength(3);
+    const [adamEntry, spiderwomanEntry, normalEntry] = heroEntries;
+    if (adamEntry === undefined || spiderwomanEntry === undefined || normalEntry === undefined) {
+      throw new Error('Expected three hero entries');
+    }
+
+    const adamChip = required(
+      adamEntry,
+      '[data-role="aspect-chip"][data-value="MULTIASPECT"]',
+    );
+    expect(textOf(adamChip)).toBe('Multiaspecto');
+    expect(adamChip.hasAttribute('data-split')).toBe(false);
+    expect(queryAll(adamEntry, '[data-role="aspect-chip"]')).toHaveLength(1);
+
+    const spiderwomanChip = required(
+      spiderwomanEntry,
+      '[data-role="aspect-chip"][data-split="LEADERSHIP,JUSTICE"]',
+    );
+    expect(textOf(spiderwomanChip)).toBe('Liderazgo + Justicia');
+    expect(spiderwomanChip.hasAttribute('data-value')).toBe(false);
+    expect(queryAll(spiderwomanEntry, '[data-role="aspect-chip"]')).toHaveLength(1);
+
+    const normalChip = required(
+      normalEntry,
+      '[data-role="aspect-chip"][data-value="PROTECTION"]',
+    );
+    expect(textOf(normalChip)).toBe('Protección');
+    expect(normalChip.hasAttribute('data-split')).toBe(false);
+  });
+
   it('falls back to the stored aspect value when a legacy run has an unknown aspect', async () => {
     const legacyRunId = '001-SMPP-MYSTIC-001';
     const run = makeValidRun({
@@ -1057,7 +1149,7 @@ describe('createRunSelectionScreen visual hooks', () => {
           playerName: 'Ana',
           heroeId: 'SMPP',
           heroeName: 'Spider-Man',
-          aspect: 'MYSTIC' as unknown as HeroAspect,
+          aspects: ['MYSTIC' as unknown as HeroAspect],
           currentHp: null,
         },
       ],

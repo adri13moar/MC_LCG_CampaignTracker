@@ -1,11 +1,11 @@
 import { describe, expect, it } from 'vitest';
 
+import { ASPECT_IDS } from './aspect-catalog';
 import type { CampaignRun, CampaignStatus, HeroAspect, PlayerData } from './campaign-run';
 import {
   makeAbandonedRun,
   makeCompletedRun,
   makeLostRun,
-  makeValidNormalPlayer,
   makeValidRun,
 } from './test-fixtures';
 import {
@@ -21,14 +21,43 @@ function filters(overrides: Partial<RunFilters> = {}): RunFilters {
   return { ...DEFAULT_RUN_FILTERS, ...overrides };
 }
 
-function makePlayer(playerNumber: number, aspect: HeroAspect): PlayerData {
-  return { ...makeValidNormalPlayer({ aspect }), playerNumber };
+function makePlayer(
+  playerNumber: number,
+  aspects: readonly HeroAspect[],
+): PlayerData {
+  return {
+    playerNumber,
+    playerName: `Player ${playerNumber}`,
+    heroeId: 'SMPP',
+    heroeName: 'Spider-Man',
+    aspects: [...aspects],
+    currentHp: null,
+  };
+}
+
+function makeSpiderwomanPlayer(
+  playerNumber: number,
+  aspects: readonly HeroAspect[],
+): PlayerData {
+  return {
+    ...makePlayer(playerNumber, aspects),
+    heroeId: 'SPWO',
+    heroeName: 'Spiderwoman',
+  };
+}
+
+function makeAdamWarlockPlayer(playerNumber: number): PlayerData {
+  return {
+    ...makePlayer(playerNumber, []),
+    heroeId: 'ADWA',
+    heroeName: 'Adam Warlock',
+  };
 }
 
 function makeTwoPlayerRun(overrides: Partial<CampaignRun> = {}): CampaignRun {
   return makeValidRun({
     playerCount: 2,
-    players: [makePlayer(1, 'LEADERSHIP'), makePlayer(2, 'AGGRESSION')],
+    players: [makePlayer(1, ['LEADERSHIP']), makePlayer(2, ['AGGRESSION'])],
     ...overrides,
   });
 }
@@ -37,9 +66,9 @@ function makeThreePlayerRun(overrides: Partial<CampaignRun> = {}): CampaignRun {
   return makeValidRun({
     playerCount: 3,
     players: [
-      makePlayer(1, 'LEADERSHIP'),
-      makePlayer(2, 'AGGRESSION'),
-      makePlayer(3, 'PROTECTION'),
+      makePlayer(1, ['LEADERSHIP']),
+      makePlayer(2, ['AGGRESSION']),
+      makePlayer(3, ['PROTECTION']),
     ],
     ...overrides,
   });
@@ -56,14 +85,17 @@ function runsByStatus(): CampaignRun[] {
 
 function runsByAspect(): CampaignRun[] {
   return [
-    makeValidRun({ runId: 'single-leadership' }),
+    makeValidRun({
+      runId: 'single-leadership',
+      players: [makePlayer(1, ['LEADERSHIP'])],
+    }),
     makeValidRun({
       runId: 'single-justice',
-      players: [makePlayer(1, 'JUSTICE')],
+      players: [makePlayer(1, ['JUSTICE'])],
     }),
     makeValidRun({
       runId: 'single-protection',
-      players: [makePlayer(1, 'PROTECTION')],
+      players: [makePlayer(1, ['PROTECTION'])],
     }),
     makeTwoPlayerRun({ runId: 'two' }),
   ];
@@ -181,14 +213,68 @@ describe('matchesRunFilters', () => {
     expect(runIdsOf(filterRunsByFilters(runs, selected))).toEqual(['single-justice', 'two']);
   });
 
+  it('matches a Spiderwoman run when either stored aspect is selected', () => {
+    const spiderwoman = makeValidRun({
+      runId: 'spiderwoman',
+      players: [makeSpiderwomanPlayer(1, ['LEADERSHIP', 'JUSTICE'])],
+    });
+    const runs = [...runsByAspect(), spiderwoman];
+
+    expect(matchesRunFilters(spiderwoman, filters({ aspects: ['JUSTICE'] }))).toBe(true);
+    expect(matchesRunFilters(spiderwoman, filters({ aspects: ['LEADERSHIP'] }))).toBe(true);
+    expect(matchesRunFilters(spiderwoman, filters({ aspects: ['PROTECTION'] }))).toBe(false);
+    expect(
+      matchesRunFilters(spiderwoman, filters({ aspects: ['PROTECTION', 'LEADERSHIP'] })),
+    ).toBe(true);
+    expect(runIdsOf(filterRunsByFilters(runs, filters({ aspects: ['LEADERSHIP'] })))).toEqual([
+      'single-leadership',
+      'two',
+      'spiderwoman',
+    ]);
+    expect(runIdsOf(filterRunsByFilters(runs, filters({ aspects: ['JUSTICE'] })))).toEqual([
+      'single-justice',
+      'spiderwoman',
+    ]);
+  });
+
+  it('matches no aspect filter for an Adam Warlock run', () => {
+    const adamWarlock = makeValidRun({
+      runId: 'adam-warlock',
+      players: [makeAdamWarlockPlayer(1)],
+    });
+    const runs = [...runsByAspect(), adamWarlock];
+
+    for (const aspect of ASPECT_IDS) {
+      expect(matchesRunFilters(adamWarlock, filters({ aspects: [aspect] })), aspect).toBe(false);
+    }
+    expect(
+      matchesRunFilters(adamWarlock, filters({ aspects: ['LEADERSHIP', 'JUSTICE'] })),
+    ).toBe(false);
+    expect(matchesRunFilters(adamWarlock, DEFAULT_RUN_FILTERS)).toBe(true);
+    expect(runIdsOf(filterRunsByFilters(runs, filters({ aspects: ['JUSTICE'] })))).toEqual([
+      'single-justice',
+    ]);
+  });
+
+  it('matches a run through another player when Adam Warlock is also present', () => {
+    const mixed = makeValidRun({
+      runId: 'adam-plus-justice',
+      playerCount: 2,
+      players: [makeAdamWarlockPlayer(1), makePlayer(2, ['JUSTICE'])],
+    });
+
+    expect(matchesRunFilters(mixed, filters({ aspects: ['JUSTICE'] }))).toBe(true);
+    expect(matchesRunFilters(mixed, filters({ aspects: ['LEADERSHIP'] }))).toBe(false);
+  });
+
   it('combines player count and aspect filters with AND', () => {
     const match = makeTwoPlayerRun({
       runId: 'match',
-      players: [makePlayer(1, 'LEADERSHIP'), makePlayer(2, 'JUSTICE')],
+      players: [makePlayer(1, ['LEADERSHIP']), makePlayer(2, ['JUSTICE'])],
     });
     const wrongPlayerCount = makeValidRun({
       runId: 'wrong-player-count',
-      players: [makePlayer(1, 'JUSTICE')],
+      players: [makePlayer(1, ['JUSTICE'])],
     });
     const wrongAspect = makeTwoPlayerRun({ runId: 'wrong-aspect' });
     const combined = filters({ playerCounts: [2], aspects: ['JUSTICE'] });
@@ -204,22 +290,22 @@ describe('matchesRunFilters', () => {
     const match = makeCompletedRun({
       runId: 'match',
       playerCount: 2,
-      players: [makePlayer(1, 'LEADERSHIP'), makePlayer(2, 'JUSTICE')],
+      players: [makePlayer(1, ['LEADERSHIP']), makePlayer(2, ['JUSTICE'])],
     });
     const wrongPlayerCount = makeCompletedRun({
       runId: 'wrong-player-count',
       playerCount: 1,
-      players: [makePlayer(1, 'JUSTICE')],
+      players: [makePlayer(1, ['JUSTICE'])],
     });
     const wrongStatus = makeValidRun({
       runId: 'wrong-status',
       playerCount: 2,
-      players: [makePlayer(1, 'LEADERSHIP'), makePlayer(2, 'JUSTICE')],
+      players: [makePlayer(1, ['LEADERSHIP']), makePlayer(2, ['JUSTICE'])],
     });
     const wrongAspect = makeCompletedRun({
       runId: 'wrong-aspect',
       playerCount: 2,
-      players: [makePlayer(1, 'LEADERSHIP'), makePlayer(2, 'AGGRESSION')],
+      players: [makePlayer(1, ['LEADERSHIP']), makePlayer(2, ['AGGRESSION'])],
     });
     const combined = filters({
       playerCounts: [2],

@@ -96,7 +96,7 @@ describe('campaign 001 demo seed runs', () => {
         playerName: 'Ana',
         heroeId: 'SMPP',
         heroeName: 'Spiderman (Peter Parker)',
-        aspect: 'PROTECTION',
+        aspects: ['PROTECTION'],
         currentHp: 10,
       },
     ]);
@@ -112,19 +112,19 @@ describe('campaign 001 demo seed runs', () => {
       run.players.map((player) => ({
         heroeId: player.heroeId,
         heroeName: player.heroeName,
-        aspect: player.aspect,
+        aspects: player.aspects,
         currentHp: player.currentHp,
       })),
     ).toEqual([
-      { heroeId: 'IRMN', heroeName: 'Iron Man', aspect: 'PROTECTION', currentHp: null },
-      { heroeId: 'SHHU', heroeName: 'Hulka', aspect: 'AGGRESSION', currentHp: null },
+      { heroeId: 'IRMN', heroeName: 'Iron Man', aspects: ['PROTECTION'], currentHp: null },
+      { heroeId: 'SHHU', heroeName: 'Hulka', aspects: ['AGGRESSION'], currentHp: null },
       {
         heroeId: 'BPTC',
         heroeName: "Pantera Negra (T'chala)",
-        aspect: 'JUSTICE',
+        aspects: ['JUSTICE'],
         currentHp: null,
       },
-      { heroeId: 'CAMA', heroeName: 'Capitana Marvel', aspect: 'LEADERSHIP', currentHp: null },
+      { heroeId: 'CAMA', heroeName: 'Capitana Marvel', aspects: ['LEADERSHIP'], currentHp: null },
     ]);
   });
 

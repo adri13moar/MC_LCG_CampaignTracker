@@ -260,3 +260,8 @@ Scenario-row option controls for campaigns 001–008 move into the shared scenar
 ### Feature 030 amendment (2026-12-17)
 
 For Expert runs of campaigns 001–008, the hero-panel `HP actual` becomes a read-only carried value with no numeric HP input. The shared scenario success modal renders a `HP al final` fieldset with one numeric input per player, prefilled from preserved `endingHp` or carried `currentHp` (printed HP fallback), validated on confirm (`Los puntos de vida no son válidos.` for empty or non-integer input; `No se encontró el héroe en el catálogo.` for an unknown hero), clamped to 0..printed HP, persisted with the scenario result in one write and carried into the next scenario's `currentHp`. Scenario cards show `HP al final: J1 10, J2 9` in ascending player-number order in Expert only. Persisted shapes and the campaign 010 exception are unchanged. See `specs/030-expert-ending-hp-modal/spec.md` (D-150–D-154).
+
+### Feature 032 amendment (2026-12-18)
+
+Aspect controls are hero-policy aware: standard heroes keep one `Aspecto` selector, Adam Warlock (`ADWA`) has no selector and shows the purple `Multiaspecto` tag, and Spiderwoman (`SPWO`) has two selectors (`Aspecto 1`, `Aspecto 2`) requiring two distinct aspects and each
+disabling the aspect currently chosen in the other selector. Aspect editing remains available between scenarios in all difficulties; terminal runs disable the controls. A duplicate or invalid edit reports `El aspecto no es válido.` and persists nothing. See `specs/032-hero-aspect-exceptions/spec.md` (F032-FR-008, F032-FR-009; D-157).

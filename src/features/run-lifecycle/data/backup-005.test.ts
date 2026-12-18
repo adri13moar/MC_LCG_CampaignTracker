@@ -36,7 +36,7 @@ describe('campaign 005 backup preservation and validation', () => {
     const run = run005();
     const encoded = encodeBackup([run], EXPORTED_AT);
     const envelope = JSON.parse(encoded) as { schemaVersion: number };
-    expect(envelope.schemaVersion).toBe(1);
+    expect(envelope.schemaVersion).toBe(2);
     expect(isValidRun(run)).toBe(true);
 
     const imported = importBackup([], encoded, ['001', '005']);

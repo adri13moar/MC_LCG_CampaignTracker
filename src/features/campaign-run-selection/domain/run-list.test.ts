@@ -1,5 +1,7 @@
 import { describe, expect, it } from 'vitest';
 
+import type { HeroAspect, PlayerData } from '../../run-lifecycle/domain/campaign-run';
+import { makeValidRun } from '../../run-lifecycle/domain/test-fixtures';
 import {
   EARLY_START_DATE,
   OTHER_CAMPAIGN_ID,
@@ -58,6 +60,22 @@ function firstEntry(entries: readonly RunListEntry[]): RunListEntry {
   const [first] = entries;
   if (first === undefined) throw new Error('Expected at least one run list entry.');
   return first;
+}
+
+function makePlayer(
+  playerNumber: number,
+  heroeId: string,
+  heroeName: string,
+  aspects: HeroAspect[],
+): PlayerData {
+  return {
+    playerNumber,
+    playerName: 'Ana',
+    heroeId,
+    heroeName,
+    aspects,
+    currentHp: null,
+  };
 }
 
 function sortedIds(
@@ -203,6 +221,37 @@ describe('buildRunListEntries', () => {
       aspects: [],
     });
   });
+
+  it('flattens every player aspect list in player order', () => {
+    const run = makeValidRun({
+      runId: '001-ASPECT-FLATTEN-001',
+      campaignId: SELECTION_CAMPAIGN_ID,
+      playerCount: 3,
+      players: [
+        makePlayer(1, 'SPWO', 'Spiderwoman', ['LEADERSHIP', 'JUSTICE']),
+        makePlayer(2, 'ADWA', 'Adam Warlock', []),
+        makePlayer(3, 'IRMA', 'Iron Man', ['PROTECTION']),
+      ],
+    });
+
+    const entry = firstEntry(buildRunListEntries([run], SELECTION_CAMPAIGN_ID));
+
+    expect(entry.heroNames).toEqual(['Spiderwoman', 'Adam Warlock', 'Iron Man']);
+    expect(entry.aspects).toEqual(['LEADERSHIP', 'JUSTICE', 'PROTECTION']);
+  });
+
+  it('adds no aspects for an Adam Warlock player', () => {
+    const run = makeValidRun({
+      runId: '001-ADWA-EMPTY-001',
+      campaignId: SELECTION_CAMPAIGN_ID,
+      playerCount: 1,
+      players: [makePlayer(1, 'ADWA', 'Adam Warlock', [])],
+    });
+
+    const entry = firstEntry(buildRunListEntries([run], SELECTION_CAMPAIGN_ID));
+
+    expect(entry.aspects).toEqual([]);
+  });
 });
 
 describe('sortRunListEntries', () => {
@@ -276,6 +325,43 @@ describe('sortRunListEntries', () => {
       IDS.earlyLeadershipTie,
       IDS.latePool,
       IDS.midProtection,
+      IDS.missingPlayers,
+    ]);
+  });
+
+  it('sorts by the first flattened aspect label across players', () => {
+    const spiderwomanRun = makeValidRun({
+      runId: '001-SPWO-LEADERSHIP-001',
+      campaignId: SELECTION_CAMPAIGN_ID,
+      playerCount: 1,
+      players: [makePlayer(1, 'SPWO', 'Spiderwoman', ['LEADERSHIP', 'JUSTICE'])],
+    });
+    const adamWarlockRun = makeValidRun({
+      runId: '001-ADWA-AGGRESSION-001',
+      campaignId: SELECTION_CAMPAIGN_ID,
+      playerCount: 2,
+      players: [
+        makePlayer(1, 'ADWA', 'Adam Warlock', []),
+        makePlayer(2, 'HULK', 'Hulk', ['AGGRESSION']),
+      ],
+    });
+    const noPlayerRun = makeNoPlayerRun();
+    const entries = buildRunListEntries(
+      [spiderwomanRun, adamWarlockRun, noPlayerRun],
+      SELECTION_CAMPAIGN_ID,
+    );
+
+    const adamEntry = entries.find((entry) => entry.runId === '001-ADWA-AGGRESSION-001');
+    expect(adamEntry?.aspects).toEqual(['AGGRESSION']);
+
+    expect(sortedIds(entries, 'aspect', 'desc')).toEqual([
+      '001-SPWO-LEADERSHIP-001',
+      '001-ADWA-AGGRESSION-001',
+      IDS.missingPlayers,
+    ]);
+    expect(sortedIds(entries, 'aspect', 'asc')).toEqual([
+      '001-ADWA-AGGRESSION-001',
+      '001-SPWO-LEADERSHIP-001',
       IDS.missingPlayers,
     ]);
   });

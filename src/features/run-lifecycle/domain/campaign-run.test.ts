@@ -1,10 +1,20 @@
 import { describe, expect, it } from 'vitest';
 
-import { CAMPAIGN_STATUSES, SCENARIO_STATUSES, validateCreateRun } from './campaign-run';
+import { CAMPAIGN_STATUSES, SCENARIO_STATUSES, collectCreateRunErrors, validateCreateRun } from './campaign-run';
 import { makeValidCreateInput, makeValidExpertPlayer, makeValidNormalPlayer } from './test-fixtures';
 
 const TODAY = '2026-11-20';
 const RUN_ID = '001-SMPP-LEADERSHIP-001';
+const ASPECT_POLICY_MESSAGE = 'players[0].aspects are not valid for the hero.';
+
+type PlayerOverrides = NonNullable<Parameters<typeof makeValidNormalPlayer>[0]>;
+
+function collectPlayerErrors(overrides: PlayerOverrides): string[] {
+  return collectCreateRunErrors(
+    makeValidCreateInput({ players: [makeValidNormalPlayer(overrides)] }),
+    { today: TODAY },
+  );
+}
 
 describe('campaign-run domain contract', () => {
   it('exposes campaign and scenario status constants', () => {
@@ -33,7 +43,7 @@ describe('campaign-run domain contract', () => {
           playerName: 'Ana',
           heroeId: 'SMPP',
           heroeName: 'Spider-Man',
-          aspect: 'LEADERSHIP',
+          aspects: ['LEADERSHIP'],
           currentHp: null,
         },
       ],
@@ -44,12 +54,68 @@ describe('campaign-run domain contract', () => {
     });
   });
 
+  it('accepts Adam Warlock with an empty aspects list', () => {
+    const result = validateCreateRun(
+      makeValidCreateInput({
+        players: [
+          makeValidNormalPlayer({
+            heroeId: 'ADWA',
+            heroeName: 'Adam Warlock',
+            aspects: [],
+          }),
+        ],
+      }),
+      { today: TODAY, runId: '001-ADWA-MULTIASPECT-001' },
+    );
+
+    expect(result.ok).toBe(true);
+    if (!result.ok) return;
+
+    expect(result.value.players[0]).toEqual({
+      playerNumber: 1,
+      playerName: 'Ana',
+      heroeId: 'ADWA',
+      heroeName: 'Adam Warlock',
+      aspects: [],
+      currentHp: null,
+    });
+    expect(result.value.players[0]).not.toHaveProperty('aspect');
+  });
+
+  it('accepts Spiderwoman with two distinct aspects', () => {
+    const result = validateCreateRun(
+      makeValidCreateInput({
+        players: [
+          makeValidNormalPlayer({
+            heroeId: 'SPWO',
+            heroeName: 'Spiderwoman',
+            aspects: ['LEADERSHIP', 'JUSTICE'],
+          }),
+        ],
+      }),
+      { today: TODAY, runId: '001-SPWO-MULTIASPECT-001' },
+    );
+
+    expect(result.ok).toBe(true);
+    if (!result.ok) return;
+
+    expect(result.value.players[0]).toEqual({
+      playerNumber: 1,
+      playerName: 'Ana',
+      heroeId: 'SPWO',
+      heroeName: 'Spiderwoman',
+      aspects: ['LEADERSHIP', 'JUSTICE'],
+      currentHp: null,
+    });
+    expect(result.value.players[0]).not.toHaveProperty('aspect');
+  });
+
   it('assigns playerNumber by array position', () => {
     const input = makeValidCreateInput({
       playerCount: 2,
       players: [
         makeValidNormalPlayer({ playerName: 'Ana', heroeId: 'SMPP', heroeName: 'Spider-Man' }),
-        makeValidNormalPlayer({ playerName: 'Luis', heroeId: 'CAPP', heroeName: 'Captain America', aspect: 'JUSTICE' }),
+        makeValidNormalPlayer({ playerName: 'Luis', heroeId: 'CAPP', heroeName: 'Captain America', aspects: ['JUSTICE'] }),
       ],
     });
 
@@ -111,12 +177,91 @@ describe('campaign-run domain contract', () => {
   it('rejects invalid aspect values', () => {
     const result = validateCreateRun(
       makeValidCreateInput({
-        players: [makeValidNormalPlayer({ aspect: 'UNKNOWN' as never })],
+        players: [makeValidNormalPlayer({ aspects: ['UNKNOWN' as never] })],
       }),
       { today: TODAY, runId: RUN_ID },
     );
 
     expect(result.ok).toBe(false);
+    if (result.ok) return;
+    expect(result.errors).toContain(ASPECT_POLICY_MESSAGE);
+  });
+
+  describe('hero aspect policy validation', () => {
+    const invalidCases: Array<[string, PlayerOverrides]> = [
+      ['a standard hero with zero aspects', { aspects: [] }],
+      ['a standard hero with two distinct aspects', { aspects: ['LEADERSHIP', 'JUSTICE'] }],
+      ['a standard hero with duplicate aspects', { aspects: ['LEADERSHIP', 'LEADERSHIP'] }],
+      ['a standard hero with an unknown aspect', { aspects: ['UNKNOWN' as never] }],
+      [
+        'Adam Warlock with one aspect',
+        { heroeId: 'ADWA', heroeName: 'Adam Warlock', aspects: ['LEADERSHIP'] },
+      ],
+      [
+        'Adam Warlock with two aspects',
+        { heroeId: 'ADWA', heroeName: 'Adam Warlock', aspects: ['LEADERSHIP', 'JUSTICE'] },
+      ],
+      [
+        'Adam Warlock with an unknown aspect',
+        { heroeId: 'ADWA', heroeName: 'Adam Warlock', aspects: ['UNKNOWN' as never] },
+      ],
+      [
+        'Spiderwoman with zero aspects',
+        { heroeId: 'SPWO', heroeName: 'Spiderwoman', aspects: [] },
+      ],
+      [
+        'Spiderwoman with one aspect',
+        { heroeId: 'SPWO', heroeName: 'Spiderwoman', aspects: ['LEADERSHIP'] },
+      ],
+      [
+        'Spiderwoman with duplicate aspects',
+        { heroeId: 'SPWO', heroeName: 'Spiderwoman', aspects: ['LEADERSHIP', 'LEADERSHIP'] },
+      ],
+      [
+        'Spiderwoman with three aspects',
+        {
+          heroeId: 'SPWO',
+          heroeName: 'Spiderwoman',
+          aspects: ['LEADERSHIP', 'JUSTICE', 'PROTECTION'],
+        },
+      ],
+      [
+        'Spiderwoman with an unknown aspect alongside a valid one',
+        { heroeId: 'SPWO', heroeName: 'Spiderwoman', aspects: ['LEADERSHIP', 'UNKNOWN' as never] },
+      ],
+    ];
+
+    it.each(invalidCases)('rejects %s with the hero policy message', (_label, overrides) => {
+      expect(collectPlayerErrors(overrides)).toEqual([ASPECT_POLICY_MESSAGE]);
+    });
+
+    it.each([
+      ['a string', 'LEADERSHIP'],
+      ['null', null],
+      ['undefined', undefined],
+    ])('rejects non-array aspects (%s) with the hero policy message', (_label, aspects) => {
+      expect(collectPlayerErrors({ aspects: aspects as never })).toEqual([ASPECT_POLICY_MESSAGE]);
+    });
+
+    it('reports the player index in the hero policy message', () => {
+      const errors = collectCreateRunErrors(
+        makeValidCreateInput({
+          playerCount: 2,
+          players: [
+            makeValidNormalPlayer(),
+            makeValidNormalPlayer({
+              playerName: 'Luis',
+              heroeId: 'SPWO',
+              heroeName: 'Spiderwoman',
+              aspects: ['LEADERSHIP'],
+            }),
+          ],
+        }),
+        { today: TODAY },
+      );
+
+      expect(errors).toEqual(['players[1].aspects are not valid for the hero.']);
+    });
   });
 
   it('requires non-negative integer currentHp in EXPERT difficulty', () => {
@@ -195,7 +340,7 @@ describe('campaign-run domain contract', () => {
         playerCount: 2,
         campaignDifficulty: 'EXPERT',
         scenarioDifficulty: 'NORMAL',
-        players: [makeValidNormalPlayer({ playerName: '', heroeId: '', heroeName: '', aspect: 'X' as never, currentHp: null })],
+        players: [makeValidNormalPlayer({ playerName: '', heroeId: '', heroeName: '', aspects: ['X' as never], currentHp: null })],
         scenarioKeys: [],
       },
       { today: TODAY, runId: RUN_ID },

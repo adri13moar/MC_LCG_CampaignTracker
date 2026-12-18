@@ -39,7 +39,7 @@ function sortedRunIds(runs: readonly unknown[]): string[] {
 function backupJson(runs: readonly unknown[]): string {
   return JSON.stringify({
     format: 'marvel-champions-campaign-backup',
-    schemaVersion: 1,
+    schemaVersion: 2,
     exportedAt: EXPORTED_AT,
     runs,
   });
@@ -60,7 +60,7 @@ describe('exportBackupAction', () => {
     const envelope = JSON.parse(json) as BackupEnvelope;
 
     expect(envelope.format).toBe('marvel-champions-campaign-backup');
-    expect(envelope.schemaVersion).toBe(1);
+    expect(envelope.schemaVersion).toBe(2);
     expect(typeof envelope.exportedAt).toBe('string');
     expect(Number.isNaN(Date.parse(envelope.exportedAt))).toBe(false);
     expect(envelope.runs).toHaveLength(runs.length);
@@ -89,7 +89,7 @@ describe('previewImportAction', () => {
     const observeSpy = vi.spyOn(deps.counters, 'observe');
     const backupText = JSON.stringify({
       format: 'marvel-champions-campaign-backup',
-      schemaVersion: 1,
+      schemaVersion: 2,
       exportedAt: EXPORTED_AT,
       runs: [existingRun, newRun, { runId: 'broken' }, unknownCampaignRun],
     });

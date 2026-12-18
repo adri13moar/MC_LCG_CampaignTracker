@@ -114,7 +114,7 @@ function expectImportPreview(
 function backupJson(runs: readonly unknown[]): string {
   return JSON.stringify({
     format: BACKUP_FORMAT,
-    schemaVersion: 1,
+    schemaVersion: 2,
     exportedAt: EXPORTED_AT,
     runs,
   });
@@ -201,7 +201,7 @@ async function expectDeliveredBackup(
   expect(typeof content).toBe('string');
   const envelope = JSON.parse(content) as BackupEnvelope;
   expect(envelope.format).toBe(BACKUP_FORMAT);
-  expect(envelope.schemaVersion).toBe(1);
+  expect(envelope.schemaVersion).toBe(2);
   expect(envelope.runs).toHaveLength(expectedRunCount);
 }
 
@@ -284,7 +284,7 @@ describe('createBackupScreen export', () => {
 
     const envelope = JSON.parse(content) as BackupEnvelope;
     expect(envelope.format).toBe('marvel-champions-campaign-backup');
-    expect(envelope.schemaVersion).toBe(1);
+    expect(envelope.schemaVersion).toBe(2);
     expect(typeof envelope.exportedAt).toBe('string');
     expect(Number.isNaN(Date.parse(envelope.exportedAt))).toBe(false);
     expect(envelope.runs).toHaveLength(expectedRuns.length);
@@ -312,7 +312,7 @@ describe('createBackupScreen export', () => {
 
     const envelope = JSON.parse(content) as BackupEnvelope;
     expect(envelope.format).toBe('marvel-champions-campaign-backup');
-    expect(envelope.schemaVersion).toBe(1);
+    expect(envelope.schemaVersion).toBe(2);
     expect(envelope.runs).toEqual([]);
 
     await vi.waitFor(() =>
@@ -456,7 +456,7 @@ describe('createBackupScreen import validation', () => {
       name: 'a non-backup format',
       content: JSON.stringify({
         format: 'other',
-        schemaVersion: 1,
+        schemaVersion: 2,
         exportedAt: EXPORTED_AT,
         runs: [],
       }),
@@ -466,7 +466,7 @@ describe('createBackupScreen import validation', () => {
       name: 'a newer schema version',
       content: JSON.stringify({
         format: BACKUP_FORMAT,
-        schemaVersion: 2,
+        schemaVersion: 3,
         exportedAt: EXPORTED_AT,
         runs: [],
       }),
@@ -476,7 +476,7 @@ describe('createBackupScreen import validation', () => {
       name: 'a malformed envelope',
       content: JSON.stringify({
         format: BACKUP_FORMAT,
-        schemaVersion: 1,
+        schemaVersion: 2,
       }),
       expectedMessage: INVALID_STRUCTURE_ERROR,
     },
@@ -519,7 +519,7 @@ describe('createBackupScreen import validation', () => {
 
     const validBackupText = JSON.stringify({
       format: BACKUP_FORMAT,
-      schemaVersion: 1,
+      schemaVersion: 2,
       exportedAt: EXPORTED_AT,
       runs: [],
     });
@@ -551,7 +551,7 @@ describe('createBackupScreen import validation', () => {
 
     const wrongFormatText = JSON.stringify({
       format: 'other',
-      schemaVersion: 1,
+      schemaVersion: 2,
       exportedAt: EXPORTED_AT,
       runs: [],
     });

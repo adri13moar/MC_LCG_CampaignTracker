@@ -1,5 +1,12 @@
-import type { CampaignRun, ScenarioEntry } from '../../run-lifecycle/domain/campaign-run';
-import { ASPECTS, isHeroAspect } from '../../run-lifecycle/domain/aspect-catalog';
+import type { CampaignRun, HeroAspect, ScenarioEntry } from '../../run-lifecycle/domain/campaign-run';
+import { isHeroAspect } from '../../run-lifecycle/domain/aspect-catalog';
+import { getHeroAspectPolicy } from '../../run-lifecycle/domain/hero-aspect-policy';
+import { DIFFICULTY_LABELS, STATUS_LABELS } from '../../run-lifecycle/domain/run-labels';
+import { createAspectChip } from '../../run-lifecycle/ui/aspect-chip';
+import {
+  appendAspectOptions,
+  syncPairedAspectOptions,
+} from '../../run-lifecycle/ui/aspect-options';
 import type { RunRepository } from '../../run-lifecycle/data/run-repository';
 import { withRetry } from '../../run-lifecycle/data/run-repository';
 import type { TabSync } from '../../run-lifecycle/data/tab-sync';
@@ -16,7 +23,7 @@ import {
   recordCampaignScenarioResult,
   retryFailedScenario,
   setCampaignNotes,
-  setPlayerAspect,
+  setPlayerAspects,
   setPlayerHp,
 } from '../domain/scenario-progress';
 import { campaignScenarioPolicy } from '../../campaign-registry/domain/campaign-policies';
@@ -46,23 +53,11 @@ export interface RunDetailScreen {
   dispose(): void;
 }
 
-const RUN_STATUS_LABELS: Readonly<Record<CampaignRun['status'], string>> = {
-  IN_PROGRESS: 'En curso',
-  COMPLETED: 'Completada',
-  ABANDONED: 'Abandonada',
-  LOST: 'Derrotada',
-};
-
 const SCENARIO_STATUS_LABELS: Readonly<Record<ScenarioEntry['status'], string>> = {
   PENDING: 'Pendiente',
   CURRENT: 'Actual',
   SUCCESSFUL: 'Superado',
   FAILED: 'Fallido',
-};
-
-const DIFFICULTY_LABELS: Readonly<Record<CampaignRun['campaignDifficulty'], string>> = {
-  NORMAL: 'Normal',
-  EXPERT: 'Experto',
 };
 
 const LOAD_ERROR_MESSAGE = 'No se pudo cargar la partida.';
@@ -204,6 +199,26 @@ export function createRunDetailScreen(deps: RunDetailDeps): RunDetailScreen {
     panel.dataset.role = 'player-panel';
     panel.dataset.player = String(run.playerCount);
 
+    function createAspectSelect(
+      entry: HTMLElement,
+      playerNumber: number,
+      role: 'aspect' | 'aspect-secondary',
+      labelText: string,
+      selected: HeroAspect | undefined,
+    ): HTMLSelectElement {
+      const label = document.createElement('label');
+      label.textContent = labelText;
+      const select = document.createElement('select');
+      select.dataset.role = role;
+      select.dataset.player = String(playerNumber);
+      appendAspectOptions(select);
+      select.value = selected ?? '';
+      select.disabled = readOnly;
+      label.append(select);
+      entry.append(label);
+      return select;
+    }
+
     for (const player of run.players) {
       const entry = document.createElement('div');
       entry.dataset.role = 'player-entry';
@@ -243,26 +258,49 @@ export function createRunDetailScreen(deps: RunDetailDeps): RunDetailScreen {
         }
       }
 
-      const aspectLabel = document.createElement('label');
-      aspectLabel.textContent = 'Aspecto';
-      const aspectSelect = document.createElement('select');
-      aspectSelect.dataset.role = 'aspect';
-      aspectSelect.dataset.player = String(player.playerNumber);
-      for (const aspect of ASPECTS) {
-        const option = document.createElement('option');
-        option.value = aspect.id;
-        option.textContent = aspect.spanishName;
-        aspectSelect.append(option);
+      const heroAspectPolicy = getHeroAspectPolicy(player.heroeId);
+      if (heroAspectPolicy === 'MULTIASPECT') {
+        entry.append(createAspectChip([]));
+      } else if (heroAspectPolicy === 'DUAL_DISTINCT') {
+        const primary = createAspectSelect(
+          entry,
+          player.playerNumber,
+          'aspect',
+          'Aspecto 1',
+          player.aspects[0],
+        );
+        const secondary = createAspectSelect(
+          entry,
+          player.playerNumber,
+          'aspect-secondary',
+          'Aspecto 2',
+          player.aspects[1],
+        );
+        syncPairedAspectOptions(primary, secondary);
+        const updatePair = (): void => {
+          const aspects = [primary.value, secondary.value].filter(isHeroAspect);
+          void updateRun((current) =>
+            setPlayerAspects(current, player.playerNumber, aspects),
+          );
+        };
+        primary.addEventListener('change', updatePair);
+        secondary.addEventListener('change', updatePair);
+      } else {
+        const aspectSelect = createAspectSelect(
+          entry,
+          player.playerNumber,
+          'aspect',
+          'Aspecto',
+          player.aspects[0],
+        );
+        aspectSelect.addEventListener('change', () => {
+          const value = aspectSelect.value;
+          if (!isHeroAspect(value)) return;
+          void updateRun((current) =>
+            setPlayerAspects(current, player.playerNumber, [value]),
+          );
+        });
       }
-      aspectSelect.value = player.aspect;
-      aspectSelect.disabled = readOnly;
-      aspectSelect.addEventListener('change', () => {
-        const value = aspectSelect.value;
-        if (!isHeroAspect(value)) return;
-        void updateRun((current) => setPlayerAspect(current, player.playerNumber, value));
-      });
-      aspectLabel.append(aspectSelect);
-      entry.append(aspectLabel);
 
       activeSection?.appendPlayerControls?.(entry, run, player, readOnly);
 
@@ -440,7 +478,7 @@ export function createRunDetailScreen(deps: RunDetailDeps): RunDetailScreen {
     const summary = document.createElement('div');
     summary.dataset.role = 'run-summary';
     summary.append(
-      createField('status', RUN_STATUS_LABELS[run.status]),
+      createField('status', STATUS_LABELS[run.status]),
       createField('start-date', run.startDate),
       createField('difficulty', DIFFICULTY_LABELS[run.campaignDifficulty]),
       createField('player-count', String(run.playerCount)),

@@ -206,7 +206,7 @@ function makePlayer(
   aspect: HeroAspect,
 ) {
   return {
-    ...makeValidNormalPlayer({ playerName, aspect }),
+    ...makeValidNormalPlayer({ playerName, aspects: [aspect] }),
     playerNumber,
   };
 }

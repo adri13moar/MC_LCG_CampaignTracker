@@ -1,5 +1,8 @@
 import type { CampaignRun, HeroAspect, PlayerData } from '../../run-lifecycle/domain/campaign-run';
-import { isHeroAspect } from '../../run-lifecycle/domain/aspect-catalog';
+import {
+  areAspectsValidForHero,
+  orderAspects,
+} from '../../run-lifecycle/domain/hero-aspect-policy';
 import { getHeroByHeroeId } from '../data/hero-catalog';
 import type { HeroCatalogEntry } from '../data/hero-catalog';
 import { getCampaignScenarioDefinitions } from '../../campaign-registry/domain/campaign-scenarios';
@@ -62,18 +65,17 @@ export function setPlayerHp(
   return success(cloned);
 }
 
-export function setPlayerAspect(
+export function setPlayerAspects(
   run: CampaignRun,
   playerNumber: number,
-  aspect: HeroAspect,
+  aspects: readonly HeroAspect[],
 ): ProgressResult {
-  if (!isHeroAspect(aspect)) return failure('INVALID_ASPECT');
-
   const cloned = structuredClone(run);
   const player = findPlayer(cloned, playerNumber);
   if (player === undefined) return failure('INVALID_ASPECT');
+  if (!areAspectsValidForHero(player.heroeId, aspects)) return failure('INVALID_ASPECT');
 
-  player.aspect = aspect;
+  player.aspects = orderAspects(aspects);
   return success(cloned);
 }
 

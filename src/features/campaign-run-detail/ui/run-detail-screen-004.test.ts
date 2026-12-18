@@ -26,6 +26,7 @@ import {
 const TODAY = '2026-12-09';
 const RUN_ID = '004-DEV-TEST';
 const NAMES = ['Hombre de Arena', 'Veneno', 'Mysterio', 'Los Seis Siniestros', 'Duende Veneno'];
+const DEFAULT_ASPECTS = ['LEADERSHIP'] as const;
 
 type RunOverrides = Partial<Omit<CampaignRun, 'scenarios'>> & {
   scenarios?: CampaignRun['scenarios'];
@@ -37,6 +38,7 @@ function players(count: number, difficulty: Difficulty = 'NORMAL'): PlayerData[]
     ...(difficulty === 'EXPERT'
       ? makeValidExpertPlayer({ playerName: `Jugador ${index + 1}` })
       : makeValidNormalPlayer({ playerName: `Jugador ${index + 1}` })),
+    aspects: [...DEFAULT_ASPECTS],
   }));
 }
 
@@ -394,7 +396,9 @@ describe('campaign 004 results, defeat, retry and lifecycle', () => {
     expect(currentHp.textContent).toBe('HP actual: 7');
     expect(element.querySelector('input[data-role="current-hp"]')).toBeNull();
     expect(element.querySelector('[data-role="player-entry"] input[type="number"]')).toBeNull();
-    expect((required(element, '[data-role="aspect"]') as HTMLSelectElement).disabled).toBe(true);
+    expect(
+      (required(element, '[data-role="aspect"][data-player="1"]') as HTMLSelectElement).disabled,
+    ).toBe(true);
     expect((required(element, '[data-role="notes"]') as HTMLTextAreaElement).disabled).toBe(true);
     expect(required(element, '[data-action="reopen"]')).toBeTruthy();
   });
@@ -563,7 +567,18 @@ describe('campaign 004 players, labels, notes and synchronization', () => {
     expect(
       required(element, '[data-scenario="scenario2"] [data-field="scenario-status"]').textContent,
     ).toBe('Fallido');
-    const aspect = required(element, '[data-role="aspect"]') as HTMLSelectElement;
+    const aspect = required(
+      element,
+      '[data-role="aspect"][data-player="1"]',
+    ) as HTMLSelectElement;
+    expect(aspect.value).toBe('LEADERSHIP');
+    expect(Array.from(aspect.options).map((option) => option.value)).toEqual([
+      'LEADERSHIP',
+      'JUSTICE',
+      'PROTECTION',
+      'AGGRESSION',
+      'POOL',
+    ]);
     expect(Array.from(aspect.options).map((option) => option.textContent)).toEqual([
       'Liderazgo',
       'Justicia',
@@ -576,7 +591,7 @@ describe('campaign 004 players, labels, notes and synchronization', () => {
     aspect.dispatchEvent(new Event('change', { bubbles: true }));
     await vi.waitFor(async () => {
       const stored = await repository.get(RUN_ID);
-      expect(stored?.players[0].aspect).toBe('AGGRESSION');
+      expect(stored?.players[0].aspects).toEqual(['AGGRESSION']);
       expect(stored?.players[0].heroeId).toBe(run.players[0].heroeId);
       expect(stored?.playerCount).toBe(1);
       expect(stored?.campaignDifficulty).toBe('NORMAL');
