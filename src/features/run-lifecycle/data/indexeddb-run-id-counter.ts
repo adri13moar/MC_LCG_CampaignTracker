@@ -1,5 +1,4 @@
-import type { HeroAspect } from '../domain/campaign-run';
-import { MAX_RUN_ID_SEQUENCE } from '../domain/run-id';
+import { MAX_RUN_ID_SEQUENCE, type RunIdAspect } from '../domain/run-id';
 import {
   COUNTER_STORE_NAME,
   CURRENT_STORAGE_VERSION,
@@ -61,7 +60,7 @@ export class IndexedDbRunIdCounterStore implements RunIdCounterStore {
     this.version = options.version ?? CURRENT_STORAGE_VERSION;
   }
 
-  reserve(campaignId: string, heroeId: string, aspect: HeroAspect): Promise<number> {
+  reserve(campaignId: string, heroeId: string, aspect: RunIdAspect): Promise<number> {
     return this.reserveSequence(counterKey(campaignId, heroeId, aspect));
   }
 

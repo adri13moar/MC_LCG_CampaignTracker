@@ -115,7 +115,7 @@ function makePlayer(playerNumber: number, overrides: Partial<PlayerData> = {}): 
     playerName: `Player ${playerNumber}`,
     heroeId: `HERO-${playerNumber}`,
     heroeName: 'Spider-Man',
-    aspect: 'LEADERSHIP',
+    aspects: ['LEADERSHIP'],
     currentHp: null,
     ...overrides,
   };
@@ -217,17 +217,23 @@ const ASPECT_RUNS: readonly CampaignRun[] = [
   makeValidRun({
     runId: 'run-1',
     playerCount: 2,
-    players: [makePlayer(1, { aspect: 'LEADERSHIP' }), makePlayer(2, { aspect: 'JUSTICE' })],
+    players: [
+      makePlayer(1, { aspects: ['LEADERSHIP'] }),
+      makePlayer(2, { aspects: ['JUSTICE'] }),
+    ],
   }),
   makeValidRun({
     runId: 'run-2',
     playerCount: 2,
-    players: [makePlayer(1, { aspect: 'LEADERSHIP' }), makePlayer(2, { aspect: invalidAspect() })],
+    players: [
+      makePlayer(1, { aspects: ['LEADERSHIP'] }),
+      makePlayer(2, { aspects: [invalidAspect()] }),
+    ],
   }),
   makeValidRun({
     runId: 'run-3',
     playerCount: 1,
-    players: [makePlayer(1, { aspect: 'AGGRESSION' })],
+    players: [makePlayer(1, { aspects: ['AGGRESSION'] })],
   }),
 ];
 
@@ -386,6 +392,39 @@ describe('createStatisticsScreen structure', () => {
       ['Justicia', '1'],
     ]);
     expect(textOf(root)).not.toContain('UNKNOWN');
+  });
+
+  it('renders both Spiderwoman aspects and no aspect row for Adam Warlock', async () => {
+    const harness = createHarness([
+      makeValidRun({
+        runId: 'run-spiderwoman',
+        players: [
+          makePlayer(1, {
+            heroeId: 'SPWO',
+            heroeName: 'Spiderwoman',
+            aspects: ['LEADERSHIP', 'JUSTICE'],
+          }),
+        ],
+      }),
+      makeValidRun({
+        runId: 'run-adam-warlock',
+        players: [
+          makePlayer(1, {
+            heroeId: 'ADWA',
+            heroeName: 'Adam Warlock',
+            aspects: [],
+          }),
+        ],
+      }),
+    ]);
+    await harness.screen.load();
+
+    const root = harness.screen.element;
+    expect(distributionRows(root, 'aspect-table')).toEqual([
+      ['Justicia', '1'],
+      ['Liderazgo', '1'],
+    ]);
+    expect(textOf(root)).not.toContain('Multiaspecto');
   });
 
   it('renders only observed difficulties with the "Normal" and "Experto" labels in canonical order', async () => {

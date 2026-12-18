@@ -12,7 +12,7 @@ import {
 } from '../domain/test-fixtures';
 import { confirmImportAction, previewImportAction } from '../ui/backup-actions';
 import { IndexedDbRunIdCounterStore } from './indexeddb-run-id-counter';
-import { encodeBackup } from '../domain/backup-codec';
+import { BACKUP_FORMAT, encodeBackup } from '../domain/backup-codec';
 import { IndexedDbRunRepository } from './indexeddb-run-repository';
 import type { CampaignRun } from '../domain/campaign-run';
 
@@ -40,6 +40,27 @@ function sortRuns(runs: CampaignRun[]): CampaignRun[] {
   return [...runs].sort((a, b) => a.runId.localeCompare(b.runId));
 }
 
+function makeLegacyPlayer(overrides: Record<string, unknown> = {}): Record<string, unknown> {
+  return {
+    playerNumber: 1,
+    playerName: 'Ana',
+    heroeId: 'SMPP',
+    heroeName: 'Spider-Man',
+    aspect: 'LEADERSHIP',
+    currentHp: null,
+    ...overrides,
+  };
+}
+
+function makeLegacyRun(overrides: Record<string, unknown> = {}): Record<string, unknown> {
+  const base = makeValidRun();
+  return {
+    ...base,
+    ...overrides,
+    players: overrides.players ?? [makeLegacyPlayer()],
+  };
+}
+
 describe('export/import integration (SC-003, SC-004, SC-005)', () => {
   it('importing an exported backup into an empty store yields the same runs', async () => {
     const source = createRepository(sourceName);
@@ -51,6 +72,18 @@ describe('export/import integration (SC-003, SC-004, SC-005)', () => {
     await persistAll(source, sourceRuns);
 
     const backup = exportBackup(await source.getAll());
+    const parsedBackup = JSON.parse(backup) as {
+      schemaVersion: number;
+      runs: Array<{ players: Array<Record<string, unknown>> }>;
+    };
+    expect(parsedBackup.schemaVersion).toBe(2);
+    expect(parsedBackup.runs).toHaveLength(3);
+    for (const run of parsedBackup.runs) {
+      for (const player of run.players) {
+        expect(Array.isArray(player.aspects)).toBe(true);
+        expect(player).not.toHaveProperty('aspect');
+      }
+    }
     const target = createRepository(targetName);
     const local = await target.getAll();
     const imported = importBackup(local, backup, KNOWN_CAMPAIGN_IDS);
@@ -117,6 +150,72 @@ describe('export/import integration (SC-003, SC-004, SC-005)', () => {
     expect(result.outcome).toEqual({ result: { imported: 1, ignored: 1, discarded: 3 } });
     await persistAll(target, result.runs);
     await expect(target.getAll()).resolves.toEqual([localRun, newRun]);
+  });
+
+  it('imports a v1 backup using legacy aspect conversion and discards invalid runs', async () => {
+    const target = createRepository(targetName);
+    const localRun = makeValidRun({ runId: '001-SMPP-LEADERSHIP-001' });
+    await persistAll(target, [localRun]);
+    const legacyLocalDuplicate = makeLegacyRun({ runId: localRun.runId });
+    const legacyNormal = makeLegacyRun({
+      runId: '001-SMPP-JUSTICE-002',
+      notes: 'legacy normal',
+      players: [makeLegacyPlayer({ aspect: 'JUSTICE' })],
+    });
+    const legacyAdam = makeLegacyRun({
+      runId: '001-ADWA-LEADERSHIP-003',
+      notes: 'legacy adam',
+      players: [
+        makeLegacyPlayer({ heroeId: 'ADWA', heroeName: 'Adam Warlock', aspect: 'LEADERSHIP' }),
+      ],
+    });
+    const legacySpiderWoman = makeLegacyRun({
+      runId: '001-SPWO-PROTECTION-004',
+      notes: 'legacy spiderwoman',
+      players: [
+        makeLegacyPlayer({ heroeId: 'SPWO', heroeName: 'Spiderwoman', aspect: 'PROTECTION' }),
+      ],
+    });
+    const invalidLegacy = makeLegacyRun({
+      runId: '001-SMPP-LEADERSHIP-005',
+      players: [makeLegacyPlayer({ aspect: 'UNKNOWN' })],
+    });
+    const backup = JSON.stringify({
+      format: BACKUP_FORMAT,
+      schemaVersion: 1,
+      exportedAt: EXPORTED_AT,
+      runs: [
+        legacyLocalDuplicate,
+        legacyNormal,
+        legacyAdam,
+        legacySpiderWoman,
+        invalidLegacy,
+        { runId: 'broken' },
+      ],
+    });
+
+    const result = importBackup(await target.getAll(), backup, KNOWN_CAMPAIGN_IDS);
+
+    expect(result.outcome.error).toBeUndefined();
+    expect(result.outcome.result).toEqual({ imported: 3, ignored: 1, discarded: 2 });
+    await persistAll(target, result.runs);
+
+    const stored = await target.getAll();
+    const byRunId = new Map(stored.map((run) => [run.runId, run]));
+    expect(stored).toHaveLength(4);
+    expect(byRunId.get('001-SMPP-LEADERSHIP-001')).toEqual(localRun);
+    expect(byRunId.get('001-SMPP-JUSTICE-002')?.notes).toBe('legacy normal');
+    expect(byRunId.get('001-SMPP-JUSTICE-002')?.players[0].aspects).toEqual(['JUSTICE']);
+    expect(byRunId.get('001-ADWA-LEADERSHIP-003')?.notes).toBe('legacy adam');
+    expect(byRunId.get('001-ADWA-LEADERSHIP-003')?.players[0].aspects).toEqual([]);
+    expect(byRunId.get('001-SPWO-PROTECTION-004')?.notes).toBe('legacy spiderwoman');
+    expect(byRunId.get('001-SPWO-PROTECTION-004')?.players[0].aspects).toEqual(['PROTECTION']);
+    for (const run of stored) {
+      for (const player of run.players) {
+        expect(Array.isArray(player.aspects)).toBe(true);
+        expect(player).not.toHaveProperty('aspect');
+      }
+    }
   });
 
   it('advances the identifier counters from canonical imported ids only', async () => {

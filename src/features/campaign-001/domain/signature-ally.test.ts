@@ -23,7 +23,7 @@ function runWithHeroes(heroeIds: string[]) {
       playerName: `Player ${index + 1}`,
       heroeId,
       heroeName: LOOKUP[heroeId]?.heroeName ?? heroeId,
-      aspect: 'LEADERSHIP',
+      aspects: ['LEADERSHIP'],
       currentHp: null,
     })),
   });

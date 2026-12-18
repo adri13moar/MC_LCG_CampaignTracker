@@ -63,7 +63,7 @@ function makePlayer(
   aspect: HeroAspect,
   currentHp: number | null,
 ): PlayerData {
-  return { playerNumber, playerName, heroeId, heroeName, aspect, currentHp };
+  return { playerNumber, playerName, heroeId, heroeName, aspects: [aspect], currentHp };
 }
 
 function makeFreshScenarios(): Record<string, ScenarioEntry> {

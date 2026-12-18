@@ -1,6 +1,7 @@
-import type { CampaignRun, CampaignStatus, CreateRunInput } from './campaign-run';
+import type { CampaignRun, CampaignStatus, CreateRunInput, HeroAspect } from './campaign-run';
 import { collectCreateRunErrors, validateCreateRun } from './campaign-run';
-import { formatRunId } from './run-id';
+import { formatRunId, type RunIdAspect } from './run-id';
+import { MULTIASPECT_TAG } from './hero-aspect-policy';
 import { initializeCampaignRun } from '../../campaign-registry/domain/campaign-initializers';
 import type { RunIdCounterStore } from '../data/run-id-counter';
 import type { RunRepository } from '../data/run-repository';
@@ -24,6 +25,10 @@ function lastScenarioKey(scenarios: CampaignRun['scenarios']): string | undefine
 
 function firstNonSuccessfulKey(scenarios: CampaignRun['scenarios']): string | undefined {
   return Object.keys(scenarios).find((key) => scenarios[key].status !== 'SUCCESSFUL');
+}
+
+function resolveRunIdAspect(aspects: readonly HeroAspect[]): RunIdAspect {
+  return aspects.length === 1 ? aspects[0] : MULTIASPECT_TAG.id;
 }
 
 async function observeStoredRunIds(
@@ -52,15 +57,16 @@ export async function createRun(
 
   await observeStoredRunIds(repository, context.counters);
 
+  const aspect = resolveRunIdAspect(firstPlayer.aspects);
   const sequence = await context.counters.reserve(
     input.campaignId,
     firstPlayer.heroeId,
-    firstPlayer.aspect,
+    aspect,
   );
   const runId = formatRunId({
     campaignId: input.campaignId,
     heroeId: firstPlayer.heroeId,
-    aspect: firstPlayer.aspect,
+    aspect,
     sequence,
   });
 
@@ -102,15 +108,16 @@ export async function duplicateRun(
 
   await observeStoredRunIds(repository, context.counters, [run.runId]);
 
+  const aspect = resolveRunIdAspect(firstPlayer.aspects);
   const sequence = await context.counters.reserve(
     run.campaignId,
     firstPlayer.heroeId,
-    firstPlayer.aspect,
+    aspect,
   );
   const runId = formatRunId({
     campaignId: run.campaignId,
     heroeId: firstPlayer.heroeId,
-    aspect: firstPlayer.aspect,
+    aspect,
     sequence,
   });
 

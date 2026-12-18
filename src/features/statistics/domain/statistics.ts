@@ -6,6 +6,7 @@ import type {
   Difficulty,
   HeroAspect,
 } from '../../run-lifecycle/domain/campaign-run';
+import { isHeroAspect } from '../../run-lifecycle/domain/aspect-catalog';
 import { ASPECT_LABELS, DIFFICULTY_LABELS } from '../../run-lifecycle/domain/run-labels';
 
 export interface StatisticsSummary {
@@ -63,8 +64,6 @@ const STATUS_COUNTER_KEYS: Readonly<Record<CampaignStatus, StatusCounterKey>> = 
 
 const SPANISH_COLLATION: Intl.CollatorOptions = { sensitivity: 'base' };
 const DIFFICULTY_ORDER: readonly Difficulty[] = ['NORMAL', 'EXPERT'];
-// Widened lookup so legacy values that are not valid aspects are dropped instead of counted.
-const ASPECT_LABEL_BY_VALUE: Readonly<Record<string, string | undefined>> = ASPECT_LABELS;
 const MIN_PLAYER_COUNT = 1;
 const MAX_PLAYER_COUNT = 4;
 const RECENT_RUNS_LIMIT = 5;
@@ -240,8 +239,10 @@ function buildAspectDistribution(runs: readonly CampaignRun[]): DistributionRow<
 
   runs.forEach((run) => {
     run.players.forEach((player) => {
-      if (ASPECT_LABEL_BY_VALUE[player.aspect] === undefined) return;
-      increment(counts, player.aspect);
+      player.aspects.forEach((aspect) => {
+        if (!isHeroAspect(aspect)) return;
+        increment(counts, aspect);
+      });
     });
   });
 

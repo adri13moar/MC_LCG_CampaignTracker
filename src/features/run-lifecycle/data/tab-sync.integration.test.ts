@@ -189,7 +189,7 @@ describe('tab synchronization (SC-006)', () => {
     const importedRun: CampaignRun = {
       ...created,
       runId: '001-CAPP-JUSTICE-001',
-      players: [{ ...created.players[0], heroeId: 'CAPP', heroeName: 'Captain America', aspect: 'JUSTICE' }],
+      players: [{ ...created.players[0], heroeId: 'CAPP', heroeName: 'Captain America', aspects: ['JUSTICE'] }],
     };
     const backup = encodeBackup([importedRun], EXPORTED_AT);
     const notify = vi.fn();

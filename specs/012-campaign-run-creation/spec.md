@@ -96,8 +96,9 @@ non-default start date and verify the persisted run and the opened detail.
 
 ### User Story 2 — Enter the player roster (Priority: P1)
 
-The player chooses how many people play and enters a distinct hero, an aspect and a name for
-each one.
+The player chooses how many people play and enters a distinct hero, a name and the
+aspect selection required by that hero's policy (none for Adam Warlock, one for a
+standard hero, two different aspects for Spiderwoman) for each one.
 
 **Why this priority**: The roster is the only part of the form that changes shape, and the
 unique-hero rule is a campaign constraint that must hold before persistence.
@@ -266,7 +267,10 @@ form with the keyboard, reload the detail and verify the persisted values.
 - The start date is today, yesterday, a past date with a leap day, the future or an invalid
   calendar date.
 - A player name is empty, whitespace-only or surrounded by whitespace.
-- Two players share an aspect, or change aspects independently.
+- Two players share an aspect, or change aspects independently; a Spiderwoman player selects
+  the same aspect in both selectors.
+- A player changes the selected hero between Adam Warlock, Spiderwoman and a standard hero
+  after entering aspect values; Adam Warlock has no aspect selector and no aspect error.
 - The auto-increment counter reaches `999`.
 - A creation fails after a number has been reserved.
 - Two tabs create runs for the same combination at the same time.
@@ -294,6 +298,7 @@ identifier contract. If a sentence below restates a rule, the referenced artifac
 | Run fields and validation | `specs/campaigns/data_spec.md` "Field Descriptions & Validation Rules" | On-screen validation and error presentation |
 | Run identifier | `specs/campaigns/data_spec.md` "ID Generation" and "Auto-increment Lifecycle" | Generator, persistent counter, import reconciliation |
 | Hero catalog | `specs/campaigns/data_spec.md` "Hero Catalog" | Hero dropdown and live printed HP |
+| Hero aspect policy | `specs/032-hero-aspect-exceptions/spec.md` F032-FR-001–F032-FR-006, F032-FR-010, F032-FR-015; D-155–D-159 | Hero-aware aspect controls, validation, stored `aspects` and run-ID segment |
 | Initial scenario state | `specs/campaigns/data_spec.md` "Scenario Status Progression" | First scenario `CURRENT`, the rest `PENDING` |
 | Destination | `specs/005-campaign-run-detail/spec.md`; `specs/010-campaign-004-run-detail/spec.md` | Opening the new run's detail |
 
@@ -331,18 +336,24 @@ identifier contract. If a sentence below restates a rule, the referenced artifac
 - **F012-FR-013**: THE SYSTEM SHALL show `Dificultad de escenarios` with `Normal` and `Experto`,
   initialized to `Normal`.
 - **F012-FR-014**: THE SYSTEM SHALL render each player section with a `Jugador` text input, a
-  `Superhéroe` selector and an `Aspecto` selector.
+  `Superhéroe` selector and the aspect control required by the selected hero policy: one
+  `Aspecto` selector for standard heroes, no aspect selector plus the purple `Multiaspecto` tag
+  for Adam Warlock (`ADWA`), and two selectors `Aspecto 1` and `Aspecto 2` for Spiderwoman
+  (`SPWO`) (F032-FR-004; D-157).
 - **F012-FR-015**: THE SYSTEM SHALL populate the `Superhéroe` selector from the hero catalog in
   catalog order, displaying each entry's `heroeName`.
-- **F012-FR-016**: THE SYSTEM SHALL populate the `Aspecto` selector from the aspect catalog in
-  catalog order with `Liderazgo`, `Justicia`, `Protección`, `Agresividad` and `Masacrismo`.
-- **F012-FR-017**: THE SYSTEM SHALL initialize every `Superhéroe` and `Aspecto` selector to an
-  unselected state.
+- **F012-FR-016**: THE SYSTEM SHALL populate each aspect selector offered by the hero policy
+  from the aspect catalog in catalog order with `Liderazgo`, `Justicia`, `Protección`,
+  `Agresividad` and `Masacrismo`; `Multiaspecto` is display-only and is not an option
+  (F032-FR-002, F032-FR-004).
+- **F012-FR-017**: THE SYSTEM SHALL initialize every offered `Superhéroe` and `Aspecto` selector
+  to an unselected state; Adam Warlock offers no aspect selector.
 - **F012-FR-018**: WHEN a hero is assigned to a player, THE SYSTEM SHALL exclude that hero from
   every other player's `Superhéroe` options.
 - **F012-FR-019**: WHEN a hero stops being assigned to a player, THE SYSTEM SHALL make that
   hero available to every other player again.
-- **F012-FR-020**: THE SYSTEM SHALL allow two players to select the same `Aspecto`.
+- **F012-FR-020**: THE SYSTEM SHALL allow two players to select the same `Aspecto`; a single
+  Spiderwoman player's two aspects SHALL be distinct (F012-FR-079).
 - **F012-FR-021**: THE SYSTEM SHALL NOT show a current HP field, a notes field or any
   campaign-specific field on the run creation screen.
 - **F012-FR-022**: IF the hero catalog is empty or unavailable, THEN THE SYSTEM SHALL show
@@ -357,8 +368,10 @@ identifier contract. If a sentence below restates a rule, the referenced artifac
   show `El nombre del jugador es obligatorio.` next to that player.
 - **F012-FR-026**: IF a player has no hero selected, THEN THE SYSTEM SHALL show
   `Selecciona un superhéroe.` next to that player.
-- **F012-FR-027**: IF a player has no aspect selected, THEN THE SYSTEM SHALL show
-  `Selecciona un aspecto.` next to that player.
+- **F012-FR-027**: IF a required aspect selector is empty (the standard hero selector or
+  Spiderwoman's `Aspecto 1` or `Aspecto 2`), THEN THE SYSTEM SHALL show `Selecciona un aspecto.`
+  for each empty selector next to that player; Adam Warlock never triggers an aspect error
+  (F032-FR-005).
 - **F012-FR-028**: IF two players have the same hero, THEN THE SYSTEM SHALL show
   `Cada jugador debe usar un superhéroe distinto.` for the affected players.
 - **F012-FR-029**: IF `Fecha de inicio` is after the current date, THEN THE SYSTEM SHALL show
@@ -390,7 +403,9 @@ identifier contract. If a sentence below restates a rule, the referenced artifac
 - **F012-FR-041**: THE SYSTEM SHALL store `playerCount` equal to the selected player count and
   `playerNumber` from 1 to `playerCount` in array order.
 - **F012-FR-042**: THE SYSTEM SHALL store each player's trimmed `playerName`, selected
-  `heroeId`, selected `heroeName` and selected `aspect`.
+  `heroeId`, selected `heroeName` and `aspects: HeroAspect[]`: one aspect for standard heroes,
+  two distinct aspects in aspect-catalog order for Spiderwoman, and an empty array for Adam
+  Warlock (F032-FR-003; D-155, D-159).
 - **F012-FR-043**: IF campaign difficulty is `EXPERT`, THEN THE SYSTEM SHALL initialize each
   player's `currentHp` with the selected hero's printed HP from the hero catalog.
 - **F012-FR-044**: IF campaign difficulty is `NORMAL`, THEN THE SYSTEM SHALL store each
@@ -407,13 +422,17 @@ identifier contract. If a sentence below restates a rule, the referenced artifac
 ### Run identifiers
 
 - **F012-FR-049**: THE SYSTEM SHALL generate the new run's identifier in the form
-  `{campaignId}-{heroeId}-{aspectId}-{NNN}`.
-- **F012-FR-050**: THE SYSTEM SHALL use the first player's `heroeId` and `aspect` for the
-  identifier components.
+  `{campaignId}-{heroeId}-{aspectId}-{NNN}`, where `aspectId` is a hero aspect identifier or
+  `MULTIASPECT` (F032-FR-010).
+- **F012-FR-050**: THE SYSTEM SHALL derive the identifier's aspect segment from the first
+  player's `aspects`: its single aspect identifier when exactly one aspect is stored, or
+  `MULTIASPECT` when zero or two aspects are stored; existing five-aspect identifiers remain
+  valid (F032-FR-010; D-155).
 - **F012-FR-051**: THE SYSTEM SHALL format the auto-increment component as exactly three
   zero-padded digits from `001` to `999`.
 - **F012-FR-052**: THE SYSTEM SHALL take the auto-increment component from a persistent counter
-  per campaign, hero and aspect combination.
+  per campaign, hero and aspect segment combination, including the `MULTIASPECT` segment
+  (F032-FR-010).
 - **F012-FR-053**: THE SYSTEM SHALL keep each counter across reloads and SHALL NOT reset it
   when runs of its combination are deleted.
 - **F012-FR-054**: THE SYSTEM SHALL never decrease a counter.
@@ -472,17 +491,32 @@ These are the applicable presentation, language, accessibility and platform cons
 - **F012-FR-078**: THE SYSTEM SHALL NOT introduce a router, URL state, runtime dependency or a
   persistence mechanism other than the existing IndexedDB data-access layer.
 
+### Hero aspect policy (feature 032)
+
+- **F012-FR-079**: IF a Spiderwoman (`SPWO`) player submits the same aspect in both selectors,
+  THEN THE SYSTEM SHALL show `Selecciona dos aspectos diferentes.` next to that player, move
+  focus to the first conflicting control and SHALL persist nothing (F032-FR-005).
+- **F012-FR-080**: WHEN the player changes a player's `Superhéroe` selection during creation,
+  THE SYSTEM SHALL reset that player's aspect entries, re-render the aspect controls for the
+  new hero policy and preserve the player's other values (F032-FR-006; D-159).
+- **F012-FR-081**: WHILE a Spiderwoman (`SPWO`) player has an aspect selected in either creation
+  selector, THE SYSTEM SHALL disable that aspect's option in the other selector and re-enable it
+  when the selection changes (F032-FR-004).
+
 ## 5. Key entities
 
 - **Campaign Run (new)**: persists `runId`, `campaignId`, `status` as `IN_PROGRESS`,
   `startDate`, `endDate` as null, `playerCount`, `campaignDifficulty`, `scenarioDifficulty`,
   `players` and `scenarios`. It stores no `notes` and no campaign-specific field at creation.
 - **Player entry**: persists `playerNumber`, trimmed `playerName`, `heroeId`, `heroeName`,
-  `aspect` and `currentHp`. `currentHp` is derived at creation from the hero catalog: printed HP
-  in `EXPERT`, null in `NORMAL`.
+  `aspects` and `currentHp`. `aspects` is the hero-policy list (one aspect for standard
+  heroes, two distinct aspects in catalog order for Spiderwoman, empty for Adam Warlock;
+  F032-FR-003). `currentHp` is derived at creation from the hero catalog: printed HP in
+  `EXPERT`, null in `NORMAL`.
 - **Run identifier counter**: internal metadata, not user data, keyed by campaign, hero and
-  aspect. It stores the highest number issued, survives reloads and deletions, advances on
-  creation, duplication and import, never decreases and is not included in backups.
+  aspect segment (including `MULTIASPECT`). It stores the highest number issued, survives
+  reloads and deletions, advances on creation, duplication and import, never decreases and is
+  not included in backups.
 - **Hero catalog**: read-only catalog with `heroeId`, `heroeName`, `heroeAlterEgo` and
   `heroePrintedHp`. Only `heroeId` and `heroeName` are stored in the run.
 - **Scenario definition**: the campaign's ordered scenario keys. The first key becomes
@@ -498,11 +532,11 @@ These are the applicable presentation, language, accessibility and platform cons
   004 can be created from their run lists and land on their detail views.
 - **SC-002**: Every functional requirement has an automated test derived from an acceptance
   scenario, except the visual and interaction checks that are verified manually.
-- **SC-003**: An incomplete form (missing name, hero or aspect), a duplicate hero, a future
-  date, an invalid date and an empty hero catalog persist nothing and show the specified
-  messages.
-- **SC-004**: Player count changes, hero exclusion and restoration, shared aspects and trimmed
-  names behave as specified.
+- **SC-003**: An incomplete form (missing name, hero or required aspect, a duplicate Spiderwoman
+  aspect pair), a duplicate hero, a future date, an invalid date and an empty hero catalog
+  persist nothing and show the specified messages.
+- **SC-004**: Player count changes, hero exclusion and restoration, hero-change aspect reset,
+  shared aspects and trimmed names behave as specified.
 - **SC-005**: The persisted run has `IN_PROGRESS`, null `endDate`, the chosen start date and
   difficulties, sequential player numbers, the correct HP rule, the first scenario `CURRENT`,
   the rest `PENDING`, and no notes or campaign-specific fields.
@@ -526,7 +560,8 @@ These are the applicable presentation, language, accessibility and platform cons
   dialog, because nothing is persisted and no stored data is at risk.
 - Player names are required and trimmed; duplicate player names are allowed; no new maximum
   length is imposed because the shared contract defines none.
-- `Superhéroe` and `Aspecto` have no default value; the player must choose both.
+- `Superhéroe` and the aspect selectors have no default value; standard heroes need one aspect,
+  Spiderwoman needs two different aspects, and Adam Warlock has no aspect selector (feature 032).
 - The hero catalog is bundled static data. "Unavailable" means an empty or missing catalog at
   runtime, not a network request.
 - The playable set is `001` and `004`. A future feature that adds ordered scenario definitions
@@ -557,6 +592,9 @@ These are the applicable presentation, language, accessibility and platform cons
   for the campaign 004 detail destination.
 - `specs/campaigns/data_spec.md` for the RunId format, field rules, HP initialization, unique
   hero rule and date validation.
+- `specs/032-hero-aspect-exceptions/spec.md` for the hero aspect policy, `aspects` storage
+  shape and `MULTIASPECT` run-ID segment (F032-FR-001–F032-FR-006, F032-FR-010, F032-FR-015;
+  D-155–D-159).
 - `specs/campaigns/visual_spec.md` for form, button, token, layout and responsive rules.
 - `specs/campaigns/001-the-rise-of-red-skull/spec.md` and
   `specs/campaigns/001-the-rise-of-red-skull/data_spec.md` for the campaign 001 scenario order
@@ -600,3 +638,18 @@ These are the applicable presentation, language, accessibility and platform cons
 | D-112 | Run creation reuses the shared Spec 003 campaign banner and keeps `Nueva partida` as the single page heading. |
 | 2026-09-18 | Aspects are editable between scenarios in all difficulties; creation requires an aspect for every player. |
 | 2026-09-20 | Duplicated runs preserve status and all other data; only the identifier and start date change. Hero alter ego and printed HP stay live references from the catalog. |
+| D-155–D-159 | Hero aspect policy: `ADWA` has zero aspects and shows `Multiaspecto`, `SPWO` requires two distinct aspects, standard heroes keep one; store `aspects: HeroAspect[]`, reset aspects on hero change and use the `MULTIASPECT` run-ID segment when the first player has zero or two aspects. |
+
+### Feature 032 amendment (2026-12-18)
+
+Aspect controls are hero-policy aware: standard heroes keep one `Aspecto` selector, Adam
+Warlock (`ADWA`) has no selector and shows the purple `Multiaspecto` tag, and Spiderwoman
+(`SPWO`) requires two selectors `Aspecto 1` and `Aspecto 2` with distinct values, each disabling
+the aspect currently chosen in the other selector. Changing the selected hero resets that player's aspect entries; missing selections show
+`Selecciona un aspecto.` per empty selector and a duplicate Spiderwoman pair shows
+`Selecciona dos aspectos diferentes.`; nothing invalid is persisted. Players store
+`aspects: HeroAspect[]` in aspect-catalog order (empty for Adam Warlock), and the
+identifier aspect segment is the first player's single aspect or `MULTIASPECT` for zero or
+two aspects, with the counter key including that segment; existing five-aspect identifiers
+remain valid. See `specs/032-hero-aspect-exceptions/spec.md` (F032-FR-003–F032-FR-006,
+F032-FR-010; D-155–D-159).

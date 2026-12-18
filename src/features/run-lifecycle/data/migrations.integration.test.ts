@@ -2,6 +2,7 @@ import 'fake-indexeddb/auto';
 
 import { beforeEach, describe, expect, it } from 'vitest';
 
+import { isValidRun } from '../domain/backup-codec';
 import { cloneDeep, makeValidRun } from '../domain/test-fixtures';
 import { IndexedDbRunRepository } from './indexeddb-run-repository';
 import {
@@ -21,6 +22,48 @@ beforeEach(() => {
   databaseName = `mc-lcg-migrations-integration-${databaseCounter}`;
 });
 
+function makeStoredPlayer(overrides: Record<string, unknown> = {}): Record<string, unknown> {
+  return {
+    playerNumber: 1,
+    playerName: 'Ana',
+    heroeId: 'SMPP',
+    heroeName: 'Spider-Man',
+    aspects: ['LEADERSHIP'],
+    currentHp: null,
+    ...overrides,
+  };
+}
+
+function makeStoredRun(overrides: Record<string, unknown> = {}): CampaignRun {
+  const base = makeValidRun();
+  return {
+    ...base,
+    ...overrides,
+    players: overrides.players ?? [makeStoredPlayer()],
+  } as unknown as CampaignRun;
+}
+
+function makeLegacyPlayer(overrides: Record<string, unknown> = {}): Record<string, unknown> {
+  return {
+    playerNumber: 1,
+    playerName: 'Ana',
+    heroeId: 'SMPP',
+    heroeName: 'Spider-Man',
+    aspect: 'LEADERSHIP',
+    currentHp: null,
+    ...overrides,
+  };
+}
+
+function makeLegacyRun(overrides: Record<string, unknown> = {}): Record<string, unknown> {
+  const base = makeValidRun();
+  return {
+    ...base,
+    ...overrides,
+    players: overrides.players ?? [makeLegacyPlayer()],
+  };
+}
+
 function requestToPromise<T>(request: IDBRequest<T>): Promise<T> {
   return new Promise((resolve, reject) => {
     request.onsuccess = () => resolve(request.result);
@@ -35,8 +78,8 @@ function sortRuns(runs: CampaignRun[]): CampaignRun[] {
 async function createDatabaseWithRuns(
   name: string,
   version: number,
-  runs: CampaignRun[],
-  options: { statusIndex: boolean },
+  runs: readonly CampaignRun[],
+  options: { statusIndex: boolean; counterStore?: boolean },
 ): Promise<void> {
   await new Promise<void>((resolve, reject) => {
     const request = indexedDB.open(name, version);
@@ -46,6 +89,9 @@ async function createDatabaseWithRuns(
       store.createIndex('campaignId', 'campaignId');
       if (options.statusIndex) {
         store.createIndex('status', 'status');
+      }
+      if (options.counterStore) {
+        database.createObjectStore(COUNTER_STORE_NAME, { keyPath: 'combination' });
       }
     };
     request.onerror = () => reject(request.error);
@@ -75,6 +121,10 @@ function createVersionTwoDatabase(name: string, runs: CampaignRun[]): Promise<vo
   return createDatabaseWithRuns(name, 2, runs, { statusIndex: true });
 }
 
+function createVersionThreeDatabase(name: string, runs: CampaignRun[]): Promise<void> {
+  return createDatabaseWithRuns(name, 3, runs, { statusIndex: true, counterStore: true });
+}
+
 async function readAllRuns(name: string): Promise<CampaignRun[]> {
   const database = await openDatabase(indexedDB, name, CURRENT_STORAGE_VERSION);
   try {
@@ -86,17 +136,17 @@ async function readAllRuns(name: string): Promise<CampaignRun[]> {
 }
 
 describe('schema evolution (SC-010)', () => {
-  it('uses the canonical database and store names and current storage version 3', () => {
+  it('uses the canonical database and store names and current storage version 4', () => {
     expect(DATABASE_NAME).toBe('mc-lcg-campaigntracker');
     expect(STORE_NAME).toBe('runs');
     expect(COUNTER_STORE_NAME).toBe('run-id-counters');
-    expect(CURRENT_STORAGE_VERSION).toBe(3);
+    expect(CURRENT_STORAGE_VERSION).toBe(4);
   });
 
   it('upgrades a version-1 database to CURRENT_STORAGE_VERSION without losing run data', async () => {
     const runs = [
-      makeValidRun({ runId: '001-SMPP-LEADERSHIP-001' }),
-      makeValidRun({ runId: '001-CAPP-JUSTICE-001', campaignId: '002', status: 'COMPLETED', endDate: '2026-11-19' }),
+      makeStoredRun({ runId: '001-SMPP-LEADERSHIP-001' }),
+      makeStoredRun({ runId: '001-CAPP-JUSTICE-001', campaignId: '002', status: 'COMPLETED', endDate: '2026-11-19' }),
     ];
     await createVersionOneDatabase(databaseName, runs);
 
@@ -120,8 +170,8 @@ describe('schema evolution (SC-010)', () => {
 
   it('upgrades a version-2 database to CURRENT_STORAGE_VERSION without losing run data', async () => {
     const runs = [
-      makeValidRun({ runId: '001-SMPP-LEADERSHIP-002', startDate: '2026-11-02' }),
-      makeValidRun({ runId: '002-CAPP-JUSTICE-001', campaignId: '002', status: 'COMPLETED', endDate: '2026-11-19' }),
+      makeStoredRun({ runId: '001-SMPP-LEADERSHIP-002', startDate: '2026-11-02' }),
+      makeStoredRun({ runId: '002-CAPP-JUSTICE-001', campaignId: '002', status: 'COMPLETED', endDate: '2026-11-19' }),
     ];
     await createVersionTwoDatabase(databaseName, runs);
 
@@ -141,6 +191,136 @@ describe('schema evolution (SC-010)', () => {
     expect(
       sortRuns(await new IndexedDbRunRepository({ indexedDb: indexedDB, name: databaseName }).getAll()),
     ).toEqual(sortRuns(runs));
+  });
+
+  it('upgrades a version-3 database converting legacy player aspects to the version-4 shape', async () => {
+    const normalLegacy = makeLegacyRun({
+      runId: '001-SMPP-LEADERSHIP-001',
+      notes: 'normal legacy note',
+      scenarios: {
+        scenario1: { status: 'SUCCESSFUL', delayCountersOnMainScheme: 2 },
+        scenario2: { status: 'CURRENT' },
+      },
+      players: [
+        makeLegacyPlayer({
+          heroeId: 'SMPP',
+          heroeName: 'Spider-Man',
+          aspect: 'LEADERSHIP',
+          obligations: ['MARTIAL_LAW'],
+          techUpgrade: 'TACTICAL_SCANNER',
+          rescuedAlly: ['SHANG_CHI'],
+        }),
+      ],
+    });
+    const adamLegacy = makeLegacyRun({
+      runId: '001-ADWA-LEADERSHIP-002',
+      notes: 'adam legacy note',
+      players: [
+        makeLegacyPlayer({
+          heroeId: 'ADWA',
+          heroeName: 'Adam Warlock',
+          aspect: 'LEADERSHIP',
+        }),
+      ],
+    });
+    const spiderWomanLegacy = makeLegacyRun({
+      runId: '001-SPWO-AGGRESSION-003',
+      notes: 'spiderwoman legacy note',
+      players: [
+        makeLegacyPlayer({
+          heroeId: 'SPWO',
+          heroeName: 'Spiderwoman',
+          aspect: 'AGGRESSION',
+        }),
+      ],
+    });
+    const legacyRuns = [normalLegacy, adamLegacy, spiderWomanLegacy];
+    await createVersionThreeDatabase(databaseName, legacyRuns as unknown as CampaignRun[]);
+
+    const upgraded = await openDatabase(indexedDB, databaseName, CURRENT_STORAGE_VERSION);
+    try {
+      expect(upgraded.version).toBe(CURRENT_STORAGE_VERSION);
+      expect(upgraded.objectStoreNames.contains(STORE_NAME)).toBe(true);
+      expect(upgraded.objectStoreNames.contains(COUNTER_STORE_NAME)).toBe(true);
+      const store = upgraded.transaction(STORE_NAME, 'readonly').objectStore(STORE_NAME);
+      expect(store.indexNames.contains('campaignId')).toBe(true);
+      expect(store.indexNames.contains('status')).toBe(true);
+    } finally {
+      upgraded.close();
+    }
+
+    const stored = sortRuns(await readAllRuns(databaseName));
+    const repositoryRuns = sortRuns(
+      await new IndexedDbRunRepository({ indexedDb: indexedDB, name: databaseName }).getAll(),
+    );
+    expect(repositoryRuns).toEqual(stored);
+    expect(stored).toHaveLength(3);
+
+    const byRunId = new Map(stored.map((run) => [run.runId, run] as const));
+
+    const normal = byRunId.get('001-SMPP-LEADERSHIP-001');
+    expect(normal).toBeDefined();
+    expect(normal?.status).toBe('IN_PROGRESS');
+    expect(normal?.startDate).toBe('2026-11-20');
+    expect(normal?.playerCount).toBe(1);
+    expect(normal?.notes).toBe('normal legacy note');
+    expect(normal?.scenarios).toEqual({
+      scenario1: { status: 'SUCCESSFUL', delayCountersOnMainScheme: 2 },
+      scenario2: { status: 'CURRENT' },
+    });
+    expect(normal?.players).toHaveLength(1);
+    expect(normal?.players[0]).toEqual(
+      expect.objectContaining({
+        playerNumber: 1,
+        playerName: 'Ana',
+        heroeId: 'SMPP',
+        heroeName: 'Spider-Man',
+        aspects: ['LEADERSHIP'],
+        currentHp: null,
+        obligations: ['MARTIAL_LAW'],
+        techUpgrade: 'TACTICAL_SCANNER',
+        rescuedAlly: ['SHANG_CHI'],
+      }),
+    );
+    expect(normal?.players[0]).not.toHaveProperty('aspect');
+
+    const adam = byRunId.get('001-ADWA-LEADERSHIP-002');
+    expect(adam).toBeDefined();
+    expect(adam?.notes).toBe('adam legacy note');
+    expect(adam?.players[0]).toEqual(
+      expect.objectContaining({
+        playerNumber: 1,
+        playerName: 'Ana',
+        heroeId: 'ADWA',
+        heroeName: 'Adam Warlock',
+        aspects: [],
+        currentHp: null,
+      }),
+    );
+    expect(adam?.players[0]).not.toHaveProperty('aspect');
+
+    const spiderWoman = byRunId.get('001-SPWO-AGGRESSION-003');
+    expect(spiderWoman).toBeDefined();
+    expect(spiderWoman?.notes).toBe('spiderwoman legacy note');
+    expect(spiderWoman?.players[0]).toEqual(
+      expect.objectContaining({
+        playerNumber: 1,
+        playerName: 'Ana',
+        heroeId: 'SPWO',
+        heroeName: 'Spiderwoman',
+        aspects: ['AGGRESSION'],
+        currentHp: null,
+      }),
+    );
+    expect(spiderWoman?.players[0]).not.toHaveProperty('aspect');
+
+    for (const run of stored) {
+      for (const player of run.players) {
+        expect(Array.isArray(player.aspects)).toBe(true);
+        expect(player).not.toHaveProperty('aspect');
+      }
+      expect(isValidRun(run)).toBe(true);
+    }
   });
 
   it('adds both indexes when opening a brand-new database at the current version', async () => {

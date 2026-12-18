@@ -32,7 +32,7 @@ function completeRun(statuses: Partial<Record<(typeof SCENARIO_KEYS)[number], Sc
       playerName: `Player ${playerNumber}`,
       heroeId: 'SMPP',
       heroeName: 'Spider-Man',
-      aspect: 'LEADERSHIP',
+      aspects: ['LEADERSHIP'],
       currentHp: 10,
       obligations: ['ZOLA_ALGORITHM'],
       techUpgrade: 'LASER_CANNON',

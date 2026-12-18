@@ -6,7 +6,8 @@ import type { Campaign006RunFields } from '../../campaign-006/domain/run-fields'
 import type { Campaign008RunFields } from '../../campaign-008/domain/run-fields';
 import type { Campaign010RunFields } from '../../campaign-010/domain/run-fields';
 import type { Campaign007RunFields } from '../../campaign-007/domain/run-fields';
-import { isHeroAspect, type HeroAspect } from './aspect-catalog';
+import type { HeroAspect } from './aspect-catalog';
+import { areAspectsValidForHero } from './hero-aspect-policy';
 
 export type { HeroAspect } from './aspect-catalog';
 
@@ -27,7 +28,7 @@ export interface PlayerData
   playerName: string;
   heroeId: string;
   heroeName: string;
-  aspect: HeroAspect;
+  aspects: HeroAspect[];
   currentHp: number | null;
 }
 
@@ -130,8 +131,8 @@ export function collectCreateRunErrors(
       if (typeof player.heroeName !== 'string' || player.heroeName.trim() === '') {
         errors.push(`${label}.heroeName is required.`);
       }
-      if (!isHeroAspect(player.aspect)) {
-        errors.push(`${label}.aspect is not a valid hero aspect.`);
+      if (!areAspectsValidForHero(player.heroeId, player.aspects)) {
+        errors.push(`${label}.aspects are not valid for the hero.`);
       }
       if (input.campaignDifficulty === 'EXPERT') {
         if (player.currentHp === null || !Number.isInteger(player.currentHp) || player.currentHp < 0) {

@@ -4,12 +4,14 @@ import type {
   Difficulty,
   HeroAspect,
 } from '../../run-lifecycle/domain/campaign-run';
+import { getHeroAspectPolicy, orderAspects } from '../../run-lifecycle/domain/hero-aspect-policy';
 import { getCampaignCreationFields } from '../../campaign-registry/domain/campaign-creation';
 
 export interface PlayerDraft {
   playerName: string;
   heroeId: string;
   aspect: HeroAspect | null;
+  secondaryAspect: HeroAspect | null;
 }
 
 export interface CreationDraft {
@@ -28,6 +30,7 @@ export type CreationFieldError =
   | 'UNKNOWN_HERO'
   | 'DUPLICATE_HERO'
   | 'REQUIRED_ASPECT'
+  | 'DUPLICATE_ASPECT'
   | 'FUTURE_DATE'
   | 'INVALID_DATE';
 
@@ -35,6 +38,7 @@ export interface PlayerFieldErrors {
   playerName?: CreationFieldError;
   heroeId?: CreationFieldError;
   aspect?: CreationFieldError;
+  secondaryAspect?: CreationFieldError;
 }
 
 export interface CreationErrors {
@@ -46,7 +50,8 @@ export type CreationFieldKey =
   | 'startDate'
   | `player${number}.playerName`
   | `player${number}.heroeId`
-  | `player${number}.aspect`;
+  | `player${number}.aspect`
+  | `player${number}.secondaryAspect`;
 
 export interface CreationValidation {
   ok: boolean;
@@ -58,9 +63,10 @@ export const MIN_PLAYER_COUNT = 1;
 export const MAX_PLAYER_COUNT = 4;
 
 const DATE_PATTERN = /^\d{4}-\d{2}-\d{2}$/;
+const INCOMPLETE_DRAFT_MESSAGE = 'The creation draft is incomplete.';
 
 function emptyPlayerDraft(): PlayerDraft {
-  return { playerName: '', heroeId: '', aspect: null };
+  return { playerName: '', heroeId: '', aspect: null, secondaryAspect: null };
 }
 
 function clampPlayerCount(playerCount: number): number {
@@ -176,8 +182,20 @@ export function validateCreationDraft(
       playerErrors.heroeId = 'DUPLICATE_HERO';
     }
 
-    if (player.aspect === null) {
-      playerErrors.aspect = 'REQUIRED_ASPECT';
+    const policy = getHeroAspectPolicy(player.heroeId);
+    if (policy === 'SINGLE') {
+      if (player.aspect === null) {
+        playerErrors.aspect = 'REQUIRED_ASPECT';
+      }
+    } else if (policy === 'DUAL_DISTINCT') {
+      if (player.aspect === null) {
+        playerErrors.aspect = 'REQUIRED_ASPECT';
+      }
+      if (player.secondaryAspect === null) {
+        playerErrors.secondaryAspect = 'REQUIRED_ASPECT';
+      } else if (player.aspect === player.secondaryAspect) {
+        playerErrors.secondaryAspect = 'DUPLICATE_ASPECT';
+      }
     }
   });
 
@@ -208,6 +226,9 @@ function findFirstInvalidField(
       if (!isDuplicateForEarlierPlayer) return `player${playerNumber}.heroeId`;
     }
     if (playerErrors.aspect !== undefined) return `player${playerNumber}.aspect`;
+    if (playerErrors.secondaryAspect !== undefined) {
+      return `player${playerNumber}.secondaryAspect`;
+    }
   }
 
   return undefined;
@@ -220,15 +241,33 @@ export function toCreateRunInput(
 ): CreateRunInput {
   const players = draft.players.map((player) => {
     const hero = catalog.find((entry) => entry.heroeId === player.heroeId);
-    if (hero === undefined || player.aspect === null) {
-      throw new Error('The creation draft is incomplete.');
+    if (hero === undefined) {
+      throw new Error(INCOMPLETE_DRAFT_MESSAGE);
+    }
+
+    let aspects: HeroAspect[];
+    const policy = getHeroAspectPolicy(player.heroeId);
+    if (policy === 'SINGLE') {
+      if (player.aspect === null) throw new Error(INCOMPLETE_DRAFT_MESSAGE);
+      aspects = [player.aspect];
+    } else if (policy === 'MULTIASPECT') {
+      aspects = [];
+    } else {
+      if (
+        player.aspect === null ||
+        player.secondaryAspect === null ||
+        player.aspect === player.secondaryAspect
+      ) {
+        throw new Error(INCOMPLETE_DRAFT_MESSAGE);
+      }
+      aspects = orderAspects([player.aspect, player.secondaryAspect]);
     }
 
     return {
       playerName: player.playerName.trim(),
       heroeId: hero.heroeId,
       heroeName: hero.heroeName,
-      aspect: player.aspect,
+      aspects,
       currentHp: draft.campaignDifficulty === 'EXPERT' ? hero.heroePrintedHp : null,
     };
   });

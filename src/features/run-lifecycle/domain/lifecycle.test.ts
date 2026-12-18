@@ -6,7 +6,8 @@ import {
   RunIdSequenceExhaustedError,
 } from '../data/run-id-counter';
 import type { RunIdCounterStore } from '../data/run-id-counter';
-import type { CampaignRun, HeroAspect } from './campaign-run';
+import type { CampaignRun } from './campaign-run';
+import type { RunIdAspect } from './run-id';
 import {
   abandonRun,
   cancelCreate,
@@ -24,12 +25,13 @@ import {
   makeCompletedRun,
   makeLostRun,
   makeValidCreateInput,
+  makeValidNormalPlayer,
   makeValidRun,
 } from './test-fixtures';
 
 function createCountedStore(initial: Readonly<Record<string, number>> = {}) {
   const inner = new InMemoryRunIdCounterStore(initial);
-  const reserveSpy = vi.fn((campaignId: string, heroeId: string, aspect: HeroAspect) =>
+  const reserveSpy = vi.fn((campaignId: string, heroeId: string, aspect: RunIdAspect) =>
     inner.reserve(campaignId, heroeId, aspect),
   );
   const observeSpy = vi.fn((runIds: readonly string[]) => inner.observe(runIds));
@@ -59,6 +61,48 @@ describe('lifecycle domain', () => {
 
     expect(reserveSpy).toHaveBeenCalledWith('001', 'SMPP', 'LEADERSHIP');
     expect(run.runId).toBe('001-SMPP-LEADERSHIP-001');
+  });
+
+  it('createRun uses the MULTIASPECT segment for an Adam Warlock first player', async () => {
+    const repository = new InMemoryRunRepository();
+    const { counters, reserveSpy } = createCountedStore();
+    const input = makeValidCreateInput({
+      players: [
+        makeValidNormalPlayer({
+          heroeId: 'ADWA',
+          heroeName: 'Adam Warlock',
+          aspects: [],
+        }),
+      ],
+    });
+
+    const run = await createRun(repository, input, { today: TODAY, counters });
+
+    expect(reserveSpy).toHaveBeenCalledWith('001', 'ADWA', 'MULTIASPECT');
+    expect(run.runId).toBe('001-ADWA-MULTIASPECT-001');
+    expect(run.players[0].aspects).toEqual([]);
+    await expect(repository.get(run.runId)).resolves.toEqual(run);
+  });
+
+  it('createRun uses the MULTIASPECT segment for a Spiderwoman first player with two aspects', async () => {
+    const repository = new InMemoryRunRepository();
+    const { counters, reserveSpy } = createCountedStore();
+    const input = makeValidCreateInput({
+      players: [
+        makeValidNormalPlayer({
+          heroeId: 'SPWO',
+          heroeName: 'Spiderwoman',
+          aspects: ['LEADERSHIP', 'JUSTICE'],
+        }),
+      ],
+    });
+
+    const run = await createRun(repository, input, { today: TODAY, counters });
+
+    expect(reserveSpy).toHaveBeenCalledWith('001', 'SPWO', 'MULTIASPECT');
+    expect(run.runId).toBe('001-SPWO-MULTIASPECT-001');
+    expect(run.players[0].aspects).toEqual(['LEADERSHIP', 'JUSTICE']);
+    await expect(repository.get(run.runId)).resolves.toEqual(run);
   });
 
   it('createRun throws with joined validation errors and does not persist invalid input', async () => {
@@ -135,7 +179,7 @@ describe('lifecycle domain', () => {
           playerName: 'Ana',
           heroeId: 'SMPP',
           heroeName: 'Spider-Man',
-          aspect: 'LEADERSHIP',
+          aspects: ['LEADERSHIP'],
           currentHp: 10,
           obligations: ['ZOLA_ALGORITHM'],
           techUpgrade: 'LASER_CANNON',
@@ -178,7 +222,7 @@ describe('lifecycle domain', () => {
           playerName: 'Ana',
           heroeId: 'SMPP',
           heroeName: 'Spider-Man',
-          aspect: 'LEADERSHIP',
+          aspects: ['LEADERSHIP'],
           currentHp: 7,
         },
       ],
@@ -225,6 +269,56 @@ describe('lifecycle domain', () => {
     );
     expect(duplicated.runId).toBe('001-SMPP-LEADERSHIP-002');
     expect(duplicated.startDate).toBe(TODAY);
+  });
+
+  it('duplicateRun uses the MULTIASPECT segment for an Adam Warlock first player', async () => {
+    const source = makeValidRun({
+      runId: '001-ADWA-MULTIASPECT-001',
+      players: [
+        {
+          playerNumber: 1,
+          playerName: 'Ana',
+          heroeId: 'ADWA',
+          heroeName: 'Adam Warlock',
+          aspects: [],
+          currentHp: null,
+        },
+      ],
+    });
+    const repository = new InMemoryRunRepository([source]);
+    const { counters, reserveSpy } = createCountedStore();
+
+    const duplicated = await duplicateRun(repository, source, { today: TODAY, counters });
+
+    expect(reserveSpy).toHaveBeenCalledWith('001', 'ADWA', 'MULTIASPECT');
+    expect(duplicated.runId).toBe('001-ADWA-MULTIASPECT-002');
+    expect(duplicated.players[0].aspects).toEqual([]);
+    await expect(repository.get(duplicated.runId)).resolves.toEqual(duplicated);
+  });
+
+  it('duplicateRun uses the MULTIASPECT segment for a Spiderwoman first player with two aspects', async () => {
+    const source = makeValidRun({
+      runId: '001-SPWO-MULTIASPECT-001',
+      players: [
+        {
+          playerNumber: 1,
+          playerName: 'Ana',
+          heroeId: 'SPWO',
+          heroeName: 'Spiderwoman',
+          aspects: ['LEADERSHIP', 'JUSTICE'],
+          currentHp: null,
+        },
+      ],
+    });
+    const repository = new InMemoryRunRepository([source]);
+    const { counters, reserveSpy } = createCountedStore();
+
+    const duplicated = await duplicateRun(repository, source, { today: TODAY, counters });
+
+    expect(reserveSpy).toHaveBeenCalledWith('001', 'SPWO', 'MULTIASPECT');
+    expect(duplicated.runId).toBe('001-SPWO-MULTIASPECT-002');
+    expect(duplicated.players[0].aspects).toEqual(['LEADERSHIP', 'JUSTICE']);
+    await expect(repository.get(duplicated.runId)).resolves.toEqual(duplicated);
   });
 
   it('duplicateRun rejects a run without players and persists nothing', async () => {

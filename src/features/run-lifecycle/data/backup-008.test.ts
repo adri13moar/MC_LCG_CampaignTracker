@@ -36,7 +36,7 @@ describe('campaign 008 backup preservation and validation', () => {
   it('round-trips every campaign 008 field', () => {
     const run = run008();
     const encoded = encodeBackup([run], EXPORTED_AT);
-    expect((JSON.parse(encoded) as { schemaVersion: number }).schemaVersion).toBe(1);
+    expect((JSON.parse(encoded) as { schemaVersion: number }).schemaVersion).toBe(2);
     expect(isValidRun(run)).toBe(true);
 
     const imported = importBackup([], encoded, ['001', '008']);

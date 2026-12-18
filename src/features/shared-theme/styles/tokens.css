@@ -41,6 +41,7 @@
   --aspect-protection: #2E7D32;
   --aspect-justice: #F9A825;
   --aspect-pool: #E91E8C;
+  --aspect-multiaspect: #7B1FA2;
 
   /* --- Shared visual variables consumed by the selection feature CSS --- */
   --focus-ring-color: var(--color-primary);

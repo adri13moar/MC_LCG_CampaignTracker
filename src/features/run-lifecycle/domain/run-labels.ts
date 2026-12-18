@@ -1,6 +1,11 @@
+import { ASPECT_LABELS, isHeroAspect } from './aspect-catalog';
 import type { CampaignStatus, Difficulty } from './campaign-run';
 
-export { ASPECT_LABELS } from './aspect-catalog';
+export { ASPECT_LABELS };
+
+export function getAspectLabel(value: string): string {
+  return isHeroAspect(value) ? ASPECT_LABELS[value] : value;
+}
 
 /**
  * Single source of truth for the player-facing labels of the run domain unions.

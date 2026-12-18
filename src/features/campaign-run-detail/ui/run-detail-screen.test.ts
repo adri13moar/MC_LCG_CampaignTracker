@@ -3,8 +3,12 @@ import { afterEach, describe, expect, it, vi } from 'vitest';
 import type { RunRepository } from '../../run-lifecycle/data/run-repository';
 import { InMemoryRunRepository } from '../../run-lifecycle/data/run-repository';
 import type { TabSync } from '../../run-lifecycle/data/tab-sync';
-import type { CampaignRun } from '../../run-lifecycle/domain/campaign-run';
-import { makeValidExpertPlayer, makeValidRun } from '../../run-lifecycle/domain/test-fixtures';
+import type { CampaignRun, HeroAspect, PlayerData } from '../../run-lifecycle/domain/campaign-run';
+import {
+  makeValidExpertPlayer,
+  makeValidNormalPlayer,
+  makeValidRun,
+} from '../../run-lifecycle/domain/test-fixtures';
 import { createRunDetailScreen } from './run-detail-screen';
 import type { RunDetailDeps } from './run-detail-screen';
 import {
@@ -17,18 +21,126 @@ import {
 
 const TODAY = '2026-11-23';
 const RUN_ID = '001-SMPP-LEADERSHIP-001';
+const ADAM_RUN_ID = '001-ADWA-MULTIASPECT-001';
+const SPIDERWOMAN_RUN_ID = '001-SPWO-MULTIASPECT-001';
 let mounted: HTMLElement | null = null;
+
+const ASPECT_OPTION_VALUES = ['LEADERSHIP', 'JUSTICE', 'PROTECTION', 'AGGRESSION', 'POOL'];
+const ASPECT_OPTION_LABELS = ['Liderazgo', 'Justicia', 'Protección', 'Agresividad', 'Masacrismo'];
+const EXPECTED_ASPECT_OPTIONS = ASPECT_OPTION_VALUES.map((value, index) => ({
+  value,
+  label: ASPECT_OPTION_LABELS[index],
+}));
+
+interface HeroRef {
+  heroeId: string;
+  heroeName: string;
+}
+
+const DEFAULT_HERO: HeroRef = { heroeId: 'SMPP', heroeName: 'Spider-Man' };
+
+function campaign001Scenarios(): CampaignRun['scenarios'] {
+  return {
+    scenario1: { status: 'CURRENT' },
+    scenario2: { status: 'PENDING' },
+    scenario3: { status: 'PENDING' },
+    scenario4: { status: 'PENDING' },
+    scenario5: { status: 'PENDING' },
+  };
+}
+
+function makeNormalPlayer(
+  playerNumber: number,
+  hero: HeroRef,
+  aspects: readonly HeroAspect[],
+  overrides: Partial<
+    Omit<PlayerData, 'playerNumber' | 'heroeId' | 'heroeName' | 'aspects'>
+  > = {},
+): PlayerData {
+  return {
+    playerNumber,
+    ...makeValidNormalPlayer({ heroeId: hero.heroeId, heroeName: hero.heroeName, ...overrides }),
+    aspects: [...aspects],
+  };
+}
+
+function makeExpertPlayer(
+  playerNumber: number,
+  hero: HeroRef,
+  aspects: readonly HeroAspect[],
+  overrides: Partial<
+    Omit<PlayerData, 'playerNumber' | 'heroeId' | 'heroeName' | 'aspects'>
+  > = {},
+): PlayerData {
+  return {
+    playerNumber,
+    ...makeValidExpertPlayer({ heroeId: hero.heroeId, heroeName: hero.heroeName, ...overrides }),
+    aspects: [...aspects],
+  };
+}
 
 function normalRun(): CampaignRun {
   return makeValidRun({
     runId: RUN_ID,
-    scenarios: {
-      scenario1: { status: 'CURRENT' },
-      scenario2: { status: 'PENDING' },
-      scenario3: { status: 'PENDING' },
-      scenario4: { status: 'PENDING' },
-      scenario5: { status: 'PENDING' },
-    },
+    players: [makeNormalPlayer(1, DEFAULT_HERO, ['LEADERSHIP'])],
+    scenarios: campaign001Scenarios(),
+  });
+}
+
+function adamWarlockRun(): CampaignRun {
+  return makeValidRun({
+    runId: ADAM_RUN_ID,
+    players: [
+      makeNormalPlayer(1, { heroeId: 'ADWA', heroeName: 'Adam Warlock' }, []),
+    ],
+    scenarios: campaign001Scenarios(),
+  });
+}
+
+function spiderwomanRun(): CampaignRun {
+  return makeValidRun({
+    runId: SPIDERWOMAN_RUN_ID,
+    players: [
+      makeNormalPlayer(
+        1,
+        { heroeId: 'SPWO', heroeName: 'Spiderwoman' },
+        ['LEADERSHIP', 'JUSTICE'],
+      ),
+    ],
+    scenarios: campaign001Scenarios(),
+  });
+}
+
+function legacySingleAspectSpiderwomanRun(): CampaignRun {
+  return makeValidRun({
+    runId: SPIDERWOMAN_RUN_ID,
+    players: [
+      makeNormalPlayer(
+        1,
+        { heroeId: 'SPWO', heroeName: 'Spiderwoman' },
+        ['LEADERSHIP'],
+      ),
+    ],
+    scenarios: campaign001Scenarios(),
+  });
+}
+
+function terminalMixedRun(): CampaignRun {
+  return makeValidRun({
+    runId: RUN_ID,
+    status: 'COMPLETED',
+    endDate: TODAY,
+    playerCount: 3,
+    players: [
+      makeNormalPlayer(1, DEFAULT_HERO, ['LEADERSHIP']),
+      makeNormalPlayer(2, { heroeId: 'ADWA', heroeName: 'Adam Warlock' }, []),
+      makeNormalPlayer(
+        3,
+        { heroeId: 'SPWO', heroeName: 'Spiderwoman' },
+        ['LEADERSHIP', 'JUSTICE'],
+      ),
+    ],
+    scenarios: campaign001Scenarios(),
   });
 }
 
@@ -37,14 +149,8 @@ function expertRun(): CampaignRun {
     runId: RUN_ID,
     campaignDifficulty: 'EXPERT',
     scenarioDifficulty: 'EXPERT',
-    players: [{ playerNumber: 1, ...makeValidExpertPlayer() }],
-    scenarios: {
-      scenario1: { status: 'CURRENT' },
-      scenario2: { status: 'PENDING' },
-      scenario3: { status: 'PENDING' },
-      scenario4: { status: 'PENDING' },
-      scenario5: { status: 'PENDING' },
-    },
+    players: [makeExpertPlayer(1, DEFAULT_HERO, ['LEADERSHIP'])],
+    scenarios: campaign001Scenarios(),
   });
 }
 
@@ -69,24 +175,15 @@ function expertTwoPlayerRun(): CampaignRun {
     scenarioDifficulty: 'EXPERT',
     playerCount: 2,
     players: [
-      { playerNumber: 1, ...makeValidExpertPlayer({ currentHp: 10 }) },
-      {
-        playerNumber: 2,
-        ...makeValidExpertPlayer({
-          playerName: 'Luis',
-          heroeId: 'HULK',
-          heroeName: 'Hulk',
-          currentHp: 18,
-        }),
-      },
+      makeExpertPlayer(1, DEFAULT_HERO, ['LEADERSHIP'], { currentHp: 10 }),
+      makeExpertPlayer(
+        2,
+        { heroeId: 'HULK', heroeName: 'Hulk' },
+        ['LEADERSHIP'],
+        { playerName: 'Luis', currentHp: 18 },
+      ),
     ],
-    scenarios: {
-      scenario1: { status: 'CURRENT' },
-      scenario2: { status: 'PENDING' },
-      scenario3: { status: 'PENDING' },
-      scenario4: { status: 'PENDING' },
-      scenario5: { status: 'PENDING' },
-    },
+    scenarios: campaign001Scenarios(),
   });
 }
 
@@ -111,7 +208,7 @@ function createDeps(
   repository?: RunRepository,
 ): RunDetailDeps {
   return {
-    runId: RUN_ID,
+    runId: run?.runId ?? RUN_ID,
     repository: repository ?? new InMemoryRunRepository(run === undefined ? [] : [run]),
     today: TODAY,
     notify: vi.fn(),
@@ -133,6 +230,18 @@ function required(root: HTMLElement, selector: string): HTMLElement {
   const element = root.querySelector<HTMLElement>(selector);
   if (element === null) throw new Error(`Expected element matching ${selector}`);
   return element;
+}
+
+function aspectOptions(select: HTMLSelectElement): Array<{ value: string; label: string }> {
+  return Array.from(select.options)
+    .filter((option) => option.value !== '')
+    .map((option) => ({ value: option.value, label: option.textContent ?? '' }));
+}
+
+function disabledOptionValues(select: HTMLSelectElement): string[] {
+  return Array.from(select.options)
+    .filter((option) => option.disabled)
+    .map((option) => option.value);
 }
 
 function endingHpInput(dialog: HTMLElement, playerNumber: number): HTMLInputElement {
@@ -417,24 +526,240 @@ describe('run detail screen', () => {
   });
 
   it('edits aspect and notes with immediate persistence', async () => {
-    const repository = new InMemoryRunRepository([normalRun()]);
-    const screen = createRunDetailScreen(createDeps(normalRun(), {}, repository));
+    const run = normalRun();
+    const repository = new InMemoryRunRepository([run]);
+    const screen = createRunDetailScreen(createDeps(run, {}, repository));
     const element = mount(screen);
     await screen.load();
 
-    const aspect = required(element, '[data-role="aspect"]') as HTMLSelectElement;
+    const entry = required(element, '[data-role="player-entry"][data-player="1"]');
+    const aspect = required(
+      entry,
+      '[data-role="aspect"][data-player="1"]',
+    ) as HTMLSelectElement;
+    expect(aspect.disabled).toBe(false);
+    expect(aspect.value).toBe('LEADERSHIP');
+    expect(Array.from(aspect.options).map((option) => option.value)).toEqual(
+      ASPECT_OPTION_VALUES,
+    );
+    expect(Array.from(aspect.options).map((option) => option.textContent)).toEqual(
+      ASPECT_OPTION_LABELS,
+    );
+
     aspect.value = 'JUSTICE';
     aspect.dispatchEvent(new Event('change', { bubbles: true }));
     await vi.waitFor(async () => {
-      expect((await repository.get(RUN_ID))?.players[0].aspect).toBe('JUSTICE');
+      expect((await repository.get(run.runId))?.players[0].aspects).toEqual(['JUSTICE']);
     });
 
     const notes = required(element, '[data-role="notes"]') as HTMLTextAreaElement;
     notes.value = 'Notas de campaña';
     notes.dispatchEvent(new Event('change', { bubbles: true }));
     await vi.waitFor(async () => {
-      expect((await repository.get(RUN_ID))?.notes).toBe('Notas de campaña');
+      expect((await repository.get(run.runId))?.notes).toBe('Notas de campaña');
     });
+  });
+
+  it('renders Adam Warlock without an aspect selector and shows the Multiaspecto tag', async () => {
+    const run = adamWarlockRun();
+    const repository = new InMemoryRunRepository([run]);
+    const screen = createRunDetailScreen(createDeps(run, {}, repository));
+    const element = mount(screen);
+    await screen.load();
+
+    const entry = required(element, '[data-role="player-entry"][data-player="1"]');
+    expect(entry.querySelector('[data-role="aspect"]')).toBeNull();
+    expect(entry.querySelector('[data-role="aspect-secondary"]')).toBeNull();
+
+    const chip = required(
+      entry,
+      '[data-role="aspect-chip"][data-value="MULTIASPECT"]',
+    );
+    expect(chip.textContent?.trim()).toBe('Multiaspecto');
+  });
+
+  it('renders Spiderwoman with two aspect selects and persists a canonical distinct pair', async () => {
+    const run = spiderwomanRun();
+    const repository = new InMemoryRunRepository([run]);
+    const put = vi.spyOn(repository, 'put');
+    const screen = createRunDetailScreen(createDeps(run, {}, repository));
+    const element = mount(screen);
+    await screen.load();
+
+    const entry = required(element, '[data-role="player-entry"][data-player="1"]');
+    const primary = required(
+      entry,
+      '[data-role="aspect"][data-player="1"]',
+    ) as HTMLSelectElement;
+    const secondary = required(
+      entry,
+      '[data-role="aspect-secondary"][data-player="1"]',
+    ) as HTMLSelectElement;
+
+    expect(primary.disabled).toBe(false);
+    expect(secondary.disabled).toBe(false);
+    expect(primary.value).toBe('LEADERSHIP');
+    expect(secondary.value).toBe('JUSTICE');
+    expect(aspectOptions(primary)).toEqual(EXPECTED_ASPECT_OPTIONS);
+    expect(aspectOptions(secondary)).toEqual(EXPECTED_ASPECT_OPTIONS);
+
+    primary.value = 'AGGRESSION';
+    primary.dispatchEvent(new Event('change', { bubbles: true }));
+    await vi.waitFor(async () => {
+      expect(put).toHaveBeenCalledTimes(1);
+      expect((await repository.get(run.runId))?.players[0].aspects).toEqual([
+        'JUSTICE',
+        'AGGRESSION',
+      ]);
+    });
+
+    const updatedPrimary = required(
+      element,
+      '[data-role="aspect"][data-player="1"]',
+    ) as HTMLSelectElement;
+    const updatedSecondary = required(
+      element,
+      '[data-role="aspect-secondary"][data-player="1"]',
+    ) as HTMLSelectElement;
+    expect(updatedPrimary.value).toBe('JUSTICE');
+    expect(updatedSecondary.value).toBe('AGGRESSION');
+
+    updatedSecondary.value = 'LEADERSHIP';
+    updatedSecondary.dispatchEvent(new Event('change', { bubbles: true }));
+    await vi.waitFor(async () => {
+      expect(put).toHaveBeenCalledTimes(2);
+      expect((await repository.get(run.runId))?.players[0].aspects).toEqual([
+        'LEADERSHIP',
+        'JUSTICE',
+      ]);
+    });
+  });
+
+  it('disables the other selector aspect on a Spiderwoman run and keeps disabled options in sync', async () => {
+    const run = spiderwomanRun();
+    const repository = new InMemoryRunRepository([run]);
+    const put = vi.spyOn(repository, 'put');
+    const screen = createRunDetailScreen(createDeps(run, {}, repository));
+    const element = mount(screen);
+    await screen.load();
+
+    const primarySelector =
+      '[data-role="player-entry"][data-player="1"] [data-role="aspect"][data-player="1"]';
+    const secondarySelector =
+      '[data-role="player-entry"][data-player="1"] [data-role="aspect-secondary"][data-player="1"]';
+    const primary = required(element, primarySelector) as HTMLSelectElement;
+    const secondary = required(element, secondarySelector) as HTMLSelectElement;
+
+    expect(disabledOptionValues(primary)).toEqual(['JUSTICE']);
+    expect(disabledOptionValues(secondary)).toEqual(['LEADERSHIP']);
+    expect(Array.from(primary.options).map((option) => option.value)).toEqual(
+      ASPECT_OPTION_VALUES,
+    );
+    expect(Array.from(secondary.options).map((option) => option.value)).toEqual(
+      ASPECT_OPTION_VALUES,
+    );
+
+    primary.value = 'AGGRESSION';
+    primary.dispatchEvent(new Event('change', { bubbles: true }));
+
+    await vi.waitFor(async () => {
+      expect(put).toHaveBeenCalledTimes(1);
+      expect((await repository.get(run.runId))?.players[0].aspects).toEqual([
+        'JUSTICE',
+        'AGGRESSION',
+      ]);
+      expect((required(element, primarySelector) as HTMLSelectElement).value).toBe('JUSTICE');
+    });
+
+    const updatedPrimary = required(element, primarySelector) as HTMLSelectElement;
+    const updatedSecondary = required(element, secondarySelector) as HTMLSelectElement;
+    expect(updatedPrimary.value).toBe('JUSTICE');
+    expect(updatedSecondary.value).toBe('AGGRESSION');
+    expect(disabledOptionValues(updatedPrimary)).toEqual(['AGGRESSION']);
+    expect(disabledOptionValues(updatedSecondary)).toEqual(['JUSTICE']);
+  });
+
+  it('disables the selected aspect in the secondary selector of a legacy single-aspect Spiderwoman run', async () => {
+    const run = legacySingleAspectSpiderwomanRun();
+    const screen = createRunDetailScreen(createDeps(run));
+    const element = mount(screen);
+    await screen.load();
+
+    const primary = required(
+      element,
+      '[data-role="player-entry"][data-player="1"] [data-role="aspect"][data-player="1"]',
+    ) as HTMLSelectElement;
+    const secondary = required(
+      element,
+      '[data-role="player-entry"][data-player="1"] [data-role="aspect-secondary"][data-player="1"]',
+    ) as HTMLSelectElement;
+
+    expect(primary.value).toBe('LEADERSHIP');
+    expect(secondary.value).toBe('');
+    expect(disabledOptionValues(primary)).toEqual([]);
+    expect(disabledOptionValues(secondary)).toEqual(['LEADERSHIP']);
+  });
+
+  it('rejects a Spiderwoman duplicate aspect edit without persisting', async () => {
+    const run = spiderwomanRun();
+    const before = structuredClone(run);
+    const repository = new InMemoryRunRepository([run]);
+    const put = vi.spyOn(repository, 'put');
+    const deps = createDeps(run, {}, repository);
+    const screen = createRunDetailScreen(deps);
+    const element = mount(screen);
+    await screen.load();
+
+    const primary = required(
+      element,
+      '[data-role="player-entry"][data-player="1"] [data-role="aspect"][data-player="1"]',
+    ) as HTMLSelectElement;
+    expect(primary.value).toBe('LEADERSHIP');
+
+    primary.value = 'JUSTICE';
+    primary.dispatchEvent(new Event('change', { bubbles: true }));
+
+    await vi.waitFor(() =>
+      expect(deps.notify).toHaveBeenCalledWith('El aspecto no es válido.'),
+    );
+    expect(put).not.toHaveBeenCalled();
+    expect(await repository.get(run.runId)).toEqual(before);
+  });
+
+  it('disables normal and Spiderwoman aspect selects in a terminal run and keeps the Adam tag', async () => {
+    const run = terminalMixedRun();
+    const repository = new InMemoryRunRepository([run]);
+    const screen = createRunDetailScreen(createDeps(run, {}, repository));
+    const element = mount(screen);
+    await screen.load();
+
+    const normalEntry = required(element, '[data-role="player-entry"][data-player="1"]');
+    const normalSelect = required(
+      normalEntry,
+      '[data-role="aspect"][data-player="1"]',
+    ) as HTMLSelectElement;
+    expect(normalSelect.disabled).toBe(true);
+
+    const adamEntry = required(element, '[data-role="player-entry"][data-player="2"]');
+    expect(adamEntry.querySelector('[data-role="aspect"]')).toBeNull();
+    expect(adamEntry.querySelector('[data-role="aspect-secondary"]')).toBeNull();
+    const chip = required(
+      adamEntry,
+      '[data-role="aspect-chip"][data-value="MULTIASPECT"]',
+    );
+    expect(chip.textContent?.trim()).toBe('Multiaspecto');
+
+    const spiderEntry = required(element, '[data-role="player-entry"][data-player="3"]');
+    const primary = required(
+      spiderEntry,
+      '[data-role="aspect"][data-player="3"]',
+    ) as HTMLSelectElement;
+    const secondary = required(
+      spiderEntry,
+      '[data-role="aspect-secondary"][data-player="3"]',
+    ) as HTMLSelectElement;
+    expect(primary.disabled).toBe(true);
+    expect(secondary.disabled).toBe(true);
   });
 
   it('renders terminal runs read-only with a reopen action', async () => {

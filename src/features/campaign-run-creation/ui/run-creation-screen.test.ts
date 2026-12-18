@@ -15,6 +15,8 @@ const CATALOG: readonly HeroCatalogEntry[] = [
   { heroeId: 'AAA1', heroeName: 'Alpha', heroeAlterEgo: 'A', heroePrintedHp: 10, heroeSpecificAlly: [] },
   { heroeId: 'BBB2', heroeName: 'Beta', heroeAlterEgo: 'B', heroePrintedHp: 12, heroeSpecificAlly: [] },
   { heroeId: 'CCC3', heroeName: 'Gamma', heroeAlterEgo: 'C', heroePrintedHp: 14, heroeSpecificAlly: [] },
+  { heroeId: 'ADWA', heroeName: 'Adam Warlock', heroeAlterEgo: 'Adam Warlock', heroePrintedHp: 11, heroeSpecificAlly: [] },
+  { heroeId: 'SPWO', heroeName: 'Spiderwoman', heroeAlterEgo: 'Jessica Drew', heroePrintedHp: 11, heroeSpecificAlly: [] },
 ];
 
 const SCENARIO_KEYS = ['scenario1', 'scenario2', 'scenario3'];
@@ -45,12 +47,21 @@ function required(root: ParentNode, selector: string): HTMLElement {
   return element;
 }
 
+function playerSection(root: ParentNode, playerNumber: number): HTMLElement {
+  return required(root, `[data-role="player-section"][data-player-number="${playerNumber}"]`);
+}
+
 function field(root: ParentNode, name: string, playerNumber?: number): HTMLElement {
-  const scope =
-    playerNumber === undefined
-      ? root
-      : required(root, `[data-role="player-section"][data-player-number="${playerNumber}"]`);
+  const scope = playerNumber === undefined ? root : playerSection(root, playerNumber);
   return required(scope, `[data-field="${name}"]`);
+}
+
+function controlLabelText(control: HTMLElement): string {
+  const label = control.closest('label');
+  if (label === null) throw new Error('Expected control inside a label');
+  const clone = label.cloneNode(true) as HTMLElement;
+  clone.querySelectorAll('select, input, textarea, button').forEach((node) => node.remove());
+  return (clone.textContent ?? '').trim();
 }
 
 function setValue(control: HTMLElement, value: string): void {
@@ -65,17 +76,31 @@ function setValue(control: HTMLElement, value: string): void {
 function fillPlayer(
   root: ParentNode,
   playerNumber: number,
-  values: { name?: string; hero?: string; aspect?: string } = {},
+  values: { name?: string; hero?: string; aspect?: string; secondaryAspect?: string } = {},
 ): void {
-  const { name = 'Ana', hero = 'AAA1', aspect = 'LEADERSHIP' } = values;
+  const { name = 'Ana', hero = 'AAA1', aspect = 'LEADERSHIP', secondaryAspect } = values;
   setValue(field(root, 'player-name', playerNumber), name);
   setValue(field(root, 'hero', playerNumber), hero);
-  setValue(field(root, 'aspect', playerNumber), aspect);
+  const section = playerSection(root, playerNumber);
+  const aspectControl = section.querySelector<HTMLElement>('[data-field="aspect"]');
+  if (aspectControl !== null) {
+    setValue(aspectControl, aspect);
+  }
+  if (secondaryAspect !== undefined) {
+    setValue(field(section, 'secondaryAspect'), secondaryAspect);
+  }
 }
 
 function options(control: HTMLElement): string[] {
   if (!(control instanceof HTMLSelectElement)) throw new Error('Expected a select');
   return Array.from(control.options, (option) => option.value).filter((value) => value !== '');
+}
+
+function disabledOptionValues(control: HTMLElement): string[] {
+  if (!(control instanceof HTMLSelectElement)) throw new Error('Expected a select');
+  return Array.from(control.options)
+    .filter((option) => option.disabled)
+    .map((option) => option.value);
 }
 
 afterEach(() => {
@@ -204,7 +229,13 @@ describe('createRunCreationScreen rendering', () => {
     const screen = createRunCreationScreen(createDeps());
     mount(screen.element);
 
-    expect(options(field(screen.element, 'hero', 1))).toEqual(['AAA1', 'BBB2', 'CCC3']);
+    expect(options(field(screen.element, 'hero', 1))).toEqual([
+      'AAA1',
+      'BBB2',
+      'CCC3',
+      'ADWA',
+      'SPWO',
+    ]);
     expect(options(field(screen.element, 'aspect', 1))).toEqual([
       'LEADERSHIP',
       'JUSTICE',
@@ -214,6 +245,140 @@ describe('createRunCreationScreen rendering', () => {
     ]);
     expect((field(screen.element, 'hero', 1) as HTMLSelectElement).value).toBe('');
     expect((field(screen.element, 'aspect', 1) as HTMLSelectElement).value).toBe('');
+  });
+});
+
+describe('createRunCreationScreen hero aspect controls', () => {
+  it('shows the Aspecto selector for a standard hero', () => {
+    const screen = createRunCreationScreen(createDeps());
+    mount(screen.element);
+    setValue(field(screen.element, 'hero', 1), 'AAA1');
+
+    const aspect = field(screen.element, 'aspect', 1);
+    const scope = playerSection(screen.element, 1);
+    expect(controlLabelText(aspect)).toBe('Aspecto');
+    expect(options(aspect)).toEqual([
+      'LEADERSHIP',
+      'JUSTICE',
+      'PROTECTION',
+      'AGGRESSION',
+      'POOL',
+    ]);
+    expect(scope.querySelector('[data-field="secondaryAspect"]')).toBeNull();
+    expect(scope.querySelector('[data-role="aspect-chip"]')).toBeNull();
+  });
+
+  it('replaces Adam Warlock aspect selectors with the Multiaspecto chip', () => {
+    const screen = createRunCreationScreen(createDeps());
+    mount(screen.element);
+    setValue(field(screen.element, 'player-name', 1), 'Ana');
+    setValue(field(screen.element, 'hero', 1), 'ADWA');
+
+    const scope = playerSection(screen.element, 1);
+    expect(scope.querySelector('[data-field="aspect"]')).toBeNull();
+    expect(scope.querySelector('[data-field="secondaryAspect"]')).toBeNull();
+    const chip = required(scope, '[data-role="aspect-chip"][data-value="MULTIASPECT"]');
+    expect(chip.textContent?.trim()).toBe('Multiaspecto');
+  });
+
+  it('shows two labelled aspect selectors for Spiderwoman', () => {
+    const screen = createRunCreationScreen(createDeps());
+    mount(screen.element);
+    setValue(field(screen.element, 'hero', 1), 'SPWO');
+
+    const first = field(screen.element, 'aspect', 1);
+    const second = field(screen.element, 'secondaryAspect', 1);
+    const scope = playerSection(screen.element, 1);
+    expect(controlLabelText(first)).toBe('Aspecto 1');
+    expect(controlLabelText(second)).toBe('Aspecto 2');
+    expect(options(first)).toEqual([
+      'LEADERSHIP',
+      'JUSTICE',
+      'PROTECTION',
+      'AGGRESSION',
+      'POOL',
+    ]);
+    expect(options(second)).toEqual([
+      'LEADERSHIP',
+      'JUSTICE',
+      'PROTECTION',
+      'AGGRESSION',
+      'POOL',
+    ]);
+    expect((first as HTMLSelectElement).value).toBe('');
+    expect((second as HTMLSelectElement).value).toBe('');
+    expect(scope.querySelector('[data-role="aspect-chip"]')).toBeNull();
+  });
+
+  it('disables the aspect selected in the other Spiderwoman selector and keeps both in sync', () => {
+    const screen = createRunCreationScreen(createDeps());
+    mount(screen.element);
+    setValue(field(screen.element, 'player-name', 1), 'Ana');
+    setValue(field(screen.element, 'hero', 1), 'SPWO');
+
+    const catalogAspects = ['LEADERSHIP', 'JUSTICE', 'PROTECTION', 'AGGRESSION', 'POOL'];
+    let primary = field(screen.element, 'aspect', 1);
+    let secondary = field(screen.element, 'secondaryAspect', 1);
+    expect(disabledOptionValues(primary)).toEqual([]);
+    expect(disabledOptionValues(secondary)).toEqual([]);
+
+    setValue(primary, 'LEADERSHIP');
+
+    primary = field(screen.element, 'aspect', 1);
+    secondary = field(screen.element, 'secondaryAspect', 1);
+    expect(disabledOptionValues(secondary)).toEqual(['LEADERSHIP']);
+    expect(disabledOptionValues(primary)).toEqual([]);
+    expect(options(secondary)).toEqual(catalogAspects);
+
+    setValue(secondary, 'JUSTICE');
+
+    primary = field(screen.element, 'aspect', 1);
+    secondary = field(screen.element, 'secondaryAspect', 1);
+    expect(disabledOptionValues(primary)).toEqual(['JUSTICE']);
+    expect(disabledOptionValues(secondary)).toEqual(['LEADERSHIP']);
+    expect(options(primary)).toEqual(catalogAspects);
+    expect(options(secondary)).toEqual(catalogAspects);
+
+    setValue(primary, 'PROTECTION');
+
+    primary = field(screen.element, 'aspect', 1);
+    secondary = field(screen.element, 'secondaryAspect', 1);
+    expect(disabledOptionValues(secondary)).toEqual(['PROTECTION']);
+    expect(disabledOptionValues(primary)).toEqual(['JUSTICE']);
+    expect(options(primary)).toEqual(catalogAspects);
+    expect(options(secondary)).toEqual(catalogAspects);
+  });
+
+  it('resets the player aspect entries when the selected hero changes', () => {
+    const deps = createDeps();
+    const screen = createRunCreationScreen(deps);
+    mount(screen.element);
+
+    setValue(field(screen.element, 'player-name', 1), 'Ana');
+    setValue(field(screen.element, 'hero', 1), 'AAA1');
+    setValue(field(screen.element, 'aspect', 1), 'LEADERSHIP');
+    expect((field(screen.element, 'aspect', 1) as HTMLSelectElement).value).toBe('LEADERSHIP');
+
+    setValue(field(screen.element, 'hero', 1), 'ADWA');
+    const adamScope = playerSection(screen.element, 1);
+    expect(adamScope.querySelector('[data-field="aspect"]')).toBeNull();
+    expect(adamScope.querySelector('[data-field="secondaryAspect"]')).toBeNull();
+    expect(
+      required(adamScope, '[data-role="aspect-chip"][data-value="MULTIASPECT"]').textContent?.trim(),
+    ).toBe('Multiaspecto');
+
+    setValue(field(screen.element, 'hero', 1), 'BBB2');
+    expect((field(screen.element, 'aspect', 1) as HTMLSelectElement).value).toBe('');
+    required(screen.element, '[data-action="create-run"]').click();
+    expect(
+      required(screen.element, '[data-role="field-error"][data-field-key="player1.aspect"]')
+        .textContent,
+    ).toBe('Selecciona un aspecto.');
+    expect(deps.onCreated).not.toHaveBeenCalled();
+
+    setValue(field(screen.element, 'hero', 1), 'SPWO');
+    expect((field(screen.element, 'aspect', 1) as HTMLSelectElement).value).toBe('');
+    expect((field(screen.element, 'secondaryAspect', 1) as HTMLSelectElement).value).toBe('');
   });
 });
 
@@ -245,12 +410,12 @@ describe('createRunCreationScreen player roster', () => {
 
     setValue(field(screen.element, 'hero', 1), 'AAA1');
 
-    expect(options(field(screen.element, 'hero', 2))).toEqual(['BBB2', 'CCC3']);
+    expect(options(field(screen.element, 'hero', 2))).toEqual(['BBB2', 'CCC3', 'ADWA', 'SPWO']);
     expect((field(screen.element, 'hero', 1) as HTMLSelectElement).value).toBe('AAA1');
 
     setValue(field(screen.element, 'hero', 1), 'BBB2');
 
-    expect(options(field(screen.element, 'hero', 2))).toEqual(['AAA1', 'CCC3']);
+    expect(options(field(screen.element, 'hero', 2))).toEqual(['AAA1', 'CCC3', 'ADWA', 'SPWO']);
   });
 });
 
@@ -310,6 +475,84 @@ describe('createRunCreationScreen validation', () => {
       expect(error?.hidden).toBe(true);
     }
   });
+
+  it('shows a required error on both empty Spiderwoman selectors and focuses the first one', async () => {
+    const deps = createDeps();
+    const screen = createRunCreationScreen(deps);
+    mount(screen.element);
+    setValue(field(screen.element, 'player-name', 1), 'Ana');
+    setValue(field(screen.element, 'hero', 1), 'SPWO');
+
+    required(screen.element, '[data-action="create-run"]').click();
+
+    expect(
+      required(screen.element, '[data-role="field-error"][data-field-key="player1.aspect"]')
+        .textContent,
+    ).toBe('Selecciona un aspecto.');
+    expect(
+      required(screen.element, '[data-role="field-error"][data-field-key="player1.secondaryAspect"]')
+        .textContent,
+    ).toBe('Selecciona un aspecto.');
+    expect(document.activeElement).toBe(field(screen.element, 'aspect', 1));
+    expect(deps.onCreated).not.toHaveBeenCalled();
+    await expect(deps.repository.getAll()).resolves.toEqual([]);
+  });
+
+  it('requires the first Spiderwoman aspect and focuses it when only the second is selected', () => {
+    const deps = createDeps();
+    const screen = createRunCreationScreen(deps);
+    mount(screen.element);
+    setValue(field(screen.element, 'player-name', 1), 'Ana');
+    setValue(field(screen.element, 'hero', 1), 'SPWO');
+    setValue(field(screen.element, 'secondaryAspect', 1), 'JUSTICE');
+
+    required(screen.element, '[data-action="create-run"]').click();
+
+    expect(
+      required(screen.element, '[data-role="field-error"][data-field-key="player1.aspect"]')
+        .textContent,
+    ).toBe('Selecciona un aspecto.');
+    expect(document.activeElement).toBe(field(screen.element, 'aspect', 1));
+    expect(deps.onCreated).not.toHaveBeenCalled();
+  });
+
+  it('requires the second Spiderwoman aspect and focuses it when only the first is selected', () => {
+    const deps = createDeps();
+    const screen = createRunCreationScreen(deps);
+    mount(screen.element);
+    setValue(field(screen.element, 'player-name', 1), 'Ana');
+    setValue(field(screen.element, 'hero', 1), 'SPWO');
+    setValue(field(screen.element, 'aspect', 1), 'JUSTICE');
+
+    required(screen.element, '[data-action="create-run"]').click();
+
+    expect(
+      required(screen.element, '[data-role="field-error"][data-field-key="player1.secondaryAspect"]')
+        .textContent,
+    ).toBe('Selecciona un aspecto.');
+    expect(document.activeElement).toBe(field(screen.element, 'secondaryAspect', 1));
+    expect(deps.onCreated).not.toHaveBeenCalled();
+  });
+
+  it('rejects duplicate Spiderwoman aspects and focuses the conflicting secondary selector', async () => {
+    const deps = createDeps();
+    const screen = createRunCreationScreen(deps);
+    mount(screen.element);
+    setValue(field(screen.element, 'player-name', 1), 'Ana');
+    setValue(field(screen.element, 'hero', 1), 'SPWO');
+    setValue(field(screen.element, 'aspect', 1), 'JUSTICE');
+    setValue(field(screen.element, 'secondaryAspect', 1), 'JUSTICE');
+
+    required(screen.element, '[data-action="create-run"]').click();
+
+    expect(
+      required(screen.element, '[data-role="field-error"][data-field-key="player1.secondaryAspect"]')
+        .textContent,
+    ).toBe('Selecciona dos aspectos diferentes.');
+    expect(document.activeElement).toBe(field(screen.element, 'secondaryAspect', 1));
+    expect(deps.onCreated).not.toHaveBeenCalled();
+    await expect(deps.repository.getAll()).resolves.toEqual([]);
+  });
 });
 
 describe('createRunCreationScreen submission', () => {
@@ -333,6 +576,36 @@ describe('createRunCreationScreen submission', () => {
       scenario3: { status: 'PENDING' },
     });
     await expect(repository.get('001-AAA1-LEADERSHIP-001')).resolves.toEqual(created);
+  });
+
+  it('persists an Adam Warlock player with an empty aspect list', async () => {
+    const deps = createDeps();
+    const screen = createRunCreationScreen(deps);
+    mount(screen.element);
+    setValue(field(screen.element, 'player-name', 1), 'Ana');
+    setValue(field(screen.element, 'hero', 1), 'ADWA');
+
+    required(screen.element, '[data-action="create-run"]').click();
+
+    await vi.waitFor(() => expect(deps.onCreated).toHaveBeenCalledTimes(1));
+    const created = vi.mocked(deps.onCreated).mock.calls[0]?.[0];
+    expect(created?.players[0]?.aspects).toEqual([]);
+  });
+
+  it('persists a Spiderwoman player with aspects in aspect-catalog order', async () => {
+    const deps = createDeps();
+    const screen = createRunCreationScreen(deps);
+    mount(screen.element);
+    setValue(field(screen.element, 'player-name', 1), 'Ana');
+    setValue(field(screen.element, 'hero', 1), 'SPWO');
+    setValue(field(screen.element, 'aspect', 1), 'JUSTICE');
+    setValue(field(screen.element, 'secondaryAspect', 1), 'LEADERSHIP');
+
+    required(screen.element, '[data-action="create-run"]').click();
+
+    await vi.waitFor(() => expect(deps.onCreated).toHaveBeenCalledTimes(1));
+    const created = vi.mocked(deps.onCreated).mock.calls[0]?.[0];
+    expect(created?.players[0]?.aspects).toEqual(['LEADERSHIP', 'JUSTICE']);
   });
 
   it('stores the campaign 010 villain mode and initializes the non-linear grid', async () => {

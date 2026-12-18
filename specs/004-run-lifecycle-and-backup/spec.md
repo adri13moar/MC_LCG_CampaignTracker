@@ -129,13 +129,21 @@ The player-facing entry point and the preview/confirmation flow are defined by
   reflected in other open tabs.
 - After a deletion, run ID auto-increment continues without reusing deleted IDs
   (uniqueness guaranteed by the common contract).
+- A version 1 backup whose players carry a legacy `aspect`: valid runs convert to `aspects`
+  on import and merge non-destructively.
+- A migrated legacy Spiderwoman player with one stored aspect remains readable and valid as
+  an incomplete legacy pair; Adam Warlock stores an empty `aspects` array.
+- An IndexedDB database at schema version 3 upgrades in place to version 4 without losing
+  run data.
+- A first player with zero or two aspects yields a `MULTIASPECT` run identifier that parses
+  and advances the corresponding counter.
 
 ## 4. Functional requirements
 
 ### Creation
 
 - **F004-FR-001**: THE SYSTEM SHALL persist a campaign run only after all required creation
-  data has been provided and validated.
+  data has been provided and validated, including each player's hero aspect policy.
 - **F004-FR-002**: WHEN the user cancels the creation of a run, THE SYSTEM SHALL abort the
   flow WITHOUT persisting any run data.
 - **F004-FR-003**: WHEN a new run is created, THE SYSTEM SHALL set its status to
@@ -184,7 +192,7 @@ The player-facing entry point and the preview/confirmation flow are defined by
 - **F004-FR-015**: WHEN duplicating a run, THE SYSTEM SHALL set the new run's start date to
   the current date.
 - **F004-FR-016**: WHEN duplicating a run, THE SYSTEM SHALL deep-copy ALL other run data
-  verbatim: players (names, heroes, aspects, current HP), difficulties, scenario
+  verbatim: players (names, heroes, `aspects` arrays, current HP), difficulties, scenario
   statuses, campaign-specific scenario data, end date, and status (developer
   decision 2026-09-20: duplicates preserve the source status).
 - **F004-FR-017**: IF duplication fails (e.g. storage full), THEN THE SYSTEM SHALL report
@@ -209,6 +217,8 @@ The player-facing `Exportar` action and download flow are defined by
 - **F004-FR-022**: THE SYSTEM SHALL include a format schema version inside the backup file.
 - **F004-FR-023**: THE SYSTEM SHALL include in the backup ONLY user data; static campaign
   and scenario definitions are NOT included.
+- **F004-FR-034**: THE SYSTEM SHALL export backup schema version 2, storing each player's
+  `aspects` array and no `aspect` field (F032-FR-012; D-155).
 
 ### Import (restore)
 
@@ -219,8 +229,9 @@ The player-facing file selection, preview and confirmation flow is defined by
   BEFORE modifying any local data.
 - **F004-FR-025**: IF the backup file is not valid JSON, THEN THE SYSTEM SHALL reject the
   import and inform the user, WITHOUT modifying local data.
-- **F004-FR-026**: IF the backup schema version is not supported, THEN THE SYSTEM SHALL
-  reject the import and inform the user, WITHOUT modifying local data.
+- **F004-FR-026**: IF the backup schema version is not supported (the current import accepts
+  versions 1 and 2), THEN THE SYSTEM SHALL reject the import and inform the user, WITHOUT
+  modifying local data.
 - **F004-FR-027**: WHEN importing, THE SYSTEM SHALL merge by Campaign Run ID: runs whose ID
   already exists locally are ignored; runs with new IDs are imported.
 - **F004-FR-028**: WHEN importing, THE SYSTEM SHALL leave local runs not present in the
@@ -228,11 +239,17 @@ The player-facing file selection, preview and confirmation flow is defined by
 - **F004-FR-029**: IF a run in the backup refers to a campaign not defined in the
   application, THEN THE SYSTEM SHALL discard that run and inform of the number
   of discarded runs.
-- **F004-FR-030**: IF a run in the backup is invalid (schema mismatch), THEN THE SYSTEM
-  SHALL discard that run and inform of the number of discarded runs; valid runs
-  are still imported.
+- **F004-FR-030**: IF a run in the backup is invalid (schema mismatch or a player whose
+  `aspects` violate the hero aspect policy under D-160 rules), THEN THE SYSTEM SHALL
+  discard that run and inform of the number of discarded runs; valid runs are still
+  imported.
 - **F004-FR-031**: THE SYSTEM SHALL report, after a completed import, how many runs were
   imported, ignored, and discarded.
+- **F004-FR-035**: WHEN importing a valid version 1 backup, THE SYSTEM SHALL convert each
+  legacy player `aspect` to `aspects` before validation and merge: `[aspect]` for standard
+  heroes and legacy Spiderwoman players, and `[]` for Adam Warlock; persisted validation
+  accepts a migrated single-aspect Spiderwoman player as an incomplete legacy pair and
+  continues to discard invalid runs without modifying local data (F032-FR-012; D-160).
 
 ### Persistence
 
@@ -241,6 +258,13 @@ The player-facing file selection, preview and confirmation flow is defined by
 - **F004-FR-033**: IF persistence fails, THEN THE SYSTEM SHALL NOT report the data as
   saved, SHALL surface the error, and SHALL automatically retry transient
   failures.
+- **F004-FR-036**: THE SYSTEM SHALL upgrade an IndexedDB database from storage schema version
+  3 to version 4 in place, converting each stored player's legacy `aspect` to `aspects` by
+  the D-160 rules and preserving every other run field (F032-FR-011; D-155).
+- **F004-FR-037**: WHEN creating, duplicating or importing a run whose first player has zero
+  or two aspects, THE SYSTEM SHALL use `MULTIASPECT` as the run identifier's aspect segment,
+  include that segment in the persistent counter key and keep existing five-aspect
+  identifiers valid (F032-FR-010; D-155).
 
 ### Non-functional requirements
 
@@ -255,7 +279,8 @@ The player-facing file selection, preview and confirmation flow is defined by
 ## 5. Key entities
 
 - **Campaign Run**: The persisted playthrough whose lifecycle this spec governs.
-- **Backup envelope**: The versioned JSON file with `format`, `schemaVersion`, `exportedAt` and `runs`.
+- **Backup envelope**: The versioned JSON file with `format`, `schemaVersion` (current `2`),
+  `exportedAt` and `runs`; players store `aspects` and version 1 backups convert on import.
 - **Import result**: The imported, ignored and discarded run counts reported after a merge.
 - **Status transition**: A permitted change between `IN_PROGRESS`, `COMPLETED`, `ABANDONED` and `LOST`.
 
@@ -294,11 +319,15 @@ The player-facing file selection, preview and confirmation flow is defined by
 - The browser provides IndexedDB and cross-tab notification mechanisms.
 - A backup is self-contained; the application imports it without network access.
 - The export filename convention is `marvel-champions-backup-YYYY-MM-DD.json`.
-- The JSON field structure and `schemaVersion` numbering belong to the common data contract (`specs/campaigns/data_spec.md` → "Backup/Export Wire Format").
+- The JSON field structure, `schemaVersion` numbering (current version `2` with player
+  `aspects`; version 1 remains importable) belong to the common data contract
+  (`specs/campaigns/data_spec.md` → "Backup/Export Wire Format").
 
 ## 8. Dependencies
 
 - `specs/campaigns/data_spec.md` for run shape, status transitions and the backup wire format.
+- `specs/032-hero-aspect-exceptions/spec.md` for the hero aspect policy, legacy aspect conversion
+  and `MULTIASPECT` run-ID segment (F032-FR-010–F032-FR-012, F032-FR-015; D-155, D-160).
 - Spec 002 for run-selection entry points.
 - Spec 003 for the visual contract of lifecycle actions.
 - `specs/025-import-export/spec.md` for the player-facing backup view, export download and
@@ -331,3 +360,15 @@ The player-facing file selection, preview and confirmation flow is defined by
 | D-114 | Export always covers all persisted runs; no per-run export, and the run read mode no longer offers export. |
 | D-115 | Spec 025 owns the player-facing export/import view and flow; this spec keeps the backup behavioral contract. |
 | 2026-09-20 | Duplicated runs preserve the source run's status; only ID and start date change. |
+| D-155, D-160 | Players store `aspects: HeroAspect[]`; backup schema version 2 exports `aspects`, valid v1 backups convert on import, IndexedDB version 4 migrates legacy aspects and `MULTIASPECT` is the run-ID segment for zero or two aspects. |
+
+### Feature 032 amendment (2026-12-18)
+
+Player data stores `aspects: HeroAspect[]` instead of `aspect`; backup schema version 2
+exports `aspects`, and a valid version 1 backup converts on import (`[aspect]` for standard
+heroes and legacy Spiderwoman players, `[]` for Adam Warlock) while invalid runs are still
+discarded without touching local data. IndexedDB schema version 4 migrates version 3 runs in
+place preserving all other data, and run identifiers use the `MULTIASPECT` aspect segment for
+a first player with zero or two aspects while existing five-aspect identifiers remain valid.
+The backup wire format stays defined by `specs/campaigns/data_spec.md`. See
+`specs/032-hero-aspect-exceptions/spec.md` (F032-FR-010–F032-FR-012; D-155, D-160).
