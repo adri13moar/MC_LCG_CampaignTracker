@@ -13,7 +13,7 @@ Two languages, two purposes, no overlap.
 - **Everything the player reads is written in European Spanish**: UI labels, buttons, validation messages, error text, and the campaign/scenario/card names sourced from `.sources/data/*.json` (those JSON files are transcribed source data, not prose — never translate their values).
 - Inside an English document, a Spanish value is only legitimate when it is a preserved data value: a quoted UI label, a card name, a status label, or a campaign/scenario title. Wrap it in quotes or backticks so the language checker can tell it apart from untranslated prose.
 - **English is the working language of development.** Reason, plan, and discuss in English; write files, identifiers, and documentation in English.
-- **Spanish is reserved for the final conversation with the developer.** Do not write Spanish into any file, and do not answer in Spanish except in that final report.
+- **Spanish is reserved for the interface labels and tex.** Do not write Spanish into any file, and do not answer in Spanish.
 - `npm run lint:lang` enforces the document rule. Run it before considering a documentation task complete.
 
 ### Stack
@@ -132,6 +132,7 @@ Newly created runs start as `In Progress`. Duplicated runs preserve the source r
 
 - Use Context7 only for current documentation of browser platform APIs and approved development tooling (`TypeScript`, `Vite`, `Vitest`, `ESLint`). Never send campaign rule text from `.sources/`, campaign contracts from `specs/campaigns/`, or Campaign Run user data to remote MCP services.
 - Use Chrome DevTools MCP only against the local development server for verification of persistence, offline/PWA behavior, service worker caching and multi-tab synchronization. Its isolated profile and disabled telemetry, CrUX trace submission and npm update checks must remain configured.
+- When the host provides no system Node.js or Chrome (for example WSL), `.opencode/opencode.jsonc` expects a user-space layout under `$HOME/.local`: Node.js LTS linked into `~/.local/bin`, Chrome for Testing at `~/.local/chrome-for-testing/chrome-linux64/chrome`, and the `libnss3`, `libnspr4`, and `libasound2t64` libraries extracted under `~/.local/chromedeps`. The configuration passes `--headless`, `--executablePath`, and `LD_LIBRARY_PATH` for that layout.
 
 ### Sources and specifications
 
