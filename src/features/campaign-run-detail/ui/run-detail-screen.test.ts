@@ -232,6 +232,19 @@ function required(root: HTMLElement, selector: string): HTMLElement {
   return element;
 }
 
+function playerCards(root: ParentNode): HTMLElement[] {
+  return Array.from(root.querySelectorAll<HTMLElement>('[data-role="player-card"]'));
+}
+
+function cardRegions(card: HTMLElement): { header: HTMLElement; body: HTMLElement } {
+  expect(card.children).toHaveLength(2);
+  const header = card.children[0] as HTMLElement;
+  const body = card.children[1] as HTMLElement;
+  expect(header.dataset.role).toBe('player-card-header');
+  expect(body.dataset.role).toBe('player-card-body');
+  return { header, body };
+}
+
 function aspectOptions(select: HTMLSelectElement): Array<{ value: string; label: string }> {
   return Array.from(select.options)
     .filter((option) => option.value !== '')
@@ -488,15 +501,15 @@ describe('run detail screen', () => {
     const element = mount(screen);
     await screen.load();
 
-    const entry = required(element, '[data-role="player-entry"][data-player="1"]');
-    const currentHp = required(entry, '[data-role="current-hp"]');
+    const card = required(element, '[data-role="player-card"][data-player="1"]');
+    const currentHp = required(card, '[data-role="current-hp"]');
 
     expect(currentHp.tagName).not.toBe('INPUT');
     expect(currentHp.textContent).toContain('HP actual');
     expect(currentHp.textContent).toContain('7');
-    expect(entry.querySelector('input[data-role="current-hp"]')).toBeNull();
-    expect(entry.querySelector('input[type="number"]')).toBeNull();
-    expect(required(entry, '[data-field="base-hp"]').textContent).toContain('10');
+    expect(card.querySelector('input[data-role="current-hp"]')).toBeNull();
+    expect(card.querySelector('input[type="number"]')).toBeNull();
+    expect(required(card, '[data-field="base-hp"]').textContent).toContain('10');
   });
 
   it('shows the new carried HP in the read-only Expert hero panel after confirming ending HP', async () => {
@@ -513,13 +526,13 @@ describe('run detail screen', () => {
     await vi.waitFor(() => {
       const currentHp = required(
         element,
-        '[data-role="player-entry"][data-player="1"] [data-role="current-hp"]',
+        '[data-role="player-card"][data-player="1"] [data-role="current-hp"]',
       );
       expect(currentHp.textContent).toContain('8');
     });
     const currentHp = required(
       element,
-      '[data-role="player-entry"][data-player="1"] [data-role="current-hp"]',
+      '[data-role="player-card"][data-player="1"] [data-role="current-hp"]',
     );
     expect(currentHp.tagName).not.toBe('INPUT');
     expect((await repository.get(RUN_ID))?.players[0].currentHp).toBe(8);
@@ -532,9 +545,9 @@ describe('run detail screen', () => {
     const element = mount(screen);
     await screen.load();
 
-    const entry = required(element, '[data-role="player-entry"][data-player="1"]');
+    const card = required(element, '[data-role="player-card"][data-player="1"]');
     const aspect = required(
-      entry,
+      card,
       '[data-role="aspect"][data-player="1"]',
     ) as HTMLSelectElement;
     expect(aspect.disabled).toBe(false);
@@ -567,12 +580,12 @@ describe('run detail screen', () => {
     const element = mount(screen);
     await screen.load();
 
-    const entry = required(element, '[data-role="player-entry"][data-player="1"]');
-    expect(entry.querySelector('[data-role="aspect"]')).toBeNull();
-    expect(entry.querySelector('[data-role="aspect-secondary"]')).toBeNull();
+    const card = required(element, '[data-role="player-card"][data-player="1"]');
+    expect(card.querySelector('[data-role="aspect"]')).toBeNull();
+    expect(card.querySelector('[data-role="aspect-secondary"]')).toBeNull();
 
     const chip = required(
-      entry,
+      card,
       '[data-role="aspect-chip"][data-value="MULTIASPECT"]',
     );
     expect(chip.textContent?.trim()).toBe('Multiaspecto');
@@ -586,13 +599,13 @@ describe('run detail screen', () => {
     const element = mount(screen);
     await screen.load();
 
-    const entry = required(element, '[data-role="player-entry"][data-player="1"]');
+    const card = required(element, '[data-role="player-card"][data-player="1"]');
     const primary = required(
-      entry,
+      card,
       '[data-role="aspect"][data-player="1"]',
     ) as HTMLSelectElement;
     const secondary = required(
-      entry,
+      card,
       '[data-role="aspect-secondary"][data-player="1"]',
     ) as HTMLSelectElement;
 
@@ -644,9 +657,9 @@ describe('run detail screen', () => {
     await screen.load();
 
     const primarySelector =
-      '[data-role="player-entry"][data-player="1"] [data-role="aspect"][data-player="1"]';
+      '[data-role="player-card"][data-player="1"] [data-role="aspect"][data-player="1"]';
     const secondarySelector =
-      '[data-role="player-entry"][data-player="1"] [data-role="aspect-secondary"][data-player="1"]';
+      '[data-role="player-card"][data-player="1"] [data-role="aspect-secondary"][data-player="1"]';
     const primary = required(element, primarySelector) as HTMLSelectElement;
     const secondary = required(element, secondarySelector) as HTMLSelectElement;
 
@@ -687,11 +700,11 @@ describe('run detail screen', () => {
 
     const primary = required(
       element,
-      '[data-role="player-entry"][data-player="1"] [data-role="aspect"][data-player="1"]',
+      '[data-role="player-card"][data-player="1"] [data-role="aspect"][data-player="1"]',
     ) as HTMLSelectElement;
     const secondary = required(
       element,
-      '[data-role="player-entry"][data-player="1"] [data-role="aspect-secondary"][data-player="1"]',
+      '[data-role="player-card"][data-player="1"] [data-role="aspect-secondary"][data-player="1"]',
     ) as HTMLSelectElement;
 
     expect(primary.value).toBe('LEADERSHIP');
@@ -712,7 +725,7 @@ describe('run detail screen', () => {
 
     const primary = required(
       element,
-      '[data-role="player-entry"][data-player="1"] [data-role="aspect"][data-player="1"]',
+      '[data-role="player-card"][data-player="1"] [data-role="aspect"][data-player="1"]',
     ) as HTMLSelectElement;
     expect(primary.value).toBe('LEADERSHIP');
 
@@ -733,29 +746,29 @@ describe('run detail screen', () => {
     const element = mount(screen);
     await screen.load();
 
-    const normalEntry = required(element, '[data-role="player-entry"][data-player="1"]');
+    const normalCard = required(element, '[data-role="player-card"][data-player="1"]');
     const normalSelect = required(
-      normalEntry,
+      normalCard,
       '[data-role="aspect"][data-player="1"]',
     ) as HTMLSelectElement;
     expect(normalSelect.disabled).toBe(true);
 
-    const adamEntry = required(element, '[data-role="player-entry"][data-player="2"]');
-    expect(adamEntry.querySelector('[data-role="aspect"]')).toBeNull();
-    expect(adamEntry.querySelector('[data-role="aspect-secondary"]')).toBeNull();
+    const adamCard = required(element, '[data-role="player-card"][data-player="2"]');
+    expect(adamCard.querySelector('[data-role="aspect"]')).toBeNull();
+    expect(adamCard.querySelector('[data-role="aspect-secondary"]')).toBeNull();
     const chip = required(
-      adamEntry,
+      adamCard,
       '[data-role="aspect-chip"][data-value="MULTIASPECT"]',
     );
     expect(chip.textContent?.trim()).toBe('Multiaspecto');
 
-    const spiderEntry = required(element, '[data-role="player-entry"][data-player="3"]');
+    const spiderCard = required(element, '[data-role="player-card"][data-player="3"]');
     const primary = required(
-      spiderEntry,
+      spiderCard,
       '[data-role="aspect"][data-player="3"]',
     ) as HTMLSelectElement;
     const secondary = required(
-      spiderEntry,
+      spiderCard,
       '[data-role="aspect-secondary"][data-player="3"]',
     ) as HTMLSelectElement;
     expect(primary.disabled).toBe(true);
@@ -1017,5 +1030,161 @@ describe('run detail screen', () => {
     expect(stored?.scenarios.scenario1.status).toBe('CURRENT');
     expect(stored?.scenarios.scenario1).not.toHaveProperty('endingHp');
     expect(stored?.players[0].currentHp).toBe(10);
+  });
+
+  it('renders one player-cards frame with one card per run player in player order', async () => {
+    const run = terminalMixedRun();
+    const screen = createRunDetailScreen(createDeps(run));
+    const element = mount(screen);
+    await screen.load();
+
+    const frame = required(element, '[data-role="player-cards"]');
+    expect(element.querySelectorAll('[data-role="player-cards"]')).toHaveLength(1);
+    expect(frame.dataset.players).toBe(String(run.playerCount));
+    expect(Array.from(frame.children, (child) => child.getAttribute('data-role'))).toEqual([
+      'player-card',
+      'player-card',
+      'player-card',
+    ]);
+    expect(
+      Array.from(frame.children, (child) => (child as HTMLElement).dataset.player),
+    ).toEqual(['1', '2', '3']);
+    expect(element.querySelector('[data-role="player-panel"]')).toBeNull();
+    expect(element.querySelector('[data-role="player-entry"]')).toBeNull();
+  });
+
+  it('places hero name, Expert base HP and current HP in each card header', async () => {
+    const screen = createRunDetailScreen(createDeps(expertTwoPlayerRun()));
+    const element = mount(screen);
+    await screen.load();
+
+    const cards = playerCards(element);
+    expect(cards).toHaveLength(2);
+    const expected = [
+      { player: '1', heroName: 'Spider-Man', baseHp: '10', currentHp: '10' },
+      { player: '2', heroName: 'Hulk', baseHp: '18', currentHp: '18' },
+    ];
+
+    for (const [index, card] of cards.entries()) {
+      expect(card.dataset.player).toBe(expected[index].player);
+      const { header, body } = cardRegions(card);
+      expect(required(header, '[data-field="hero-name"]').textContent).toBe(
+        expected[index].heroName,
+      );
+      expect(required(header, '[data-field="base-hp"]').textContent).toContain(
+        expected[index].baseHp,
+      );
+      const currentHp = required(header, '[data-role="current-hp"]');
+      expect(currentHp.dataset.player).toBe(expected[index].player);
+      expect(currentHp.textContent).toContain('HP actual');
+      expect(currentHp.textContent).toContain(expected[index].currentHp);
+      expect(header.querySelector('[data-role="obligation-panel"]')).toBeNull();
+      expect(header.querySelector('[data-role="tech-upgrade"]')).toBeNull();
+      expect(header.querySelector('[data-role="basic-upgrade"]')).toBeNull();
+      expect(header.querySelector('[data-action="heal"]')).toBeNull();
+      expect(body.querySelector('[data-field="hero-name"]')).toBeNull();
+      expect(body.querySelector('[data-field="base-hp"]')).toBeNull();
+      expect(body.querySelector('[data-role="current-hp"]')).toBeNull();
+    }
+  });
+
+  it('places the hero aspect policy controls in each card header', async () => {
+    const screen = createRunDetailScreen(createDeps(terminalMixedRun()));
+    const element = mount(screen);
+    await screen.load();
+
+    const cards = playerCards(element);
+    expect(cards).toHaveLength(3);
+    const headers = cards.map((card) => cardRegions(card).header);
+    const [singleHeader, multiHeader, dualHeader] = headers;
+
+    expect(
+      (required(singleHeader, '[data-role="aspect"][data-player="1"]') as HTMLSelectElement)
+        .value,
+    ).toBe('LEADERSHIP');
+    expect(singleHeader.querySelector('[data-role="aspect-secondary"]')).toBeNull();
+    expect(singleHeader.querySelector('[data-role="aspect-chip"]')).toBeNull();
+
+    expect(multiHeader.querySelector('[data-role="aspect"]')).toBeNull();
+    expect(multiHeader.querySelector('[data-role="aspect-secondary"]')).toBeNull();
+    expect(
+      required(multiHeader, '[data-role="aspect-chip"][data-value="MULTIASPECT"]').textContent
+        ?.trim(),
+    ).toBe('Multiaspecto');
+
+    expect(
+      (required(dualHeader, '[data-role="aspect"][data-player="3"]') as HTMLSelectElement).value,
+    ).toBe('LEADERSHIP');
+    expect(
+      (required(dualHeader, '[data-role="aspect-secondary"][data-player="3"]') as HTMLSelectElement)
+        .value,
+    ).toBe('JUSTICE');
+    expect(dualHeader.querySelector('[data-role="aspect-chip"]')).toBeNull();
+  });
+
+  it('places campaign 001 player controls in each card body rather than its header or another card', async () => {
+    const screen = createRunDetailScreen(createDeps(expertTwoPlayerRun()));
+    const element = mount(screen);
+    await screen.load();
+
+    const cards = playerCards(element);
+    expect(cards).toHaveLength(2);
+    const panels: HTMLElement[] = [];
+
+    for (const card of cards) {
+      const { header, body } = cardRegions(card);
+      expect(header.querySelector('[data-role="obligation-panel"]')).toBeNull();
+      expect(header.querySelector('[data-role="tech-upgrade"]')).toBeNull();
+      expect(header.querySelector('[data-role="basic-upgrade"]')).toBeNull();
+      expect(header.querySelector('[data-action="heal"]')).toBeNull();
+      expect(header.querySelector('[data-field="obligation"]')).toBeNull();
+
+      const bodyPanels = body.querySelectorAll<HTMLElement>(
+        '[data-role="obligation-panel"]',
+      );
+      expect(bodyPanels).toHaveLength(1);
+      const panel = bodyPanels[0];
+      panels.push(panel);
+      expect(panel.querySelector('[data-action="heal"]')?.textContent).toBe('Curar');
+      expect(
+        required(body, '[data-role="tech-upgrade"] [data-field="tech-upgrade"]'),
+      ).toBeTruthy();
+      expect(
+        required(body, '[data-role="basic-upgrade"] [data-field="basic-upgrade"]'),
+      ).toBeTruthy();
+
+      for (const otherCard of cards) {
+        if (otherCard === card) continue;
+        expect(otherCard.contains(panel)).toBe(false);
+      }
+    }
+
+    expect(new Set(panels).size).toBe(2);
+  });
+
+  it('rebuilds the player-cards frame when a reload returns a different player count', async () => {
+    const initial = terminalMixedRun();
+    const repository = new InMemoryRunRepository([initial]);
+    const screen = createRunDetailScreen(createDeps(initial, {}, repository));
+    const element = mount(screen);
+    await screen.load();
+
+    const initialFrame = required(element, '[data-role="player-cards"]');
+    expect(initialFrame.dataset.players).toBe('3');
+    expect(playerCards(initialFrame)).toHaveLength(3);
+
+    await repository.put(normalRun());
+    await screen.load();
+
+    const frame = required(element, '[data-role="player-cards"]');
+    expect(element.querySelectorAll('[data-role="player-cards"]')).toHaveLength(1);
+    expect(frame).not.toBe(initialFrame);
+    expect(initialFrame.isConnected).toBe(false);
+    expect(frame.dataset.players).toBe('1');
+    const cards = playerCards(frame);
+    expect(cards).toHaveLength(1);
+    expect(cards.map((card) => card.dataset.player)).toEqual(['1']);
+    expect(element.querySelector('[data-role="player-card"][data-player="2"]')).toBeNull();
+    expect(element.querySelector('[data-role="player-card"][data-player="3"]')).toBeNull();
   });
 });

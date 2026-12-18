@@ -28,6 +28,7 @@ import './features/main-menu/ui/main-menu.css'
 import './features/my-runs/ui/my-runs.css'
 import './features/statistics/ui/statistics.css'
 import './features/run-lifecycle/ui/backup-screen.css'
+import './features/player-cards/ui/player-cards.css'
 
 import { App } from './App.ts'
 

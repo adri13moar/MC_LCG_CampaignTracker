@@ -121,14 +121,14 @@ function required<T extends HTMLElement = HTMLElement>(root: ParentNode, selecto
   return element;
 }
 
-function healButtonForEntry(entry: ParentNode): HTMLButtonElement {
-  const panel = required(entry, '[data-role="obligation-panel"]');
+function healButtonForCard(card: ParentNode): HTMLButtonElement {
+  const panel = required(card, '[data-role="obligation-panel"]');
   return required<HTMLButtonElement>(panel, '[data-action="heal"]');
 }
 
 function healButton(root: ParentNode, playerNumber = 1): HTMLButtonElement {
-  return healButtonForEntry(
-    required(root, `[data-role="player-entry"][data-player="${playerNumber}"]`),
+  return healButtonForCard(
+    required(root, `[data-role="player-card"][data-player="${playerNumber}"]`),
   );
 }
 
@@ -181,10 +181,10 @@ describe('campaign 001 detail controls', () => {
     } as Partial<CampaignRun>);
     const { element } = await mountScreen(run);
 
-    const firstPlayer = required(element, '[data-role="player-entry"][data-player="1"]');
+    const firstPlayer = required(element, '[data-role="player-card"][data-player="1"]');
     expect(required(firstPlayer, '[data-field="tech-upgrade"]').textContent).toBe('Cañón láser');
     expect(required(firstPlayer, '[data-field="basic-upgrade"]').textContent).toContain('Mejora básica de Ataque');
-    const heal = healButtonForEntry(firstPlayer);
+    const heal = healButtonForCard(firstPlayer);
     expect(heal.textContent).toBe('Curar');
     expect(heal.disabled).toBe(false);
     expect(firstPlayer.querySelector('[data-action="add-obligation"]')).toBeNull();
@@ -198,7 +198,7 @@ describe('campaign 001 detail controls', () => {
     const put = vi.spyOn(repository, 'put');
     const { element } = await mountScreen(expertRun('scenario2'), repository);
 
-    const firstPlayer = required(element, '[data-role="player-entry"][data-player="1"]');
+    const firstPlayer = required(element, '[data-role="player-card"][data-player="1"]');
     expect(required(firstPlayer, '[data-field="tech-upgrade"]').textContent).toBe('No disponible');
     expect(required(firstPlayer, '[data-field="basic-upgrade"]').textContent).toBe('No disponible');
     expect(firstPlayer.querySelector('[data-role="rescued-ally"]')).toBeNull();
@@ -274,8 +274,8 @@ describe('campaign 001 detail controls', () => {
     });
     const { element } = await mountScreen(run);
 
-    const entry = required(element, '[data-role="player-entry"][data-player="1"]');
-    const panel = required(entry, '[data-role="obligation-panel"]');
+    const card = required(element, '[data-role="player-card"][data-player="1"]');
+    const panel = required(card, '[data-role="obligation-panel"]');
     const heal = required<HTMLButtonElement>(panel, '[data-action="heal"]');
     expect(heal.textContent).toBe('Curar');
     expect(heal.disabled).toBe(false);
@@ -336,9 +336,9 @@ describe('campaign 001 detail controls', () => {
     const put = vi.spyOn(repository, 'put');
     const { element } = await mountScreen(fullRun, repository);
 
-    const entry = required(element, '[data-role="player-entry"][data-player="1"]');
-    const panel = required(entry, '[data-role="obligation-panel"]');
-    const heal = healButtonForEntry(entry);
+    const card = required(element, '[data-role="player-card"][data-player="1"]');
+    const panel = required(card, '[data-role="obligation-panel"]');
+    const heal = healButtonForCard(card);
     expect(heal.textContent).toBe('Curar');
     expect(heal.disabled).toBe(true);
     expect(
@@ -381,7 +381,7 @@ describe('campaign 001 detail controls', () => {
     const put = vi.spyOn(repository, 'put');
     const { element } = await mountScreen(run, repository);
 
-    expect(element.querySelector('[data-role="player-entry"]')).not.toBeNull();
+    expect(element.querySelector('[data-role="player-card"]')).not.toBeNull();
     expect(element.querySelector('[data-role="obligation-panel"]')).toBeNull();
     expect(element.querySelector('[data-action="heal"]')).toBeNull();
     expect(element.querySelector('[data-field="obligation"]')).toBeNull();
@@ -394,13 +394,13 @@ describe('campaign 001 detail controls', () => {
 
   it('renders no obsolete Aleatorio obligation controls in an Expert player card', async () => {
     const { element } = await mountScreen(expertRun('scenario2'));
-    const entry = required(element, '[data-role="player-entry"][data-player="1"]');
-    expect(healButtonForEntry(entry).textContent).toBe('Curar');
-    expect(entry.querySelector('[data-action="add-obligation"]')).toBeNull();
-    expect(entry.querySelector('[data-role="obligation-popup"]')).toBeNull();
-    expect(entry.querySelector('[data-action="select-obligation"]')).toBeNull();
-    expect(entry.querySelector('[data-action="close-obligation-popup"]')).toBeNull();
-    expect(entry.textContent).not.toContain('Aleatorio');
+    const card = required(element, '[data-role="player-card"][data-player="1"]');
+    expect(healButtonForCard(card).textContent).toBe('Curar');
+    expect(card.querySelector('[data-action="add-obligation"]')).toBeNull();
+    expect(card.querySelector('[data-role="obligation-popup"]')).toBeNull();
+    expect(card.querySelector('[data-action="select-obligation"]')).toBeNull();
+    expect(card.querySelector('[data-action="close-obligation-popup"]')).toBeNull();
+    expect(card.textContent).not.toContain('Aleatorio');
   });
 
   it('opens the heal confirmation dialog and cancels without writes, notifications or random draws', async () => {
@@ -453,9 +453,9 @@ describe('campaign 001 detail controls', () => {
     const repository = new InMemoryRunRepository([run]);
     const put = vi.spyOn(repository, 'put');
     const { element, notify } = await mountScreen(run, repository);
-    const entry = required(element, '[data-role="player-entry"][data-player="1"]');
-    expect(required(entry, '[data-role="current-hp"]').textContent).toBe('HP actual: 6');
-    const heal = healButtonForEntry(entry);
+    const card = required(element, '[data-role="player-card"][data-player="1"]');
+    expect(required(card, '[data-role="current-hp"]').textContent).toBe('HP actual: 6');
+    const heal = healButtonForCard(card);
 
     heal.click();
     const dialog = requiredHealDialog();
@@ -486,10 +486,10 @@ describe('campaign 001 detail controls', () => {
     expect(dialog.querySelectorAll('button')).toHaveLength(1);
 
     await vi.waitFor(() => {
-      const updated = required(element, '[data-role="player-entry"][data-player="1"]');
+      const updated = required(element, '[data-role="player-card"][data-player="1"]');
       expect(required(updated, '[data-role="current-hp"]').textContent).toBe('HP actual: 10');
       expect(required(updated, '[data-field="obligation"]').textContent).toBe('Algoritmo de Zola');
-      expect(healButtonForEntry(updated).disabled).toBe(true);
+      expect(healButtonForCard(updated).disabled).toBe(true);
     });
 
     close.click();
@@ -560,7 +560,7 @@ describe('campaign 001 detail controls', () => {
       expect(
         Array.from(
           element.querySelectorAll(
-            '[data-role="player-entry"][data-player="1"] [data-field="obligation"]',
+            '[data-role="player-card"][data-player="1"] [data-field="obligation"]',
           ),
         ).map((field) => field.textContent),
       ).toEqual(['Ley marcial']);
@@ -614,10 +614,10 @@ describe('campaign 001 detail controls', () => {
     vi.spyOn(Math, 'random').mockReturnValue(0);
     const run = expertRun('scenario2');
     const { element, repository } = await mountScreen(run);
-    const firstPlayer = required(element, '[data-role="player-entry"][data-player="1"]');
+    const firstPlayer = required(element, '[data-role="player-card"][data-player="1"]');
     expect(required(firstPlayer, '[data-role="current-hp"]').textContent).toBe('HP actual: 6');
 
-    healButtonForEntry(firstPlayer).click();
+    healButtonForCard(firstPlayer).click();
     required<HTMLButtonElement>(document, '[data-action="confirm-heal"]').click();
 
     await vi.waitFor(async () => {
@@ -635,7 +635,7 @@ describe('campaign 001 detail controls', () => {
       expect(
         required(
           element,
-          '[data-role="player-entry"][data-player="1"] [data-role="current-hp"]',
+          '[data-role="player-card"][data-player="1"] [data-role="current-hp"]',
         ).textContent,
       ).toBe('HP actual: 10');
     });
@@ -929,7 +929,7 @@ describe('campaign 001 detail controls', () => {
     const { element } = await mountScreen(run);
 
     expect((required(element, '[data-role="tech-upgrade-select"]') as HTMLSelectElement).disabled).toBe(true);
-    const firstPlayer = required(element, '[data-role="player-entry"][data-player="1"]');
+    const firstPlayer = required(element, '[data-role="player-card"][data-player="1"]');
     const obligationPanel = required(firstPlayer, '[data-role="obligation-panel"]');
     const heal = required<HTMLButtonElement>(obligationPanel, '[data-action="heal"]');
     expect(heal.textContent).toBe('Curar');
