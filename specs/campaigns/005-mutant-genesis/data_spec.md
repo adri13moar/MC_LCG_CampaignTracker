@@ -135,17 +135,17 @@ Presented for each active player (1 to 4):
 
 **Option Display Labels (ES) & Associated Aspects (read-only from JSON):**
 
-Aspects are stored in English in `roleAspects` (read from `campaignRoles.json`). The UI localizes them using this EN→ES mapping (consistent with the common data_spec):
+Aspects are stored in English in `roleAspects` (read from `campaignRoles.json`). The UI localizes them through the aspect catalog using this EN→ES mapping (consistent with the common data_spec):
 
-- `Aggression` → Agresión
+- `Aggression` → Agresividad
 - `Justice` → Justicia
 - `Leadership` → Liderazgo
 - `Protection` → Protección
 
 Role labels:
 
-- `BRAWLER` → Luchador (Agresión + Protección)
-- `COMMANDER` → Comandante (Agresión + Liderazgo)
+- `BRAWLER` → Luchador (Agresividad + Protección)
+- `COMMANDER` → Comandante (Agresividad + Liderazgo)
 - `DEFENDER` → Defensor (Justicia + Protección)
 - `PEACEKEEPER` → Pacificador (Justicia + Liderazgo)
 

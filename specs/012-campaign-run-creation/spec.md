@@ -334,8 +334,8 @@ identifier contract. If a sentence below restates a rule, the referenced artifac
   `Superhéroe` selector and an `Aspecto` selector.
 - **F012-FR-015**: THE SYSTEM SHALL populate the `Superhéroe` selector from the hero catalog in
   catalog order, displaying each entry's `heroeName`.
-- **F012-FR-016**: THE SYSTEM SHALL populate the `Aspecto` selector with `Liderazgo`,
-  `Justicia`, `Agresión`, `Protección` and `Pool`.
+- **F012-FR-016**: THE SYSTEM SHALL populate the `Aspecto` selector from the aspect catalog in
+  catalog order with `Liderazgo`, `Justicia`, `Protección`, `Agresividad` and `Masacrismo`.
 - **F012-FR-017**: THE SYSTEM SHALL initialize every `Superhéroe` and `Aspecto` selector to an
   unselected state.
 - **F012-FR-018**: WHEN a hero is assigned to a player, THE SYSTEM SHALL exclude that hero from

@@ -1,6 +1,7 @@
-import { CAMPAIGN_STATUSES, type CampaignStatus, type HeroAspect } from '../domain/campaign-run';
+import { CAMPAIGN_STATUSES, type CampaignStatus } from '../domain/campaign-run';
+import { ASPECTS, isHeroAspect } from '../domain/aspect-catalog';
 import { countActiveRunFilters, type RunFilters } from '../domain/run-filters';
-import { ASPECT_LABELS, STATUS_LABELS } from '../domain/run-labels';
+import { STATUS_LABELS } from '../domain/run-labels';
 
 export type RunFilterGroupRole =
   | 'campaign-filter'
@@ -65,9 +66,10 @@ const STATUS_OPTIONS: readonly CheckboxOption[] = CAMPAIGN_STATUSES.map((status)
   label: STATUS_LABELS[status],
 }));
 
-const ASPECT_OPTIONS: readonly CheckboxOption[] = Object.entries(ASPECT_LABELS).map(
-  ([value, label]) => ({ value, label }),
-);
+const ASPECT_OPTIONS: readonly CheckboxOption[] = ASPECTS.map((aspect) => ({
+  value: aspect.id,
+  label: aspect.spanishName,
+}));
 
 function createGroupToggle(optionsId: string, expanded: boolean): HTMLButtonElement {
   const trigger = document.createElement('button');
@@ -143,10 +145,6 @@ function checkedValuesOf(fieldset: HTMLFieldSetElement): string[] {
 
 function isCampaignStatus(value: string): value is CampaignStatus {
   return (CAMPAIGN_STATUSES as readonly string[]).includes(value);
-}
-
-function isHeroAspect(value: string): value is HeroAspect {
-  return Object.prototype.hasOwnProperty.call(ASPECT_LABELS, value);
 }
 
 function notifyFilterChange(

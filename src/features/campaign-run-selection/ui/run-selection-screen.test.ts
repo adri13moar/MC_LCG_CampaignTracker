@@ -82,9 +82,9 @@ const DIFFICULTY_LABELS: Readonly<Record<Difficulty, string>> = {
 const ASPECT_LABELS: Readonly<Record<HeroAspect, string>> = {
   LEADERSHIP: 'Liderazgo',
   JUSTICE: 'Justicia',
-  AGGRESSION: 'Agresión',
+  AGGRESSION: 'Agresividad',
   PROTECTION: 'Protección',
-  POOL: 'Pool',
+  POOL: 'Masacrismo',
 };
 
 const STATUSES: readonly CampaignStatus[] = ['IN_PROGRESS', 'COMPLETED', 'ABANDONED', 'LOST'];

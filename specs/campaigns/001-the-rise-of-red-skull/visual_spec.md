@@ -275,7 +275,7 @@ Estilo: Tarjeta con header de color de aspecto
 ┌─────────────────────────────────┐
 │ ▓▓ HEADER: color del aspecto ▓▓ │
 │  Spider-Man                     │  ← var(--font-display), var(--text-h2)
-│  Agresión                       │  ← var(--font-body), var(--text-body-sm)
+│  Agresividad                    │  ← var(--font-body), var(--text-body-sm)
 │  HP: ●●●●●●●●●● 10/10           │  ← var(--font-mono), barra de vida
 ├─────────────────────────────────┤
 │  Contenido de la tarjeta:       │
@@ -291,7 +291,7 @@ Estilo: Tarjeta con header de color de aspecto
 **Aspect colors:**
 | Aspect | Header Color | Token |
 |---|---|---|
-| Agresión | Rojo | `var(--hydra-red)` |
+| Agresividad | Rojo | `var(--hydra-red)` |
 | Liderazgo | Azul | `var(--color-info)` |
 | Protección | Verde | `var(--color-success)` |
 | Justicia | Amarillo | `var(--color-warning)` |

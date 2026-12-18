@@ -567,9 +567,9 @@ describe('campaign 004 players, labels, notes and synchronization', () => {
     expect(Array.from(aspect.options).map((option) => option.textContent)).toEqual([
       'Liderazgo',
       'Justicia',
-      'Agresión',
       'Protección',
-      'Pool',
+      'Agresividad',
+      'Masacrismo',
     ]);
 
     aspect.value = 'AGGRESSION';

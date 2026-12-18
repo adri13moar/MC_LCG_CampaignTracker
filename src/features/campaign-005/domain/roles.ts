@@ -1,4 +1,5 @@
 import type { CampaignRun, PlayerData } from '../../run-lifecycle/domain/campaign-run';
+import { ASPECTS } from '../../run-lifecycle/domain/aspect-catalog';
 
 export type PlayerRole = 'BRAWLER' | 'COMMANDER' | 'DEFENDER' | 'PEACEKEEPER';
 
@@ -66,12 +67,9 @@ export const ROLES: readonly RoleDefinition[] = [
   },
 ];
 
-const ASPECT_LABELS: Readonly<Record<string, string>> = {
-  Aggression: 'Agresión',
-  Justice: 'Justicia',
-  Leadership: 'Liderazgo',
-  Protection: 'Protección',
-};
+const ASPECT_SPANISH_BY_ENGLISH_NAME: ReadonlyMap<string, string> = new Map(
+  ASPECTS.map((aspect): readonly [string, string] => [aspect.englishName, aspect.spanishName]),
+);
 
 export type RoleSelectionError =
   | 'ROLE_NOT_EDITABLE'
@@ -100,7 +98,7 @@ export function readRoleUpgrades(player: PlayerData): Record<number, number[]> {
 }
 
 export function roleAspectLabels(aspects: readonly string[]): string[] {
-  return aspects.map((aspect) => ASPECT_LABELS[aspect] ?? aspect);
+  return aspects.map((aspect) => ASPECT_SPANISH_BY_ENGLISH_NAME.get(aspect) ?? aspect);
 }
 
 /** Role editing is allowed only while scenario 1 is current. */

@@ -1,4 +1,5 @@
 import type { HeroAspect } from '../../run-lifecycle/domain/campaign-run';
+import { ASPECT_LABELS, isHeroAspect } from '../../run-lifecycle/domain/aspect-catalog';
 import { ACTIVE_CAMPAIGN_IDS } from '../../campaign-registry/domain/campaign-ids';
 
 export const ACTIVE_THEME_CAMPAIGN_IDS: readonly string[] = ACTIVE_CAMPAIGN_IDS;
@@ -63,38 +64,37 @@ export interface AspectVisual {
 export const ASPECT_VISUALS: Readonly<Record<HeroAspect, AspectVisual>> = Object.freeze({
   LEADERSHIP: Object.freeze({
     value: 'LEADERSHIP',
-    label: 'Liderazgo',
+    label: ASPECT_LABELS.LEADERSHIP,
     color: '#1565C0',
     token: '--aspect-leadership',
   }),
   JUSTICE: Object.freeze({
     value: 'JUSTICE',
-    label: 'Justicia',
+    label: ASPECT_LABELS.JUSTICE,
     color: '#F9A825',
     token: '--aspect-justice',
   }),
   AGGRESSION: Object.freeze({
     value: 'AGGRESSION',
-    label: 'Agresión',
+    label: ASPECT_LABELS.AGGRESSION,
     color: '#C62828',
     token: '--aspect-aggression',
   }),
   PROTECTION: Object.freeze({
     value: 'PROTECTION',
-    label: 'Protección',
+    label: ASPECT_LABELS.PROTECTION,
     color: '#2E7D32',
     token: '--aspect-protection',
   }),
   POOL: Object.freeze({
     value: 'POOL',
-    label: 'Pool',
+    label: ASPECT_LABELS.POOL,
     color: '#E91E8C',
     token: '--aspect-pool',
   }),
 });
 
 export function getAspectVisual(value: string | undefined | null): AspectVisual | null {
-  if (typeof value !== 'string' || value === '') return null;
-  if (!Object.prototype.hasOwnProperty.call(ASPECT_VISUALS, value)) return null;
-  return ASPECT_VISUALS[value as HeroAspect];
+  if (!isHeroAspect(value)) return null;
+  return ASPECT_VISUALS[value];
 }

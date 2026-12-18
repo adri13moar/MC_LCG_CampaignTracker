@@ -153,11 +153,15 @@ The following enum values are used internally in code. The UI must display them 
 
 **HeroAspect:**
 
-- `LEADERSHIP` → Liderazgo
+- `LEADERSHIP` → `Liderazgo`
 - `JUSTICE` → `Justicia`
-- `AGGRESSION` → `Agresión`
 - `PROTECTION` → `Protección`
-- `POOL` → Pool
+- `AGGRESSION` → `Agresividad`
+- `POOL` → `Masacrismo`
+
+The aspect identifiers, Spanish and English names and display order are read from
+`.sources/data/player/aspects.json` through the aspect catalog
+(`src/features/run-lifecycle/domain/aspect-catalog.ts`); the persisted identifiers are unchanged.
 
 ---
 

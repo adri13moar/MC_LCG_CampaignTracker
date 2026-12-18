@@ -1,4 +1,5 @@
 import type { CampaignRun, HeroAspect, PlayerData } from '../../run-lifecycle/domain/campaign-run';
+import { isHeroAspect } from '../../run-lifecycle/domain/aspect-catalog';
 import { getHeroByHeroeId } from '../data/hero-catalog';
 import type { HeroCatalogEntry } from '../data/hero-catalog';
 import { getCampaignScenarioDefinitions } from '../../campaign-registry/domain/campaign-scenarios';
@@ -23,13 +24,6 @@ export type ProgressResult = { ok: true; run: CampaignRun } | { ok: false; error
 
 export type ScenarioResultValue = 'SUCCESSFUL' | 'FAILED';
 
-const HERO_ASPECTS: readonly HeroAspect[] = [
-  'LEADERSHIP',
-  'JUSTICE',
-  'AGGRESSION',
-  'PROTECTION',
-  'POOL',
-];
 const MAX_NOTES_LENGTH = 2000;
 
 function success(run: CampaignRun): ProgressResult {
@@ -73,7 +67,7 @@ export function setPlayerAspect(
   playerNumber: number,
   aspect: HeroAspect,
 ): ProgressResult {
-  if (!HERO_ASPECTS.some((candidate) => candidate === aspect)) return failure('INVALID_ASPECT');
+  if (!isHeroAspect(aspect)) return failure('INVALID_ASPECT');
 
   const cloned = structuredClone(run);
   const player = findPlayer(cloned, playerNumber);

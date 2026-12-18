@@ -184,7 +184,7 @@ the campaign or common artifact wins.
 
 ### Players, aspects, and notes
 
-- **F005-FR-024**: THE SYSTEM SHALL show an aspect selector for each player with the labels `Liderazgo`, `Justicia`, `Agresión`, `Protección`, and `Pool`.
+- **F005-FR-024**: THE SYSTEM SHALL show an aspect selector for each player with the labels `Liderazgo`, `Justicia`, `Protección`, `Agresividad`, and `Masacrismo` in aspect catalog order.
 - **F005-FR-025**: THE SYSTEM SHALL allow aspect changes in both `NORMAL` and `EXPERT` runs between scenarios, SHALL persist them immediately, and SHALL NOT allow hero or player-count changes from this view (developer decision 2026-09-18).
 - **F005-FR-026**: THE SYSTEM SHALL provide a `Notas de campaña` textarea accepting at most 2000 characters and SHALL persist its value as optional run data (001 C001-FR-41, D-22).
 - **F005-FR-027**: IF notes exceed 2000 characters, THEN THE SYSTEM SHALL reject the value, show an error, and keep the previous notes.

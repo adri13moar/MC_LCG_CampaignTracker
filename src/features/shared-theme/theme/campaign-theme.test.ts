@@ -31,9 +31,9 @@ function themedResolution(campaignId: string): CampaignThemeResolution {
 const EXPECTED_ASPECT_VISUALS: Readonly<Record<HeroAspect, Omit<AspectVisual, 'value'>>> = {
   LEADERSHIP: { label: 'Liderazgo', color: '#1565C0', token: '--aspect-leadership' },
   JUSTICE: { label: 'Justicia', color: '#F9A825', token: '--aspect-justice' },
-  AGGRESSION: { label: 'Agresión', color: '#C62828', token: '--aspect-aggression' },
+  AGGRESSION: { label: 'Agresividad', color: '#C62828', token: '--aspect-aggression' },
   PROTECTION: { label: 'Protección', color: '#2E7D32', token: '--aspect-protection' },
-  POOL: { label: 'Pool', color: '#E91E8C', token: '--aspect-pool' },
+  POOL: { label: 'Masacrismo', color: '#E91E8C', token: '--aspect-pool' },
 };
 
 const NO_ASPECT_VALUES: readonly (readonly [string, string | undefined | null])[] = [

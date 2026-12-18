@@ -1,4 +1,5 @@
 import { isValidCampaignRunFields } from '../../campaign-registry/domain/campaign-validators';
+import { isHeroAspect } from './aspect-catalog';
 import type { CampaignRun } from './campaign-run';
 import { CAMPAIGN_STATUSES, SCENARIO_STATUSES } from './campaign-run';
 
@@ -17,7 +18,6 @@ export type DecodeResult = { ok: true; envelope: BackupEnvelope } | { ok: false;
 
 const DATE_PATTERN = /^\d{4}-\d{2}-\d{2}$/;
 const DIFFICULTIES = ['NORMAL', 'EXPERT'] as const;
-const HERO_ASPECTS = ['LEADERSHIP', 'JUSTICE', 'AGGRESSION', 'PROTECTION', 'POOL'] as const;
 
 function isRecord(value: unknown): value is Record<string, unknown> {
   return typeof value === 'object' && value !== null && !Array.isArray(value);
@@ -47,7 +47,7 @@ function isPlayer(value: unknown): boolean {
     isNonEmptyString(value.playerName) &&
     isNonEmptyString(value.heroeId) &&
     isNonEmptyString(value.heroeName) &&
-    isOneOf(HERO_ASPECTS, value.aspect) &&
+    isHeroAspect(value.aspect) &&
     validHp
   );
 }
