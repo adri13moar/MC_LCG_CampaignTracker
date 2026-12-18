@@ -279,7 +279,7 @@ Estilo: Tarjeta con header de color de aspecto
 │  HP: ●●●●●●●●●● 10/10           │  ← var(--font-mono), barra de vida
 ├─────────────────────────────────┤
 │  Contenido de la tarjeta:       │
-│  - Obligación: [dropdown]       │
+│  - Obligaciones: lista + [Curar]│
 │  - Tech Upgrade: [dropdown]     │
 │  - Mejora Básica: [toggle]      │
 │                                 │
@@ -407,6 +407,111 @@ The modal uses the native dialog element with a titled heading, option body and 
 `Cancelar` and `Superado`; its confirm button shows the disabled style when an external
 prerequisite blocks success, with the blocking Spanish message visible in the modal. Summary
 blocks are plain text rows on successful scenarios, never inputs.
+
+**Expert Heal Dialog (Feature 033):**
+Each Expert player card shows the read-only obligation list next to an always-visible `Curar`
+button. The button is disabled when healing is unavailable and stays visibly present. Activating
+it opens a native confirmation dialog; confirming replaces the confirmation content with the
+added obligation result and a `Cerrar` action. Domain errors use `[data-role="heal-message"]`
+in danger color; the successful result uses `[data-role="heal-result"]` in success color.
+```css
+[data-role="player-entry"] [data-action="heal"] {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  min-width: 44px;
+  min-height: 44px;
+  padding: var(--space-2) var(--space-4);
+  color: var(--text-on-primary);
+  border: 1px solid transparent;
+  border-radius: var(--radius-md);
+  background-color: var(--color-primary);
+  font-family: var(--font-sans);
+  font-size: var(--text-sm);
+  font-weight: 500;
+  cursor: pointer;
+  transition: background-color var(--transition-normal), box-shadow var(--transition-normal);
+}
+[data-role="player-entry"] [data-action="heal"]:hover:not(:disabled) {
+  background-color: var(--color-primary-hover);
+  box-shadow: var(--shadow-md);
+}
+[data-role="heal-dialog"] {
+  width: min(28rem, calc(100vw - var(--space-8)));
+  max-width: 28rem;
+  margin: auto;
+  padding: var(--space-5);
+  color: var(--text-primary);
+  border: 1px solid var(--surface-border);
+  border-radius: var(--radius-lg);
+  background-color: var(--surface-elevated);
+  box-shadow: var(--shadow-xl);
+}
+[data-role="heal-dialog"]::backdrop {
+  background-color: var(--color-black);
+  opacity: 0.65;
+}
+[data-role="heal-dialog"] h2 {
+  margin: 0 0 var(--space-3);
+  color: var(--text-primary);
+  font-family: var(--font-display);
+  font-size: var(--text-xl);
+}
+[data-role="heal-dialog"] p {
+  margin: 0 0 var(--space-3);
+  color: var(--text-secondary);
+  font-size: var(--text-sm);
+}
+[data-role="heal-dialog"] [data-role="heal-message"] {
+  color: var(--color-danger);
+  font-weight: 600;
+}
+[data-role="heal-dialog"] [data-role="heal-result"] {
+  color: var(--color-success);
+  font-weight: 600;
+}
+[data-role="heal-dialog"] [data-role="heal-actions"] {
+  display: flex;
+  flex-wrap: wrap;
+  justify-content: flex-end;
+  gap: var(--space-2);
+  margin-top: var(--space-4);
+}
+[data-role="heal-dialog"] [data-role="heal-actions"] button {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  min-width: 44px;
+  min-height: 44px;
+  padding: var(--space-2) var(--space-4);
+  color: var(--text-primary);
+  border: 1px solid var(--surface-border);
+  border-radius: var(--radius-md);
+  background-color: var(--surface-card);
+  font-family: var(--font-sans);
+  font-size: var(--text-sm);
+  font-weight: 500;
+  cursor: pointer;
+  transition: background-color var(--transition-normal), box-shadow var(--transition-normal);
+}
+[data-role="heal-dialog"] [data-action="confirm-heal"] {
+  color: var(--text-on-primary);
+  border-color: transparent;
+  background-color: var(--color-primary);
+}
+[data-role="heal-dialog"] [data-role="heal-actions"] button:hover:not(:disabled) {
+  box-shadow: var(--shadow-md);
+}
+[data-role="heal-dialog"] [data-action="confirm-heal"]:hover:not(:disabled) {
+  background-color: var(--color-primary-hover);
+}
+[data-role="heal-dialog"] button:disabled {
+  opacity: 0.55;
+  cursor: not-allowed;
+}
+```
+On narrow screens (`max-width: 480px`) the dialog action buttons expand to full width with
+`flex: 1 1 100%`.
 
 **Checkbox (Custom):**
 ```css

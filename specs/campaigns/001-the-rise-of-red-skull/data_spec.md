@@ -169,7 +169,7 @@ For each active player (from 1 to 4), the following fields are added to their pl
 
 | Technical Key | Type | Description | UI Label (ES) | UI Component |
 |---|---|---|---|---|
-| `obligations` | Array\<Enum\> (max 4) | NORMAL: always an empty array `[]` (field present but not used/shown). EXPERT: players may add before each scenario (except the first). Empty array `[]` if none. Max 4 per player across the entire campaign. Multiple players can share the same obligation type, but a single player cannot have duplicate types. | Obligaciones | Read-only list (max 4 rows) + "Aleatorio" button (opens popup); when all 4 assigned, button is replaced by text: "Todas las obligaciones han sido añadidas al mazo del jugador" |
+| `obligations` | Array\<Enum\> (max 4) | NORMAL: always an empty array `[]` (field present but not used/shown). EXPERT: players may add before each scenario (except the first). Empty array `[]` if none. Max 4 per player across the entire campaign. Multiple players can share the same obligation type, but a single player cannot have duplicate types. | Obligaciones | Read-only list (max 4 rows) + always-visible `Curar` button (opens confirmation dialog and shows the added obligation); disabled unless the run is `IN_PROGRESS`, Scenario 1 is `SUCCESSFUL`, a Scenario 2+ scenario is `CURRENT`, `currentHp` is below printed HP and an unassigned obligation remains; when all 4 assigned, button stays visible disabled with text: "Todas las obligaciones han sido añadidas al mazo del jugador" |
 | `techUpgrade` | Enum (optional) | Tech Upgrade card assigned after Scenario 1 is SUCCESSFUL. Undefined if Scenario 1 has not been completed. | Mejora de Tecnología | Dropdown (disabled until Scenario 1 is SUCCESSFUL) |
 | `basicUpgrade` | Object (optional) | Basic/Improved Upgrade card assigned after Scenario 2 is SUCCESSFUL. Undefined if Scenario 2 has not been completed — UI shows placeholder "No disponible". When present, contains `type` (BasicUpgradeType) and `tier` (BasicUpgradeTier, initial: `"BASIC"`). | Mejora básica / Nivel de Mejora | Dropdown (type) + Toggle (tier); disabled until Scenario 2 is SUCCESSFUL |
 | `rescuedAlly` | Array\<Enum\> (max 4, optional) | Allies rescued in Scenario 3 (Taskmaster). A player can rescue up to 4 allies. No ally may be repeated across players. Empty array `[]` if no allies rescued. Selected per player inside the Scenario 3 success modal while Scenario 3 is `CURRENT`; not shown in the run until assigned; after success a read-only summary lists assigned allies. If a duplicate is detected across players in the draft, a warning is shown. | Aliado rescatado | Per-player checkbox groups inside the Scenario 3 success modal (max 4 each, globally unique) + read-only summary after success |
@@ -229,16 +229,27 @@ For each active player (from 1 to 4), the following fields are added to their pl
 |---|---|---|---|
 | `notes` | String (optional) | Notas de campaña (max 2000 chars) | Textarea |
 
-#### 7. Obligation Selection Popup
+#### 7. Obligation Healing Flow (`Curar`)
 
-When the "Aleatorio" button is clicked, a popup opens displaying all 4 obligation types:
+In Expert runs each player card always shows a `Curar` button next to the read-only
+obligation list. The button is disabled until Scenario 1 is `SUCCESSFUL`, a scenario from
+Scenario 2 onwards is `CURRENT`, the run is `IN_PROGRESS`, the player's `currentHp` is
+below the hero catalog printed HP and at least one of the four obligation types is
+unassigned. In Normal runs the entire obligation UI stays hidden.
 
-| Obligation | Display Label (ES) | Visual State |
-|---|---|---|
-| Already assigned | Algoritmo de Zola / Emergencia médica / Ley marcial / Propaganda antiheroica | Highlighted in muted color (already selected) |
-| Not yet assigned | (same labels) | Highlighted in primary color (available for selection) |
+When the enabled `Curar` button is clicked, a native confirmation dialog opens without
+changing the run or drawing a random obligation. It explains that a random unassigned
+obligation will be added and HP restored and offers `Cancelar` and `Curar`. Cancelling,
+pressing Escape or closing the dialog changes nothing and consumes no randomness.
 
-The popup shows the current state of the player's obligations (which ones are already assigned) and allows the player to select one unassigned obligation to add. Upon selection, the obligation is added to the list and the hero's `currentHp` is restored to the base HP value from the hero catalog (`heroData.heroePrintedHp`). If the player's `currentHp` is already at or above `heroData.heroePrintedHp`, the restoration has no effect.
+Confirming `Curar` selects one unassigned obligation uniformly at random from the
+player's remaining obligation types, appends it to the player's `obligations`, restores
+`currentHp` to the printed HP from the hero catalog, persists the run in one write and
+shows `Obligación añadida: {obligationName}` in the same dialog with a `Cerrar` action.
+If all four obligation types are already assigned, the button stays visible but disabled
+and the text "Todas las obligaciones han sido añadidas al mazo del jugador" is shown; no
+fifth obligation can be added. Terminal runs keep the panel read-only with the button
+disabled.
 
 ## 4. Rules and Constraints
 
@@ -267,14 +278,14 @@ No user action is required for either transition (except in terminal states wher
 
 #### Obligation Assignment Rule (Expert Mode)
 
-When `campaignDifficulty === "EXPERT"`, before each scenario begins (except the first), each player may add one obligation card to their deck. In the UI, this is shown when starting a new scenario (scenario 2 onwards). Adding an obligation restores the hero's `currentHp` to the base HP value from the hero catalog (`heroData.heroePrintedHp`). If the player's `currentHp` is already at or above `heroData.heroePrintedHp`, the restoration has no effect. The "Aleatorio" button opens a popup showing all 4 obligation types. Already assigned obligations are displayed in a muted color. Unassigned obligations are displayed in the primary color. The player selects one unassigned obligation to add. The popup closes automatically after selection.
+When `campaignDifficulty === "EXPERT"`, before each scenario begins (except the first), each player may add one obligation card to their deck through the `Curar` action. In the UI, the `Curar` button is always visible on each Expert player card, but is enabled only when Scenario 1 is `SUCCESSFUL`, a scenario from Scenario 2 onwards is `CURRENT`, the run is `IN_PROGRESS`, the player's `currentHp` is below the hero catalog printed HP and an unassigned obligation remains. Confirming `Curar` randomly selects one unassigned obligation from the player's remaining obligation types, adds it to `obligations`, restores `currentHp` to the base HP value from the hero catalog (`heroData.heroePrintedHp`), persists the change and shows the added obligation's Spanish label in the dialog. Cancelling or pressing Escape changes nothing.
 
 - Max 4 obligations per player across the entire campaign.
 - The same obligation type can be shared by multiple players (multiple copies exist), but a single player cannot hold the same obligation type more than once.
-- The UI should offer both manual selection and a randomizer option.
-- The "Aleatorio" button opens a popup showing all 4 obligation types. Already assigned obligations are displayed in a muted color. Unassigned obligations are displayed in the primary color. The player selects one unassigned obligation to add. The popup closes automatically after selection.
-- If the player already has all 4 obligations, the button is replaced by the text: "Todas las obligaciones han sido añadidas al mazo del jugador".
+- The old `Aleatorio` button and manual obligation-selection popup are replaced by the `Curar` confirmation flow (feature 033, D-161, D-162).
+- If the player already has all 4 obligations, the `Curar` button remains visible but disabled and the text "Todas las obligaciones han sido añadidas al mazo del jugador" is shown.
 - The obligation list displays up to 4 rows as read-only items, each showing one assigned obligation.
+- Terminal runs keep the obligation panel read-only with the `Curar` button disabled.
 
 #### Rescued Ally Uniqueness
 

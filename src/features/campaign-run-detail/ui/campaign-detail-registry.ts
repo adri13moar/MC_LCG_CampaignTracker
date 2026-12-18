@@ -124,10 +124,14 @@ function currentCampaign007ScenarioNumber(run: CampaignRun): number | undefined 
 
 const CAMPAIGN_001_EXTENSION: CampaignDetailExtension = {
   createSection(context) {
-    const apply = (next: CampaignRun): void => {
-      void context.save(reevaluateBasicUpgradeTier(next));
+    const apply = (next: CampaignRun): Promise<boolean> =>
+      context.save(reevaluateBasicUpgradeTier(next));
+    const handlers = {
+      apply,
+      notify: context.notify,
+      random: context.random,
+      getCurrentRun: context.getCurrentRun,
     };
-    const handlers = { apply, notify: context.notify };
     return {
       dispose() {},
       appendPlayerControls(entry, run, player, readOnly) {

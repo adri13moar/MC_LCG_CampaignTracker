@@ -25,6 +25,20 @@ export interface ObligationOption extends CatalogOption<RedSkullObligation> {
   assigned: boolean;
 }
 
+export type HealFailureReason =
+  | 'NORMAL_DIFFICULTY'
+  | 'RUN_NOT_EDITABLE'
+  | 'SCENARIO1_NOT_COMPLETE'
+  | 'SCENARIO_NOT_ACTIVE'
+  | 'UNKNOWN_PLAYER'
+  | 'LIMIT_REACHED'
+  | 'UNKNOWN_HERO'
+  | 'HP_NOT_DAMAGED';
+
+export type RandomObligationResult =
+  | { ok: true; run: CampaignRun; obligation: RedSkullObligation }
+  | { ok: false; reason: HealFailureReason };
+
 const LIMIT_MESSAGE = 'Todas las obligaciones han sido añadidas al mazo del jugador';
 
 function activeScenarioIndex(run: CampaignRun): number {
@@ -33,6 +47,15 @@ function activeScenarioIndex(run: CampaignRun): number {
 
 function findPlayer(run: CampaignRun, playerNumber: number): PlayerData | undefined {
   return run.players.find((player) => player.playerNumber === playerNumber);
+}
+
+function numericPrintedHp(lookup: PrintedHpLookup, heroeId: string): number | undefined {
+  const printed = lookup(heroeId)?.heroePrintedHp;
+  return typeof printed === 'number' && Number.isFinite(printed) ? printed : undefined;
+}
+
+function remainingObligations(held: readonly RedSkullObligation[]): readonly CatalogOption<RedSkullObligation>[] {
+  return OBLIGATIONS.filter((option) => !held.includes(option.key));
 }
 
 export function availableObligations(run: CampaignRun, playerNumber: number): readonly ObligationOption[] {
@@ -81,4 +104,71 @@ export function addObligation(
   }
 
   return { ok: true, run: cloned };
+}
+
+type HealEligibility =
+  | {
+      ok: true;
+      player: PlayerData;
+      printed: number;
+      held: readonly RedSkullObligation[];
+      remaining: readonly CatalogOption<RedSkullObligation>[];
+    }
+  | { ok: false; reason: HealFailureReason };
+
+function checkHealEligibility(
+  run: CampaignRun,
+  playerNumber: number,
+  lookup: PrintedHpLookup,
+): HealEligibility {
+  if (run.campaignDifficulty !== 'EXPERT') return { ok: false, reason: 'NORMAL_DIFFICULTY' };
+  if (run.status !== 'IN_PROGRESS') return { ok: false, reason: 'RUN_NOT_EDITABLE' };
+  if (run.scenarios.scenario1?.status !== 'SUCCESSFUL') return { ok: false, reason: 'SCENARIO1_NOT_COMPLETE' };
+  if (activeScenarioIndex(run) < 1) return { ok: false, reason: 'SCENARIO_NOT_ACTIVE' };
+
+  const player = findPlayer(run, playerNumber);
+  if (!player) return { ok: false, reason: 'UNKNOWN_PLAYER' };
+
+  const held = player.obligations ?? [];
+  const remaining = remainingObligations(held);
+  if (held.length >= 4 || remaining.length === 0) return { ok: false, reason: 'LIMIT_REACHED' };
+
+  const printed = numericPrintedHp(lookup, player.heroeId);
+  if (printed === undefined) return { ok: false, reason: 'UNKNOWN_HERO' };
+
+  if (typeof player.currentHp !== 'number' || player.currentHp >= printed) {
+    return { ok: false, reason: 'HP_NOT_DAMAGED' };
+  }
+
+  return { ok: true, player, printed, held, remaining };
+}
+
+export function canHeal(run: CampaignRun, playerNumber: number, lookup: PrintedHpLookup): boolean {
+  return checkHealEligibility(run, playerNumber, lookup).ok;
+}
+
+export function addRandomObligation(
+  run: CampaignRun,
+  playerNumber: number,
+  lookup: PrintedHpLookup,
+  random: () => number,
+): RandomObligationResult {
+  const eligibility = checkHealEligibility(run, playerNumber, lookup);
+  if (!eligibility.ok) return eligibility;
+
+  const index = Math.min(
+    eligibility.remaining.length - 1,
+    Math.max(0, Math.floor(random() * eligibility.remaining.length)),
+  );
+  const selected = eligibility.remaining[index];
+  if (!selected) return { ok: false, reason: 'LIMIT_REACHED' };
+
+  const cloned = structuredClone(run);
+  const target = cloned.players.find((candidate) => candidate.playerNumber === playerNumber);
+  if (!target) return { ok: false, reason: 'UNKNOWN_PLAYER' };
+
+  target.obligations = [...eligibility.held, selected.key];
+  target.currentHp = eligibility.printed;
+
+  return { ok: true, run: cloned, obligation: selected.key };
 }

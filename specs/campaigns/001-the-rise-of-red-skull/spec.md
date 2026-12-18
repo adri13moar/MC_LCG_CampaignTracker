@@ -130,13 +130,13 @@ Players (1 to 4), the group playing the Campaign Run, and the system that enforc
 
 #### Obligation Management (Expert Mode)
 
-- C001-FR-25: WHEN `campaignDifficulty` is `EXPERT`, THEN THE SYSTEM SHALL display the obligation management UI for each player before each scenario starting from Scenario 2.
+- C001-FR-25: WHEN `campaignDifficulty` is `EXPERT`, THEN THE SYSTEM SHALL display the obligation management UI for each player on the player card, including an always-visible `Curar` button; the button SHALL be disabled until Scenario 1 is `SUCCESSFUL` and a scenario from Scenario 2 onwards is `CURRENT` (feature 033, D-161).
 - C001-FR-26: WHEN `campaignDifficulty` is `NORMAL`, THEN THE SYSTEM SHALL NOT display the obligation management UI (the `obligations` field remains as an empty array `[]`).
-- C001-FR-27: WHEN a player clicks the "Aleatorio" button, THEN THE SYSTEM SHALL open a popup displaying all 4 obligation types (Algoritmo de Zola, Emergencia médica, Ley marcial, Propaganda antiheroica), with already-assigned obligations highlighted in a muted color and unassigned ones in the primary color.
-- C001-FR-28: WHEN a player selects an unassigned obligation from the popup, THEN THE SYSTEM SHALL add that obligation to the player's `obligations` array, close the popup automatically, and restore the hero's `currentHp` to the base HP value from the hero catalog (`heroData.heroePrintedHp`).
-- C001-FR-29: IF the player's `currentHp` is already at or above `heroData.heroePrintedHp` when an obligation is added, THEN THE SYSTEM SHALL skip the HP restoration (no effect).
-- C001-FR-30: WHEN a player already has 4 obligations assigned, THEN THE SYSTEM SHALL replace the "Aleatorio" button with the text "Todas las obligaciones han sido añadidas al mazo del jugador".
-- C001-FR-31: THE SYSTEM SHALL NOT allow a player to hold the same obligation type more than once. The same obligation type may be shared by multiple players.
+- C001-FR-27: WHEN an enabled `Curar` button is clicked, THEN THE SYSTEM SHALL open a native confirmation dialog explaining that a random unassigned obligation will be added and HP restored, with `Cancelar` and `Curar` actions; cancelling, pressing Escape or closing the dialog SHALL change nothing and consume no randomness (feature 033, D-161, D-162).
+- C001-FR-28: WHEN the player confirms `Curar`, THEN THE SYSTEM SHALL randomly select one unassigned obligation from the player's remaining obligation types (Algoritmo de Zola, Emergencia médica, Ley marcial, Propaganda antiheroica), add it to the player's `obligations` array, restore the hero's `currentHp` to the base HP value from the hero catalog (`heroData.heroePrintedHp`), persist the change, and show which obligation was added in the dialog (feature 033, D-162).
+- C001-FR-29: IF the player's `currentHp` is already at or above `heroData.heroePrintedHp`, or is missing, THEN THE SYSTEM SHALL disable `Curar` and SHALL NOT add an obligation or change HP through it (feature 033, D-161).
+- C001-FR-30: WHEN a player already has 4 obligations assigned, THEN THE SYSTEM SHALL keep the `Curar` button visible but disabled and show the text "Todas las obligaciones han sido añadidas al mazo del jugador"; no fifth obligation SHALL be added (feature 033, D-163).
+- C001-FR-31: THE SYSTEM SHALL NOT allow a player to hold the same obligation type more than once. The same obligation type may be shared by multiple players. Terminal runs keep the obligation panel read-only with `Curar` disabled (feature 033, D-161, D-163).
 
 #### Scenario Data Entry
 
@@ -183,7 +183,8 @@ Players (1 to 4), the group playing the Campaign Run, and the system that enforc
 ### Edge Cases
 
 - If a player does not select a tech/basic upgrade during the draft (e.g., chooses not to select), their upgrade field remains `undefined`.
-- If all players have been assigned their maximum of 4 obligations, the "Aleatorio" button is replaced by informational text.
+- The `Curar` button is enabled only when Scenario 1 is `SUCCESSFUL`, a scenario from Scenario 2 onwards is `CURRENT`, the run is `IN_PROGRESS`, current HP is below printed HP and an unassigned obligation remains (feature 033, D-161).
+- If a player has all 4 obligations assigned, the `Curar` button remains visible but disabled and the informational text "Todas las obligaciones han sido añadidas al mazo del jugador" is shown (feature 033, D-163).
 - When the campaign is reverted from `COMPLETED` to `IN_PROGRESS`, only the last scenario status changes (`SUCCESSFUL` → `CURRENT`); all per-player data (`techUpgrade`, `basicUpgrade`, `rescuedAlly`, `obligations`) and other scenario statuses are preserved. After reversion, `basicUpgrade.tier` is re-evaluated when Scenario 4 conditions change.
 - When the campaign is reverted from `LOST` to `IN_PROGRESS`, only scenario5 status changes (`FAILED` → `CURRENT`); all per-player data and other scenario statuses are preserved, mirroring the `COMPLETED` reversion.
 - In Expert difficulty, losing scenario5 marks the campaign as `LOST` (terminal). In Normal difficulty (and for non-final scenarios in Expert), a `FAILED` scenario can be retried; campaign `status` remains `IN_PROGRESS`.

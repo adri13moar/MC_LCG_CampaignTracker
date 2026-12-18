@@ -2,8 +2,17 @@ import { afterEach, describe, expect, it, vi } from 'vitest';
 
 import { InMemoryRunRepository } from '../../run-lifecycle/data/run-repository';
 import type { TabSync } from '../../run-lifecycle/data/tab-sync';
-import type { CampaignRun, ScenarioEntry, ScenarioStatus } from '../../run-lifecycle/domain/campaign-run';
-import { makeValidExpertPlayer, makeValidRun } from '../../run-lifecycle/domain/test-fixtures';
+import type {
+  CampaignRun,
+  PlayerData,
+  ScenarioEntry,
+  ScenarioStatus,
+} from '../../run-lifecycle/domain/campaign-run';
+import {
+  makeValidExpertPlayer,
+  makeValidNormalPlayer,
+  makeValidRun,
+} from '../../run-lifecycle/domain/test-fixtures';
 import { createRunDetailScreen } from '../../campaign-run-detail/ui/run-detail-screen';
 import type { RunDetailDeps } from '../../campaign-run-detail/ui/run-detail-screen';
 import {
@@ -48,13 +57,46 @@ function expertRun(current = 'scenario2', overrides: Partial<CampaignRun> = {}):
   }) as CampaignRun;
 }
 
+type ExpertPlayerOverrides = Partial<Omit<PlayerData, 'playerNumber'>>;
+
+function expertPlayer(playerNumber: number, overrides: ExpertPlayerOverrides = {}): PlayerData {
+  return {
+    playerNumber,
+    ...makeValidExpertPlayer({ playerName: `Player ${playerNumber}`, currentHp: 6, ...overrides }),
+  };
+}
+
+function expertPlayers(overrides: ExpertPlayerOverrides = {}): CampaignRun['players'] {
+  return [1, 2].map((playerNumber) => expertPlayer(playerNumber, overrides));
+}
+
 function tabSync(): TabSync {
   return { subscribe: () => () => undefined, publish: vi.fn(), close: vi.fn() };
+}
+
+function controllableTabSync(): { sync: TabSync; trigger: () => void } {
+  const listeners = new Set<() => void>();
+  return {
+    sync: {
+      subscribe: (listener) => {
+        listeners.add(listener);
+        return () => {
+          listeners.delete(listener);
+        };
+      },
+      publish: vi.fn(),
+      close: vi.fn(),
+    },
+    trigger: () => {
+      for (const listener of [...listeners]) listener();
+    },
+  };
 }
 
 async function mountScreen(
   run: CampaignRun,
   repository = new InMemoryRunRepository([run]),
+  sync: TabSync = tabSync(),
 ): Promise<{ element: HTMLElement; repository: InMemoryRunRepository; notify: ReturnType<typeof vi.fn> }> {
   const notify = vi.fn();
   const deps: RunDetailDeps = {
@@ -63,7 +105,7 @@ async function mountScreen(
     today: TODAY,
     notify,
     confirm: vi.fn(() => true),
-    tabSync: tabSync(),
+    tabSync: sync,
     campaignName: 'La Tiranía de Cráneo Rojo',
   };
   const screen = createRunDetailScreen(deps);
@@ -77,6 +119,31 @@ function required<T extends HTMLElement = HTMLElement>(root: ParentNode, selecto
   const element = root.querySelector<T>(selector);
   if (element === null) throw new Error(`Expected element matching ${selector}`);
   return element;
+}
+
+function healButtonForEntry(entry: ParentNode): HTMLButtonElement {
+  const panel = required(entry, '[data-role="obligation-panel"]');
+  return required<HTMLButtonElement>(panel, '[data-action="heal"]');
+}
+
+function healButton(root: ParentNode, playerNumber = 1): HTMLButtonElement {
+  return healButtonForEntry(
+    required(root, `[data-role="player-entry"][data-player="${playerNumber}"]`),
+  );
+}
+
+function requiredHealDialog(): HTMLDialogElement {
+  return required<HTMLDialogElement>(document, '[data-role="heal-dialog"]');
+}
+
+function removeHealDialogs(): void {
+  document.querySelectorAll('[data-role="heal-dialog"]').forEach((dialog) => dialog.remove());
+}
+
+class FailingRepository extends InMemoryRunRepository {
+  override put(): Promise<void> {
+    return Promise.reject(new Error('storage full'));
+  }
 }
 
 function setCheckbox(input: HTMLInputElement, checked: boolean): void {
@@ -93,6 +160,8 @@ afterEach(() => {
   mounted?.remove();
   mounted = null;
   removeSuccessDialog();
+  removeHealDialogs();
+  vi.restoreAllMocks();
 });
 
 describe('campaign 001 detail controls', () => {
@@ -115,7 +184,11 @@ describe('campaign 001 detail controls', () => {
     const firstPlayer = required(element, '[data-role="player-entry"][data-player="1"]');
     expect(required(firstPlayer, '[data-field="tech-upgrade"]').textContent).toBe('Cañón láser');
     expect(required(firstPlayer, '[data-field="basic-upgrade"]').textContent).toContain('Mejora básica de Ataque');
-    expect(required(firstPlayer, '[data-action="add-obligation"]')).toBeTruthy();
+    const heal = healButtonForEntry(firstPlayer);
+    expect(heal.textContent).toBe('Curar');
+    expect(heal.disabled).toBe(false);
+    expect(firstPlayer.querySelector('[data-action="add-obligation"]')).toBeNull();
+    expect(firstPlayer.querySelector('[data-role="obligation-popup"]')).toBeNull();
     expect(firstPlayer.querySelector('[data-role="rescued-ally"]')).toBeNull();
     expect(element.querySelector('[data-role="rescued-ally-checkbox"]')).toBeNull();
   });
@@ -195,50 +268,369 @@ describe('campaign 001 detail controls', () => {
     });
   });
 
-  it('opens the obligation popup, adds an unassigned obligation and shows the four-obligation message', async () => {
-    const run = expertRun('scenario2');
-    const { element, repository } = await mountScreen(run);
-    const firstPlayer = required(element, '[data-role="player-entry"][data-player="1"]');
-
-    required(firstPlayer, '[data-action="add-obligation"]').click();
-    const popup = required(firstPlayer, '[data-role="obligation-popup"]');
-    expect(popup.querySelectorAll('[data-action="select-obligation"]')).toHaveLength(4);
-
-    required(popup, '[data-action="select-obligation"][data-obligation="ZOLA_ALGORITHM"]').click();
-    await vi.waitFor(async () => {
-      expect((await repository.get(RUN_ID))?.players[0].obligations).toContain('ZOLA_ALGORITHM');
+  it('shows the Expert obligation panel with an enabled Curar button, assigned labels and no limit message', async () => {
+    const run = expertRun('scenario2', {
+      players: expertPlayers({ currentHp: 6, obligations: ['ZOLA_ALGORITHM', 'MARTIAL_LAW'] }),
     });
-    expect(element.querySelector('[data-role="obligation-popup"]')).toBeNull();
+    const { element } = await mountScreen(run);
 
-    const full = expertRun('scenario2', {
-      players: [1, 2].map((playerNumber) => ({
-        playerNumber,
-        ...makeValidExpertPlayer({ playerName: `Player ${playerNumber}`, currentHp: 6 }),
-        obligations: ['ZOLA_ALGORITHM', 'MEDICAL_EMERGENCY', 'MARTIAL_LAW', 'ANTI_HERO_PROPAGANDA'] as const,
-      })),
-    } as Partial<CampaignRun>);
+    const entry = required(element, '[data-role="player-entry"][data-player="1"]');
+    const panel = required(entry, '[data-role="obligation-panel"]');
+    const heal = required<HTMLButtonElement>(panel, '[data-action="heal"]');
+    expect(heal.textContent).toBe('Curar');
+    expect(heal.disabled).toBe(false);
+    expect(
+      Array.from(panel.querySelectorAll('[data-field="obligation"]')).map(
+        (fieldElement) => fieldElement.textContent,
+      ),
+    ).toEqual(['Algoritmo de Zola', 'Ley marcial']);
+    expect(panel.querySelector('[data-field="obligation-limit"]')).toBeNull();
+  });
+
+  it('keeps Curar present and disabled while Scenario 1 is not successful', async () => {
+    const current = await mountScreen(expertRun('scenario1'));
+    const currentHeal = healButton(current.element);
+    expect(currentHeal.textContent).toBe('Curar');
+    expect(currentHeal.disabled).toBe(true);
+
     mounted?.remove();
-    const fullView = await mountScreen(full);
-    expect(required(fullView.element, '[data-field="obligation-limit"]').textContent).toBe(
+    const pendingRun = expertRun('scenario2', {
+      scenarios: {
+        ...scenarioMap('scenario2'),
+        scenario1: { status: 'PENDING' },
+      },
+    });
+    const pending = await mountScreen(pendingRun);
+    const pendingHeal = healButton(pending.element);
+    expect(pendingHeal.textContent).toBe('Curar');
+    expect(pendingHeal.disabled).toBe(true);
+  });
+
+  it('disables Curar when current HP is at or above printed HP or missing', async () => {
+    for (const currentHp of [10, 12, null]) {
+      mounted?.remove();
+      const run = expertRun('scenario2', { players: expertPlayers({ currentHp }) });
+      const { element } = await mountScreen(run);
+      const heal = healButton(element);
+      expect(heal.textContent).toBe('Curar');
+      expect(heal.disabled).toBe(true);
+    }
+  });
+
+  it('keeps Curar visible and disabled at the four-obligation limit with the limit message', async () => {
+    const random = vi.spyOn(Math, 'random');
+    const fullRun = expertRun('scenario2', {
+      players: [
+        expertPlayer(1, {
+          obligations: [
+            'ZOLA_ALGORITHM',
+            'MEDICAL_EMERGENCY',
+            'MARTIAL_LAW',
+            'ANTI_HERO_PROPAGANDA',
+          ],
+        }),
+        expertPlayer(2),
+      ],
+    });
+    const repository = new InMemoryRunRepository([fullRun]);
+    const put = vi.spyOn(repository, 'put');
+    const { element } = await mountScreen(fullRun, repository);
+
+    const entry = required(element, '[data-role="player-entry"][data-player="1"]');
+    const panel = required(entry, '[data-role="obligation-panel"]');
+    const heal = healButtonForEntry(entry);
+    expect(heal.textContent).toBe('Curar');
+    expect(heal.disabled).toBe(true);
+    expect(
+      Array.from(panel.querySelectorAll('[data-field="obligation"]')).map(
+        (fieldElement) => fieldElement.textContent,
+      ),
+    ).toEqual([
+      'Algoritmo de Zola',
+      'Emergencia médica',
+      'Ley marcial',
+      'Propaganda antiheroica',
+    ]);
+    expect(required(panel, '[data-field="obligation-limit"]').textContent).toBe(
       'Todas las obligaciones han sido añadidas al mazo del jugador',
+    );
+    expect(healButton(element, 2).disabled).toBe(false);
+
+    heal.click();
+    await Promise.resolve();
+    expect(document.querySelector('[data-role="heal-dialog"]')).toBeNull();
+    expect(put).not.toHaveBeenCalled();
+    expect(random).not.toHaveBeenCalled();
+  });
+
+  it('hides the obligation panel and Curar in Normal runs and leaves obligations empty', async () => {
+    const run = makeValidRun({
+      runId: RUN_ID,
+      playerCount: 1,
+      campaignDifficulty: 'NORMAL',
+      scenarioDifficulty: 'NORMAL',
+      players: [
+        {
+          playerNumber: 1,
+          ...makeValidNormalPlayer({ obligations: [] }),
+        },
+      ],
+      scenarios: scenarioMap('scenario2'),
+    });
+    const repository = new InMemoryRunRepository([run]);
+    const put = vi.spyOn(repository, 'put');
+    const { element } = await mountScreen(run, repository);
+
+    expect(element.querySelector('[data-role="player-entry"]')).not.toBeNull();
+    expect(element.querySelector('[data-role="obligation-panel"]')).toBeNull();
+    expect(element.querySelector('[data-action="heal"]')).toBeNull();
+    expect(element.querySelector('[data-field="obligation"]')).toBeNull();
+    expect(element.querySelector('[data-field="obligation-limit"]')).toBeNull();
+    expect(put).not.toHaveBeenCalled();
+    const stored = await repository.get(RUN_ID);
+    expect(stored?.players[0].obligations).toEqual([]);
+    expect(stored?.players[0].currentHp).toBeNull();
+  });
+
+  it('renders no obsolete Aleatorio obligation controls in an Expert player card', async () => {
+    const { element } = await mountScreen(expertRun('scenario2'));
+    const entry = required(element, '[data-role="player-entry"][data-player="1"]');
+    expect(healButtonForEntry(entry).textContent).toBe('Curar');
+    expect(entry.querySelector('[data-action="add-obligation"]')).toBeNull();
+    expect(entry.querySelector('[data-role="obligation-popup"]')).toBeNull();
+    expect(entry.querySelector('[data-action="select-obligation"]')).toBeNull();
+    expect(entry.querySelector('[data-action="close-obligation-popup"]')).toBeNull();
+    expect(entry.textContent).not.toContain('Aleatorio');
+  });
+
+  it('opens the heal confirmation dialog and cancels without writes, notifications or random draws', async () => {
+    const random = vi.spyOn(Math, 'random');
+    const run = expertRun('scenario2');
+    const repository = new InMemoryRunRepository([run]);
+    const put = vi.spyOn(repository, 'put');
+    const { element, notify } = await mountScreen(run, repository);
+    const heal = healButton(element);
+
+    heal.click();
+    let dialog = requiredHealDialog();
+    expect(dialog.tagName).toBe('DIALOG');
+    expect(dialog.getAttribute('aria-modal')).toBe('true');
+    expect(dialog.getAttribute('aria-labelledby')).toBe('heal-dialog-title');
+    expect(required(dialog, '#heal-dialog-title').textContent).toBe('Curar');
+    expect(dialog.textContent).toContain(
+      'Se añadirá una obligación aleatoria al mazo del jugador y se restaurarán sus puntos de vida.',
+    );
+    expect(required(dialog, '[data-action="cancel-heal"]').textContent).toBe('Cancelar');
+    expect(required(dialog, '[data-action="confirm-heal"]').textContent).toBe('Curar');
+    expect(put).not.toHaveBeenCalled();
+    expect(random).not.toHaveBeenCalled();
+    expect(notify).not.toHaveBeenCalled();
+
+    required<HTMLButtonElement>(dialog, '[data-action="cancel-heal"]').click();
+    expect(document.querySelector('[data-role="heal-dialog"]')).toBeNull();
+    expect(document.activeElement).toBe(heal);
+
+    heal.click();
+    dialog = requiredHealDialog();
+    dialog.dispatchEvent(new KeyboardEvent('keydown', { key: 'Escape', bubbles: true }));
+    expect(document.querySelector('[data-role="heal-dialog"]')).toBeNull();
+    expect(document.activeElement).toBe(heal);
+
+    heal.click();
+    dialog = requiredHealDialog();
+    dialog.dispatchEvent(new Event('cancel', { cancelable: true }));
+    expect(document.querySelector('[data-role="heal-dialog"]')).toBeNull();
+
+    expect(put).not.toHaveBeenCalled();
+    expect(random).not.toHaveBeenCalled();
+    expect(notify).not.toHaveBeenCalled();
+    expect(element.dataset.state).toBe('ready');
+  });
+
+  it('confirms Curar with a random obligation, restores printed HP and shows the result dialog', async () => {
+    const random = vi.spyOn(Math, 'random').mockReturnValue(0);
+    const run = expertRun('scenario2');
+    const repository = new InMemoryRunRepository([run]);
+    const put = vi.spyOn(repository, 'put');
+    const { element, notify } = await mountScreen(run, repository);
+    const entry = required(element, '[data-role="player-entry"][data-player="1"]');
+    expect(required(entry, '[data-role="current-hp"]').textContent).toBe('HP actual: 6');
+    const heal = healButtonForEntry(entry);
+
+    heal.click();
+    const dialog = requiredHealDialog();
+    expect(put).not.toHaveBeenCalled();
+    expect(random).not.toHaveBeenCalled();
+
+    required<HTMLButtonElement>(dialog, '[data-action="confirm-heal"]').click();
+    await vi.waitFor(() => {
+      expect(required(dialog, '[data-role="heal-result"]').textContent).toBe(
+        'Obligación añadida: Algoritmo de Zola',
+      );
+    });
+    expect(random).toHaveBeenCalled();
+    expect(put).toHaveBeenCalledOnce();
+    expect(notify).not.toHaveBeenCalled();
+
+    const stored = await repository.get(RUN_ID);
+    expect(stored?.players[0].obligations).toEqual(['ZOLA_ALGORITHM']);
+    expect(stored?.players[0].currentHp).toBe(10);
+    expect(stored?.players[1].obligations).toBeUndefined();
+    expect(stored?.players[1].currentHp).toBe(6);
+
+    expect(document.querySelector('[data-role="heal-dialog"]')).toBe(dialog);
+    expect(dialog.querySelector('[data-action="confirm-heal"]')).toBeNull();
+    expect(dialog.querySelector('[data-action="cancel-heal"]')).toBeNull();
+    const close = required<HTMLButtonElement>(dialog, '[data-action="close-heal"]');
+    expect(close.textContent).toBe('Cerrar');
+    expect(dialog.querySelectorAll('button')).toHaveLength(1);
+
+    await vi.waitFor(() => {
+      const updated = required(element, '[data-role="player-entry"][data-player="1"]');
+      expect(required(updated, '[data-role="current-hp"]').textContent).toBe('HP actual: 10');
+      expect(required(updated, '[data-field="obligation"]').textContent).toBe('Algoritmo de Zola');
+      expect(healButtonForEntry(updated).disabled).toBe(true);
+    });
+
+    close.click();
+    expect(document.querySelector('[data-role="heal-dialog"]')).toBeNull();
+  });
+
+  it('selects only among unassigned obligations when random is at the low bound', async () => {
+    vi.spyOn(Math, 'random').mockReturnValue(0);
+    const run = expertRun('scenario2', {
+      players: expertPlayers({ currentHp: 6, obligations: ['ZOLA_ALGORITHM'] }),
+    });
+    const repository = new InMemoryRunRepository([run]);
+    const { element } = await mountScreen(run, repository);
+    healButton(element).click();
+    required<HTMLButtonElement>(document, '[data-action="confirm-heal"]').click();
+    await vi.waitFor(() => {
+      expect(required(document, '[data-role="heal-result"]').textContent).toBe(
+        'Obligación añadida: Emergencia médica',
+      );
+    });
+    const stored = await repository.get(RUN_ID);
+    expect(stored?.players[0].obligations).toEqual(['ZOLA_ALGORITHM', 'MEDICAL_EMERGENCY']);
+    expect(stored?.players[0].obligations).toHaveLength(2);
+    expect(stored?.players[0].currentHp).toBe(10);
+  });
+
+  it('selects only among unassigned obligations when random is near the upper bound', async () => {
+    vi.spyOn(Math, 'random').mockReturnValue(0.999);
+    const run = expertRun('scenario2', {
+      players: expertPlayers({ currentHp: 6, obligations: ['ZOLA_ALGORITHM'] }),
+    });
+    const repository = new InMemoryRunRepository([run]);
+    const { element } = await mountScreen(run, repository);
+    healButton(element).click();
+    required<HTMLButtonElement>(document, '[data-action="confirm-heal"]').click();
+    await vi.waitFor(() => {
+      expect(required(document, '[data-role="heal-result"]').textContent).toBe(
+        'Obligación añadida: Propaganda antiheroica',
+      );
+    });
+    const stored = await repository.get(RUN_ID);
+    expect(stored?.players[0].obligations).toEqual(['ZOLA_ALGORITHM', 'ANTI_HERO_PROPAGANDA']);
+    expect(stored?.players[0].obligations).toHaveLength(2);
+    expect(stored?.players[0].currentHp).toBe(10);
+  });
+
+  it('re-derives the heal confirmation from the latest run after a multi-tab update', async () => {
+    // With four remaining obligations, 0.5 picks MARTIAL_LAW from the stale snapshot;
+    // after the sync MARTIAL_LAW is held, so three remain and 0.5 picks MEDICAL_EMERGENCY.
+    vi.spyOn(Math, 'random').mockReturnValue(0.5);
+    const initial = expertRun('scenario2');
+    const repository = new InMemoryRunRepository([initial]);
+    const controllable = controllableTabSync();
+    const { element } = await mountScreen(initial, repository, controllable.sync);
+
+    healButton(element).click();
+    const dialog = requiredHealDialog();
+    expect(document.body.contains(dialog)).toBe(true);
+
+    const updated = structuredClone(initial);
+    updated.players[0].obligations = ['MARTIAL_LAW'];
+    updated.players[0].currentHp = 6;
+    await repository.put(updated);
+    controllable.trigger();
+
+    await vi.waitFor(() => {
+      expect(element.dataset.state).toBe('ready');
+      expect(
+        Array.from(
+          element.querySelectorAll(
+            '[data-role="player-entry"][data-player="1"] [data-field="obligation"]',
+          ),
+        ).map((field) => field.textContent),
+      ).toEqual(['Ley marcial']);
+    });
+    expect(document.body.contains(dialog)).toBe(true);
+    expect(requiredHealDialog()).toBe(dialog);
+
+    required<HTMLButtonElement>(dialog, '[data-action="confirm-heal"]').click();
+
+    await vi.waitFor(() => {
+      expect(required(dialog, '[data-role="heal-result"]')).toBeTruthy();
+    });
+
+    const stored = await repository.get(RUN_ID);
+    expect(stored?.players[0].obligations).toEqual(['MARTIAL_LAW', 'MEDICAL_EMERGENCY']);
+    expect(stored?.players[0].obligations).toContain('MARTIAL_LAW');
+    expect(stored?.players[0].currentHp).toBe(10);
+    expect(required(dialog, '[data-role="heal-result"]').textContent).toBe(
+      'Obligación añadida: Emergencia médica',
     );
   });
 
+  it('reports persistence failure in the existing save-error path and does not show a saved obligation result', async () => {
+    vi.spyOn(Math, 'random').mockReturnValue(0);
+    const run = expertRun('scenario2');
+    const repository = new FailingRepository([run]);
+    const { element, notify } = await mountScreen(run, repository);
+
+    healButton(element).click();
+    required<HTMLButtonElement>(document, '[data-action="confirm-heal"]').click();
+
+    await vi.waitFor(() => {
+      expect(notify).toHaveBeenCalledWith('No se pudo guardar el cambio. Inténtalo de nuevo.');
+    });
+    await vi.waitFor(() => {
+      expect(element.dataset.state).toBe('error');
+    });
+    await vi.waitFor(() => {
+      expect(document.querySelector('[data-role="heal-dialog"]')).toBeNull();
+    });
+    expect(notify).toHaveBeenCalledOnce();
+    expect(document.body.textContent).not.toContain('Obligación añadida:');
+    expect(document.querySelector('[data-role="heal-result"]')).toBeNull();
+
+    const stored = await repository.get(RUN_ID);
+    expect(stored?.players[0].obligations).toBeUndefined();
+    expect(stored?.players[0].currentHp).toBe(6);
+  });
+
   it('restores carried HP when adding an obligation and prefills the scenario success modal', async () => {
+    vi.spyOn(Math, 'random').mockReturnValue(0);
     const run = expertRun('scenario2');
     const { element, repository } = await mountScreen(run);
     const firstPlayer = required(element, '[data-role="player-entry"][data-player="1"]');
     expect(required(firstPlayer, '[data-role="current-hp"]').textContent).toBe('HP actual: 6');
 
-    required(firstPlayer, '[data-action="add-obligation"]').click();
-    const popup = required(firstPlayer, '[data-role="obligation-popup"]');
-    required(popup, '[data-action="select-obligation"][data-obligation="ZOLA_ALGORITHM"]').click();
+    healButtonForEntry(firstPlayer).click();
+    required<HTMLButtonElement>(document, '[data-action="confirm-heal"]').click();
 
     await vi.waitFor(async () => {
       const stored = await repository.get(RUN_ID);
       expect(stored?.players[0].obligations).toContain('ZOLA_ALGORITHM');
       expect(stored?.players[0].currentHp).toBe(10);
     });
+    await vi.waitFor(() => {
+      expect(document.querySelector('[data-role="heal-result"]')).not.toBeNull();
+    });
+    required<HTMLButtonElement>(document, '[data-action="close-heal"]').click();
+    expect(document.querySelector('[data-role="heal-dialog"]')).toBeNull();
+
     await vi.waitFor(() => {
       expect(
         required(
@@ -537,7 +929,12 @@ describe('campaign 001 detail controls', () => {
     const { element } = await mountScreen(run);
 
     expect((required(element, '[data-role="tech-upgrade-select"]') as HTMLSelectElement).disabled).toBe(true);
-    expect((required(element, '[data-action="add-obligation"]') as HTMLButtonElement).disabled).toBe(true);
+    const firstPlayer = required(element, '[data-role="player-entry"][data-player="1"]');
+    const obligationPanel = required(firstPlayer, '[data-role="obligation-panel"]');
+    const heal = required<HTMLButtonElement>(obligationPanel, '[data-action="heal"]');
+    expect(heal.textContent).toBe('Curar');
+    expect(heal.disabled).toBe(true);
+    expect(firstPlayer.querySelector('[data-action="add-obligation"]')).toBeNull();
     expect(element.querySelector('[data-action="revert-scenario"]')).toBeNull();
     expect(element.querySelector('[data-action="succeed"]')).toBeNull();
     expect(
@@ -553,6 +950,17 @@ describe('campaign 001 detail controls', () => {
     expect(summary.textContent).toContain('Cárcel de Hydra derrotada: Sí');
     expect(summary.textContent).toContain('Jugadores que acabaron en modo Héroe: Spider-Man');
     expect(summary.querySelector('input, select, textarea, button')).toBeNull();
+  });
+
+  it('keeps Curar visible and disabled for abandoned and lost Expert runs', async () => {
+    for (const status of ['ABANDONED', 'LOST'] as const) {
+      mounted?.remove();
+      const run = expertRun('scenario2', { status, endDate: TODAY });
+      const { element } = await mountScreen(run);
+      const heal = healButton(element);
+      expect(heal.textContent).toBe('Curar');
+      expect(heal.disabled).toBe(true);
+    }
   });
 
   it('opens a legacy run with removed-ally strings without writing on load', async () => {
