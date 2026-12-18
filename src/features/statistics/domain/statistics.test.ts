@@ -35,7 +35,7 @@ function makePlayer(playerNumber: number, overrides: Partial<PlayerData> = {}): 
     playerName: `Player ${playerNumber}`,
     heroeId: `HERO-${playerNumber}`,
     heroeName: 'Spider-Man',
-    aspect: 'LEADERSHIP',
+    aspects: ['LEADERSHIP'],
     currentHp: null,
     ...overrides,
   };
@@ -267,24 +267,24 @@ describe('buildStatistics distributions', () => {
     const runs = [
       makeRun(makeValidRun, 'R1', 2, {
         players: [
-          makePlayer(1, { aspect: 'LEADERSHIP' }),
-          makePlayer(2, { aspect: 'JUSTICE' }),
+          makePlayer(1, { aspects: ['LEADERSHIP'] }),
+          makePlayer(2, { aspects: ['JUSTICE'] }),
         ],
       }),
       makeRun(makeValidRun, 'R2', 2, {
         players: [
-          makePlayer(1, { aspect: 'LEADERSHIP' }),
-          makePlayer(2, { aspect: invalidAspect() }),
+          makePlayer(1, { aspects: ['LEADERSHIP'] }),
+          makePlayer(2, { aspects: [invalidAspect()] }),
         ],
       }),
       makeRun(makeValidRun, 'R3', 2, {
         players: [
-          makePlayer(1, { aspect: 'AGGRESSION' }),
-          makePlayer(2, { aspect: 'PROTECTION' }),
+          makePlayer(1, { aspects: ['AGGRESSION'] }),
+          makePlayer(2, { aspects: ['PROTECTION'] }),
         ],
       }),
       makeRun(makeValidRun, 'R4', 1, {
-        players: [makePlayer(1, { aspect: 'POOL' })],
+        players: [makePlayer(1, { aspects: ['POOL'] })],
       }),
     ];
 
@@ -297,6 +297,49 @@ describe('buildStatistics distributions', () => {
       { value: 'POOL', label: 'Masacrismo', count: 1 },
       { value: 'PROTECTION', label: 'Protección', count: 1 },
     ]);
+  });
+
+  it('counts both Spiderwoman aspects and adds no aspect count for Adam Warlock', () => {
+    const runs = [
+      makeRun(makeValidRun, 'R1', 1, {
+        players: [
+          makePlayer(1, {
+            heroeId: 'SPWO',
+            heroeName: 'Spiderwoman',
+            aspects: ['LEADERSHIP', 'JUSTICE'],
+          }),
+        ],
+      }),
+      makeRun(makeValidRun, 'R2', 1, {
+        players: [
+          makePlayer(1, {
+            heroeId: 'ADWA',
+            heroeName: 'Adam Warlock',
+            aspects: [],
+          }),
+        ],
+      }),
+    ];
+
+    const { aspects } = buildStatistics(runs, CATALOG);
+
+    expect(aspects).toEqual([
+      { value: 'JUSTICE', label: 'Justicia', count: 1 },
+      { value: 'LEADERSHIP', label: 'Liderazgo', count: 1 },
+    ]);
+    expect(aspects.map(({ value }) => value)).not.toContain('MULTIASPECT');
+  });
+
+  it('ignores invalid stored aspect values while counting valid ones in the same list', () => {
+    const runs = [
+      makeRun(makeValidRun, 'R1', 1, {
+        players: [makePlayer(1, { aspects: ['JUSTICE', invalidAspect()] })],
+      }),
+    ];
+
+    const { aspects } = buildStatistics(runs, CATALOG);
+
+    expect(aspects).toEqual([{ value: 'JUSTICE', label: 'Justicia', count: 1 }]);
   });
 
   it('counts observed campaign difficulties in canonical order', () => {
@@ -408,9 +451,13 @@ describe('buildStatistics edge cases', () => {
       makeValidRun({
         runId: 'R1',
         campaignId: '001',
-        players: [makePlayer(1, { heroeName: '', aspect: invalidAspect() })],
+        players: [makePlayer(1, { heroeName: '', aspects: [invalidAspect()] })],
       }),
-      makeCompletedRun({ runId: 'R2', campaignId: '002' }),
+      makeCompletedRun({
+        runId: 'R2',
+        campaignId: '002',
+        players: [makePlayer(1, { aspects: ['LEADERSHIP'] })],
+      }),
     ];
 
     const statistics = buildStatistics(runs, CATALOG);
@@ -429,8 +476,16 @@ describe('buildStatistics edge cases', () => {
 
   it('does not mutate the runs or the catalog', () => {
     const runs = [
-      makeCompletedRun({ runId: 'R1', campaignId: '002', startDate: '2026-11-10' }),
-      makeValidRun({ runId: 'R2', players: [makePlayer(1, { aspect: invalidAspect() })] }),
+      makeCompletedRun({
+        runId: 'R1',
+        campaignId: '002',
+        startDate: '2026-11-10',
+        players: [makePlayer(1, { aspects: ['LEADERSHIP'] })],
+      }),
+      makeValidRun({
+        runId: 'R2',
+        players: [makePlayer(1, { aspects: [invalidAspect()] })],
+      }),
     ];
     const catalog = [...CATALOG];
     const runsBefore = cloneDeep(runs);

@@ -309,3 +309,7 @@ then navigate with the keyboard.
 | D-107 | The completion rate uses closed runs only and shows `—` when none is closed. |
 | D-108 | Sections are tables and lists with fixed orders; no charts or sorting controls. |
 | D-109 | Recent activity is the five runs with the latest start dates. |
+
+### Feature 032 amendment (2026-12-18)
+
+The aspect distribution counts every stored aspect: both of a Spiderwoman player's aspects each add a count, while Adam Warlock (`aspects: []`) adds no aspect row count. `Multiaspecto` is a display-only tag and never appears as a statistics row; all other statistics rules are unchanged. See `specs/032-hero-aspect-exceptions/spec.md` (F032-FR-013; D-156).

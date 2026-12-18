@@ -21,7 +21,9 @@ export function matchesRunFilters(run: CampaignRun, filters: RunFilters): boolea
   }
   if (
     filters.aspects.length > 0 &&
-    !run.players.some((player) => filters.aspects.includes(player.aspect))
+    !run.players.some((player) =>
+      player.aspects.some((aspect) => filters.aspects.includes(aspect)),
+    )
   ) {
     return false;
   }

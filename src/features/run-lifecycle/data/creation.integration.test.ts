@@ -60,6 +60,8 @@ describe('create -> immediate persistence (SC-009)', () => {
     });
 
     expect(created.runId).toBe('001-SMPP-LEADERSHIP-001');
+    expect(created.players[0]).not.toHaveProperty('aspect');
+    expect(created.players[0].aspects).toEqual(['LEADERSHIP']);
     await expect(repository.get(created.runId)).resolves.toEqual(created);
     await expect(createRepository().get(created.runId)).resolves.toEqual(created);
   });
@@ -180,6 +182,56 @@ describe('create -> immediate persistence (SC-009)', () => {
     ).rejects.toThrow('aborted');
     await expect(idbRepository.get(run.runId)).resolves.toBeUndefined();
     await expect(idbRepository.getAll()).resolves.toEqual([]);
+  });
+});
+
+describe('hero aspect exceptions creation', () => {
+  it('persists Adam Warlock with empty aspects and a MULTIASPECT run id', async () => {
+    const repository = createRepository();
+    const input = makeValidCreateInput({
+      players: [
+        makeValidNormalPlayer({
+          heroeId: 'ADWA',
+          heroeName: 'Adam Warlock',
+          aspects: [],
+        }),
+      ],
+    });
+
+    const created = await createRun(repository, input, {
+      today: TODAY,
+      counters: createCounters(),
+    });
+
+    expect(created.runId).toBe('001-ADWA-MULTIASPECT-001');
+    expect(created.players[0].aspects).toEqual([]);
+    expect(created.players[0]).not.toHaveProperty('aspect');
+    await expect(repository.get(created.runId)).resolves.toEqual(created);
+    await expect(createRepository().get(created.runId)).resolves.toEqual(created);
+  });
+
+  it('persists Spiderwoman with two aspects and a MULTIASPECT run id', async () => {
+    const repository = createRepository();
+    const input = makeValidCreateInput({
+      players: [
+        makeValidNormalPlayer({
+          heroeId: 'SPWO',
+          heroeName: 'Spiderwoman',
+          aspects: ['LEADERSHIP', 'JUSTICE'],
+        }),
+      ],
+    });
+
+    const created = await createRun(repository, input, {
+      today: TODAY,
+      counters: createCounters(),
+    });
+
+    expect(created.runId).toBe('001-SPWO-MULTIASPECT-001');
+    expect(created.players[0].aspects).toEqual(['LEADERSHIP', 'JUSTICE']);
+    expect(created.players[0]).not.toHaveProperty('aspect');
+    await expect(repository.get(created.runId)).resolves.toEqual(created);
+    await expect(createRepository().get(created.runId)).resolves.toEqual(created);
   });
 });
 

@@ -157,7 +157,7 @@ const STATUS_FILTER_ORDER: readonly CampaignStatus[] = [
 ];
 
 function makePlayer(playerNumber: number, aspect: HeroAspect): PlayerData {
-  return { ...makeValidNormalPlayer({ aspect }), playerNumber };
+  return { ...makeValidNormalPlayer({ aspects: [aspect] }), playerNumber };
 }
 
 function makeFilterRuns(): CampaignRun[] {
@@ -294,7 +294,7 @@ describe('createMyRunsScreen structure', () => {
           playerName: 'Ana',
           heroeId: 'SMPP',
           heroeName: 'Spider-Man',
-          aspect: 'LEADERSHIP',
+          aspects: ['LEADERSHIP'],
           currentHp: 10,
         },
         {
@@ -302,7 +302,7 @@ describe('createMyRunsScreen structure', () => {
           playerName: 'Luis',
           heroeId: 'BLCK',
           heroeName: 'Black Widow',
-          aspect: 'JUSTICE',
+          aspects: ['JUSTICE'],
           currentHp: 9,
         },
       ],
@@ -355,6 +355,79 @@ describe('createMyRunsScreen structure', () => {
     expect(textOf(justice)).toBe('Justicia');
   });
 
+  it('renders Multiaspecto and split chips for Adam Warlock and Spiderwoman', async () => {
+    const run = makeValidRun({
+      runId: 'run-aspect-chips',
+      campaignId: '001',
+      playerCount: 3,
+      players: [
+        {
+          playerNumber: 1,
+          playerName: 'Ana',
+          heroeId: 'ADWA',
+          heroeName: 'Adam Warlock',
+          aspects: [],
+          currentHp: null,
+        },
+        {
+          playerNumber: 2,
+          playerName: 'Bea',
+          heroeId: 'SPWO',
+          heroeName: 'Spiderwoman',
+          aspects: ['LEADERSHIP', 'JUSTICE'],
+          currentHp: null,
+        },
+        {
+          playerNumber: 3,
+          playerName: 'Cid',
+          heroeId: 'SMPP',
+          heroeName: 'Spider-Man',
+          aspects: ['PROTECTION'],
+          currentHp: null,
+        },
+      ],
+    });
+    const harness = createHarness([run]);
+    await harness.screen.load();
+
+    const card = required(
+      harness.screen.element,
+      '[data-role="run-card"][data-run-id="run-aspect-chips"]',
+    );
+    const heroEntries = queryAll(
+      required(card, '[data-role="hero-list"]'),
+      '[data-role="hero-entry"]',
+    );
+    expect(heroEntries).toHaveLength(3);
+    const [adamEntry, spiderwomanEntry, normalEntry] = heroEntries;
+    if (adamEntry === undefined || spiderwomanEntry === undefined || normalEntry === undefined) {
+      throw new Error('Expected three hero entries');
+    }
+
+    const adamChip = required(
+      adamEntry,
+      '[data-role="aspect-chip"][data-value="MULTIASPECT"]',
+    );
+    expect(textOf(adamChip)).toBe('Multiaspecto');
+    expect(adamChip.hasAttribute('data-split')).toBe(false);
+    expect(queryAll(adamEntry, '[data-role="aspect-chip"]')).toHaveLength(1);
+
+    const spiderwomanChip = required(
+      spiderwomanEntry,
+      '[data-role="aspect-chip"][data-split="LEADERSHIP,JUSTICE"]',
+    );
+    expect(textOf(spiderwomanChip)).toBe('Liderazgo + Justicia');
+    expect(spiderwomanChip.hasAttribute('data-value')).toBe(false);
+    expect(queryAll(spiderwomanEntry, '[data-role="aspect-chip"]')).toHaveLength(1);
+
+    const normalChip = required(
+      normalEntry,
+      '[data-role="aspect-chip"][data-value="PROTECTION"]',
+    );
+    expect(textOf(normalChip)).toBe('Protección');
+    expect(normalChip.hasAttribute('data-split')).toBe(false);
+  });
+
   it('matches the campaign card layout with the status on the heroes row', async () => {
     const run = makeValidRun({ runId: 'run-layout', campaignId: '001' });
     const harness = createHarness([run]);
@@ -393,7 +466,7 @@ describe('createMyRunsScreen structure', () => {
           playerName: 'Ana',
           heroeId: 'SMPP',
           heroeName: 'Spider-Man',
-          aspect: 'MYSTIC',
+          aspects: ['MYSTIC'],
           currentHp: null,
         },
       ],

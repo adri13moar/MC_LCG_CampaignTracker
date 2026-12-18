@@ -4,10 +4,10 @@ import type { RunIdCounterStore } from '../../run-lifecycle/data/run-id-counter'
 import { deleteRun, duplicateRun } from '../../run-lifecycle/domain/lifecycle';
 import { formatScenarioProgress } from '../../run-lifecycle/domain/run-progress';
 import {
-  ASPECT_LABELS,
   DIFFICULTY_LABELS,
   STATUS_LABELS,
 } from '../../run-lifecycle/domain/run-labels';
+import { createAspectChip } from '../../run-lifecycle/ui/aspect-chip';
 import { createCampaignHeader } from '../../shared-theme/ui/campaign-header';
 import { applyCampaignTheme } from '../../shared-theme/theme/campaign-theme';
 import { isPlayableCampaign } from '../../campaign-run-creation/domain/playable-campaigns';
@@ -112,15 +112,6 @@ function isSortField(value: string): value is SortField {
   return SORT_OPTIONS.some(([field]) => field === value);
 }
 
-/**
- * Stored aspects are plain strings, so unknown values must keep falling back to
- * the raw value until they are migrated to the `HeroAspect` union.
- */
-function aspectLabel(raw: string): string {
-  const labels: Readonly<Record<string, string | undefined>> = ASPECT_LABELS;
-  return labels[raw] ?? raw;
-}
-
 function createHeroEntry(player: PlayerData): HTMLLIElement {
   const entry = document.createElement('li');
   entry.dataset.role = 'hero-entry';
@@ -129,12 +120,7 @@ function createHeroEntry(player: PlayerData): HTMLLIElement {
   name.dataset.role = 'hero-name';
   name.textContent = player.heroeName;
 
-  const aspectChip = document.createElement('span');
-  aspectChip.dataset.role = 'aspect-chip';
-  aspectChip.dataset.value = player.aspect;
-  aspectChip.textContent = aspectLabel(player.aspect);
-
-  entry.append(name, aspectChip);
+  entry.append(name, createAspectChip(player.aspects));
   return entry;
 }
 

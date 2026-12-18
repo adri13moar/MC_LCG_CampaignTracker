@@ -13,6 +13,13 @@ This document defines the common data model, schema constraints, and user interf
 > publication slug) is outside this repository; `data_spec.md` source lines cite
 > the in-repo copies and keep the publication filename in parentheses.
 
+> **Amended by feature 032 (D-155–D-160):** `CommonPlayerData.aspect` is
+> replaced by `aspects: HeroAspect[]` under the hero aspect policy; run IDs may
+> use `MULTIASPECT`, IndexedDB is at schema version 4 and backups are at schema
+> version 2. See
+> [`specs/032-hero-aspect-exceptions/spec.md`](../032-hero-aspect-exceptions/spec.md)
+> and `specs/decisions-2026-12-18-hero-aspect-exceptions.md`.
+
 ---
 
 ## Technical Specifications & Data Model
@@ -45,7 +52,7 @@ interface CommonPlayerData {
   playerName: string;    // Player name entered at run creation (AGENTS.md: "Player names are entered for each new Campaign Run")
   heroeName: string;     // Selected from predefined hero catalog (dropdown)
   heroeId: string;       // Copied from catalog at run creation
-  aspect: HeroAspect;    // Deck aspect
+  aspects: HeroAspect[]; // Hero aspect policy by heroeId: one aspect normally, [] for ADWA, two distinct (catalog order) for SPWO
   currentHp: number | null; // null in NORMAL; non-negative integer in EXPERT (validated at runtime with Number.isInteger())
 }
 
@@ -62,7 +69,7 @@ interface CommonCampaignState {
   notes?: string;              // Optional free-form campaign notes. Max 2000 characters.
 }
 
-type RunId = string; // Format: {campaignId}-{heroeId}-{aspectId}-{autoincrement}
+type RunId = string; // Format: {campaignId}-{heroeId}-{aspectId}-{autoincrement}; aspectId may be MULTIASPECT
 ```
 
 ### ID Generation
@@ -75,8 +82,8 @@ The unique identifier for a Campaign Run (`RunId`) is generated using the follow
 
 - `campaignId`: Identifier of the campaign being played.
 - `heroeId`: Identifier copied from the `heroeId` of the selected hero catalog entry at run creation (e.g., `SMPP`, `CAAM`).
-- `aspectId`: Identifier derived from the aspect enum value (e.g., `LEADERSHIP`, `AGGRESSION`).
-- `autoincrement`: Sequential number per unique combination of campaign + hero + aspect. Always 3 digits with zero-padding (e.g., `001`, `002`, `003`). Maximum value is `999`. Never resets; continues even if runs are deleted.
+- `aspectId`: Aspect segment resolved from the first player's `aspects`: the single aspect identifier (e.g., `LEADERSHIP`, `AGGRESSION`) when the first player has exactly one aspect, or `MULTIASPECT` when the first player has zero or two aspects (Adam Warlock, Spiderwoman). Existing run IDs with one of the five aspect identifiers remain valid and unchanged (feature 032, D-155).
+- `autoincrement`: Sequential number per unique combination of campaign + hero + aspect segment (`aspectId`, including `MULTIASPECT`). Always 3 digits with zero-padding (e.g., `001`, `002`, `003`). Maximum value is `999`. Never resets; continues even if runs are deleted.
 
 Components are separated by hyphens (`-`).
 
@@ -187,7 +194,7 @@ The aspect identifiers, Spanish and English names and display order are read fro
 | `playerName` | String | Player name (person/seat), entered when creating the run (AGENTS.md). Stored in IndexedDB. | `Jugador` | Text Input |
 | `heroeName` | String | Name of the superhero selected from the predefined catalog. Two players cannot pick the same hero in the same playthrough. | `Superhéroe` | Dropdown (catalog) |
 | `heroeId` | String | Hero identifier copied from the catalog when creating the run. Stored in IndexedDB for RunId stability. | (internal) | (n/a) |
-| `aspect` | Enum | Main aspect of the player's deck. Values: `LEADERSHIP`, `JUSTICE`, `AGGRESSION`, `PROTECTION`, `POOL`. Two players may share the same aspect. Editable between scenarios at all difficulties (`NORMAL` and `EXPERT`), per the rulebook (developer decision 2026-09-18). | `Aspecto` | Dropdown |
+| `aspects` | Array\<String\> | Hero aspect policy by `heroeId` (see "Hero Aspect Policy"): one aspect value (`LEADERSHIP`, `JUSTICE`, `AGGRESSION`, `PROTECTION`, `POOL`) for standard heroes, none for Adam Warlock (`ADWA`), and two distinct values in aspect-catalog order for Spiderwoman (`SPWO`). Two players may share the same aspect. Editable between scenarios at all difficulties (`NORMAL` and `EXPERT`), per the rulebook (developer decision 2026-09-18); edits validate against the hero aspect policy. `Multiaspecto` is a display-only tag for the empty Adam Warlock list, not a selector option. | `Aspecto` | Dropdown (one `Aspecto` for standard heroes; `Aspecto 1` and `Aspecto 2` for Spiderwoman, each disabling the aspect chosen in the other selector; no selector for Adam Warlock, `Multiaspecto` tag only) |
 | `currentHp` | Integer \| null | Hit points remaining between scenarios. Required when `campaignDifficulty` is `EXPERT` (non-negative integer, validated with `Number.isInteger()`). `null` when `campaignDifficulty` is `NORMAL`. For Expert runs of active campaigns 001–008 it is the read-only carried HP shown as `HP actual` and entered per player in the scenario success modal; campaign 010 keeps its inline numeric input (feature 030, D-150–D-153). | `Vida actual` / `HP actual` | Read-only text (Expert, campaigns 001–008); Numeric Input (campaign 010) |
 
 ### 3. Campaign Notes (Run-Level, Optional)
@@ -289,7 +296,7 @@ to `IN_PROGRESS` first and let the campaign rules determine the new outcome.
 
 ### Auto-increment Lifecycle
 
-The auto-increment component of `RunId` is always formatted as 3 digits with zero-padding (e.g., `001`, `002`, ... `999`). The maximum value per campaign + hero + aspect combination is 999. The counter never resets. If a run is deleted, the next run for the same combination continues from the highest previously used number. This guarantees uniqueness even after deletions.
+The auto-increment component of `RunId` is always formatted as 3 digits with zero-padding (e.g., `001`, `002`, ... `999`). The maximum value per campaign + hero + aspect segment (`aspectId`, including `MULTIASPECT`) combination is 999. The counter never resets. If a run is deleted, the next run for the same combination continues from the highest previously used number. This guarantees uniqueness even after deletions.
 
 ### Player Number Assignment
 
@@ -328,13 +335,31 @@ If a scenario status changes from `"CURRENT"` back to `"PENDING"` (e.g., manual 
 
 **Scenario retry (`FAILED` → `CURRENT`):** If a scenario status changes from `"FAILED"` back to `"CURRENT"`, its campaign-specific data fields are **not** reset — they are unlocked and the failed attempt's entered data is preserved while the scenario is replayed (the field editability row for `FAILED` above is lifted once the retry reopens the scenario). When the retry is replayed and a new result is recorded — the scenario transitions from `"CURRENT"` to `"SUCCESSFUL"` (or to `"FAILED"` again) — the new attempt supersedes the failed one: campaign-specific retry rules discard the previous attempt's data at that point (e.g., `004-sinister-motives` "Scenario Retry (FAILED → SUCCESSFUL)"). While the retry is `CURRENT`, the `SUCCESSFUL` → `CURRENT` unlock semantics above also apply to any reversion within it.
 
+### Hero Aspect Policy
+
+The hero aspect policy determines the valid `aspects` list from the persisted `heroeId` (feature 032, D-155–D-160):
+
+- **Standard heroes:** exactly one aspect (`aspects` length 1).
+- **Adam Warlock (`ADWA`):** zero aspects (`aspects: []`). The UI displays the purple `Multiaspecto` tag using the `--aspect-multiaspect` token (`#7B1FA2`). The English name `Multiaspect` is exposed as a constant; `Multiaspecto` is display-only and is not a selectable aspect, filter option or statistics row.
+- **Spiderwoman (`SPWO`):** two distinct aspects (`aspects` length 2).
+
+Only heroes with an explicit policy entry receive an exception; every other hero is standard. A two-aspect pair is stored in aspect-catalog order (the order of `.sources/data/player/aspects.json`), independent of selection order. During creation, selecting a different hero resets the player's aspect entries, an empty selector shows `Selecciona un aspecto.`, and a duplicate Spiderwoman pair shows `Selecciona dos aspectos diferentes.`; nothing invalid is persisted. Run-detail edits reject policy violations with `INVALID_ASPECT` and `El aspecto no es válido.`. Persisted legacy Spiderwoman players with one stored aspect remain valid until edited (D-160).
+
 ### Aspect Mutability
 
-The `aspect` field is editable between scenarios in **all** campaign difficulties
+The `aspects` field is editable between scenarios in **all** campaign difficulties
 (`NORMAL` and `EXPERT`). The rulebook allows aspect changes in Expert; the
-system must not restrict `aspect` edits between scenarios based on
+system must not restrict aspect edits between scenarios based on
 `campaignDifficulty` (developer decision 2026-09-18; see
 `010-fear-no-evil/data_spec.md` for the declared override).
+
+Edits stay available for all heroes and are validated against the hero aspect
+policy (feature 032): standard heroes keep one aspect, Adam Warlock has no
+aspect selector, and Spiderwoman requires two distinct aspects. A two-aspect
+pair is stored in aspect-catalog order. Run-detail validation rejects a
+policy-violating edit with `INVALID_ASPECT` and `El aspecto no es válido.`,
+persisting nothing; a migrated legacy Spiderwoman player with one stored aspect
+can choose the second distinct aspect (D-160).
 
 ### Scenario Data Editability
 
@@ -371,7 +396,7 @@ The hero sheet is a derived view computed from existing data. It is always avail
 
 - **Hero identity**: `heroeName`, `heroeAlterEgo` (from hero catalog via `heroeId`)
 - **Base HP**: `heroePrintedHp` (from hero catalog, read-only reference)
-- **Aspect**: `aspect` (from player data)
+- **Aspect**: `aspects` (from player data; one aspect, the `Multiaspecto` tag for Adam Warlock, or two aspects for Spiderwoman)
 - **Current HP**: `currentHp` (from player data; read-only carried HP as `HP actual` in Expert campaigns 001–008, inline editable input in Expert campaign 010, hidden in Normal mode)
 - **HP progression**: Array of `{ scenarioName, endingHp }` for each completed scenario (from `scenarios[key].endingHp` in Expert mode, captured by the scenario success modal for active campaigns 001–008; unused in campaign 010). Empty in Normal mode.
 - **Campaign context**: `campaignName`, `campaignDifficulty`, `scenarioDifficulty`, `status`
@@ -394,14 +419,14 @@ The hero sheet is computed in real-time from the campaign run data. No separate 
 ```json
 {
   "format": "marvel-champions-campaign-backup",
-  "schemaVersion": 1,
+  "schemaVersion": 2,
   "exportedAt": "2026-09-20T12:00:00.000Z",
   "runs": [  ...  ]
 }
 ```
 
 - `format`: Fixed literal `"marvel-champions-campaign-backup"`. Import validates it before doing anything.
-- `schemaVersion`: Positive integer. `1` is the current version. Import rejects files whose `schemaVersion` is unsupported (higher than the application supports) without modifying local data (FR-026).
+- `schemaVersion`: Positive integer. `2` is the current version. Valid version `1` backups are converted on import to the version `2` shape (legacy `aspect` → `aspects`; see "Schema Versioning Rules"). Import rejects files whose `schemaVersion` is unsupported (higher than the application supports) without modifying local data (FR-026).
 - `exportedAt`: ISO 8601 UTC timestamp of the export.
 - `runs`: Array of Campaign Run serializations (below). May be empty.
 
@@ -424,7 +449,7 @@ Each entry in `runs` is the complete persisted state of one Campaign Run:
       "playerName": "Ana",
       "heroeId": "SMPP",
       "heroeName": "Spider-Man",
-      "aspect": "LEADERSHIP",
+      "aspects": ["LEADERSHIP"],
       "currentHp": 9
     }
   ],
@@ -443,7 +468,7 @@ Field mapping:
 - `campaignDifficulty` / `scenarioDifficulty`: `NORMAL` or `EXPERT`.
 - `status`: `IN_PROGRESS`, `COMPLETED`, `ABANDONED`, or `LOST`.
 - `startDate` / `endDate`: ISO 8601 `YYYY-MM-DD`; `endDate` is `null` while the run is `IN_PROGRESS`.
-- `players`: Array matching `CommonPlayerData`, with `currentHp` `null` in NORMAL and a non-negative integer in EXPERT.
+- `players`: Array matching `CommonPlayerData` with `aspects` (feature 032), and `currentHp` `null` in NORMAL and a non-negative integer in EXPERT.
 - `scenarios`: Map of scenario keys defined per campaign (as in `CommonCampaignState.scenarios`), each entry containing its campaign-specific fields (common `status`/`endingHp` plus the campaign extensions).
 - `notes`: Optional free-form text, at most 2000 characters. Omitted or `undefined` when never recorded; preserved by duplication and export/import (D-22).
 
@@ -453,5 +478,6 @@ Field mapping:
 
 - Backward compatibility is preserved through `schemaVersion` bumps, never by ad-hoc field changes within a version.
 - A file with an unsupported (newer) `schemaVersion` is rejected in full, without modifying local data, and the user is informed (FR-026).
+- Version `2` (feature 032) replaces each player's `aspect` with `aspects` (see `CommonPlayerData`). On import, a valid version `1` backup is converted to the version `2` shape using D-160: a standard hero converts its legacy single `aspect` to `[aspect]`, Spiderwoman keeps `[aspect]` as her legacy single-aspect record, and Adam Warlock (`ADWA`) drops the obsolete aspect to `[]`. Invalid version `1` runs are still discarded per run with a reported count (FR-030); valid runs are still imported.
 - Files with the current `schemaVersion` but invalid structure: per-run discard with a reported count (FR-030); valid runs are still imported.
 - This format is the versioned surface for export/import; the internal storage schema may evolve independently through versioned IndexedDB upgrade transactions.

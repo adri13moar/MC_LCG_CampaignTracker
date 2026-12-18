@@ -72,6 +72,7 @@ describe('campaign 007 backup preservation and validation', () => {
     expect(isValidRun(run)).toBe(true);
 
     const encoded = encodeBackup([run], EXPORTED_AT);
+    expect((JSON.parse(encoded) as { schemaVersion: number }).schemaVersion).toBe(2);
     expect(JSON.parse(encoded).runs).toEqual([run]);
   });
 

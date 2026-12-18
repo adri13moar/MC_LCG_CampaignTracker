@@ -22,6 +22,7 @@ import {
 const TODAY = '2026-12-09';
 const RUN_ID = '003-DEV-TEST';
 const NAMES = ['Fauces Negras', 'Defender la Torre', 'Thanos', 'Hela', 'Loki'];
+const DEFAULT_ASPECTS = ['LEADERSHIP'] as const;
 
 type RunOverrides = Partial<Omit<CampaignRun, 'scenarios'>> & {
   scenarios?: CampaignRun['scenarios'];
@@ -33,6 +34,7 @@ function players(count: number, difficulty: Difficulty = 'NORMAL'): PlayerData[]
     ...(difficulty === 'EXPERT'
       ? makeValidExpertPlayer({ playerName: `Jugador ${index + 1}`, currentHp: 10 })
       : makeValidNormalPlayer({ playerName: `Jugador ${index + 1}` })),
+    aspects: [...DEFAULT_ASPECTS],
   }));
 }
 
@@ -498,7 +500,10 @@ describe('campaign 003 run detail', () => {
     expect(element.querySelector('[data-action="succeed"]')).toBeNull();
     expect(required(element, '[data-action="reopen"]')).toBeTruthy();
 
-    const aspect = required(element, '[data-role="aspect"]') as HTMLSelectElement;
+    const aspect = required(
+      element,
+      '[data-role="aspect"][data-player="1"]',
+    ) as HTMLSelectElement;
     expect(aspect.disabled).toBe(true);
     expect(element.querySelector('[data-action="complete-campaign"]')).toBeNull();
     expect(element.querySelector('[data-action="lose-campaign"]')).toBeNull();

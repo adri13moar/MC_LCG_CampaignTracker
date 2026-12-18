@@ -3,7 +3,7 @@ import type {
   CampaignStatus,
   Difficulty,
 } from '../../run-lifecycle/domain/campaign-run';
-import { ASPECT_LABELS } from '../../run-lifecycle/domain/run-labels';
+import { getAspectLabel } from '../../run-lifecycle/domain/run-labels';
 
 export type SortField = 'playerCount' | 'startDate' | 'aspect' | 'hero' | 'status';
 export type SortDirection = 'asc' | 'desc';
@@ -34,15 +34,6 @@ function firstText(values: readonly string[]): string | undefined {
   return first;
 }
 
-/**
- * Stored aspects are plain strings, so unknown values must keep falling back to
- * the raw value until they are migrated to the `HeroAspect` union.
- */
-function aspectLabel(raw: string): string {
-  const labels: Readonly<Record<string, string | undefined>> = ASPECT_LABELS;
-  return labels[raw] ?? raw;
-}
-
 function sortValueOf(entry: RunListEntry, field: SortField): string | number | undefined {
   switch (field) {
     case 'playerCount':
@@ -53,7 +44,7 @@ function sortValueOf(entry: RunListEntry, field: SortField): string | number | u
       return firstText(entry.heroNames);
     case 'aspect': {
       const raw = firstText(entry.aspects);
-      return raw === undefined ? undefined : aspectLabel(raw);
+      return raw === undefined ? undefined : getAspectLabel(raw);
     }
     case 'status':
       return STATUS_ORDER[entry.status];
@@ -82,7 +73,7 @@ export function buildRunListEntries(
       startDate: run.startDate,
       playerCount: run.playerCount,
       heroNames: run.players.map((player) => player.heroeName),
-      aspects: run.players.map((player) => player.aspect),
+      aspects: run.players.flatMap((player) => player.aspects),
       campaignDifficulty: run.campaignDifficulty,
       status: run.status,
     }));

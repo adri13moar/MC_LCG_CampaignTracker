@@ -1,18 +1,27 @@
 import { ASPECT_IDS, isHeroAspect, type HeroAspect } from './aspect-catalog';
+import { MULTIASPECT_TAG } from './hero-aspect-policy';
 
 export const MAX_RUN_ID_SEQUENCE = 999;
+
+export type RunIdAspect = HeroAspect | typeof MULTIASPECT_TAG.id;
 
 export interface RunIdParts {
   campaignId: string;
   heroeId: string;
-  aspect: HeroAspect;
+  aspect: RunIdAspect;
   sequence: number;
+}
+
+const RUN_ID_ASPECTS: readonly RunIdAspect[] = [...ASPECT_IDS, MULTIASPECT_TAG.id];
+
+function isRunIdAspect(value: unknown): value is RunIdAspect {
+  return value === MULTIASPECT_TAG.id || isHeroAspect(value);
 }
 
 const CAMPAIGN_ID_PATTERN = /^[0-9]{3}$/;
 const HEROE_ID_PATTERN = /^[A-Z0-9]{4}$/;
 const RUN_ID_PATTERN = new RegExp(
-  `^(?<campaignId>[0-9]{3})-(?<heroeId>[A-Z0-9]{4})-(?<aspect>${ASPECT_IDS.join('|')})-(?<sequence>[0-9]{3})$`,
+  `^(?<campaignId>[0-9]{3})-(?<heroeId>[A-Z0-9]{4})-(?<aspect>${RUN_ID_ASPECTS.join('|')})-(?<sequence>[0-9]{3})$`,
 );
 
 export function formatRunId(parts: RunIdParts): string {
@@ -26,7 +35,7 @@ export function formatRunId(parts: RunIdParts): string {
     throw new RangeError('heroeId must be exactly four uppercase alphanumeric characters.');
   }
 
-  if (!isHeroAspect(aspect)) {
+  if (!isRunIdAspect(aspect)) {
     throw new RangeError('aspect must be a known hero aspect.');
   }
 
@@ -52,7 +61,7 @@ export function parseRunId(runId: string): RunIdParts | null {
     typeof campaignId !== 'string' ||
     typeof heroeId !== 'string' ||
     typeof sequenceSuffix !== 'string' ||
-    !isHeroAspect(aspect)
+    !isRunIdAspect(aspect)
   ) {
     return null;
   }

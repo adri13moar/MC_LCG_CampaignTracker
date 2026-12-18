@@ -4,6 +4,7 @@ import type { HeroAspect } from '../../run-lifecycle/domain/campaign-run';
 import {
   ACTIVE_THEME_CAMPAIGN_IDS,
   ASPECT_VISUALS,
+  MULTIASPECT_VISUAL,
   applyCampaignTheme,
   getAspectVisual,
   resolveCampaignTheme,
@@ -148,5 +149,18 @@ describe('aspect visuals', () => {
 
   it.each(NO_ASPECT_VALUES)('returns no visual for %s (no chip)', (_description, value) => {
     expect(getAspectVisual(value)).toBeNull();
+  });
+
+  it('exposes the multiaspect visual with its Spanish label, purple color and token', () => {
+    expect(MULTIASPECT_VISUAL).toEqual({
+      value: 'MULTIASPECT',
+      label: 'Multiaspecto',
+      color: '#7B1FA2',
+      token: '--aspect-multiaspect',
+    });
+  });
+
+  it('returns the registered multiaspect visual for MULTIASPECT', () => {
+    expect(getAspectVisual('MULTIASPECT')).toBe(MULTIASPECT_VISUAL);
   });
 });

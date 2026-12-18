@@ -3,10 +3,10 @@ import type { RunRepository } from '../../run-lifecycle/data/run-repository';
 import type { CampaignRun, PlayerData } from '../../run-lifecycle/domain/campaign-run';
 import { formatScenarioProgress } from '../../run-lifecycle/domain/run-progress';
 import {
-  ASPECT_LABELS,
   DIFFICULTY_LABELS,
   STATUS_LABELS,
 } from '../../run-lifecycle/domain/run-labels';
+import { createAspectChip } from '../../run-lifecycle/ui/aspect-chip';
 import {
   createRunFilterDisclosure,
   type RunFilterGroupRole,
@@ -66,15 +66,6 @@ function createActionButton(action: string, label: string): HTMLButtonElement {
   return button;
 }
 
-/**
- * Stored aspects are plain strings, so unknown values must keep falling back to
- * the raw value until they are migrated to the `HeroAspect` union.
- */
-function aspectLabel(raw: string): string {
-  const labels: Readonly<Record<string, string | undefined>> = ASPECT_LABELS;
-  return labels[raw] ?? raw;
-}
-
 function createHeroEntry(player: PlayerData): HTMLLIElement {
   const entry = document.createElement('li');
   entry.dataset.role = 'hero-entry';
@@ -83,12 +74,7 @@ function createHeroEntry(player: PlayerData): HTMLLIElement {
   name.dataset.role = 'hero-name';
   name.textContent = player.heroeName;
 
-  const aspect = document.createElement('span');
-  aspect.dataset.role = 'aspect-chip';
-  aspect.dataset.value = player.aspect;
-  aspect.textContent = aspectLabel(player.aspect);
-
-  entry.append(name, aspect);
+  entry.append(name, createAspectChip(player.aspects));
   return entry;
 }
 

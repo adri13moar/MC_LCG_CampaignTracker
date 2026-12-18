@@ -140,9 +140,9 @@ describe('campaign 001 scenario data', () => {
   it('stores up to four unique removed-ally strings, preserving legacy keys', () => {
     const run = runWithScenario('scenario4', 'CURRENT', {}, {
       players: [
-        { playerNumber: 1, playerName: 'Ana', heroeId: 'SMPP', heroeName: 'Spider-Man', aspect: 'LEADERSHIP', currentHp: null, rescuedAlly: ['ELEKTRA'] },
-        { playerNumber: 2, playerName: 'Beto', heroeId: 'SMPP', heroeName: 'Spider-Man', aspect: 'LEADERSHIP', currentHp: null },
-        { playerNumber: 3, playerName: 'Cid', heroeId: 'SMPP', heroeName: 'Spider-Man', aspect: 'LEADERSHIP', currentHp: null },
+        { playerNumber: 1, playerName: 'Ana', heroeId: 'SMPP', heroeName: 'Spider-Man', aspects: ['LEADERSHIP'], currentHp: null, rescuedAlly: ['ELEKTRA'] },
+        { playerNumber: 2, playerName: 'Beto', heroeId: 'SMPP', heroeName: 'Spider-Man', aspects: ['LEADERSHIP'], currentHp: null },
+        { playerNumber: 3, playerName: 'Cid', heroeId: 'SMPP', heroeName: 'Spider-Man', aspects: ['LEADERSHIP'], currentHp: null },
       ],
     });
     const updated = updateScenarioData(run, 'scenario4', {
@@ -169,7 +169,7 @@ describe('campaign 001 scenario data', () => {
       alliesRemovedFromCampaign: ['ELEKTRA'],
     }, {
       players: [
-        { playerNumber: 1, playerName: 'Ana', heroeId: 'SMPP', heroeName: 'Spider-Man', aspect: 'LEADERSHIP', currentHp: null, rescuedAlly: ['ELEKTRA'] },
+        { playerNumber: 1, playerName: 'Ana', heroeId: 'SMPP', heroeName: 'Spider-Man', aspects: ['LEADERSHIP'], currentHp: null, rescuedAlly: ['ELEKTRA'] },
       ],
     });
     expect(readScenarioData(legacy.scenarios.scenario4).alliesRemovedFromCampaign).toEqual(['ELEKTRA']);
@@ -179,7 +179,7 @@ describe('campaign 001 scenario data', () => {
       alliesRemovedFromCampaign: ['Spider-Man - Elektra'],
     }, {
       players: [
-        { playerNumber: 1, playerName: 'Ana', heroeId: 'SMPP', heroeName: 'Spider-Man', aspect: 'LEADERSHIP', currentHp: null, rescuedAlly: ['ELEKTRA'] },
+        { playerNumber: 1, playerName: 'Ana', heroeId: 'SMPP', heroeName: 'Spider-Man', aspects: ['LEADERSHIP'], currentHp: null, rescuedAlly: ['ELEKTRA'] },
       ],
     });
     expect(withdrawnAllyWarnings(signatureWarning)).toEqual(['Elektra']);

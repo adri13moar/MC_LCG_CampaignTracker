@@ -181,3 +181,7 @@ that the campaign 005 role aspect labels resolve through it.
 | ID | Effect on this spec |
 |---|---|
 | Developer decision 2026-12-18 | Fix the source fields and label values: `Agresividad` for `AGGRESSION`, `Masacrismo` for `POOL`, the English names from the request with `Aggression` corrected, and the UI reads aspect values from the JSON. |
+
+### Feature 032 amendment (2026-12-18)
+
+The multiaspect tag is not added to `.sources/data/player/aspects.json`, the five-aspect selectable catalog or its order: its English name `Multiaspect` and Spanish name `Multiaspecto` live in the hero aspect policy and purple `--aspect-multiaspect` visual defined by feature 032. Aspect selectors and filters still use only the five catalog entries. See `specs/032-hero-aspect-exceptions/spec.md` (F032-FR-001, F032-FR-002, F032-FR-014; D-158).

@@ -1,6 +1,7 @@
 import type { HeroAspect } from '../../run-lifecycle/domain/campaign-run';
 import { ASPECT_LABELS, isHeroAspect } from '../../run-lifecycle/domain/aspect-catalog';
 import { ACTIVE_CAMPAIGN_IDS } from '../../campaign-registry/domain/campaign-ids';
+import { MULTIASPECT_TAG } from '../../run-lifecycle/domain/hero-aspect-policy';
 
 export const ACTIVE_THEME_CAMPAIGN_IDS: readonly string[] = ACTIVE_CAMPAIGN_IDS;
 
@@ -55,7 +56,7 @@ export function applyCampaignTheme(root: HTMLElement, target: ThemeTarget): void
 }
 
 export interface AspectVisual {
-  value: HeroAspect;
+  value: HeroAspect | typeof MULTIASPECT_TAG.id;
   label: string;
   color: string;
   token: string;
@@ -94,7 +95,15 @@ export const ASPECT_VISUALS: Readonly<Record<HeroAspect, AspectVisual>> = Object
   }),
 });
 
+export const MULTIASPECT_VISUAL: AspectVisual = Object.freeze({
+  value: MULTIASPECT_TAG.id,
+  label: MULTIASPECT_TAG.spanishName,
+  color: '#7B1FA2',
+  token: '--aspect-multiaspect',
+});
+
 export function getAspectVisual(value: string | undefined | null): AspectVisual | null {
+  if (value === MULTIASPECT_TAG.id) return MULTIASPECT_VISUAL;
   if (!isHeroAspect(value)) return null;
   return ASPECT_VISUALS[value];
 }

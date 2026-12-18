@@ -37,7 +37,7 @@ function player(playerNumber: number, heroeId: string, heroeName: string, extra:
     playerName: `Player ${playerNumber}`,
     heroeId,
     heroeName,
-    aspect: 'LEADERSHIP',
+    aspects: ['LEADERSHIP'],
     currentHp: null,
     ...extra,
   };

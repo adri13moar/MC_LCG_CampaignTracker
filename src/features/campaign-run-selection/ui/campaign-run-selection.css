@@ -342,6 +342,15 @@ select[data-role="sort-field"] {
 [data-role="aspect-chip"][data-value="PROTECTION"] { background-color: var(--aspect-protection); }
 [data-role="aspect-chip"][data-value="JUSTICE"] { background-color: var(--aspect-justice); }
 [data-role="aspect-chip"][data-value="POOL"] { background-color: var(--aspect-pool); }
+[data-role="aspect-chip"][data-value="MULTIASPECT"] { background-color: var(--aspect-multiaspect); }
+
+[data-role="aspect-chip"][data-split] {
+  background-image: linear-gradient(
+    135deg,
+    var(--aspect-chip-primary, var(--aspect-leadership)) 50%,
+    var(--aspect-chip-secondary, var(--aspect-justice)) 50%
+  );
+}
 
 [data-role="heroes-empty"] {
   grid-column: 1 / -1;

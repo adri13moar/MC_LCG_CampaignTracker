@@ -1,15 +1,20 @@
 import { describe, expect, it } from 'vitest';
 
+import type { CampaignRun, HeroAspect } from '../../run-lifecycle/domain/campaign-run';
 import type { HeroCatalogEntry } from '../data/hero-catalog';
 import {
   prepareScenarioSuccessDraft,
   recordCampaignScenarioResult,
   resolveEndingHpInputs,
   setCampaignNotes,
-  setPlayerAspect,
+  setPlayerAspects,
   setPlayerHp,
 } from './scenario-progress';
-import { makeValidExpertPlayer, makeValidRun } from '../../run-lifecycle/domain/test-fixtures';
+import {
+  makeValidExpertPlayer,
+  makeValidNormalPlayer,
+  makeValidRun,
+} from '../../run-lifecycle/domain/test-fixtures';
 
 const TODAY = '2026-11-23';
 
@@ -35,13 +40,24 @@ const heroLookup = (heroeId: string): HeroCatalogEntry | undefined => {
   return undefined;
 };
 
-function normalRun() {
+function runForHero(heroeId: string, aspects: readonly HeroAspect[]): CampaignRun {
   return makeValidRun({
+    players: [
+      {
+        playerNumber: 1,
+        ...makeValidNormalPlayer({ heroeId }),
+        aspects: [...aspects],
+      },
+    ],
     scenarios: {
       scenario1: { status: 'CURRENT' },
       scenario2: { status: 'PENDING' },
     },
   });
+}
+
+function normalRun() {
+  return runForHero('SMPP', ['LEADERSHIP']);
 }
 
 function expertRun(currentHp: number | null = 10, heroeId = 'SMPP') {
@@ -417,17 +433,6 @@ describe('player edits', () => {
     expect(setPlayerHp(expertRun(10), 9, 5, heroLookup)).toEqual({ ok: false, error: 'INVALID_HP' });
   });
 
-  it('changes aspects and rejects invalid values', () => {
-    const changed = setPlayerAspect(normalRun(), 1, 'JUSTICE');
-
-    expect(changed.ok).toBe(true);
-    if (changed.ok) expect(changed.run.players[0].aspect).toBe('JUSTICE');
-    expect(setPlayerAspect(normalRun(), 1, 'UNKNOWN' as never)).toEqual({
-      ok: false,
-      error: 'INVALID_ASPECT',
-    });
-  });
-
   it('stores notes within the 2000-character limit', () => {
     const stored = setCampaignNotes(normalRun(), 'x'.repeat(2000));
 
@@ -436,6 +441,100 @@ describe('player edits', () => {
     expect(setCampaignNotes(normalRun(), 'x'.repeat(2001))).toEqual({
       ok: false,
       error: 'INVALID_NOTES',
+    });
+  });
+});
+
+describe('setPlayerAspects', () => {
+  it('sets one valid aspect for a standard hero and returns a clone without mutating the input', () => {
+    const run = runForHero('SMPP', ['LEADERSHIP']);
+    const before = structuredClone(run);
+
+    const result = setPlayerAspects(run, 1, ['JUSTICE']);
+
+    expect(result.ok).toBe(true);
+    if (!result.ok) return;
+    expect(result.run).not.toBe(run);
+    expect(result.run.players[0]).not.toBe(run.players[0]);
+    expect(result.run.players[0].aspects).toEqual(['JUSTICE']);
+    expect(run).toEqual(before);
+  });
+
+  it('rejects aspect lists that do not match the standard hero policy', () => {
+    const run = runForHero('SMPP', ['LEADERSHIP']);
+
+    for (const aspects of [
+      [],
+      ['JUSTICE', 'LEADERSHIP'],
+      ['JUSTICE', 'JUSTICE'],
+      ['UNKNOWN'],
+      ['JUSTICE', 'UNKNOWN'],
+    ]) {
+      expect(setPlayerAspects(run, 1, aspects as never)).toEqual({
+        ok: false,
+        error: 'INVALID_ASPECT',
+      });
+    }
+  });
+
+  it('accepts only an empty aspect list for Adam Warlock', () => {
+    const run = runForHero('ADWA', []);
+    const before = structuredClone(run);
+
+    const valid = setPlayerAspects(run, 1, []);
+    expect(valid.ok).toBe(true);
+    if (valid.ok) {
+      expect(valid.run).not.toBe(run);
+      expect(valid.run.players[0].aspects).toEqual([]);
+    }
+    expect(run).toEqual(before);
+
+    for (const aspects of [['JUSTICE'], ['JUSTICE', 'LEADERSHIP'], ['UNKNOWN']]) {
+      expect(setPlayerAspects(run, 1, aspects as never)).toEqual({
+        ok: false,
+        error: 'INVALID_ASPECT',
+      });
+    }
+  });
+
+  it('accepts two distinct aspects for Spiderwoman and stores them in catalog order', () => {
+    const run = runForHero('SPWO', ['LEADERSHIP', 'JUSTICE']);
+    const before = structuredClone(run);
+
+    const result = setPlayerAspects(run, 1, ['JUSTICE', 'LEADERSHIP']);
+
+    expect(result.ok).toBe(true);
+    if (!result.ok) return;
+    expect(result.run).not.toBe(run);
+    expect(result.run.players[0]).not.toBe(run.players[0]);
+    expect(result.run.players[0].aspects).toEqual(['LEADERSHIP', 'JUSTICE']);
+    expect(run).toEqual(before);
+  });
+
+  it('rejects duplicate, incomplete, excess and unknown aspect lists for Spiderwoman', () => {
+    const run = runForHero('SPWO', ['LEADERSHIP', 'JUSTICE']);
+
+    for (const aspects of [
+      [],
+      ['JUSTICE'],
+      ['JUSTICE', 'JUSTICE'],
+      ['JUSTICE', 'UNKNOWN'],
+      ['UNKNOWN'],
+      ['JUSTICE', 'LEADERSHIP', 'PROTECTION'],
+    ]) {
+      expect(setPlayerAspects(run, 1, aspects as never)).toEqual({
+        ok: false,
+        error: 'INVALID_ASPECT',
+      });
+    }
+  });
+
+  it('rejects aspect edits for an unknown player', () => {
+    const run = runForHero('SMPP', ['LEADERSHIP']);
+
+    expect(setPlayerAspects(run, 2, ['JUSTICE'])).toEqual({
+      ok: false,
+      error: 'INVALID_ASPECT',
     });
   });
 });

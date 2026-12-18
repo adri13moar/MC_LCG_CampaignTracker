@@ -1,7 +1,9 @@
+import { convertLegacyRunAspects } from '../domain/legacy-aspect-migration';
+
 export const DATABASE_NAME = 'mc-lcg-campaigntracker';
 export const STORE_NAME = 'runs';
 export const COUNTER_STORE_NAME = 'run-id-counters';
-export const CURRENT_STORAGE_VERSION = 3;
+export const CURRENT_STORAGE_VERSION = 4;
 
 function createVersionOneSchema(database: IDBDatabase): void {
   const store = database.createObjectStore(STORE_NAME, { keyPath: 'runId' });
@@ -14,6 +16,24 @@ function addStatusIndex(transaction: IDBTransaction): void {
 
 export function createCounterStore(database: IDBDatabase): void {
   database.createObjectStore(COUNTER_STORE_NAME, { keyPath: 'combination' });
+}
+
+function migrateStoredRunAspects(transaction: IDBTransaction): void {
+  const store = transaction.objectStore(STORE_NAME);
+  const request = store.openCursor();
+
+  request.onsuccess = () => {
+    const cursor = request.result;
+    if (cursor === null) {
+      return;
+    }
+
+    const converted = convertLegacyRunAspects(cursor.value);
+    if (converted !== cursor.value) {
+      cursor.update(converted);
+    }
+    cursor.continue();
+  };
 }
 
 function upgradeSchema(database: IDBDatabase, transaction: IDBTransaction, oldVersion: number): void {
@@ -32,6 +52,11 @@ function upgradeSchema(database: IDBDatabase, transaction: IDBTransaction, oldVe
       break;
     default:
       break;
+  }
+
+  // Schema v4 replaced the legacy player `aspect`; keep this migration pinned to pre-v4 upgrades.
+  if (oldVersion < 4) {
+    migrateStoredRunAspects(transaction);
   }
 }
 

@@ -3,6 +3,8 @@ import { describe, expect, it } from 'vitest';
 import {
   InMemoryRunIdCounterStore,
   RunIdSequenceExhaustedError,
+  collectObservedSequences,
+  counterKey,
   type RunIdCounterStore,
 } from './run-id-counter';
 
@@ -20,6 +22,56 @@ describe('RunIdSequenceExhaustedError', () => {
 
     expect(error).toBeInstanceOf(Error);
     expect(error.message).toBe('sequence exhausted');
+  });
+});
+
+describe('counterKey', () => {
+  it('builds a key from campaign, hero and aspect', () => {
+    expect(counterKey('001', 'SMPP', 'LEADERSHIP')).toBe('001-SMPP-LEADERSHIP');
+  });
+
+  it('builds a key with the MULTIASPECT run-id segment', () => {
+    expect(counterKey('001', 'ADWA', 'MULTIASPECT')).toBe('001-ADWA-MULTIASPECT');
+    expect(counterKey('001', 'SPWO', 'MULTIASPECT')).toBe('001-SPWO-MULTIASPECT');
+  });
+});
+
+describe('collectObservedSequences', () => {
+  it('groups observed sequences by campaign, hero and aspect combination', () => {
+    const sequences = collectObservedSequences([
+      '001-SMPP-LEADERSHIP-007',
+      '001-SMPP-LEADERSHIP-003',
+      '002-SMPP-LEADERSHIP-009',
+    ]);
+
+    expect(sequences.get('001-SMPP-LEADERSHIP')).toBe(7);
+    expect(sequences.get('002-SMPP-LEADERSHIP')).toBe(9);
+    expect(sequences.size).toBe(2);
+  });
+
+  it('groups MULTIASPECT run ids under the MULTIASPECT counter key', () => {
+    const sequences = collectObservedSequences([
+      '001-ADWA-MULTIASPECT-004',
+      '001-ADWA-MULTIASPECT-011',
+      '001-SPWO-MULTIASPECT-002',
+      '001-SMPP-LEADERSHIP-005',
+      '001-ADWA-MULTIASPECT-007',
+    ]);
+
+    expect(sequences.get('001-ADWA-MULTIASPECT')).toBe(11);
+    expect(sequences.get('001-SPWO-MULTIASPECT')).toBe(2);
+    expect(sequences.get('001-SMPP-LEADERSHIP')).toBe(5);
+    expect(sequences.size).toBe(3);
+  });
+
+  it('ignores non-canonical MULTIASPECT ids', () => {
+    const sequences = collectObservedSequences([
+      '001-ADWA-multiaspect-004',
+      '001-ADWA-MULTIASPECT-000',
+      '001-ADWA-MULTIASPECT-abc',
+    ]);
+
+    expect(sequences.size).toBe(0);
   });
 });
 
@@ -52,11 +104,29 @@ describe('InMemoryRunIdCounterStore', () => {
     await expect(reserveLeadership(store)).resolves.toBe(3);
   });
 
+  it('reserves the MULTIASPECT counter independently from single-aspect counters', async () => {
+    const store = new InMemoryRunIdCounterStore();
+
+    await expect(store.reserve('001', 'ADWA', 'MULTIASPECT')).resolves.toBe(1);
+    await expect(store.reserve('001', 'ADWA', 'MULTIASPECT')).resolves.toBe(2);
+    await expect(store.reserve('001', 'SPWO', 'MULTIASPECT')).resolves.toBe(1);
+    await expect(store.reserve('001', 'ADWA', 'LEADERSHIP')).resolves.toBe(1);
+    await expect(store.reserve('001', 'SPWO', 'JUSTICE')).resolves.toBe(1);
+    await expect(store.reserve('001', 'ADWA', 'MULTIASPECT')).resolves.toBe(3);
+  });
+
   it('continues from a sequence seeded through the constructor', async () => {
     const store = new InMemoryRunIdCounterStore({ '001-SMPP-LEADERSHIP': 41 });
 
     await expect(reserveLeadership(store)).resolves.toBe(42);
     await expect(reserveLeadership(store)).resolves.toBe(43);
+  });
+
+  it('continues from a MULTIASPECT sequence seeded through the constructor', async () => {
+    const store = new InMemoryRunIdCounterStore({ '001-ADWA-MULTIASPECT': 41 });
+
+    await expect(store.reserve('001', 'ADWA', 'MULTIASPECT')).resolves.toBe(42);
+    await expect(store.reserve('001', 'ADWA', 'LEADERSHIP')).resolves.toBe(1);
   });
 
   it('keeps constructor seeds independent per combination', async () => {
@@ -85,6 +155,15 @@ describe('InMemoryRunIdCounterStore', () => {
     await store.observe(['001-SMPP-LEADERSHIP-007']);
 
     await expect(reserveLeadership(store)).resolves.toBe(8);
+  });
+
+  it('observes MULTIASPECT run ids and raises the matching counters', async () => {
+    const store = new InMemoryRunIdCounterStore();
+    await store.observe(['001-ADWA-MULTIASPECT-007', '001-SPWO-MULTIASPECT-012']);
+
+    await expect(store.reserve('001', 'ADWA', 'MULTIASPECT')).resolves.toBe(8);
+    await expect(store.reserve('001', 'SPWO', 'MULTIASPECT')).resolves.toBe(13);
+    await expect(reserveLeadership(store)).resolves.toBe(1);
   });
 
   it('never decreases a counter when observing a lower sequence', async () => {
@@ -128,6 +207,7 @@ describe('InMemoryRunIdCounterStore', () => {
     await expect(store.reserve('001', 'CAPP', 'JUSTICE')).resolves.toBe(1);
     await expect(store.reserve('002', 'SMPP', 'LEADERSHIP')).resolves.toBe(1);
     await expect(store.reserve('001', 'SMPP', 'AGGRESSION')).resolves.toBe(1);
+    await expect(store.reserve('001', 'ADWA', 'MULTIASPECT')).resolves.toBe(1);
   });
 
   it('treats an empty observation list as a no-op', async () => {

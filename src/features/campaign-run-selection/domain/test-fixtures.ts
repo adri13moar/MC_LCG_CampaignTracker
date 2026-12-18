@@ -30,7 +30,7 @@ interface FirstPlayerSpec {
   startDate: string;
   heroeId: string;
   heroeName: string;
-  aspect: HeroAspect;
+  aspects: HeroAspect[];
 }
 
 const FILLER_PLAYERS: readonly Omit<PlayerData, 'playerNumber'>[] = [
@@ -38,21 +38,21 @@ const FILLER_PLAYERS: readonly Omit<PlayerData, 'playerNumber'>[] = [
     playerName: 'Bea',
     heroeId: 'WOLV',
     heroeName: 'Wolverine',
-    aspect: 'AGGRESSION',
+    aspects: ['AGGRESSION'],
     currentHp: null,
   },
   {
     playerName: 'Cid',
     heroeId: 'VENO',
     heroeName: 'Venom',
-    aspect: 'JUSTICE',
+    aspects: ['JUSTICE'],
     currentHp: null,
   },
   {
     playerName: 'Dee',
     heroeId: 'SCAR',
     heroeName: 'Scarlet Witch',
-    aspect: 'PROTECTION',
+    aspects: ['PROTECTION'],
     currentHp: null,
   },
 ];
@@ -61,7 +61,7 @@ function makePlayer(
   playerNumber: number,
   heroeId: string,
   heroeName: string,
-  aspect: HeroAspect,
+  aspects: HeroAspect[],
   playerName = 'Ana',
 ): PlayerData {
   return {
@@ -69,7 +69,7 @@ function makePlayer(
     playerName,
     heroeId,
     heroeName,
-    aspect,
+    aspects,
     currentHp: null,
   };
 }
@@ -79,7 +79,7 @@ export function makeRunWithFirstPlayer(
   overrides: RunOverrides = {},
 ): CampaignRun {
   const players: PlayerData[] = [
-    makePlayer(1, spec.heroeId, spec.heroeName, spec.aspect),
+    makePlayer(1, spec.heroeId, spec.heroeName, spec.aspects),
   ];
 
   for (let index = 1; index < spec.playerCount; index += 1) {
@@ -111,7 +111,7 @@ export function makeTwoPlayerRun(overrides: RunOverrides = {}): CampaignRun {
       startDate: EARLY_START_DATE,
       heroeId: 'SMPP',
       heroeName: 'Spider-Man',
-      aspect: 'LEADERSHIP',
+      aspects: ['LEADERSHIP'],
     },
     overrides,
   );
@@ -141,7 +141,7 @@ export function makeSortableRuns(): CampaignRun[] {
       startDate: LATE_START_DATE,
       heroeId: 'CAAM',
       heroeName: 'Captain America',
-      aspect: 'JUSTICE',
+      aspects: ['JUSTICE'],
     }),
     makeRunWithFirstPlayer({
       runId: SORTABLE_RUN_IDS.midProtection,
@@ -149,7 +149,7 @@ export function makeSortableRuns(): CampaignRun[] {
       startDate: MID_START_DATE,
       heroeId: 'IRMA',
       heroeName: 'Iron Man',
-      aspect: 'PROTECTION',
+      aspects: ['PROTECTION'],
     }),
     makeTwoPlayerRun({ runId: SORTABLE_RUN_IDS.earlyLeadershipTie }),
     makeRunWithFirstPlayer({
@@ -158,7 +158,7 @@ export function makeSortableRuns(): CampaignRun[] {
       startDate: '2026-11-18',
       heroeId: 'THOR',
       heroeName: 'Thor',
-      aspect: 'POOL',
+      aspects: ['POOL'],
     }),
     makeRunWithFirstPlayer({
       runId: SORTABLE_RUN_IDS.lateAggression,
@@ -166,7 +166,7 @@ export function makeSortableRuns(): CampaignRun[] {
       startDate: LATE_START_DATE,
       heroeId: 'HULK',
       heroeName: 'Hulk',
-      aspect: 'AGGRESSION',
+      aspects: ['AGGRESSION'],
     }),
     makeRunWithFirstPlayer({
       runId: SORTABLE_RUN_IDS.midJusticeTie,
@@ -174,7 +174,7 @@ export function makeSortableRuns(): CampaignRun[] {
       startDate: MID_START_DATE,
       heroeId: 'CAAM',
       heroeName: 'Captain America',
-      aspect: 'JUSTICE',
+      aspects: ['JUSTICE'],
     }),
     makeNoPlayerRun(),
   ];
@@ -188,7 +188,7 @@ export function makeOtherCampaignRun(): CampaignRun {
       startDate: LATE_START_DATE,
       heroeId: 'BLPA',
       heroeName: 'Black Panther',
-      aspect: 'JUSTICE',
+      aspects: ['JUSTICE'],
     },
     { campaignId: OTHER_CAMPAIGN_ID },
   );

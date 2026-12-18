@@ -1,10 +1,11 @@
 import { isValidCampaignRunFields } from '../../campaign-registry/domain/campaign-validators';
-import { isHeroAspect } from './aspect-catalog';
 import type { CampaignRun } from './campaign-run';
 import { CAMPAIGN_STATUSES, SCENARIO_STATUSES } from './campaign-run';
+import { areAspectsValidForHero } from './hero-aspect-policy';
+import { convertLegacyRunAspects } from './legacy-aspect-migration';
 
 export const BACKUP_FORMAT = 'marvel-champions-campaign-backup';
-export const CURRENT_SCHEMA_VERSION = 1;
+export const CURRENT_SCHEMA_VERSION = 2;
 
 export interface BackupEnvelope {
   format: string;
@@ -47,7 +48,7 @@ function isPlayer(value: unknown): boolean {
     isNonEmptyString(value.playerName) &&
     isNonEmptyString(value.heroeId) &&
     isNonEmptyString(value.heroeName) &&
-    isHeroAspect(value.aspect) &&
+    areAspectsValidForHero(value.heroeId, value.aspects, { allowLegacySingleDual: true }) &&
     validHp
   );
 }
@@ -124,13 +125,16 @@ export function decodeBackup(text: string): DecodeResult {
 
   // Run entries are validated one by one during the import merge, so invalid
   // runs can be discarded and counted instead of rejecting the whole backup.
+  const runs =
+    schemaVersion === 1 ? parsed.runs.map((run) => convertLegacyRunAspects(run)) : parsed.runs;
+
   return {
     ok: true,
     envelope: {
       format: BACKUP_FORMAT,
-      schemaVersion,
+      schemaVersion: CURRENT_SCHEMA_VERSION,
       exportedAt: parsed.exportedAt,
-      runs: parsed.runs,
+      runs,
     },
   };
 }
