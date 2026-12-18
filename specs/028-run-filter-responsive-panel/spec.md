@@ -135,8 +135,8 @@ and verify no filter value changed.
 9. **Given** at least one checked checkbox in a group, **When** the panel renders or filters change,
    **Then** that group's trigger shows the group name followed by its checked option labels in
    option order (for example `Jugadores: 2, 4`, `Estado: En curso, Completada`,
-   `Aspecto: Justicia, Pool`) and only selected values are listed; a group with nothing checked
-   shows only its group name.
+   `Aspecto: Justicia, Masacrismo`) and only selected values are listed; a group with nothing
+   checked shows only its group name.
 10. **Given** a closed group dropdown, **When** the player activates its trigger, **Then** that
     group's options container becomes visible inline below the trigger with `aria-expanded="true"`
     and `data-expanded="true"`, focus stays on the trigger, no checkbox, filter result or other
@@ -418,8 +418,8 @@ run selection and verify no `Campaña` group exists.
   remain visible while their option lists are closed. The trigger text SHALL be the group name
   alone (`Jugadores`, `Estado` or `Aspecto`) when no checkbox in that group is checked, and the
   group name, a colon and the selected option labels joined with `, ` in option order (for example
-  `Jugadores: 2, 4`, `Estado: En curso, Completada`, `Aspecto: Justicia, Pool`) when at least one
-  checkbox in that group is checked; only the checked values SHALL be listed.
+  `Jugadores: 2, 4`, `Estado: En curso, Completada`, `Aspecto: Justicia, Masacrismo`) when at least
+  one checkbox in that group is checked; only the checked values SHALL be listed.
 - **F028-FR-023**: WHEN the player activates a group dropdown trigger, THE SYSTEM SHALL toggle only
   that group's expanded state inline beneath its trigger, update the trigger's `aria-expanded` and
   its options container's `data-expanded`, keep keyboard focus on the trigger, and SHALL NOT call

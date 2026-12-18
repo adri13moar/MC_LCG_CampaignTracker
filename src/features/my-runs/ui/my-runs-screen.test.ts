@@ -144,8 +144,8 @@ const BASE_ORDER = ['run-new', 'run-tie-a', 'run-tie-b', 'run-old'];
 const ASPECT_FILTER_ORDER: readonly HeroAspect[] = [
   'LEADERSHIP',
   'JUSTICE',
-  'AGGRESSION',
   'PROTECTION',
+  'AGGRESSION',
   'POOL',
 ];
 

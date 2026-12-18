@@ -124,7 +124,7 @@ describe('campaign 005 roles', () => {
 
     expect(availableRoles(run, 1)).toEqual(['BRAWLER', 'COMMANDER', 'PEACEKEEPER']);
     expect(availableRoles(run, 2)).toHaveLength(4);
-    expect(roleAspectLabels(['Aggression', 'Justice'])).toEqual(['Agresión', 'Justicia']);
+    expect(roleAspectLabels(['Aggression', 'Justice'])).toEqual(['Agresividad', 'Justicia']);
   });
 
   it('explains the scenario 1 role requirement', () => {

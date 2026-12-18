@@ -21,9 +21,9 @@ const IDS = SORTABLE_RUN_IDS;
 const ASPECT_LABELS: Record<string, string> = {
   LEADERSHIP: 'Liderazgo',
   JUSTICE: 'Justicia',
-  AGGRESSION: 'Agresión',
+  AGGRESSION: 'Agresividad',
   PROTECTION: 'Protección',
-  POOL: 'Pool',
+  POOL: 'Masacrismo',
 };
 
 const FIELDS: readonly SortField[] = ['playerCount', 'startDate', 'hero', 'aspect'];

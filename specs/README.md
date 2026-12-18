@@ -40,6 +40,7 @@ This directory contains two specification trees with different purposes. Some nu
 | `028-run-filter-responsive-panel/` | Responsive run filter panel: collapsible behind `Filtros` below the wide threshold, sticky sidebar at 1200 CSS px content width, per-group inline dropdown triggers showing only selected values and the `Mis partidas`-only `Campaña` filter; amends specs 002 and 022. |
 | `029-scenario-success-modal/` | Shared scenario success modal for campaigns 001–008: row `Superado` opens a native dialog editing scenario-row options on a draft and persisting options plus result in one write; read-only Spanish summaries after success; in-modal vs external blocked-success handling; campaign 001 rescued allies/weapons and `heroeSpecificAlly`-based removed-ally options; campaign 010 excluded. |
 | `030-expert-ending-hp-modal/` | Expert ending HP in the scenario success modal: read-only hero-panel HP for campaigns 001–008, per-player ending HP capture in one write, Expert-only scenario-card ending HP, and campaign 010 unchanged. |
+| `031-aspect-source-catalog/` | Player aspect source catalog: five hero aspects in `.sources/data/player/aspects.json` with English and Spanish names and display order, read by the UI through the aspect catalog; amends aspect labels and order in shared, feature and visual specs. |
 
 **Typical artifacts:** `spec.md` (WHAT/WHY, acceptance criteria), `clarification.md` (QA review; historical/non-normative unless promoted by a decision or spec update), and, when planned, `plan.md`, `tasks.md`, and evidence/analysis artifacts.
 

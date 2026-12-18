@@ -292,9 +292,9 @@ describe('buildStatistics distributions', () => {
 
     expect(aspects).toEqual([
       { value: 'LEADERSHIP', label: 'Liderazgo', count: 2 },
-      { value: 'AGGRESSION', label: 'Agresión', count: 1 },
+      { value: 'AGGRESSION', label: 'Agresividad', count: 1 },
       { value: 'JUSTICE', label: 'Justicia', count: 1 },
-      { value: 'POOL', label: 'Pool', count: 1 },
+      { value: 'POOL', label: 'Masacrismo', count: 1 },
       { value: 'PROTECTION', label: 'Protección', count: 1 },
     ]);
   });

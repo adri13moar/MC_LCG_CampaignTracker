@@ -1,0 +1,27 @@
+[
+  {
+    "aspectId": "LEADERSHIP",
+    "aspectEnglishName": "Leadership",
+    "aspectSpanishName": "Liderazgo"
+  },
+  {
+    "aspectId": "JUSTICE",
+    "aspectEnglishName": "Justice",
+    "aspectSpanishName": "Justicia"
+  },
+  {
+    "aspectId": "PROTECTION",
+    "aspectEnglishName": "Protection",
+    "aspectSpanishName": "Protección"
+  },
+  {
+    "aspectId": "AGGRESSION",
+    "aspectEnglishName": "Aggression",
+    "aspectSpanishName": "Agresividad"
+  },
+  {
+    "aspectId": "POOL",
+    "aspectEnglishName": "'Pool",
+    "aspectSpanishName": "Masacrismo"
+  }
+]

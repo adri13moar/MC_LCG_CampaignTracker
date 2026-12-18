@@ -1,4 +1,5 @@
-import type { CampaignRun, HeroAspect, ScenarioEntry } from '../../run-lifecycle/domain/campaign-run';
+import type { CampaignRun, ScenarioEntry } from '../../run-lifecycle/domain/campaign-run';
+import { ASPECTS, isHeroAspect } from '../../run-lifecycle/domain/aspect-catalog';
 import type { RunRepository } from '../../run-lifecycle/data/run-repository';
 import { withRetry } from '../../run-lifecycle/data/run-repository';
 import type { TabSync } from '../../run-lifecycle/data/tab-sync';
@@ -63,21 +64,6 @@ const DIFFICULTY_LABELS: Readonly<Record<CampaignRun['campaignDifficulty'], stri
   NORMAL: 'Normal',
   EXPERT: 'Experto',
 };
-
-const ASPECT_LABELS: Readonly<Record<HeroAspect, string>> = {
-  LEADERSHIP: 'Liderazgo',
-  JUSTICE: 'Justicia',
-  AGGRESSION: 'Agresión',
-  PROTECTION: 'Protección',
-  POOL: 'Pool',
-};
-const ASPECT_OPTIONS: readonly HeroAspect[] = [
-  'LEADERSHIP',
-  'JUSTICE',
-  'AGGRESSION',
-  'PROTECTION',
-  'POOL',
-];
 
 const LOAD_ERROR_MESSAGE = 'No se pudo cargar la partida.';
 const SAVE_ERROR_MESSAGE = 'No se pudo guardar el cambio. Inténtalo de nuevo.';
@@ -262,18 +248,18 @@ export function createRunDetailScreen(deps: RunDetailDeps): RunDetailScreen {
       const aspectSelect = document.createElement('select');
       aspectSelect.dataset.role = 'aspect';
       aspectSelect.dataset.player = String(player.playerNumber);
-      for (const aspect of ASPECT_OPTIONS) {
+      for (const aspect of ASPECTS) {
         const option = document.createElement('option');
-        option.value = aspect;
-        option.textContent = ASPECT_LABELS[aspect];
+        option.value = aspect.id;
+        option.textContent = aspect.spanishName;
         aspectSelect.append(option);
       }
       aspectSelect.value = player.aspect;
       aspectSelect.disabled = readOnly;
       aspectSelect.addEventListener('change', () => {
-        void updateRun((current) =>
-          setPlayerAspect(current, player.playerNumber, aspectSelect.value as HeroAspect),
-        );
+        const value = aspectSelect.value;
+        if (!isHeroAspect(value)) return;
+        void updateRun((current) => setPlayerAspect(current, player.playerNumber, value));
       });
       aspectLabel.append(aspectSelect);
       entry.append(aspectLabel);

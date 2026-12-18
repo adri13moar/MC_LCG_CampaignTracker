@@ -208,8 +208,8 @@ describe('createRunCreationScreen rendering', () => {
     expect(options(field(screen.element, 'aspect', 1))).toEqual([
       'LEADERSHIP',
       'JUSTICE',
-      'AGGRESSION',
       'PROTECTION',
+      'AGGRESSION',
       'POOL',
     ]);
     expect((field(screen.element, 'hero', 1) as HTMLSelectElement).value).toBe('');

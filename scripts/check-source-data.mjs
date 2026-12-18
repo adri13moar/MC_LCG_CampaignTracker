@@ -1,6 +1,6 @@
 #!/usr/bin/env node
 /**
- * lint:data — validates the campaign source transcriptions.
+ * lint:data — validates the campaign and player source transcriptions.
  *
  * `.sources/data/campaigns/{NNN}-{name}/campaignData.json` is a static input, so a
  * silent shape change would corrupt names, ordering or side composition for every
@@ -11,7 +11,11 @@
  *   - the file matches exactly one documented shape
  *     (`scenarioList`, `twoSided` or `nonLinear`, see
  *     `specs/campaigns/source-data.md`);
- *   - the shape's required fields have the expected types.
+ *   - the shape's required fields have the expected types;
+ *   - `.sources/data/player/aspects.json` is a non-empty array whose entries have
+ *     non-empty `aspectId`, `aspectEnglishName` and `aspectSpanishName` strings,
+ *     with unique identifiers covering the expected aspect id set. Order and
+ *     label text are owned by the source file and are not checked here.
  *
  * Usage:
  *   node scripts/check-source-data.mjs
@@ -23,7 +27,9 @@ import { fileURLToPath } from 'node:url'
 
 const ROOT = fileURLToPath(new URL('..', import.meta.url))
 const DATA_DIR = join(ROOT, '.sources', 'data', 'campaigns')
+const ASPECTS_FILE = join(ROOT, '.sources', 'data', 'player', 'aspects.json')
 const MANIFEST = join(ROOT, 'specs', 'campaigns', 'campaign-index.json')
+const EXPECTED_ASPECT_IDS = ['LEADERSHIP', 'JUSTICE', 'PROTECTION', 'AGGRESSION', 'POOL']
 
 const SHAPES = {
   scenarioList: ['scenarioData'],
@@ -182,6 +188,57 @@ function detectShape(data) {
     .map(([shape]) => shape)
 }
 
+function checkPlayerAspects() {
+  const file = rel(ASPECTS_FILE)
+  if (!existsSync(ASPECTS_FILE)) {
+    fail(file, 'missing aspects.json')
+    return
+  }
+  let data
+  try {
+    data = JSON.parse(readFileSync(ASPECTS_FILE, 'utf8'))
+  } catch (error) {
+    fail(file, `invalid JSON: ${error.message}`)
+    return
+  }
+  if (!Array.isArray(data) || data.length === 0) {
+    fail(file, 'top level must be a non-empty array')
+    return
+  }
+
+  const seen = new Set()
+  data.forEach((entry, index) => {
+    const label = `aspects[${index}]`
+    if (!isRecord(entry)) {
+      fail(file, `${label} must be an object`)
+      return
+    }
+    for (const key of ['aspectId', 'aspectEnglishName', 'aspectSpanishName']) {
+      if (!isNonEmptyString(entry[key])) {
+        fail(file, `${label}.${key} must be a non-empty string`)
+      }
+    }
+    if (isNonEmptyString(entry.aspectId)) {
+      if (seen.has(entry.aspectId)) {
+        fail(file, `${label}.aspectId "${entry.aspectId}" is duplicated`)
+      } else {
+        seen.add(entry.aspectId)
+      }
+    }
+  })
+
+  for (const expectedId of EXPECTED_ASPECT_IDS) {
+    if (!seen.has(expectedId)) {
+      fail(file, `missing expected aspectId "${expectedId}"`)
+    }
+  }
+  for (const id of seen) {
+    if (!EXPECTED_ASPECT_IDS.includes(id)) {
+      fail(file, `unexpected aspectId "${id}"`)
+    }
+  }
+}
+
 function loadManifest() {
   if (!existsSync(MANIFEST)) {
     fail(rel(MANIFEST), 'campaign manifest is missing')
@@ -192,6 +249,7 @@ function loadManifest() {
 }
 
 function main() {
+  checkPlayerAspects()
   const manifest = loadManifest()
   const folders = readdirSync(DATA_DIR, { withFileTypes: true })
     .filter((entry) => entry.isDirectory() && /^[0-9]{3}-/.test(entry.name))
@@ -255,7 +313,9 @@ function main() {
     process.exit(1)
   }
 
-  console.log(`lint:data — ${folders.length} campaign source folder(s) match a documented shape.`)
+  console.log(
+    `lint:data — ${folders.length} campaign source folder(s) match a documented shape; player aspect catalog is valid.`,
+  )
 }
 
 main()

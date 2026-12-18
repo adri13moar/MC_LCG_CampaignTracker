@@ -382,7 +382,7 @@ describe('createStatisticsScreen structure', () => {
     const root = harness.screen.element;
     expect(distributionRows(root, 'aspect-table')).toEqual([
       ['Liderazgo', '2'],
-      ['Agresión', '1'],
+      ['Agresividad', '1'],
       ['Justicia', '1'],
     ]);
     expect(textOf(root)).not.toContain('UNKNOWN');

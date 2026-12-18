@@ -28,9 +28,9 @@ const EXPECTED_DIFFICULTY_LABELS = {
 const EXPECTED_ASPECT_LABELS = {
   LEADERSHIP: 'Liderazgo',
   JUSTICE: 'Justicia',
-  AGGRESSION: 'Agresión',
+  AGGRESSION: 'Agresividad',
   PROTECTION: 'Protección',
-  POOL: 'Pool',
+  POOL: 'Masacrismo',
 } as const satisfies Readonly<Record<HeroAspect, string>>;
 
 /**
@@ -128,9 +128,9 @@ describe('ASPECT_LABELS', () => {
   it.each([
     ['LEADERSHIP', 'Liderazgo'],
     ['JUSTICE', 'Justicia'],
-    ['AGGRESSION', 'Agresión'],
+    ['AGGRESSION', 'Agresividad'],
     ['PROTECTION', 'Protección'],
-    ['POOL', 'Pool'],
+    ['POOL', 'Masacrismo'],
   ] as const)('maps %s to "%s"', (aspect, label) => {
     expect(ASPECT_LABELS[aspect]).toBe(label);
   });

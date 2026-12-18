@@ -126,10 +126,10 @@ tokens, not per campaign:
 | Aspect | Color | Hex | Token CSS |
 |---|---|---|---|
 | `Liderazgo` | Blue | `#1565C0` | `--aspect-leadership` |
-| `Agresión` | Red | `#C62828` | `--aspect-aggression` |
+| `Agresividad` | Red | `#C62828` | `--aspect-aggression` |
 | `Protección` | Green | `#2E7D32` | `--aspect-protection` |
 | `Justicia` | Yellow | `#F9A825` | `--aspect-justice` |
-| `Pool` | Pink | `#E91E8C` | `--aspect-pool` |
+| `Masacrismo` | Pink | `#E91E8C` | `--aspect-pool` |
 
 These tokens are defined in the shared theme stylesheet owned by this feature
 (`src/features/shared-theme/styles/tokens.css`) and are not overwritten by any
@@ -171,8 +171,8 @@ per-campaign `visual_spec.md` or campaign CSS override.
   "Entrar" button.
 - **RV-11**: THE SYSTEM SHALL display on each card the list of the players' heroes,
   each one accompanied by an aspect chip with its official color:
-  "Liderazgo" blue (`#1565C0`), "Agresión" red (`#C62828`), "Protección" green
-  (`#2E7D32`), "Justicia" yellow (`#F9A825`), "Pool" pink (`#E91E8C`).
+  "Liderazgo" blue (`#1565C0`), "Agresividad" red (`#C62828`), "Protección" green
+  (`#2E7D32`), "Justicia" yellow (`#F9A825`), "Masacrismo" pink (`#E91E8C`).
   The chip is a colored pill bearing the Spanish aspect name; players without an
   assigned aspect show no chip (D-12).
 - **RV-12**: WHEN there are no runs for the campaign, THEN THE SYSTEM SHALL display

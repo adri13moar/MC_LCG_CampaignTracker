@@ -6,6 +6,9 @@ import type { Campaign006RunFields } from '../../campaign-006/domain/run-fields'
 import type { Campaign008RunFields } from '../../campaign-008/domain/run-fields';
 import type { Campaign010RunFields } from '../../campaign-010/domain/run-fields';
 import type { Campaign007RunFields } from '../../campaign-007/domain/run-fields';
+import { isHeroAspect, type HeroAspect } from './aspect-catalog';
+
+export type { HeroAspect } from './aspect-catalog';
 
 export const CAMPAIGN_STATUSES = ['IN_PROGRESS', 'COMPLETED', 'ABANDONED', 'LOST'] as const;
 export type CampaignStatus = (typeof CAMPAIGN_STATUSES)[number];
@@ -14,7 +17,6 @@ export const SCENARIO_STATUSES = ['SUCCESSFUL', 'CURRENT', 'PENDING', 'FAILED'] 
 export type ScenarioStatus = (typeof SCENARIO_STATUSES)[number];
 
 export type Difficulty = 'NORMAL' | 'EXPERT';
-export type HeroAspect = 'LEADERSHIP' | 'JUSTICE' | 'AGGRESSION' | 'PROTECTION' | 'POOL';
 
 export interface PlayerData
   extends Campaign001PlayerFields,
@@ -73,7 +75,6 @@ export type ValidationResult =
   | { ok: false; errors: string[] };
 
 const DIFFICULTIES: readonly Difficulty[] = ['NORMAL', 'EXPERT'];
-const HERO_ASPECTS: readonly HeroAspect[] = ['LEADERSHIP', 'JUSTICE', 'AGGRESSION', 'PROTECTION', 'POOL'];
 const DATE_PATTERN = /^\d{4}-\d{2}-\d{2}$/;
 
 function isOneOf<T extends string>(values: readonly T[], value: unknown): value is T {
@@ -129,7 +130,7 @@ export function collectCreateRunErrors(
       if (typeof player.heroeName !== 'string' || player.heroeName.trim() === '') {
         errors.push(`${label}.heroeName is required.`);
       }
-      if (!isOneOf(HERO_ASPECTS, player.aspect)) {
+      if (!isHeroAspect(player.aspect)) {
         errors.push(`${label}.aspect is not a valid hero aspect.`);
       }
       if (input.campaignDifficulty === 'EXPERT') {

@@ -1,4 +1,4 @@
-import type { HeroAspect } from './campaign-run';
+import { ASPECT_IDS, isHeroAspect, type HeroAspect } from './aspect-catalog';
 
 export const MAX_RUN_ID_SEQUENCE = 999;
 
@@ -9,16 +9,11 @@ export interface RunIdParts {
   sequence: number;
 }
 
-const HERO_ASPECTS: readonly HeroAspect[] = ['LEADERSHIP', 'JUSTICE', 'AGGRESSION', 'PROTECTION', 'POOL'];
 const CAMPAIGN_ID_PATTERN = /^[0-9]{3}$/;
 const HEROE_ID_PATTERN = /^[A-Z0-9]{4}$/;
 const RUN_ID_PATTERN = new RegExp(
-  `^(?<campaignId>[0-9]{3})-(?<heroeId>[A-Z0-9]{4})-(?<aspect>${HERO_ASPECTS.join('|')})-(?<sequence>[0-9]{3})$`,
+  `^(?<campaignId>[0-9]{3})-(?<heroeId>[A-Z0-9]{4})-(?<aspect>${ASPECT_IDS.join('|')})-(?<sequence>[0-9]{3})$`,
 );
-
-function isHeroAspect(value: unknown): value is HeroAspect {
-  return typeof value === 'string' && HERO_ASPECTS.some((candidate) => candidate === value);
-}
 
 export function formatRunId(parts: RunIdParts): string {
   const { campaignId, heroeId, aspect, sequence } = parts;

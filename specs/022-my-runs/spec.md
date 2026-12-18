@@ -99,7 +99,7 @@ state, the reset and the responsive placement from `specs/028-run-filter-respons
 4. **Given** the status filter group, **When** it renders, **Then** it offers the checkboxes
    `En curso`, `Completada`, `Abandonada` and `Derrotada`, all unchecked.
 5. **Given** the aspect filter group, **When** it renders, **Then** it offers the checkboxes
-   `Liderazgo`, `Justicia`, `Agresión`, `Protección` and `Pool`, all unchecked.
+   `Liderazgo`, `Justicia`, `Protección`, `Agresividad` and `Masacrismo`, all unchecked.
 6. **Given** the `Campaña` dropdown, **When** the first filter group renders, **Then** it offers
    one option per campaign with at least one stored run, labelled with the catalog Spanish name
    and ordered by campaign identifier ascending, followed last by `Campaña no disponible` when runs
@@ -229,9 +229,9 @@ each group dropdown including `Campaña`, and inspect the accessible names of th
 - **F022-FR-012**: THE SYSTEM SHALL provide an aspect filter as a checkbox group labelled `Aspecto`
   inside its own inline dropdown group (`Aspecto`) per the shared feature 028 contract
   (`specs/028-run-filter-responsive-panel/spec.md`, F028-FR-022–F028-FR-025), with the checkboxes
-  `Liderazgo`, `Justicia`, `Agresión`, `Protección` and `Pool`; the group dropdown SHALL start
-  closed with no checkbox checked, and an unchecked group SHALL NOT filter the list (there is no
-  `Todos` option).
+  `Liderazgo`, `Justicia`, `Protección`, `Agresividad` and `Masacrismo`; the group dropdown SHALL
+  start closed with no checkbox checked, and an unchecked group SHALL NOT filter the list (there
+  is no `Todos` option).
 - **F022-FR-013**: WHEN one or more checkboxes are checked in any filter group on this screen (the
   `Campaña`, `Estado`, `Jugadores` and `Aspecto` groups), THE SYSTEM SHALL match a run when any
   checked value in a group matches (OR) and combine groups with AND, showing only the runs that

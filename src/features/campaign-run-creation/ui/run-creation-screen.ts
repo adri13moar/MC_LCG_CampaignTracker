@@ -3,10 +3,11 @@ import { getCampaignCreationFields } from '../../campaign-registry/domain/campai
 import { RunIdSequenceExhaustedError } from '../../run-lifecycle/data/run-id-counter';
 import type { RunIdCounterStore } from '../../run-lifecycle/data/run-id-counter';
 import type { RunRepository } from '../../run-lifecycle/data/run-repository';
-import type { CampaignRun, HeroAspect } from '../../run-lifecycle/domain/campaign-run';
+import type { CampaignRun } from '../../run-lifecycle/domain/campaign-run';
+import { ASPECTS, isHeroAspect } from '../../run-lifecycle/domain/aspect-catalog';
 import { createRun } from '../../run-lifecycle/domain/lifecycle';
 import { createCampaignHeader } from '../../shared-theme/ui/campaign-header';
-import { ASPECT_VISUALS, applyCampaignTheme } from '../../shared-theme/theme/campaign-theme';
+import { applyCampaignTheme } from '../../shared-theme/theme/campaign-theme';
 import type {
   CreationDraft,
   CreationFieldError,
@@ -61,14 +62,6 @@ const EXHAUSTED_MESSAGE = 'No se pueden crear más partidas con este superhéroe
 const DIFFICULTY_OPTIONS: ReadonlyArray<{ value: 'NORMAL' | 'EXPERT'; label: string }> = [
   { value: 'NORMAL', label: 'Normal' },
   { value: 'EXPERT', label: 'Experto' },
-];
-
-const ASPECT_ORDER: readonly HeroAspect[] = [
-  'LEADERSHIP',
-  'JUSTICE',
-  'AGGRESSION',
-  'PROTECTION',
-  'POOL',
 ];
 
 const ERROR_MESSAGES: Readonly<Record<CreationFieldError, string>> = {
@@ -290,16 +283,16 @@ export function createRunCreationScreen(deps: RunCreationDeps): RunCreationScree
     aspectSelect.className = 'select';
     aspectSelect.dataset.field = 'aspect';
     appendPlaceholder(aspectSelect, UNSELECTED_ASPECT_LABEL);
-    for (const aspect of ASPECT_ORDER) {
+    for (const aspect of ASPECTS) {
       const option = document.createElement('option');
-      option.value = aspect;
-      option.textContent = ASPECT_VISUALS[aspect].label;
+      option.value = aspect.id;
+      option.textContent = aspect.spanishName;
       aspectSelect.append(option);
     }
     aspectSelect.value = player.aspect ?? '';
     aspectSelect.addEventListener('change', () => {
-      const aspect = ASPECT_ORDER.find((candidate) => candidate === aspectSelect.value);
-      updatePlayer(index, { aspect: aspect ?? null });
+      const value = aspectSelect.value;
+      updatePlayer(index, { aspect: isHeroAspect(value) ? value : null });
       revalidateLive();
     });
 

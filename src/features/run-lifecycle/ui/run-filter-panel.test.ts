@@ -53,8 +53,8 @@ const STATUS_FILTER_ORDER = ['IN_PROGRESS', 'COMPLETED', 'ABANDONED', 'LOST'] as
 const ASPECT_FILTER_ORDER = [
   'LEADERSHIP',
   'JUSTICE',
-  'AGGRESSION',
   'PROTECTION',
+  'AGGRESSION',
   'POOL',
 ] as const;
 
@@ -533,7 +533,7 @@ describe('createRunFilterPanel option containers', () => {
   > = {
     'player-count-filter': { legend: 'Jugadores: 2', checked: ['2'] },
     'status-filter': { legend: 'Estado: Completada, Derrotada', checked: ['COMPLETED', 'LOST'] },
-    'aspect-filter': { legend: 'Aspecto: Justicia, Pool', checked: ['JUSTICE', 'POOL'] },
+    'aspect-filter': { legend: 'Aspecto: Justicia, Masacrismo', checked: ['JUSTICE', 'POOL'] },
   };
 
   for (const role of FILTER_ROLES) {
@@ -683,7 +683,7 @@ describe('createRunFilterPanel group dropdowns', () => {
     const expected: Record<FilterGroupRole, string> = {
       'player-count-filter': 'Jugadores: 2, 4',
       'status-filter': 'Estado: Completada, Derrotada',
-      'aspect-filter': 'Aspecto: Justicia, Pool',
+      'aspect-filter': 'Aspecto: Justicia, Masacrismo',
     };
 
     for (const role of FILTER_ROLES) {
