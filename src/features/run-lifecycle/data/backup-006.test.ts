@@ -14,10 +14,10 @@ function run006(): CampaignRun {
     campaignId: '006',
     scenarios: {
       scenario1: { status: 'SUCCESSFUL' },
-      scenario2: { status: 'CURRENT' },
+      scenario2: { status: 'CURRENT', healedPlayers: [1] },
       scenario3: { status: 'PENDING' },
       scenario4: { status: 'PENDING' },
-      scenario5: { status: 'PENDING' },
+      scenario5: { status: 'PENDING', healedPlayers: [1] },
     },
   });
   run.defeatedMarauders = ['ARCLIGHT', 'BLOCKBUSTER', 'CHIMERA'];
@@ -47,7 +47,40 @@ describe('campaign 006 backup preservation and validation', () => {
     const imported = importBackup([], encoded, ['001', '006']);
     expect(imported.outcome.result).toEqual({ imported: 1, ignored: 0, discarded: 0 });
     expect(imported.runs).toEqual([run]);
+    expect(imported.runs[0].scenarios.scenario2.healedPlayers).toEqual([1]);
+    expect(imported.runs[0].scenarios.scenario5.healedPlayers).toEqual([1]);
     expect(JSON.parse(exportBackup(imported.runs)).runs).toEqual([run]);
+  });
+
+  it('discards a 006 run with invalid or duplicated healedPlayers while keeping valid runs', () => {
+    for (const healedPlayers of [
+      '1',
+      42,
+      null,
+      [0],
+      [5],
+      [1.5],
+      ['1'],
+      [Number.NaN],
+      [Number.POSITIVE_INFINITY],
+      [1, 1],
+      [1, 2, 2],
+    ]) {
+      for (const key of ['scenario2', 'scenario5'] as const) {
+        const invalid = run006();
+        invalid.scenarios[key].healedPlayers = healedPlayers;
+        expect(isValidRun(invalid)).toBe(false);
+      }
+    }
+
+    const valid = run006();
+    const invalid = run006();
+    invalid.runId = '006-SMPP-LEADERSHIP-002';
+    invalid.scenarios.scenario2.healedPlayers = [1, 1];
+
+    const result = importBackup([], encodeBackup([valid, invalid], EXPORTED_AT), ['006']);
+    expect(result.outcome.result).toEqual({ imported: 1, ignored: 0, discarded: 1 });
+    expect(result.runs).toEqual([valid]);
   });
 
   it('discards an invalid Marauder selection while keeping valid runs', () => {
@@ -82,5 +115,8 @@ describe('campaign 006 backup preservation and validation', () => {
     expect(duplicated.runId).toBe('006-SMPP-LEADERSHIP-002');
     expect(duplicated.defeatedMarauders).toEqual(['ARCLIGHT', 'BLOCKBUSTER', 'CHIMERA']);
     expect(duplicated.playerSideSchemes).toEqual(source.playerSideSchemes);
+    expect(duplicated.scenarios).toEqual(source.scenarios);
+    expect(duplicated.scenarios.scenario2.healedPlayers).toEqual([1]);
+    expect(duplicated.scenarios.scenario5.healedPlayers).toEqual([1]);
   });
 });

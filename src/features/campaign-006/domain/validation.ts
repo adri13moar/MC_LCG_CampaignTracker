@@ -38,6 +38,24 @@ function hasValidSideSchemes(value: unknown): boolean {
   return keys.size === 6;
 }
 
+function isPlayerNumber(value: unknown): boolean {
+  return typeof value === 'number' && Number.isInteger(value) && value >= 1 && value <= 4;
+}
+
+function hasValidHealedPlayers(value: unknown): boolean {
+  if (value === undefined) return true;
+  if (!Array.isArray(value)) return false;
+  if (!value.every(isPlayerNumber)) return false;
+  return new Set(value).size === value.length;
+}
+
+function hasValidScenarioHealedPlayers(scenarios: unknown): boolean {
+  if (!isRecord(scenarios)) return true;
+  return Object.values(scenarios).every(
+    (scenario) => !isRecord(scenario) || hasValidHealedPlayers(scenario.healedPlayers),
+  );
+}
+
 export function isValidCampaign006Fields(value: unknown): boolean {
   if (!isRecord(value)) return true;
   if (typeof value.campaignId !== 'string' || value.campaignId !== '006') return true;
@@ -72,6 +90,8 @@ export function isValidCampaign006Fields(value: unknown): boolean {
       return false;
     }
   }
+
+  if (!hasValidScenarioHealedPlayers(value.scenarios)) return false;
 
   return hasValidSideSchemes(value.playerSideSchemes);
 }

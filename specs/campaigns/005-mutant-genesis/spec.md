@@ -52,6 +52,17 @@ Players (1 to 4), the group playing the Campaign Run, and the system that enforc
 - FR-13: WHEN a role upgrade is used in a scenario, THEN THE SYSTEM SHALL persist it per scenario (not cumulative) and retire it at the end of that scenario.
 - FR-14: WHEN a backup is imported, THEN THE SYSTEM SHALL validate that each player's `role` exists in `campaignRoles.json` and reject invalid roles.
 
+#### Expert Healing (Feature 034)
+
+Source: `.sources/data/campaigns/005-mutant-genesis/rulebook_en.pdf`, Expert Campaign Only setup instructions for Scenarios 2–5 (`Proyecto Despertar`, `Molde Maestro`, `Ataque a la Mansión`, `Magneto`): "Each player may place 1 acceleration token on the main scheme to heal their identity to its full hit point value." The persisted usage marker is `scenarios[key].healedPlayers`; developer decisions D-166, D-170 and D-173 apply.
+
+- FR-15: WHEN `campaignDifficulty` is `EXPERT`, THEN THE SYSTEM SHALL render the shared `Curar` panel/button (feature 034) on each Expert player card (`[data-role="expert-heal-panel"]` / `[data-action="heal"]`). `NORMAL` runs SHALL hide the Expert heal UI; terminal runs (`COMPLETED`, `ABANDONED`, `LOST`) SHALL keep the button visible but disabled and read-only (D-166).
+- FR-16: THE SYSTEM SHALL enable `Curar` only while `campaignDifficulty` is `EXPERT`, the run `status` is `IN_PROGRESS`, `scenario1` is `SUCCESSFUL`, one of `scenario2`–`scenario5` is `CURRENT`, the player exists, the hero catalog entry exists with numeric printed HP, the player's `currentHp` is numeric and below printed HP, and the player number is not already in the active scenario's `healedPlayers` list (D-173).
+- FR-17: WHEN an enabled `Curar` button is clicked, THEN THE SYSTEM SHALL open the shared native confirmation dialog with the campaign's Spanish explanation (exact copy in `data_spec.md`) without writes or randomness. Cancelling, pressing Escape or the native cancel event SHALL change nothing (D-166).
+- FR-18: WHEN `Curar` is confirmed, THEN THE SYSTEM SHALL re-read the latest run, repeat eligibility, append the player number to the active scenario's `healedPlayers`, restore the player's `currentHp` to printed HP, persist the run in one write, and show the result only after the save succeeds. On save failure the existing save-error handling SHALL run with no success result; on domain refusal the shared dialog SHALL show the mapped Spanish message (D-166, D-170).
+- FR-19: Each Expert heal SHALL restore the player's `currentHp` to the hero's full printed HP, SHALL be allowed at most once per player per scenario setup (recorded in that scenario's `healedPlayers`), and SHALL NOT use random selection; the policy SHALL never call the injected random port. The heal's cost is the tabletop acceleration token described in the dialog copy (1 acceleration token on the main scheme); no other state is persisted (D-170).
+- FR-20: `scenarios[key].healedPlayers` SHALL be an optional additive field on every Mutant Genesis scenario entry (including `scenario5`), defaulting to `[]` when missing and never rewritten on read. The field SHALL require no persisted-shape, IndexedDB schema or backup format version bump; existing runs remain readable and backup/import round-trips the field (D-170).
+
 ## 4. Rules and Constraints
 
 ### Non-Functional Requirements

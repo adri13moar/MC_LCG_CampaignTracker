@@ -11,7 +11,7 @@ export const SECRET_DIRECTORS: readonly SecretDirector[] = [
 ];
 
 export function secretMaximum(run: CampaignRun): number {
-  return run.campaignDifficulty === 'EXPERT' ? 2 : 3;
+  return run.campaignDifficulty === 'EXPERT' ? 3 : 4;
 }
 
 export function setSecret(

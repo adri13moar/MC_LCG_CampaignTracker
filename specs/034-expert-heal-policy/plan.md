@@ -7,11 +7,11 @@
 Vanilla TypeScript + Vite, native CSS custom properties, Vitest + jsdom, native `<dialog>`.
 Campaign 001 already implements the Expert `Curar` flow through
 `src/features/campaign-001/domain/obligations.ts`,
-`src/features/campaign-001/ui/heal-dialog.ts`,
 `src/features/campaign-001/ui/decision-controls.ts`,
 `src/features/campaign-run-detail/ui/run-detail-screen.ts`,
 `src/features/campaign-run-detail/ui/campaign-detail-registry.ts`, and the campaign registry
-patterns in `src/features/campaign-registry/domain/`.
+patterns in `src/features/campaign-registry/domain/`. Its dialog was extracted to the shared
+`src/features/campaign-run-detail/ui/heal-dialog.ts`.
 
 ### Constitution check
 
@@ -135,8 +135,8 @@ Existing files to change:
 
 - `src/features/campaign-001/ui/decision-controls.ts` and its tests — remove heal button/dialog
   wiring; keep obligations list/limit panel.
-- `src/features/campaign-001/ui/heal-dialog.ts` and `heal-dialog.test.ts` — moved to shared
-  campaign-run-detail UI and generalized.
+- `src/features/campaign-run-detail/ui/heal-dialog.ts` and `heal-dialog.test.ts` — moved from
+  the removed campaign-001 dialog module and generalized.
 - `src/features/campaign-run-detail/ui/run-detail-screen.ts` — append shared heal control and
   pass latest-run/save/random handlers.
 - `src/features/campaign-run-detail/ui/campaign-detail-registry.ts` — simplify campaign 001
@@ -223,8 +223,19 @@ New planned files (patterns, one per campaign):
 - **D-167**: Each campaign's `spec.md`/`data_spec.md` specifies its Expert healing handicaps and
   persisted fields before/with its policy; no generic handicap field; persisted formats stay
   unchanged unless documented with migration/backup decisions.
-- **D-168**: Campaign 001's obligation/HP behavior stays unchanged as the first policy; shared
+- **D-168**: Preserve campaign 001's obligation/HP behavior as the first policy; shared
   contract tests cover all active campaigns plus an unknown identifier.
+- **D-169**: Campaign 002 persists per-scenario `healedPlayers` and counts each marker as 1
+  spent unit in `unitsSpent`/`availableUnits`.
+- **D-170**: Campaigns 003–007 persist per-scenario `healedPlayers` usage and keep their
+  tabletop costs in Spanish copy only.
+- **D-171**: Campaigns 008 and 010 persist an optional per-player `heroeRec` asked once per
+  run on first `Curar` use and heal damage equal to REC clamped to printed HP.
+- **D-172**: Campaign 008 also lets the player choose a Board Member and increments the
+  active scenario's `remainingSecrets` row (Scenarios 2–4), with the maximum extended to 3 in
+  Expert and 4 in Normal.
+- **D-173**: Campaigns 002–008 share the campaign 001 eligibility pattern; campaign 010 has no
+  scenario gate.
 
 ## 5. Risks and mitigations
 

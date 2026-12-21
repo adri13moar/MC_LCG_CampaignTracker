@@ -122,7 +122,10 @@ function required<T extends HTMLElement = HTMLElement>(root: ParentNode, selecto
 }
 
 function healButtonForEntry(entry: ParentNode): HTMLButtonElement {
-  const panel = required(entry, '[data-role="obligation-panel"]');
+  expect(entry.querySelectorAll('[data-role="expert-heal-panel"]')).toHaveLength(1);
+  expect(entry.querySelectorAll('[data-action="heal"]')).toHaveLength(1);
+  expect(entry.querySelector('[data-role="obligation-panel"] [data-action="heal"]')).toBeNull();
+  const panel = required(entry, '[data-role="expert-heal-panel"]');
   return required<HTMLButtonElement>(panel, '[data-action="heal"]');
 }
 
@@ -276,7 +279,8 @@ describe('campaign 001 detail controls', () => {
 
     const entry = required(element, '[data-role="player-entry"][data-player="1"]');
     const panel = required(entry, '[data-role="obligation-panel"]');
-    const heal = required<HTMLButtonElement>(panel, '[data-action="heal"]');
+    expect(panel.querySelector('[data-action="heal"]')).toBeNull();
+    const heal = healButtonForEntry(entry);
     expect(heal.textContent).toBe('Curar');
     expect(heal.disabled).toBe(false);
     expect(
@@ -285,6 +289,23 @@ describe('campaign 001 detail controls', () => {
       ),
     ).toEqual(['Algoritmo de Zola', 'Ley marcial']);
     expect(panel.querySelector('[data-field="obligation-limit"]')).toBeNull();
+  });
+
+  it('renders exactly one shared expert heal panel and Curar button per Expert player entry outside the obligation panel', async () => {
+    const run = expertRun('scenario2');
+    const { element } = await mountScreen(run);
+
+    for (const playerNumber of [1, 2]) {
+      const entry = required(element, `[data-role="player-entry"][data-player="${playerNumber}"]`);
+      expect(entry.querySelectorAll('[data-role="expert-heal-panel"]')).toHaveLength(1);
+      expect(entry.querySelectorAll('[data-action="heal"]')).toHaveLength(1);
+      const panel = required(entry, '[data-role="expert-heal-panel"]');
+      const heal = required<HTMLButtonElement>(panel, '[data-action="heal"]');
+      expect(heal.textContent).toBe('Curar');
+      expect(heal.disabled).toBe(false);
+      const obligationPanel = required(entry, '[data-role="obligation-panel"]');
+      expect(obligationPanel.querySelector('[data-action="heal"]')).toBeNull();
+    }
   });
 
   it('keeps Curar present and disabled while Scenario 1 is not successful', async () => {
@@ -383,6 +404,7 @@ describe('campaign 001 detail controls', () => {
 
     expect(element.querySelector('[data-role="player-entry"]')).not.toBeNull();
     expect(element.querySelector('[data-role="obligation-panel"]')).toBeNull();
+    expect(element.querySelector('[data-role="expert-heal-panel"]')).toBeNull();
     expect(element.querySelector('[data-action="heal"]')).toBeNull();
     expect(element.querySelector('[data-field="obligation"]')).toBeNull();
     expect(element.querySelector('[data-field="obligation-limit"]')).toBeNull();
@@ -930,8 +952,10 @@ describe('campaign 001 detail controls', () => {
 
     expect((required(element, '[data-role="tech-upgrade-select"]') as HTMLSelectElement).disabled).toBe(true);
     const firstPlayer = required(element, '[data-role="player-entry"][data-player="1"]');
-    const obligationPanel = required(firstPlayer, '[data-role="obligation-panel"]');
-    const heal = required<HTMLButtonElement>(obligationPanel, '[data-action="heal"]');
+    expect(
+      required(firstPlayer, '[data-role="obligation-panel"]').querySelector('[data-action="heal"]'),
+    ).toBeNull();
+    const heal = healButtonForEntry(firstPlayer);
     expect(heal.textContent).toBe('Curar');
     expect(heal.disabled).toBe(true);
     expect(firstPlayer.querySelector('[data-action="add-obligation"]')).toBeNull();

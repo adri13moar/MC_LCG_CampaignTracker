@@ -4,7 +4,7 @@
 
 **Created**: 2026-12-18
 
-**Status**: Prepared for implementation
+**Status**: Implemented
 
 **Input**: User request: all active campaigns have an Expert healing method, but each campaign has its own handicaps; make healing shareable so each campaign owns and overrides its rules; use the same button style for now; each campaign must specify its Expert healing handicaps and persisted data.
 
@@ -204,6 +204,15 @@ and run the shared contract suite over every active campaign policy plus an unkn
   persisted shapes, IndexedDB schema versions and backup formats SHALL remain unchanged unless
   that campaign's specification, a developer decision and the required versioned
   migration/export tests authorize a change.
+- **F034-FR-010a**: Campaign-specific persisted extensions SHALL follow D-169–D-173: campaign
+  002 records `healedPlayers` per scenario to spend 1 available unit; campaigns 003–007 record
+  per-scenario `healedPlayers` for once-per-setup usage; campaigns 008 and 010 record per-player
+  `heroeRec` (asked on first `Curar` use and reused for the run) and heal damage equal to REC
+  clamped to printed HP, with campaign 008 updating the selected director's `remainingSecrets`
+  row (scenarios 2–4) under the extended cap 0–3 Expert / 0–4 Normal and `healedPlayers` absent
+  on repeat while damaged; campaign 010 has no scenario gate. All of these are optional
+  additive fields requiring no persisted-shape, IndexedDB schema or backup envelope version
+  bump.
 - **F034-FR-011**: Campaign 001's existing Expert obligation heal SHALL be implemented as the
   first registered policy and preserve its current behavior, limits, HP restoration, Spanish
   copy, states and direct helper tests.
@@ -260,9 +269,9 @@ and run the shared contract suite over every active campaign policy plus an unkn
 - Expert healing is Expert-only; Normal runs keep hiding heal controls. Terminal runs stay
   visible but disabled and read-only, matching feature 033.
 - Campaign 001's existing obligation/HP rule is the established reference for campaign 001
-  only. Campaigns 002–008 and 010 do not yet have complete Expert healing handicap rules in
-  their campaign specifications; the implementation session must add those rules from
-  `.sources`/rulebooks or developer clarification before coding each policy.
+  only. Campaigns 002–008 and 010 each define their own Expert healing handicaps and persisted
+  fields in their campaign specifications from `.sources`/rulebooks and developer decisions
+  (D-169–D-173).
 - Each campaign owns its persisted fields and rules; no generic handicap field or shared
   migration is assumed. Any new persisted field requires the owning campaign specification,
   developer approval and documented backup/import/migration handling.
@@ -282,7 +291,7 @@ and run the shared contract suite over every active campaign policy plus an unkn
   `specs/campaigns/010-fear-no-evil/` and their `.sources/data/campaigns/` rulebooks,
   campaign sheets and JSON inputs.
 - Existing source modules: `src/features/campaign-001/domain/obligations.ts`,
-  `src/features/campaign-001/ui/heal-dialog.ts`,
+  `src/features/campaign-run-detail/ui/heal-dialog.ts`,
   `src/features/campaign-001/ui/decision-controls.ts`,
   `src/features/campaign-run-detail/ui/run-detail-screen.ts`,
   `src/features/campaign-run-detail/ui/campaign-detail-registry.ts`,
@@ -311,3 +320,8 @@ and run the shared contract suite over every active campaign policy plus an unkn
 | D-166 | Use one shared `Curar` button style, native confirmation/result dialog and save/focus lifecycle across campaigns; each campaign policy supplies its eligibility, handicap mutation, Spanish explanation/result/error copy and persisted fields. |
 | D-167 | Each campaign `spec.md` and `data_spec.md` must specify its Expert healing handicaps and persisted fields before/with its policy; no generic handicap field and no shape changes without documented migration/backup decisions. |
 | D-168 | Preserve campaign 001's obligation/HP heal behavior as the first policy and require shared contract tests across every active campaign plus an unknown identifier. |
+| D-169 | Campaign 002 Expert healing spends 1 available unit per use, persisted through an optional per-scenario `healedPlayers` number array counted in `unitsSpent`/`availableUnits`; validation, reversion and backup/import tests cover the field. |
+| D-170 | Campaigns 003–007 record heal usage in an optional per-scenario `healedPlayers` number array (default `[]`) so each player heals at most once per scenario setup; the tabletop costs (acceleration token, 3 threat on the MISSION side scheme, facedown encounter cards by scenario) are carried in Spanish copy and not otherwise persisted. |
+| D-171 | Campaigns 008 and 010 heal damage equal to the hero's REC. On the first `Curar` use for a player in a run the shared dialog asks for REC and the policy persists it as an optional per-player `heroeRec` for the remainder of the run; later uses reuse it. Healing is clamped to printed HP and repeated uses remain available while damaged. |
+| D-172 | Campaign 008 asks the player to choose a Board Member environment in the confirmation dialog and increments that director's `remainingSecrets` entry for the active scenario row (Scenarios 2–4; Scenario 5 has no persisted row) capped at the extended maximum 3 in Expert / 4 in Normal; validation, spec and backup tests cover the extended cap. |
+| D-173 | Campaigns 002–008 use the campaign 001 eligibility pattern (Expert, `IN_PROGRESS`, Scenario 1 `SUCCESSFUL`, an active Scenario 2–5 `CURRENT`, known hero, damaged `currentHp`; campaign 002 additionally requires at least 1 available unit). Campaign 010 has no scenario gate (Expert, `IN_PROGRESS`, known hero, damaged `currentHp`). |

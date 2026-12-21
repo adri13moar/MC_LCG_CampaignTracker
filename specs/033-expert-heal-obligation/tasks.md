@@ -21,9 +21,10 @@ acceptance scenarios and FRs in `spec.md`.
 - [x] T004 `[R]` Add failing tests for the native heal dialog covering confirmation
   open/cancel/Escape without calling confirm, confirm result label, error message and
   close/focus restoration.
-- [x] T005 `[G]` Implement `src/features/campaign-001/ui/heal-dialog.ts` and responsive
-  token-based dialog styles in `src/features/campaign-run-detail/ui/run-detail.css`,
-  removing the obsolete obligation-popup style.
+- [x] T005 `[G]` Implement `src/features/campaign-run-detail/ui/heal-dialog.ts` (moved there
+  by feature 034) and responsive token-based dialog styles in
+  `src/features/campaign-run-detail/ui/run-detail.css`, removing the obsolete
+  obligation-popup style.
 - [x] T006 `[V]` Run the heal dialog tests.
 
 ## Block 3 — Campaign 001 player card integration (F033-FR-001–F033-FR-012)

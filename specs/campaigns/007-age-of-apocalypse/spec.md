@@ -55,6 +55,18 @@ Players (1 to 4), the group playing the Campaign Run, and the system that enforc
 - FR-9: WHEN an Overseer is defeated, THEN THE SYSTEM SHALL record it in the `overseers` map independently of side mission results.
 - FR-10: WHEN the user manually edits `assignedScenario` to correct an error, THEN THE SYSTEM SHALL allow the change only while the mission's assigned scenario is `CURRENT` and only if it preserves the 1:1 scenario–mission relationship (no duplicate assignments to a scenario) and keeps "Protect the Professor" on Scenario 5.
 
+#### Expert Healing (Feature 034)
+
+Source: `.sources/data/campaigns/007-age-of-apocalypse/rulebook_en.pdf`, Expert Campaign Only setup instructions for Scenarios 2–5 (`Cuatro Jinetes`, `Apocalipsis`, `Bestia Oscura`, `En Sabah Nur`): "Each player may place 3 threat on the MISSION side scheme to heal their identity to its full hit point value." The persisted usage marker is `scenarios[key].healedPlayers`; developer decisions D-166, D-170 and D-173 apply.
+
+- FR-11: WHEN `campaignDifficulty` is `EXPERT`, THEN THE SYSTEM SHALL render the shared `Curar` panel/button (feature 034) on each Expert player card (`[data-role="expert-heal-panel"]` / `[data-action="heal"]`). `NORMAL` runs SHALL hide the Expert heal UI; terminal runs (`COMPLETED`, `ABANDONED`, `LOST`) SHALL keep the button visible but disabled and read-only (D-166).
+- FR-12: THE SYSTEM SHALL enable `Curar` only while `campaignDifficulty` is `EXPERT`, the run `status` is `IN_PROGRESS`, `scenario1` is `SUCCESSFUL`, one of `scenario2`–`scenario5` is `CURRENT`, the player exists, the hero catalog entry exists with numeric printed HP, the player's `currentHp` is numeric and below printed HP, and the player number is not already in the active scenario's `healedPlayers` list (D-173).
+- FR-13: WHEN an enabled `Curar` button is clicked, THEN THE SYSTEM SHALL open the shared native confirmation dialog with the campaign's Spanish explanation (exact copy in `data_spec.md`) without writes or randomness. Cancelling, pressing Escape or the native cancel event SHALL change nothing (D-166).
+- FR-14: WHEN `Curar` is confirmed, THEN THE SYSTEM SHALL re-read the latest run, repeat eligibility, append the player number to the active scenario's `healedPlayers`, restore the player's `currentHp` to printed HP, persist the run in one write, and show the result only after the save succeeds. On save failure the existing save-error handling SHALL run with no success result; on domain refusal the shared dialog SHALL show the mapped Spanish message (D-166, D-170).
+- FR-15: Each Expert heal SHALL restore the hero's `currentHp` to its full printed HP, SHALL be allowed at most once per player per scenario setup (recorded in that scenario's `healedPlayers`), and SHALL NOT use random selection; the policy SHALL never call the injected random port. The heal's cost is the tabletop 3 threat placed on the MISSION side scheme described in the dialog copy; no other state is persisted (D-170).
+- FR-16: `scenarios[key].healedPlayers` SHALL be an optional additive field on every campaign 007 scenario entry (including `scenario5`), defaulting to `[]` when missing and never rewritten on read. The field SHALL require no persisted-shape, IndexedDB schema or backup format version bump; existing runs remain readable and backup/import round-trips the field (D-170).
+- FR-17: WHEN a backup is imported, THEN THE SYSTEM SHALL validate that each scenario's `healedPlayers` (when present) is an array of unique integer player numbers 1–4; an invalid run SHALL be discarded without modifying local data while valid runs in the same backup are still imported (D-170).
+
 ## 4. Rules and Constraints
 
 ### Non-Functional Requirements
@@ -72,12 +84,16 @@ Players (1 to 4), the group playing the Campaign Run, and the system that enforc
 - **Mission result editability:** The result checkboxes (`isDefeated`/`isNotDefeated`) of a mission are editable only while the scenario to which the mission is assigned is `CURRENT` (for the professor mission, Scenario 5). Once that scenario is recorded as `SUCCESSFUL` or `FAILED`, they are read-only (scenario record lock, per the common spec). Correcting a mis-recorded outcome requires reverting that scenario first.
 - **Campaign outcome re-derivation on reversion:** Reverting Scenario 5 from `SUCCESSFUL` or `FAILED` reverts the campaign outcome if it was determined by it: campaign `status` returns to `IN_PROGRESS`, `campaignResult` to `null`, and `endDate` is cleared. The outcome is recomputed the next time Scenario 5 is marked `SUCCESSFUL` or `FAILED`.
 - **Overseers independence:** Overseer defeat tracking is independent of side mission results. No rule links them.
-- **Import validation:** `assignedScenario` values must be unique across missions (1:1 scenario-mission relationship); when assigned, "Protect the Professor" (setNumber 5) must be on scenario 5; and `campaignResult` must be `"WIN"`, `"LOST"`, or `null`.
+- **Expert healing (`Curar`, FR-11–FR-17):** In Expert, each player may place 3 threat on the MISSION side scheme once per scenario setup to restore their hero's `currentHp` to printed HP; the use is recorded in that scenario's `healedPlayers`. Normal runs hide the heal UI; terminal runs keep `Curar` visible but disabled and read-only. Resetting a scenario to `PENDING` (full revert or later reset scenarios) clears `healedPlayers`; reopening a scenario `SUCCESSFUL → CURRENT` preserves the reopened target's `healedPlayers`. Healing never uses randomness and persists no other state.
+- **Scenario 5 (`En Sabah Nur`) Expert healing:** While scenario 5 is `CURRENT` in an Expert run, an eligible player can use `Curar`; the use is recorded in `scenarios["scenario5"].healedPlayers`.
+- **Import validation:** `assignedScenario` values must be unique across missions (1:1 scenario-mission relationship); when assigned, "Protect the Professor" (setNumber 5) must be on scenario 5; `campaignResult` must be `"WIN"`, `"LOST"`, or `null`; and each scenario's `healedPlayers` (when present) must be an array of unique integer player numbers 1–4.
+- **Imported invalid `healedPlayers`:** A 007 run whose scenario `healedPlayers` is a non-array, contains non-integers, values outside 1–4 or duplicate values fails campaign 007 import validation and is discarded; valid runs still import and local data is untouched.
 
 ### Out of Scope
 
 - Side missions are trackers only; defeating them does not grant modeled benefits.
 - Mission assignments persist across sessions (not volatile).
+- Persisting or modelling the physical tabletop threat cost of Expert healing (3 threat placed on the MISSION side scheme); only per-player usage in `healedPlayers` and player `currentHp` are tracked (D-170).
 - Visual styling and aesthetics (defined in `visual_spec.md`).
 
 ## 5. Closure
@@ -94,6 +110,7 @@ Players (1 to 4), the group playing the Campaign Run, and the system that enforc
 - Manual mission assignment correction is allowed only while the mission's assigned scenario is `CURRENT` and must preserve scenario-mission 1:1 and the professor-mission-on-Scenario-5 invariant (FR-10).
 - Mission result editability: result checkboxes are read-only once Scenario 5 is `SUCCESSFUL` or `FAILED`; reverting Scenario 5 re-derives the campaign outcome.
 - `campaignResult` is set correctly based on mission outcome.
+- Expert healing eligibility, shared `Curar` confirmation/result lifecycle, full printed-HP restoration, once-per-player-per-scenario limit, tabletop 3-threat MISSION-side-scheme cost copy, `healedPlayers` persistence (including scenario 5), reversion/duplication/backup/import handling, and mapped Spanish copy verified (feature 034, D-166, D-170, D-173).
 
 ### Open Questions
 

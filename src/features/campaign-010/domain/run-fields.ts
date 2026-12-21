@@ -18,6 +18,15 @@ export interface Campaign010RunFields {
   maryDefeated?: boolean;
 }
 
+export interface Campaign010PlayerFields {
+  heroeRec?: number;
+}
+
+export function readHeroeRec(player: Campaign010PlayerFields): number | undefined {
+  const value = player.heroeRec;
+  return typeof value === 'number' && Number.isInteger(value) && value > 0 ? value : undefined;
+}
+
 export interface Campaign010ScenarioFields {
   scenarioId?: number;
   isCompleted?: boolean;

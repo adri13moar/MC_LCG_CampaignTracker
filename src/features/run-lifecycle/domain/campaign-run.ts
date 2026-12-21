@@ -3,8 +3,8 @@ import type { Campaign002PlayerFields, Campaign002RunFields } from '../../campai
 import type { Campaign004PlayerFields, Campaign004RunFields } from '../../campaign-004/domain/run-fields';
 import type { Campaign005PlayerFields, Campaign005RunFields } from '../../campaign-005/domain/run-fields';
 import type { Campaign006RunFields } from '../../campaign-006/domain/run-fields';
-import type { Campaign008RunFields } from '../../campaign-008/domain/run-fields';
-import type { Campaign010RunFields } from '../../campaign-010/domain/run-fields';
+import type { Campaign008PlayerFields, Campaign008RunFields } from '../../campaign-008/domain/run-fields';
+import type { Campaign010PlayerFields, Campaign010RunFields } from '../../campaign-010/domain/run-fields';
 import type { Campaign007RunFields } from '../../campaign-007/domain/run-fields';
 import type { HeroAspect } from './aspect-catalog';
 import { areAspectsValidForHero } from './hero-aspect-policy';
@@ -23,7 +23,9 @@ export interface PlayerData
   extends Campaign001PlayerFields,
     Campaign004PlayerFields,
     Campaign002PlayerFields,
-    Campaign005PlayerFields {
+    Campaign005PlayerFields,
+    Campaign008PlayerFields,
+    Campaign010PlayerFields {
   playerNumber: number;
   playerName: string;
   heroeId: string;

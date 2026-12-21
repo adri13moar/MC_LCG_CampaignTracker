@@ -27,7 +27,8 @@ All technical keys, code variables, and schema types are defined in **English**,
 - Per the common spec, on manual `ABANDONED` all scenarios that are not `SUCCESSFUL` are set to `PENDING`. Scenario 5 is never forcibly set to `SUCCESSFUL` on transition (so `guessedMole` is never violated). `COMPLETED` is derived (all scenarios `SUCCESSFUL`), not set manually.
 - Player configuration, campaign difficulty, and scenario difficulty rules per `specs/campaigns/data_spec.md`.
 - Evidence is accumulated in a dedicated section and feeds the deduction grids and final accusation; it is not a gate for marking scenarios 1-4 `SUCCESSFUL` (resolution 2026-12-10). The reveal slot is available while the scenario is `CURRENT` or `SUCCESSFUL`: the reveal slot for each scenario 1-4 is enabled while that scenario is `CURRENT` (stays available while `SUCCESSFUL`); pressing it randomly assigns one card from the pool (6 cards total, excluding the 3 `moleTruth` cards). Scenario 5 has a button (pressable up to 2 times) to add the remaining cards. The player cannot change a revealed card manually; reverting a scenario returns its card to the pool. Scenario 5 is marked `SUCCESSFUL` only when the `guessedMole` radio button is explicitly set (true or false); assigned evidence cards (0-2) and the `neededExtraAttempts` checkbox are optional records.
-- Reversion follows the common spec (`specs/campaigns/data_spec.md`): `SUCCESSFUL → CURRENT` unlocks the scenario's fields WITHOUT resetting them; `SUCCESSFUL → PENDING` and `CURRENT → PENDING` (full revert) revert specific fields to their default values. `remainingSecrets[scenarioNumber]` copies the previous scenario's values (initial 2 secrets for scenario 1) only on a full revert.
+- Expert healing follows the campaign rulebook Expert Campaign Only setup instructions for Scenarios 2–5: "Each player may place one secret counter on a Board Member environment to heal damage from their identity equal to their REC." The first `Curar` use asks for the hero's REC and stores it per player in the optional additive `heroeRec` field for the rest of the run; healing damage equal to REC clamped to printed HP increments the selected Board Member's `remainingSecrets` entry for the active scenario row (scenarios 2–4; scenario 5 has no persisted row) up to the extended cap of 3 in Expert / 4 in Normal (D-166, D-171, D-172, D-173).
+- Reversion follows the common spec (`specs/campaigns/data_spec.md`): `SUCCESSFUL → CURRENT` unlocks the scenario's fields WITHOUT resetting them; `SUCCESSFUL → PENDING` and `CURRENT → PENDING` (full revert) revert specific fields to their default values. `remainingSecrets[scenarioNumber]` copies the previous scenario's values (initial 2 secrets for scenario 1) only on a full revert. `heroeRec` is per-player run data and is unaffected by scenario reversion.
 - **Exception to base spec — scenario 1-4 evidence and Scenario 5 assigned cards:** on ANY reversion of a scenario 1-4 (to `CURRENT` or `PENDING`), its revealed evidence card is removed from the section and returned to the pool; on any reversion of scenario 5, `assignedEvidence` is cleared and the "Añadir carta" button resets to 0 presses. Evidence cards are a reward for completing the scenario, so revoking the completion revokes the cards.
 - If the reverted scenario is scenario 5, the campaign status reverts to `"IN_PROGRESS"` and `endDate` becomes `null` — unless the campaign is `"ABANDONED"`, in which case it stays `"ABANDONED"`. `moleRevealed` persists and is NEVER reset. After reversion, the reverted scenario's fields are validated against required field rules.
 - The deduction grid is 100% derived from revealed evidence cards; no additional schema fields are needed to persist grid state. A revealed evidence card eliminates every suspicion row (in any of the 3 director grids) in which the card appears.
@@ -103,9 +104,9 @@ export type ScenarioKey1To4 = 1 | 2 | 3 | 4; // Restricted to scenarios with evi
 // --- Board Member Secrets ---
 
 export interface BoardMemberSecrets {
-  medicalDirector: number;      // Integer: 0-3 (Normal) or 0-2 (Expert). Remaining secrets of the Medical Director. Initial: 2.
-  surveillanceDirector: number; // Integer: 0-3 (Normal) or 0-2 (Expert). Remaining secrets of the Surveillance Director. Initial: 2.
-  operationsDirector: number;   // Integer: 0-3 (Normal) or 0-2 (Expert). Remaining secrets of the Chief Tactical Officer. Initial: 2.
+  medicalDirector: number;      // Integer: 0-4 (Normal) or 0-3 (Expert). Remaining secrets of the Medical Director. Initial: 2.
+  surveillanceDirector: number; // Integer: 0-4 (Normal) or 0-3 (Expert). Remaining secrets of the Surveillance Director. Initial: 2.
+  operationsDirector: number;   // Integer: 0-4 (Normal) or 0-3 (Expert). Remaining secrets of the Chief Tactical Officer. Initial: 2.
 }
 
 // --- Evidence Card ---
@@ -169,11 +170,17 @@ export interface MoleTruth {
   opportunity: string; // Card ID of the OPPORTUNITY evidence in the mole combination
 }
 
+// --- Per-player specific extensions ---
+
+export interface AgentsOfShieldPlayerData extends CommonPlayerData {
+  heroeRec?: number; // Optional; positive integer. Hero's REC value, asked on the first `Curar` use for that player in the run and persisted for the remainder of the run. Missing = not yet asked. Never rewritten on read; unaffected by scenario reversion.
+}
+
 // --- Full Campaign State Schema ---
 
 export interface AgentsOfShieldCampaignState extends CommonCampaignState {
   campaignName: "Agents of S.H.I.E.L.D."; // Technical key; UI label: "Agentes de S.H.I.E.L.D."
-  players: CommonPlayerData[];             // Array length must match playerCount. Players are fixed at creation.
+  players: AgentsOfShieldPlayerData[];     // Array length must match playerCount. Players are fixed at creation. Optional per-player heroeRec additive extension.
 
   // Scenario state is persisted in the inherited `scenarios: Record<string, ScenarioEntry>` map.
   // The typed `scenario1`…`scenario5` members are compile-time views over the same entries; the map
@@ -184,7 +191,7 @@ export interface AgentsOfShieldCampaignState extends CommonCampaignState {
   moleRevealed: boolean; // True once the mole has been revealed to the player (deduction or failed accusation). Permanent: never reset.
 
   // Board Member Secrets Track (Secretos restantes por escenario)
-  remainingSecrets: Record<ScenarioKey1To4, BoardMemberSecrets>; // Keys restricted to 1-4. Initial value: 2 per director.
+  remainingSecrets: Record<ScenarioKey1To4, BoardMemberSecrets>; // Keys restricted to 1-4 (scenario 5 has no persisted row). Initial value: 2 per director. Range: 0-3 (Expert) or 0-4 (Normal).
 
   // Scenario-specific data
   scenario1: Scenario1Data;
@@ -214,17 +221,27 @@ Table mapping 3 Board Members across Scenarios #1 to #4:
 
 | Technical Key | Type | Description | UI Label (ES) | UI Component |
 |---|---|---|---|---|
-| `remainingSecrets[i].medicalDirector` | Integer (0-3/0-2) | Remaining secrets of the Medical Director. Range depends on `campaignDifficulty`. | Director médico | Integer Input |
-| `remainingSecrets[i].surveillanceDirector` | Integer (0-3/0-2) | Remaining secrets of the Surveillance Director. Range depends on `campaignDifficulty`. | Director de vigilancia | Integer Input |
-| `remainingSecrets[i].operationsDirector` | Integer (0-3/0-2) | Remaining secrets of the Operations Director. Range depends on `campaignDifficulty`. | Directora de operaciones | Integer Input |
+| `remainingSecrets[i].medicalDirector` | Integer (0-4/0-3) | Remaining secrets of the Medical Director. Range depends on `campaignDifficulty` (0-4 Normal, 0-3 Expert). | Director médico | Integer Input |
+| `remainingSecrets[i].surveillanceDirector` | Integer (0-4/0-3) | Remaining secrets of the Surveillance Director. Range depends on `campaignDifficulty` (0-4 Normal, 0-3 Expert). | Director de vigilancia | Integer Input |
+| `remainingSecrets[i].operationsDirector` | Integer (0-4/0-3) | Remaining secrets of the Operations Director. Range depends on `campaignDifficulty` (0-4 Normal, 0-3 Expert). | Directora de operaciones | Integer Input |
 
 **Rows ("Directores"):** `Director médico`, `Director de vigilancia`, `Directora de operaciones`
 
 **Columns (Scenarios):** "Escenario #1, #2, #3, #4"
 
-**Input Rule:** Integer fields constrained between 0 and 3 when `campaignDifficulty === "NORMAL"`, or between 0 and 2 when `campaignDifficulty === "EXPERT"`. Values outside the range are clamped to the nearest valid boundary.
+**Input Rule:** Integer fields constrained between 0 and 4 when `campaignDifficulty === "NORMAL"`, or between 0 and 3 when `campaignDifficulty === "EXPERT"`. The extended cap (previously 0–3 Normal / 0–2 Expert) records the secret counter that flips a Board Member environment; existing 0–2 (Expert) and 0–3 (Normal) values remain valid. Values outside the range are clamped to the nearest valid boundary.
 
-**Initial & Reversion:** New runs start with 2 secrets per director in every scenario 1-4 row. The matrix is a per-scenario tracking record (progression); when scenario N reverts to `PENDING`/`CURRENT`, `remainingSecrets[N]` copies the values recorded for scenario N-1 (scenario 1 copies the initial 2 secrets per director).
+**Expert Healing Increment:** When Expert healing places a secret counter on a Board Member during an active scenario 2–4, the selected director's `remainingSecrets[scenarioNumber]` value increases by 1, capped at the difficulty maximum (3 in Expert, 4 in Normal). Scenario 5 has no persisted row in this matrix (its Board Members take counters from scenario 4), so healing in scenario 5 does not change `remainingSecrets`.
+
+**Initial & Reversion:** New runs start with 2 secrets per director in every scenario 1-4 row. The matrix is a per-scenario tracking record (progression); when scenario N reverts to `PENDING`/`CURRENT`, `remainingSecrets[N]` copies the values recorded for scenario N-1 (scenario 1 copies the initial 2 secrets per director). Per-player `heroeRec` is not part of the matrix and is unaffected by reversion.
+
+#### 1b. Hero REC (REC del héroe)
+
+| Technical Key | Type | Description | UI Label (ES) | UI Component |
+|---|---|---|---|---|
+| `players[i].heroeRec` | Positive Integer (optional) | REC value of the player's hero, asked on the first `Curar` use for that player in the run and persisted for the remainder of the run; later `Curar` uses reuse it (D-171). Missing = `undefined` (not yet asked). Never rewritten on read; unaffected by scenario reversion; preserved by duplication and backup round-trip. | REC del héroe | Positive Integer Input, shown only in the `Curar` dialog when `heroeRec` is not yet stored |
+
+**Field rules:** `heroeRec` accepts positive integers (`>= 1`) only when newly entered in the `Curar` confirmation dialog; non-integers or values `<= 0` are rejected with `Introduce un REC válido.` without persisting. The `REC del héroe` input is not shown when the player's `heroeRec` is already stored. `heroeRec` is an optional additive per-player field: no persisted-shape, IndexedDB schema or backup format version bump is required, and existing runs without it remain valid.
 
 #### 2. Scenario Specific Trackers ("Escenarios 1 al 5")
 
@@ -335,6 +352,35 @@ The grid data is defined in a JSON file at `.sources/data/campaigns/008-agents-o
 - The system SHALL identify which suspicion(s) remain non-eliminated whenever evidence changes. Only the grid state is derived; it is never persisted.
 - **Mole reveal:** When exactly one suspicion row remains non-eliminated, that row matches the hidden `moleTruth` and the system SHALL reveal the mole automatically. The mole is also revealed when the player records `scenario5.guessedMole === false` (the scenario revealed it with penalties).
 
+#### 5. Expert Healing Flow (`Curar`)
+
+In Expert runs the shared `Curar` control (feature 034, D-166) renders on each player card as a shared panel `[data-role="expert-heal-panel"]` with a button `[data-action="heal"]`; the panel/button selectors and their token-based styles are owned by feature 034. Normal runs render no Expert heal UI; terminal runs keep the button visible but disabled and read-only. Eligibility and confirmation behavior follow the campaign functional requirements (FR-28–FR-33) and the Expert Healing Policy section below.
+
+The shared native confirmation dialog shows the campaign explanation:
+
+- Explanation: `Coloca 1 contador de secreto en un entorno de Miembro de la Junta para curar daño igual al REC del héroe.`
+
+The same dialog contains the shared form `[data-role="heal-fields"]` with the campaign fields:
+
+- `REC del héroe`: positive-integer input, shown only when the player's `heroeRec` is not yet stored (label: `REC del héroe`).
+- `Miembro de la Junta`: select with options `Director médico` (`medicalDirector`), `Director de vigilancia` (`surveillanceDirector`) and `Directora de operaciones` (`operationsDirector`).
+
+Dialog actions are `Cancelar`, `Curar` and `Cerrar`. After a successful save the same dialog shows the result:
+
+- Result: `Contador de secreto en {director}: {healed} puntos de vida curados.` (`{director}` is the selected Spanish Board Member label, `{healed}` is the HP restored)
+
+Validation and domain refusals show their mapped Spanish message:
+
+- `La curación Experta solo está disponible en Experto.`
+- `La partida no es editable.`
+- `Supera el escenario 1 antes de curar.`
+- `No hay un escenario en curso para curar.`
+- `Jugador desconocido.`
+- `No se encontró el héroe en el catálogo.`
+- `El héroe ya tiene sus puntos de vida completos.`
+- `Introduce un REC válido.`
+- `Selecciona un miembro de la Junta.`
+
 ### Evidence Card JSON Dataset Structure
 
 The Evidence Card dataset resides at `.sources/data/campaigns/008-agents-of-shield/agentsOfShieldEvidence.json`:
@@ -412,7 +458,7 @@ The deduction grids reside at `.sources/data/campaigns/008-agents-of-shield/agen
 
 Each grid has 9 rows (suspicions). Each row has 3 evidence card IDs (one per column). The same card can appear in multiple rows. When any of the 3 cards in a row is selected, that row is eliminated.
 
-> The functional requirements (EARS FR-1 through FR-25) derived from this data
+> The functional requirements (EARS FR-1 through FR-33) derived from this data
 > model are defined in `spec.md` (this directory).
 
 ## 4. Rules and Constraints
@@ -422,12 +468,28 @@ Each grid has 9 rows (suspicions). Each row has 3 evidence card IDs (one per col
 #### Secret Range by Difficulty
 
 The valid range for `remainingSecrets` integer fields depends on `campaignDifficulty`:
-- `campaignDifficulty === "NORMAL"`: range 0-3.
-- `campaignDifficulty === "EXPERT"`: range 0-2.
+- `campaignDifficulty === "NORMAL"`: range 0-4.
+- `campaignDifficulty === "EXPERT"`: range 0-3.
 
-Values outside the valid range are clamped to the nearest boundary (0 for minimum, 3 or 2 for maximum depending on difficulty).
+The extended maximum (previously 0-3 Normal / 0-2 Expert) records the secret counter that flips a Board Member environment (D-172). Existing values in the previous 0-2 (Expert) and 0-3 (Normal) ranges remain valid. Values outside the valid range are clamped to the nearest boundary (0 for minimum, 4 or 3 for maximum depending on difficulty). The Expert healing increment clamps to the same maximum.
 
-Every run starts with **2 secrets per board director** in every scenario 1-4 row. The matrix is a per-scenario tracking record; when scenario N is fully reverted to `PENDING`, `remainingSecrets[N]` copies the values recorded for scenario N-1 (scenario 1 copies the initial 2 secrets per director). On a `SUCCESSFUL` → `CURRENT` reversion (editing unlock) `remainingSecrets[N]` is preserved (data is not reset; see "Evidence Card Removal on Scenario Reversion").
+Every run starts with **2 secrets per board director** in every scenario 1-4 row. The matrix is a per-scenario tracking record; when scenario N is fully reverted to `PENDING`, `remainingSecrets[N]` copies the values recorded for scenario N-1 (scenario 1 copies the initial 2 secrets per director). On a `SUCCESSFUL` → `CURRENT` reversion (editing unlock) `remainingSecrets[N]` is preserved (data is not reset; see "Evidence Card Removal on Scenario Reversion"). Scenario 5 has no persisted `remainingSecrets` row.
+
+#### Expert Healing Policy (Feature 034)
+
+Source: `.sources/data/campaigns/008-agents-of-shield/rulebook_en.pdf`, Expert Campaign Only setup instructions for Scenarios 2–5: "Each player may place one secret counter on a Board Member environment to heal damage from their identity equal to their REC." The persisted fields are the optional per-player `heroeRec` and the selected Board Member's `remainingSecrets` entry for the active scenario row (scenarios 2–4); scenario 5 has no persisted `remainingSecrets` row, and its Board Members take counters from scenario 4. Developer decisions D-166, D-171, D-172 and D-173 apply.
+
+- **Eligibility:** `campaignDifficulty === "EXPERT"`, run `status` is `IN_PROGRESS`, `scenario1` is `SUCCESSFUL`, one of `scenario2`–`scenario5` is `CURRENT`, the player exists, the hero catalog entry exists with numeric printed HP, and the player's `currentHp` is numeric and below printed HP (D-173). There is no per-scenario usage marker: repeated `Curar` uses are allowed while the player's HP remains damaged, and each use pays the healing cost.
+- **Dialog open and cancel:** Clicking an enabled `Curar` button opens the shared native confirmation dialog with the explanation and fields above, without writes or randomness. Cancel, Escape or the native cancel event changes nothing and consumes no randomness. The `REC del héroe` input is shown only when the player's `heroeRec` is not yet stored.
+- **Effect:** Confirming `Curar` re-reads the latest run, repeats eligibility, resolves REC (the stored `heroeRec`, otherwise the validated entered positive integer), validates the chosen director, and heals damage equal to REC clamped to printed HP: `currentHp = min(printed HP, currentHp + REC)`. It stores `heroeRec` when newly entered. For active scenarios 2–4 it increments the chosen director's `remainingSecrets[scenarioNumber]` by 1, capped at the difficulty maximum (3 in Expert, 4 in Normal). In scenario 5 no `remainingSecrets` row is persisted, so only `currentHp` and `heroeRec` change.
+- **Persistence and failures:** The updated run is persisted in one write and the result is shown only after the save succeeds. Save failure uses the existing save-error handling with no success result; a validation or domain refusal shows its mapped Spanish message without persisting.
+- **No randomness:** The policy never calls the random port.
+- **Persisted `heroeRec` field:** `heroeRec` is an optional additive per-player positive integer. Missing reads as `undefined` (not asked yet); it is asked on the first `Curar` use for that player in the run, persisted for the remainder of the run, and reused by later uses. Reading never rewrites it. It is unaffected by scenario reversion, preserved by duplication via structured clone, and round-tripped by JSON backup export/import. A player whose `heroeRec` is present but not a positive integer (`<= 0`, non-integer or non-number) fails campaign 008 import validation. No persisted-shape, IndexedDB schema or backup format version bump is required (D-171).
+- **Reversion, duplication, backup and import:** Scenario reversion never resets or rewrites `heroeRec`; scenario 5 has no `remainingSecrets` row. `remainingSecrets` rows follow the existing reversion rules with the updated 0–3 (Expert) / 0–4 (Normal) cap, and values recorded by Expert healing revert with their row. `duplicateRun` preserves `heroeRec` and `remainingSecrets` via structured clone; JSON backup export/import round-trips them. A run with invalid `heroeRec` fails import validation (see Import Validation).
+
+#### Import Validation
+
+Per the common import contract (`F004-FR-024`–`F004-FR-031`), a 008 run is invalid when it violates a campaign invariant: invalid `moleTruth` or `moleRevealed`, invalid or duplicate `revealedEvidenceScenarios1To4`, invalid scenario-specific fields, a `remainingSecrets` value that is not an integer in 0–3 (Expert) / 0–4 (Normal), or a player `heroeRec` that is present and not a positive integer (`<= 0`, non-integer or non-number). An invalid run is discarded with the discarded-run count while valid runs in the same backup are still imported; the system does not normalize, deduplicate or silently drop individual entries. Local runs are never modified by an invalid run.
 
 #### Thunderbolt Survival
 
@@ -468,11 +530,12 @@ When a scenario 1-4 status changes from `SUCCESSFUL` back to `PENDING` (full rev
 - The scenario's fields become editable again.
 - Scenario-specific data fields revert to their default values.
 - `revealedEvidenceScenarios1To4[scenarioNumber]` is cleared; the card returns to the available pool. The slot's "Revelar" button is hidden while the scenario is `PENDING`.
-- `remainingSecrets[scenarioNumber]` reverts to the values recorded for the previous scenario (for scenario 1, to the initial 2 secrets per director).
+- `remainingSecrets[scenarioNumber]` reverts to the values recorded for the previous scenario (for scenario 1, to the initial 2 secrets per director), within the Expert 0–3 / Normal 0–4 cap.
 - The deduction grid recalculates without the removed card.
 
 In both cases:
 - `moleRevealed` persists (is NOT reset) on any reversion.
+- `heroeRec` persists unchanged (per-player run data is never reset or rewritten by scenario reversion).
 - If the reverted scenario is scenario 5, the campaign `status` reverts to `"IN_PROGRESS"` and `endDate` becomes `null` — UNLESS the campaign `status` is `"ABANDONED"`, in which case it stays `"ABANDONED"` (FR-20).
 - After reversion, the reverted scenario's fields are validated against required field rules. If the reverted data does not satisfy required fields, the scenario remains in `PENDING` or `CURRENT` status until the user completes the required fields.
 
@@ -483,6 +546,7 @@ When scenario 5 reverts from `SUCCESSFUL` to `PENDING` or `CURRENT`:
 - `scenario5.assignedEvidence` is cleared (cards return to the pool).
 - The "Añadir carta de evidencia" button resets to 0 presses (re-enabled if all scenarios 1-4 are `SUCCESSFUL`).
 - Campaign `status` reverts to `"IN_PROGRESS"` and `endDate` becomes `null`.
+- `heroeRec` is unaffected (scenario 5 has no persisted `remainingSecrets` row).
 
 #### Evidence Reveal Behavior
 
@@ -517,6 +581,8 @@ When all scenarios 1-4 are `SUCCESSFUL` and scenario 5 is `CURRENT`, the "Añadi
 - The JSON datasets (Evidence Cards and Deduction Grids) are defined in this spec's appendix but the files themselves are created separately.
 - Visual behavior of the deduction grid (icons, colors, layout) is defined in `visual_spec.md`.
 - Functional behaviour of the mole deduction flow (evidence reveal, locking, error messages, edge cases) is defined in `spec.md`. The system reveals the mole automatically when exactly one suspicion row remains non-eliminated (FR-11 in spec.md) or when the player records a failed accusation (`scenario5.guessedMole === false`).
+- Persisting or modelling the physical Board Member environment flip or its state beyond the secret count; the extended `remainingSecrets` cap (3 Expert / 4 Normal) records the secret counter that flips a Board Member (D-172).
+- Static hero REC values in the hero catalogue: REC is asked once per player per run and stored in `heroeRec` (D-171).
 
 ## 5. Closure
 
@@ -527,7 +593,8 @@ When all scenarios 1-4 are `SUCCESSFUL` and scenario 5 is `CURRENT`, the "Añadi
 - Business rules are faithful to the validated campaign sheet content.
 - The schema extends `specs/campaigns/data_spec.md` without duplicating common fields.
 - `moleTruth` is randomly chosen at creation, hidden and immutable. The 3 moleTruth cards are excluded from the evidence reveal pool.
-- `remainingSecrets` range validation uses `campaignDifficulty`; initial value is 2 per director.
+- `remainingSecrets` range validation uses `campaignDifficulty` with the extended maximum (0–3 Expert / 0–4 Normal; existing 0–2/0–3 values remain valid); initial value is 2 per director; Expert healing increments the selected director's active-scenario row (2–4) by 1 capped at the maximum.
+- Expert healing eligibility (no per-scenario usage marker; repeated uses allowed while damaged), shared `Curar` confirmation/result lifecycle, REC input/persistence in `heroeRec`, damage-equal-to-REC healing clamped to printed HP, scenario 5 behavior (no `remainingSecrets` row), reversion/duplication/backup/import handling and mapped Spanish copy are specified (feature 034, D-166, D-171, D-172, D-173).
 - Scenarios 1-4 evidence is not a completion gate; it is revealed in the accumulated section via "Revelar" buttons while the scenario is `CURRENT` or `SUCCESSFUL`, and it feeds the deduction grids and final accusation (D-77).
 - Scenario 5 requires `guessedMole` set (true/false); `assignedEvidence` is capped at 0-2 via the "Añadir carta" button and `neededExtraAttempts` is optional.
 - Scenario 4 Thunderbolt selection supports multiple survivors (0-10) and excludes JOLT.

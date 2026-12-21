@@ -102,4 +102,51 @@ describe('campaign 006 import validation', () => {
     ] as never;
     expect(isValidCampaign006Fields(locked)).toBe(false);
   });
+
+  it('accepts valid unique healedPlayers on every scenario entry', () => {
+    for (const healedPlayers of [[], [1], [1, 2, 3, 4], [2, 4]]) {
+      for (const key of [
+        'scenario1',
+        'scenario2',
+        'scenario3',
+        'scenario4',
+        'scenario5',
+      ] as const) {
+        const run = completeRun();
+        run.scenarios[key].healedPlayers = healedPlayers;
+        expect(isValidCampaign006Fields(run)).toBe(true);
+      }
+    }
+  });
+
+  it('rejects invalid, out-of-range or duplicated healedPlayers on every scenario entry', () => {
+    for (const healedPlayers of [
+      '1',
+      42,
+      {},
+      null,
+      [0],
+      [5],
+      [-1],
+      [1.5],
+      ['1'],
+      [null],
+      [Number.NaN],
+      [Number.POSITIVE_INFINITY],
+      [1, 1],
+      [1, 2, 2],
+    ]) {
+      for (const key of [
+        'scenario1',
+        'scenario2',
+        'scenario3',
+        'scenario4',
+        'scenario5',
+      ] as const) {
+        const run = completeRun();
+        run.scenarios[key].healedPlayers = healedPlayers;
+        expect(isValidCampaign006Fields(run)).toBe(false);
+      }
+    }
+  });
 });

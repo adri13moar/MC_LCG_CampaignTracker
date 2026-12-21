@@ -114,6 +114,17 @@ Players (1 to 4), the group playing the Campaign Run, and the system that enforc
 
 - FR-24: `cardsInCollection` entries SHALL be trimmed of leading/trailing whitespace. Empty entries (after trimming) SHALL be rejected.
 
+#### Expert Healing (Feature 034)
+
+Source: `.sources/data/campaigns/002-galaxys-most-wanted/rulebook_en.pdf`, per-scenario Setup instructions for Scenarios 2–5 (`Infiltrados en el museo`, `Huida del museo`, `Nébula`, `Ronan el Acusador`): "Expert Campaign Only: Each player may subtract 1 unit from their respective 'Unspent Units' box in the campaign log to heal their identity to its printed hit point value." The persisted cost marker is `scenarios[key].healedPlayers`; developer decisions D-169 and D-173 apply.
+
+- FR-25: WHEN `campaignDifficulty` is `EXPERT`, THEN THE SYSTEM SHALL render the shared `Curar` button (feature 034) on each Expert player card. `NORMAL` runs SHALL render no Expert heal UI; terminal runs (`COMPLETED`, `ABANDONED`, `LOST`) SHALL keep the button visible but disabled and read-only (feature 034, D-166).
+- FR-26: THE SYSTEM SHALL enable `Curar` only while `campaignDifficulty` is `EXPERT`, the run `status` is `IN_PROGRESS`, `scenario1` is `SUCCESSFUL`, one of `scenario2`–`scenario5` is `CURRENT`, the player exists, the hero catalog entry exists with numeric printed HP, the player's `currentHp` is numeric and below printed HP, the player has at least 1 available unit (`computePlayerUnits`), and the player number is not already in the active scenario's `healedPlayers` list (D-169, D-173).
+- FR-27: WHEN an enabled `Curar` button is clicked, THEN THE SYSTEM SHALL open the shared native confirmation dialog without writes or randomness. Cancelling, pressing Escape or the native cancel event SHALL change nothing (feature 034, D-166).
+- FR-28: WHEN `Curar` is confirmed, THEN THE SYSTEM SHALL re-read the latest run, repeat eligibility, append the player number to the active scenario's `healedPlayers` (spending exactly 1 unit), restore the player's `currentHp` to printed HP, persist the run in one write, and show the result only after the save succeeds. On save failure the existing save-error handling SHALL run with no success result; on domain refusal the shared dialog SHALL show the mapped Spanish message (D-166, D-169).
+- FR-29: Each Expert heal SHALL spend exactly 1 unit from the player's available units, SHALL be allowed at most once per player per scenario setup (recorded in that scenario's `healedPlayers`), and SHALL NOT use random selection; the policy SHALL never call the injected random port (D-169).
+- FR-30: `scenarios[key].healedPlayers` SHALL be an optional additive field on every campaign 002 scenario entry (including `scenario5`), defaulting to `[]` when missing and never rewritten on read. The field SHALL require no persisted-shape, IndexedDB schema or backup format version bump; existing runs remain readable and backup/import round-trips the field (D-169).
+
 Requirement IDs `FR-12b`, `FR-16a`, `FR-16b` and `FR-19a` are stable sub-requirement identifiers retained for traceability with feature 013; they are not numbering gaps.
 
 ## 4. Rules and Constraints
@@ -129,6 +140,7 @@ Requirement IDs `FR-12b`, `FR-16a`, `FR-16b` and `FR-19a` are stable sub-require
 - **Scenario 5 reversion:** Reverting scenario 5 from `SUCCESSFUL` to `PENDING` does not affect `earnedUnits` (scenario 5 has no unit field).
 - **Reopening a successful scenario:** Reopening from `SUCCESSFUL` to `CURRENT` preserves the scenario's `earnedUnits` but removes it from `totalUnitsEarned` while the scenario is not `SUCCESSFUL`; later `CURRENT`/`FAILED` scenarios reset to `PENDING` lose their `earnedUnits`. If any player's `availableUnits` becomes negative, purchases stay blocked until that player removes market cards; no card is removed automatically.
 - **Expert eliminated players (FR-12):** In Expert, the user marks eliminated players via `eliminatedPlayers` checkboxes. Eliminated players do not receive that scenario's `earnedUnits`; their `availableUnits` reflects only non-eliminated scenarios. The field is hidden in Normal difficulty.
+- **Expert healing (`Curar`, FR-25–FR-30):** In Expert, each player may spend 1 available unit once per scenario setup to restore their hero's `currentHp` to printed HP; the use is recorded in that scenario's `healedPlayers` and counts as 1 unit spent. Normal runs hide the heal UI; terminal runs keep `Curar` visible but disabled and read-only. Resetting a scenario to `PENDING` clears `healedPlayers`; reopening `SUCCESSFUL` to `CURRENT` preserves it. Healing never uses randomness.
 - **Evasion Counters unset:** If scenario 4 is not `SUCCESSFUL`, `evasionCounters` has no value and scenario 5 shows no derived threat.
 - **Power Gem hero not found on load:** If `hasPowerGemControl` references a hero not present in the current players array, the system SHALL reset it to `null`.
 - **Empty market card pool:** If the "Añadir Carta" button is pressed when all market cards are already owned (all disabled in dropdown), the system SHALL display a message: "El Mercado está vacío: todas las cartas del Mercado ya están en los mazos de los jugadores".
@@ -155,6 +167,7 @@ Requirement IDs `FR-12b`, `FR-16a`, `FR-16b` and `FR-19a` are stable sub-require
 - Reopening (`SUCCESSFUL → CURRENT`) and destructive reversion (`SUCCESSFUL → PENDING`) both recompute totals, and any negative `availableUnits` recovers through market-card refunds.
 - Headhunter cumulative card thresholds verified (HEADHUNTER always; ≥1/≥2/≥3/≥4 cumulative).
 - Expert eliminated-player unit rule verified.
+- Expert healing eligibility, shared `Curar` confirmation/result lifecycle, 1-unit cost, once-per-player-per-scenario limit, `healedPlayers` persistence, reversion/duplication/backup/import handling, and mapped Spanish copy verified (feature 034, D-169, D-173).
 - Evasion Counters → scenario 5 derived threat verified.
 - Expert scenario 5 defeat → campaign `LOST` verified.
 - Power Gem gating and reversion behaviour verified.

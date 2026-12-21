@@ -50,6 +50,7 @@ while end-user UI labels, instructions, and localizations are provided in
 - **Villain selection mode:** chosen at run creation (`villainMode`): `ORDER` follows the rulebook list order (Hammerhead → Bullseye → Electro → Purple Man → Typhoid Mary), with a free player choice when only 2 villains remain; `RANDOM` draws villains randomly among the remaining free ones ("Sortear Villano"). The mode is immutable for the run.
 - A scenario randomizer tool selects 2 available scenarios and increments their attempt state.
 - The Kingpin scenario is locked until all 5 scenarios are resolved (completed or failed).
+- Expert healing follows the campaign rulebook CAMPAIGN SETUP step 11 (before each game, any scenario): "Expert Campaign Only: Each player may deal themself one facedown encounter card to heal damage from their identity equal to its REC." Because the hero catalog has no REC value, the first `Curar` use for a player in the run asks for `REC del héroe` and persists it per player in the optional additive `heroeRec` field for the remainder of the run; later uses reuse it. Healing is clamped to printed HP and repeated uses are allowed while HP remains damaged; there is no scenario gate and no per-scenario usage marker (non-linear campaign; D-166, D-171, D-173).
 
 ### Common contract deviations
 
@@ -133,9 +134,15 @@ export interface RemovedCard {
   name: string; // Trimmed, non-empty, max 100 chars; (type, name) must be unique within `removedCards`.
 }
 
+// Per-player specific extensions
+
+export interface FearNoEvilPlayerData extends CommonPlayerData {
+  heroeRec?: number; // Optional; positive integer. Hero's REC value, asked on the first `Curar` use for that player in the run and persisted for the remainder of the run. Missing = not yet asked. Never rewritten on read; unaffected by scenario changes or reversion.
+}
+
 export interface FearNoEvilCampaignState extends CommonCampaignState {
   campaignName: "Fear No Evil";
-  players: CommonPlayerData[];
+  players: FearNoEvilPlayerData[]; // Array length must match playerCount. Players are fixed at creation. Optional per-player heroeRec additive extension.
 
   // Villain selection mode, chosen at creation (FR-12/FR-13)
   villainMode: FearNoEvilVillainMode;
@@ -293,6 +300,35 @@ Two independent checkboxes (can both be checked):
 
 **Campaign Rule 13 combination:** When `trustEstablished == true` AND `maryDefeated == false`, the player gains Typhoid Mary as an ally. Both checkboxes can be checked simultaneously (the campaign log records both independently).
 
+#### Player Expert Healing REC (`REC del héroe`)
+
+| Technical Key | Type | Description | UI Label (ES) | UI Component |
+|---|---|---|---|---|
+| `players[i].heroeRec` | Number (optional) | Hero's REC value as a positive integer. Missing/`undefined` until the first `Curar` use for that player in the run; asked then in the shared confirmation dialog and persisted for the remainder of the run. Never rewritten on read; unaffected by scenario changes or reversion; preserved by duplication and backup export/import. | `REC del héroe` | Numeric Input in the shared confirmation dialog (`[data-role="heal-fields"]`), shown only when `heroeRec` is not yet stored (not on the player card) |
+
+#### Expert Healing Flow (`Curar`)
+
+In Expert runs the shared `Curar` control (feature 034, D-166) renders on each Expert player card as a shared panel `[data-role="expert-heal-panel"]` with a button `[data-action="heal"]`; the panel/button selectors and their token-based styles are owned by feature 034. Normal runs render no Expert heal UI; terminal runs keep the button visible but disabled and read-only. Eligibility and confirmation behavior follow the campaign functional requirements (FR-14–FR-18) and the Expert Healing Policy section below.
+
+The shared native confirmation dialog shows the campaign-specific explanation:
+
+- Explanation: `Recibe 1 carta de encuentro boca abajo para curar daño igual al REC del héroe.`
+
+Only when the player's `heroeRec` is not yet stored, the same dialog renders a positive-integer number input labeled `REC del héroe` inside the shared `[data-role="heal-fields"]` form. A stored `heroeRec` is reused without asking again.
+
+Dialog actions are `Cancelar`, `Curar` and `Cerrar`. After a successful save the same dialog shows the result:
+
+- Result: `Carta de encuentro boca abajo: {healed} puntos de vida curados.` (`{healed}` is replaced by the HP restored)
+
+Domain refusals and invalid REC show their mapped Spanish message:
+
+- `La curación Experta solo está disponible en Experto.`
+- `La partida no es editable.`
+- `Jugador desconocido.`
+- `No se encontró el héroe en el catálogo.`
+- `El héroe ya tiene sus puntos de vida completos.`
+- `Introduce un REC válido.`
+
 ## 4. Rules and Constraints
 
 ### Business Logic & Campaign Rules
@@ -303,6 +339,10 @@ When a run is created, each of the 5 scenarios is initialized with:
 - `attemptState = "NONE"`
 - `assignedVillain = null`
 - `isCompleted = false`
+
+#### Additive Field Defaults
+
+The optional additive per-player field `heroeRec` is absent on persisted runs until the first `Curar` use for that player. A missing value reads as `undefined` (not yet asked) and reading a run never writes it back; creation writes only common fields and scenario statuses (common additive-field policy; `heroeRec` per D-171).
 
 #### Scenario Count Validation
 
@@ -404,6 +444,19 @@ the scenario is recorded as `FAILED` and the message is shown. No additional
 automatic advance is applied; the legacy `ATTEMPT_1` → `ATTEMPT_2` example is
 superseded by D-88.
 
+#### Expert Healing Policy (Feature 034)
+
+Source: `.sources/data/campaigns/010-fear-no-evil/rulebook_en.pdf`, CAMPAIGN SETUP step 11 (before each game, any scenario): "Expert Campaign Only: Each player may deal themself one facedown encounter card to heal damage from their identity equal to its REC." The persisted per-player field is `players[i].heroeRec`; there is no scenario gate and no per-scenario usage marker (D-166, D-171, D-173).
+
+- **Eligibility (D-173, non-linear exception):** `campaignDifficulty === "EXPERT"`, run `status` is `IN_PROGRESS`, the player exists, the hero catalog entry exists with numeric printed HP, and the player's `currentHp` is numeric and below printed HP. Campaign 010 has no scenario gate (neither a `scenario1` `SUCCESSFUL` condition nor an active `scenario2`–`scenario5` `CURRENT` condition) and no per-scenario usage marker: repeated `Curar` uses SHALL be allowed while HP remains damaged.
+- **Effect:** Clicking an enabled `Curar` opens the shared native confirmation dialog with the explanation and, only when `heroeRec` is not stored yet, the `REC del héroe` positive-integer field. Cancelling, pressing Escape or the native cancel event changes nothing and consumes no randomness. Confirming re-reads the latest run, repeats eligibility, resolves REC (the stored `heroeRec`, otherwise the validated entered value), heals damage equal to REC clamped to printed HP (`currentHp = min(printed HP, currentHp + REC)`), stores `heroeRec` when newly entered, persists the run in one write, and shows the result only after the save succeeds. Save failure uses the existing save-error handling with no success result; invalid REC or domain refusal shows the mapped Spanish message without saving.
+- **Limits and cost:** There is no per-run or per-scenario use limit: repeated uses are allowed while HP remains damaged, each paying the tabletop cost of one facedown encounter card described in the dialog copy; the dealt card itself is not persisted. Every heal restores `min(REC, missing HP)` (clamped to printed HP), so a player at full HP is not eligible. The policy never uses randomness and does not draw from the random port.
+- **Persisted field:** `players[i].heroeRec` is optional, a positive integer asked on the first `Curar` use for that player in the run and persisted for the remainder of the run; missing reads as `undefined`, reads never rewrite it, and it is unaffected by scenario changes or reversion. It is preserved by `duplicateRun` (structured clone) and round-tripped by JSON backup export/import. This additive field requires no persisted-shape, IndexedDB schema or backup format version bump (D-171).
+
+#### Reversion, Duplication and Backup
+
+The per-player `heroeRec` field is run-level player data: scenario changes, non-linear scenario reversion and campaign status reversion SHALL NOT reset or rewrite it (those rules only affect scenario progress and Kingpin state). Duplicating a run preserves `heroeRec`; JSON backup export/import round-trips it, and import validation rejects a present `heroeRec` that is not a positive integer.
+
 #### Villain Selection Mode (FR-12/FR-13)
 
 The `villainMode` is chosen at run creation and is **immutable** for the run.
@@ -420,11 +473,17 @@ The `villainMode` is chosen at run creation and is **immutable** for the run.
 - In both modes, manually choosing a villain from the free pool is allowed until
   the first attempt freezes it (`attemptState != "NONE"`).
 
+#### Import Validation
+
+Per the common import contract (`F004-FR-024`–`F004-FR-031`), a 010 run is invalid when any player's `heroeRec` is present and not a positive integer (non-number, non-integer or `<= 0`). An invalid run is discarded with the discarded-run count while valid runs in the same backup are still imported; the system does not normalize, coerce or silently drop the invalid value. Local runs are never modified by an invalid run.
+
 ### Out of Scope
 
 - Other exclusive campaign victory/defeat rules (e.g. detailed final victory
   condition) not declared on the sheet beyond the victory over Kingpin.
 - Concrete reward/penalty card mechanics from the sheet.
+- Persisting or modelling the physical facedown encounter card cost; only `currentHp` and the one-time per-player `heroeRec` record are tracked (D-171).
+- Static hero REC values in the hero catalogue: REC is asked once per player per run and stored in `heroeRec` (D-171).
 
 ## 5. Closure
 
@@ -438,6 +497,8 @@ The `villainMode` is chosen at run creation and is **immutable** for the run.
 - `assignedVillain` freezes on first attempt (`attemptState != "NONE"`), not on completion.
 - `villainMode` is chosen at creation, immutable, and drives assignment: `ORDER` follows list order with a choice between the last 2; `RANDOM` randomizes among free villains.
 - Expert defeat progression rule is documented.
+- Expert healing eligibility (non-linear, no scenario gate, no per-scenario usage marker), shared `Curar` confirmation/result lifecycle, `REC del héroe` input/persistence in `heroeRec`, damage-equal-to-REC healing clamped to printed HP, repeated uses while damaged, `heroeRec` defaults/reversion/duplication/backup/import handling and mapped Spanish copy are specified (feature 034, D-166, D-171, D-173).
+- `players[i].heroeRec` is optional, positive integer, absent until asked on the first `Curar` use, never rewritten on read, unaffected by scenario changes/reversion, preserved by duplication/backup, and invalid values fail import validation.
 - UI labels are in Spanish (Spain).
 
 ### Open Questions

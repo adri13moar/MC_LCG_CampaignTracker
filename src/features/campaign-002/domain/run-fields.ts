@@ -19,6 +19,7 @@ export interface Campaign002ScenarioFields {
   headhunterDefeated?: boolean;
   evasionCounters?: number | null;
   eliminatedPlayers?: number[];
+  healedPlayers?: number[];
 }
 
 /** Missing purchases default to no market cards. */
@@ -89,4 +90,19 @@ export function readEliminatedPlayers(
     eliminated.push(playerNumber);
   }
   return eliminated;
+}
+
+/** Keeps only valid player numbers, without duplicates, in stored order. */
+export function readHealedPlayers(
+  scenario: Campaign002ScenarioFields,
+  playerCount: number,
+): number[] {
+  const healed: number[] = [];
+  for (const playerNumber of scenario.healedPlayers ?? []) {
+    if (!Number.isInteger(playerNumber)) continue;
+    if (playerNumber < 1 || playerNumber > playerCount) continue;
+    if (healed.includes(playerNumber)) continue;
+    healed.push(playerNumber);
+  }
+  return healed;
 }

@@ -25,6 +25,7 @@ All technical keys, code variables, and schema types are defined in **English**,
 - Captured allies are tracked in scenarios 2 and 3 with no interdependencies beyond scenario gating.
 - Role upgrades are random per scenario, retired at the end of each scenario, and gated on the previous scenario's side-scheme defeat (Scenario 1 is unconditional).
 - In Expert difficulty, defeating Scenario 5 (Magneto) results in campaign `LOST`.
+- Expert healing follows the campaign rulebook Expert Campaign Only setup instructions for Scenarios 2–5 (`Proyecto Despertar`, `Molde Maestro`, `Ataque a la Mansión`, `Magneto`): each player may place 1 acceleration token on the main scheme to heal their identity to its full hit point value. Use is recorded per scenario in the optional additive `healedPlayers` field (D-166, D-170, D-173).
 
 ### Common contract deviations
 
@@ -45,7 +46,7 @@ Players (1 to 4), inheriting player configuration (including HP tracking, requir
 ### Entity Schema Definition
 
 ```typescript
-import { CommonCampaignState, CommonPlayerData, ScenarioStatus } from '../data_spec';
+import { CommonCampaignState, CommonPlayerData, ScenarioEntry } from '../data_spec';
 
 export type PlayerRole = "BRAWLER" | "COMMANDER" | "DEFENDER" | "PEACEKEEPER";
 
@@ -93,9 +94,14 @@ export interface CapturedAlliesTrack {
   scenario3RemovedAllies?: string;          // Free text for Scenario 3 removed allies (gated by Esc. 3)
 }
 
+export interface MutantGenesisScenarioEntry extends ScenarioEntry {
+  healedPlayers?: number[];               // Optional; missing reads as []. Player numbers (1-4) that used Expert healing during this scenario's setup. Valid unique values; reads filter to active players (1..playerCount); stored per scenario, including scenario5; never rewritten on read.
+}
+
 export interface MutantGenesisCampaignState extends CommonCampaignState {
   campaignName: "Mutant Genesis";
   players: MutantGenesisPlayerData[];
+  scenarios: Record<string, MutantGenesisScenarioEntry>; // Keys: "scenario1".."scenario5". Each scenario entry may carry optional healedPlayers usage.
 
   // Scenario Defeat Trackers (optional side missions, 1-to-1 with scenarios 1-5)
   scenarioDefeats: ScenarioDefeatTrack;
@@ -247,9 +253,42 @@ Role labels:
 |---|---|---|---|---|
 | `capturedAllies.scenario3RemovedAllies` | String | Allies removed in Scenario 3. Free-text note. Optional; trimmed of leading/trailing whitespace. Gated by Scenario 3 status (BR-6). | "Aliados retirados de la campaña (Escenario 3)" | Textarea |
 
+#### Expert Healing Record (Scenarios 2–5)
+
+| Technical Key | Type | Description | UI Label (ES) | UI Component |
+|---|---|---|---|---|
+| `scenarios[key].healedPlayers` | Array\<Integer\> | Internal persisted record (not directly edited). Player numbers (1–4) that already used Expert healing during this scenario's setup; valid unique integer values, missing reads as `[]`, reads filter to active players (1..`playerCount`) and never rewrite the stored array; stored per scenario including `scenario5`. Drives `Curar` availability. | — | Internal persisted record (not directly edited) |
+
+#### Expert Healing Flow (`Curar`)
+
+In Expert runs the shared `Curar` control (feature 034, D-166) renders on each player card as a shared panel `[data-role="expert-heal-panel"]` with a button `[data-action="heal"]`; the panel/button selectors and their token-based styles are owned by feature 034. Normal runs render no Expert heal UI; terminal runs keep the button visible but disabled and read-only. Eligibility and confirmation behavior follow the campaign functional requirements (FR-15–FR-20) and the Expert Healing Policy section below.
+
+The shared native confirmation dialog shows the campaign's explanation:
+
+- Explanation: `Coloca 1 ficha de aceleración en el esquema principal para curar al héroe hasta sus puntos de vida impresos.`
+
+Dialog actions are `Cancelar`, `Curar` and `Cerrar`. After a successful save the same dialog shows the result (`{printed}` is replaced by the hero's numeric printed HP):
+
+- Result: `Ficha de aceleración colocada: puntos de vida restaurados a {printed}.`
+
+Domain refusals show their mapped Spanish message:
+
+- `La curación Experta solo está disponible en Experto.`
+- `La partida no es editable.`
+- `Supera el escenario 1 antes de curar.`
+- `No hay un escenario en curso para curar.`
+- `Jugador desconocido.`
+- `No se encontró el héroe en el catálogo.`
+- `El héroe ya tiene sus puntos de vida completos.`
+- `Este jugador ya ha usado la curación en este escenario.`
+
 ## 4. Rules and Constraints
 
 ### Business Logic & Campaign Rules
+
+#### Additive Field Defaults
+
+Campaign-specific fields are optional on the persisted run. Missing values read as: `role` `undefined`, `roleAspects` `[]`, `roleUpgradesUsed` `{}`, `scenarioDefeats` (all booleans `false`), `futurePastEncounterDeck` `{}`, `futurePastVictoryDisplay` (all booleans `false`), `jubileeState` (all booleans `false`), `capturedAllies` (`scenario2CapturedAllies` `[]`, `scenario3RemovedAllies` `undefined`) and scenario `healedPlayers` `[]`. Reading a run never writes these defaults back; creation writes only common fields and scenario statuses (D-59; `healedPlayers` per D-170).
 
 #### BR-1: Player Role Uniqueness Validation
 
@@ -302,6 +341,8 @@ The following fields are gated by their corresponding scenario status. Editable 
 | `capturedAllies.scenario2CapturedAllies` | Scenario 2 |
 | `capturedAllies.scenario3RemovedAllies` | Scenario 3 |
 
+`scenarios[key].healedPlayers` is an internal persisted record written only by the Expert healing flow (not directly editable) and cleared when its scenario resets to `PENDING`; reopening `SUCCESSFUL` to `CURRENT` preserves it. Existing scenarios are never rewritten on read to add or normalize `healedPlayers`.
+
 #### BR-7: Independent Boolean Persistence
 
 Checkboxes for scenario defeats, victory display tracking, and captured allies function as independent campaign persistence flags without requiring cascading calculations.
@@ -330,10 +371,25 @@ For any scenario N (N >= 3): if `scenarioNRemoved` is `true`, `scenarioNInPlay` 
 
 In Expert campaign difficulty, if Scenario 5 (Magneto) is defeated (side scheme not completed or objective failed), the campaign status transitions to `LOST` (Magneto rules the world). This overrides the normal scenario advancement.
 
+#### Expert Healing Policy (Feature 034)
+
+Source: `.sources/data/campaigns/005-mutant-genesis/rulebook_en.pdf`, Expert Campaign Only setup instructions for Scenarios 2–5 (`Proyecto Despertar`, `Molde Maestro`, `Ataque a la Mansión`, `Magneto`): "Each player may place 1 acceleration token on the main scheme to heal their identity to its full hit point value." The persisted usage marker is `scenarios[key].healedPlayers` (D-166, D-170, D-173).
+
+- **Eligibility:** `campaignDifficulty === "EXPERT"`, run `status` is `IN_PROGRESS`, `scenario1` is `SUCCESSFUL`, one of `scenario2`–`scenario5` is `CURRENT`, the player exists, the hero catalog entry exists with numeric printed HP, the player's `currentHp` is numeric and below printed HP, and the player number is not already in the active scenario's `healedPlayers` (D-173).
+- **Effect:** Confirming `Curar` re-reads the latest run, repeats eligibility, appends the player number to the active scenario's `healedPlayers`, restores the player's `currentHp` to printed HP, persists the run in one write, and shows the result only after a successful save. Save failure uses the existing save-error handling with no success result; a domain refusal shows its mapped Spanish message.
+- **Limits and cost:** Each player may heal at most once per scenario setup (recorded in `healedPlayers`); healing restores `currentHp` to the hero's full printed HP. The heal's cost is the tabletop acceleration token described in the dialog copy (1 acceleration token on the main scheme); only per-scenario `healedPlayers` usage and player `currentHp` are persisted (D-170). The policy never calls the random port. Normal runs hide the heal UI; terminal runs keep the shared `Curar` button visible but disabled and read-only.
+- **Persisted field:** `scenarios[key].healedPlayers` is optional, defaults to `[]` when missing, accepts unique integer player numbers 1–4, is stored per scenario including `scenario5`, and is never rewritten on read. Reads filter entries to active players (1..`playerCount`). This additive field requires no persisted-shape, IndexedDB schema or backup format version bump (D-170).
+- **Reversion, duplication, backup and import:** Resetting a scenario to `PENDING` (full reversion or the reset of later scenarios during reopen) clears its `healedPlayers` to `[]`; reopening a scenario `SUCCESSFUL → CURRENT` preserves it; `duplicateRun` preserves it via structured clone; JSON backup export/import round-trips it. A run whose `healedPlayers` is a non-array, contains non-integers, values outside 1–4 or duplicate values fails campaign 005 import validation.
+
+#### Import Validation
+
+Per the common import contract (`F004-FR-024`–`F004-FR-031`), a 005 run is invalid when any scenario's `healedPlayers` is not an array of unique integer player numbers 1–4 (non-array, non-integer, out-of-range or duplicate values). An invalid run is discarded with the discarded-run count while valid runs in the same backup are still imported; the system does not normalize, deduplicate or silently drop individual entries. Local runs are never modified by an invalid run. Existing role, aspect and role-upgrade import checks (FR-14, BR-5) remain in force.
+
 ### Out of Scope
 
 - Rules for scenario titles/rewards beyond the `scenarioDefeats` boolean flags are not modeled.
 - Campaign-specific modular set selection mechanics (modular sets are defined in `modularSetsData.json` but selection behavior is not part of this data spec).
+- Tabletop effects of Expert healing (the physical acceleration token placed on the main scheme) — only per-scenario `healedPlayers` usage is persisted (D-170).
 
 ## 5. Closure
 
@@ -347,6 +403,7 @@ In Expert campaign difficulty, if Scenario 5 (Magneto) is defeated (side scheme 
 - UI labels are in Spanish (Spain).
 - Role aspects localization: `roleAspects` stores English strings from JSON; UI labels are derived from a mapping table (see "Option Display Labels (ES)" in UI Mapping).
 - Testable acceptance criteria: each BR has at least one testable condition (see `spec.md` for EARS requirements).
+- Expert healing eligibility, shared `Curar` confirmation/result lifecycle, full printed-HP restoration, once-per-player-per-scenario limit, tabletop acceleration-token cost copy, `healedPlayers` persistence (including scenario 5), reversion/duplication/backup/import handling, and mapped Spanish copy are specified (feature 034, D-166, D-170, D-173).
 
 ### Open Questions
 

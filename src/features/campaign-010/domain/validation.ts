@@ -33,6 +33,22 @@ export function isValidCampaign010Fields(value: unknown): boolean {
     return false;
   }
 
+  if (value.players !== undefined) {
+    if (!Array.isArray(value.players)) return false;
+    for (const player of value.players) {
+      if (!isRecord(player)) return false;
+      if (player.heroeRec !== undefined) {
+        if (
+          typeof player.heroeRec !== 'number' ||
+          !Number.isInteger(player.heroeRec) ||
+          player.heroeRec < 1
+        ) {
+          return false;
+        }
+      }
+    }
+  }
+
   const scenarios = value.scenarios;
   if (scenarios !== undefined) {
     if (!isRecord(scenarios)) return false;

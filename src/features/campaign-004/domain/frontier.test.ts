@@ -2,6 +2,8 @@ import { describe, expect, it } from 'vitest';
 
 import { makeValidExpertPlayer, makeValidRun } from '../../run-lifecycle/domain/test-fixtures';
 import type { CampaignRun } from '../../run-lifecycle/domain/campaign-run';
+import { changeStatus } from '../../run-lifecycle/domain/lifecycle';
+import { InMemoryRunRepository } from '../../run-lifecycle/data/run-repository';
 import { deriveReputationTrack } from './reputation';
 import {
   canResetScenario,
@@ -28,14 +30,25 @@ function run004(): CampaignRun {
     scenarioDifficulty: 'EXPERT',
     players: [{ playerNumber: 1, ...makeValidExpertPlayer({ currentHp: 8 }) }],
     scenarios: {
-      scenario1: { status: 'SUCCESSFUL', reputationCalculator: calculator(1), endingHp: { 1: 10 } },
-      scenario2: { status: 'SUCCESSFUL', reputationCalculator: calculator(8), endingHp: { 1: 9 } },
+      scenario1: {
+        status: 'SUCCESSFUL',
+        reputationCalculator: calculator(1),
+        endingHp: { 1: 10 },
+        healedPlayers: [1],
+      },
+      scenario2: {
+        status: 'SUCCESSFUL',
+        reputationCalculator: calculator(8),
+        endingHp: { 1: 9 },
+        healedPlayers: [1],
+      },
       scenario3: {
         status: 'SUCCESSFUL',
         reputationCalculator: calculator(8),
         communityServiceCard: '1',
         wakingNightmareCount: 4,
         endingHp: { 1: 8 },
+        healedPlayers: [1],
       },
       scenario4: {
         status: 'CURRENT',
@@ -43,6 +56,7 @@ function run004(): CampaignRun {
         communityServiceCard: '2',
         lastOnesStanding: ['Electro'],
         endingHp: { 1: 7 },
+        healedPlayers: [1],
       },
       scenario5: { status: 'PENDING' },
     },
@@ -74,11 +88,71 @@ describe('campaign 004 reset frontier', () => {
     expect(result.run.scenarios.scenario4.lastOnesStanding).toEqual([]);
     expect(result.run.scenarios.scenario4.endingHp).toBeUndefined();
     expect(result.run.scenarios.scenario4.reputationCalculator).toEqual(calculator(0));
+    expect(result.run.scenarios.scenario3.healedPlayers).toEqual([]);
+    expect(result.run.scenarios.scenario4.healedPlayers).toEqual([]);
     expect(result.run.scenarios.scenario1).toEqual(run.scenarios.scenario1);
     expect(result.run.scenarios.scenario2).toEqual(run.scenarios.scenario2);
+    expect(result.run.scenarios.scenario2.healedPlayers).toEqual([1]);
     expect(deriveReputationTrack(result.run)).toBe(9);
     expect(result.events.map((event) => event.level)).toEqual([13, 17]);
     expect(run.scenarios.scenario3.status).toBe('SUCCESSFUL');
+  });
+
+  it('clears healedPlayers when the last successful scenario is reset to pending, including scenario 5', () => {
+    const run = makeValidRun({
+      campaignId: '004',
+      campaignDifficulty: 'EXPERT',
+      scenarioDifficulty: 'EXPERT',
+      players: [{ playerNumber: 1, ...makeValidExpertPlayer({ currentHp: 8 }) }],
+      scenarios: {
+        scenario1: { status: 'SUCCESSFUL' },
+        scenario2: { status: 'SUCCESSFUL' },
+        scenario3: { status: 'SUCCESSFUL' },
+        scenario4: { status: 'SUCCESSFUL' },
+        scenario5: { status: 'SUCCESSFUL', healedPlayers: [1] },
+      },
+    });
+
+    const result = resetLastSuccessfulScenario(run);
+
+    expect(result.ok).toBe(true);
+    if (!result.ok) return;
+    expect(result.run.scenarios.scenario5.status).toBe('PENDING');
+    expect(result.run.scenarios.scenario5.healedPlayers).toEqual([]);
+    expect(run.scenarios.scenario5.healedPlayers).toEqual([1]);
+  });
+
+  it('preserves healedPlayers when reopening a completed run sets scenario 5 back to current', async () => {
+    const run = makeValidRun({
+      campaignId: '004',
+      status: 'COMPLETED',
+      endDate: '2026-12-09',
+      campaignDifficulty: 'EXPERT',
+      scenarioDifficulty: 'EXPERT',
+      players: [{ playerNumber: 1, ...makeValidExpertPlayer({ currentHp: 8 }) }],
+      scenarios: {
+        scenario1: { status: 'SUCCESSFUL' },
+        scenario2: { status: 'SUCCESSFUL' },
+        scenario3: { status: 'SUCCESSFUL' },
+        scenario4: { status: 'SUCCESSFUL' },
+        scenario5: {
+          status: 'SUCCESSFUL',
+          healedPlayers: [1],
+          finalReputationScore: 12,
+        },
+      },
+    });
+    const before = structuredClone(run);
+    const repository = new InMemoryRunRepository([run]);
+
+    const reopened = await changeStatus(repository, run, 'IN_PROGRESS', '2026-12-10');
+
+    expect(reopened.status).toBe('IN_PROGRESS');
+    expect(reopened.endDate).toBeNull();
+    expect(reopened.scenarios.scenario5.status).toBe('CURRENT');
+    expect(reopened.scenarios.scenario5.healedPlayers).toEqual([1]);
+    expect(reopened.scenarios.scenario5.finalReputationScore).toBe(12);
+    expect(run).toEqual(before);
   });
 
   it('moves the reset frontier backwards one scenario on repeated resets', () => {
@@ -88,12 +162,18 @@ describe('campaign 004 reset frontier', () => {
     expect(second.ok).toBe(true);
     if (!second.ok) return;
     expect(second.run.scenarios.scenario2.status).toBe('PENDING');
+    expect(second.run.scenarios.scenario2.healedPlayers).toEqual([]);
     expect(second.run.scenarios.scenario1.status).toBe('SUCCESSFUL');
+    expect(second.run.scenarios.scenario1.healedPlayers).toEqual([1]);
     expect(deriveReputationTrack(second.run)).toBe(1);
 
     const third = resetLastSuccessfulScenario(second.run);
     expect(third.ok).toBe(true);
-    if (third.ok) expect(deriveReputationTrack(third.run)).toBe(0);
+    if (third.ok) {
+      expect(third.run.scenarios.scenario1.status).toBe('PENDING');
+      expect(third.run.scenarios.scenario1.healedPlayers).toEqual([]);
+      expect(deriveReputationTrack(third.run)).toBe(0);
+    }
     expect(resetLastSuccessfulScenario(third.ok ? third.run : second.run)).toEqual({ ok: false, error: 'NO_SCENARIO_TO_RESET' });
   });
 });
@@ -134,6 +214,7 @@ describe('campaign 004 start and retry', () => {
       reputationCalculator: calculator(8),
       communityServiceCard: '1',
       wakingNightmareCount: 4,
+      healedPlayers: [1],
     };
     const result = retryCampaign004Scenario(run, 'scenario3');
     expect(result.ok).toBe(true);
@@ -141,15 +222,40 @@ describe('campaign 004 start and retry', () => {
     expect(result.run.scenarios.scenario3.status).toBe('CURRENT');
     expect(result.run.scenarios.scenario3.reputationCalculator).toEqual(calculator(0));
     expect(result.run.scenarios.scenario3.wakingNightmareCount).toBe(0);
+    expect(result.run.scenarios.scenario3.healedPlayers).toEqual([]);
     expect(result.run.scenarios.scenario3).not.toHaveProperty('communityServiceCard');
     expect(deriveReputationTrack(result.run)).toBe(9);
 
     const finalRun = run004();
     finalRun.campaignDifficulty = 'NORMAL';
     finalRun.players[0].currentHp = null;
-    finalRun.scenarios.scenario5 = { status: 'FAILED', finalReputationScore: 17 };
+    finalRun.scenarios.scenario5 = {
+      status: 'FAILED',
+      finalReputationScore: 17,
+      healedPlayers: [1],
+    };
     const retriedFinal = retryCampaign004Scenario(finalRun, 'scenario5');
     expect(retriedFinal.ok).toBe(true);
-    if (retriedFinal.ok) expect(retriedFinal.run.scenarios.scenario5).not.toHaveProperty('finalReputationScore');
+    if (retriedFinal.ok) {
+      expect(retriedFinal.run.scenarios.scenario5).not.toHaveProperty('finalReputationScore');
+      expect(retriedFinal.run.scenarios.scenario5.healedPlayers).toEqual([]);
+    }
   });
+
+  it.each(['scenario2', 'scenario3', 'scenario4', 'scenario5'] as const)(
+    'clears healedPlayers when retrying a failed %s',
+    (scenarioKey) => {
+      const run = run004();
+      run.campaignDifficulty = 'NORMAL';
+      run.players[0].currentHp = null;
+      run.scenarios[scenarioKey] = { status: 'FAILED', healedPlayers: [1] };
+
+      const result = retryCampaign004Scenario(run, scenarioKey);
+
+      expect(result.ok).toBe(true);
+      if (!result.ok) return;
+      expect(result.run.scenarios[scenarioKey].status).toBe('CURRENT');
+      expect(result.run.scenarios[scenarioKey].healedPlayers).toEqual([]);
+    },
+  );
 });

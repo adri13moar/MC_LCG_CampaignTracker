@@ -9,15 +9,13 @@ import { CAMPAIGN_001_SCENARIO_KEYS } from '../domain/scenarios';
 import {
   BASIC_UPGRADES,
   EXPERIMENTAL_WEAPONS,
-  OBLIGATIONS,
   RESCUED_ALLIES,
   TECH_UPGRADES,
   getBasicUpgradeLabel,
   getCatalogOption,
 } from '../data/catalogs';
 import { addRescuedAlly, removeRescuedAlly, rescuedAlliesCountMismatch } from '../domain/allies';
-import { addRandomObligation, availableObligations, canHeal, obligationLimitMessage } from '../domain/obligations';
-import { openHealDialog } from './heal-dialog';
+import { availableObligations, obligationLimitMessage } from '../domain/obligations';
 import {
   prisonDefeatedWithRemovals,
   readScenarioData,
@@ -33,8 +31,6 @@ import type { RedSkullRescuedAlly } from '../domain/run-fields';
 export interface DecisionHandlers {
   apply(next: CampaignRun): void | Promise<boolean>;
   notify(message: string): void;
-  random?: () => number;
-  getCurrentRun?: () => CampaignRun | undefined;
 }
 
 const NO_SELECTION = 'No seleccionar';
@@ -175,13 +171,7 @@ function appendUpgradeControl(
   entry.append(container);
 }
 
-function appendObligationControl(
-  entry: HTMLElement,
-  run: CampaignRun,
-  player: PlayerData,
-  readOnly: boolean,
-  handlers: DecisionHandlers,
-): void {
+function appendObligationControl(entry: HTMLElement, run: CampaignRun, player: PlayerData): void {
   if (run.campaignDifficulty !== 'EXPERT') return;
 
   const container = section('obligation-panel');
@@ -194,36 +184,6 @@ function appendObligationControl(
     container.append(field('obligation-limit', limit));
   }
 
-  const heal = button('heal', 'Curar');
-  heal.disabled = readOnly || !canHeal(run, player.playerNumber, getHeroByHeroeId);
-  heal.addEventListener('click', () => {
-    openHealDialog({
-      opener: heal,
-      confirm: async () => {
-        const currentRun = handlers.getCurrentRun?.() ?? run;
-        const outcome = addRandomObligation(
-          currentRun,
-          player.playerNumber,
-          getHeroByHeroeId,
-          handlers.random ?? Math.random,
-        );
-        if (!outcome.ok) {
-          return {
-            ok: false,
-            message: REASON_MESSAGES[outcome.reason] ?? 'No se pudo guardar el cambio.',
-          };
-        }
-        const saved = await handlers.apply(outcome.run);
-        if (saved === false) {
-          return { ok: false, message: null };
-        }
-        const obligationName =
-          getCatalogOption(OBLIGATIONS, outcome.obligation)?.spanishName ?? outcome.obligation;
-        return { ok: true, obligationName };
-      },
-    });
-  });
-  container.append(heal);
   entry.append(container);
 }
 
@@ -238,7 +198,7 @@ export function appendPlayerControls(
   if (run.campaignId === '001') {
     appendUpgradeControl(entry, run, player, 'BASIC', readOnly, handlers);
   }
-  appendObligationControl(entry, run, player, readOnly, handlers);
+  appendObligationControl(entry, run, player);
 }
 
 function appendWeaponOptions(

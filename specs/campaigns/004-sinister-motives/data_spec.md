@@ -29,6 +29,7 @@ All technical keys, code variables, and schema types are defined in **English**,
 - Scenario data follows the common editability rules in `specs/campaigns/data_spec.md`: editable when `CURRENT`, locked when `SUCCESSFUL`, `PENDING`, or `FAILED`.
 - When the campaign transitions to `COMPLETED`, any `CURRENT` scenario automatically becomes `SUCCESSFUL` (its calculator contribution is computed and locked, and its community service card is locked). When the campaign transitions to `ABANDONED`, all non-`SUCCESSFUL` scenarios become `PENDING`.
 - Player configuration, campaign difficulty, and scenario difficulty rules per `specs/campaigns/data_spec.md`.
+- Expert healing follows the campaign rulebook Expert Campaign Only setup instructions for Scenarios 2–5 (`Veneno`, `Mysterio`, `Los Seis Siniestros`, `Duende Veneno`): each player may deal themself 1, 2 or 3 facedown encounter cards (1 in Scenario 2, 2 in Scenarios 3–4, 3 in Scenario 5) from the encounter deck to set their hit point dial to their identity's printed hit point value. Heal usage is recorded per scenario in the optional additive `healedPlayers` field (D-166, D-170, D-173).
 
 ### Common contract deviations
 
@@ -100,12 +101,14 @@ export interface ScenarioReputationCalculator {
 export interface Scenario1Data extends ScenarioEntry {
   communityServiceCard?: CommunityServiceCard; // Community Service card that appeared in this scenario. Optional (player may not have passed the side scheme). Unique across scenarios 1-4.
   reputationCalculator: ScenarioReputationCalculator; // Created at run creation for all scenarios.
+  healedPlayers?: number[];               // Optional; missing reads as []. Player numbers (1-4) that used Expert healing during this scenario's setup. Valid unique values; reads filter to active players (1..playerCount); stored per scenario; never rewritten on read.
 }
 
 // Scenario 2
 export interface Scenario2Data extends ScenarioEntry {
   communityServiceCard?: CommunityServiceCard; // Optional. Unique across scenarios 1-4.
   reputationCalculator: ScenarioReputationCalculator;
+  healedPlayers?: number[];               // Optional; missing reads as []. Player numbers (1-4) that used Expert healing during this scenario's setup. Valid unique values; reads filter to active players (1..playerCount); stored per scenario; never rewritten on read.
 }
 
 // Scenario 3 (Mysterio)
@@ -113,6 +116,7 @@ export interface Scenario3Data extends ScenarioEntry {
   communityServiceCard?: CommunityServiceCard; // Optional. Unique across scenarios 1-4.
   reputationCalculator: ScenarioReputationCalculator;
   wakingNightmareCount: number;           // Integer >= 0. Total number of Illusion cards in all player decks, recorded at scenario 3 victory ("Waking Nightmare"). Default: 0. Consumed in scenario 4 setup (threat on the "Light at the End" side scheme). No difficulty modifiers.
+  healedPlayers?: number[];               // Optional; missing reads as []. Player numbers (1-4) that used Expert healing during this scenario's setup. Valid unique values; reads filter to active players (1..playerCount); stored per scenario; never rewritten on read.
 }
 
 // Scenario 4 (The Sinister Six)
@@ -120,11 +124,13 @@ export interface Scenario4Data extends ScenarioEntry {
   communityServiceCard?: CommunityServiceCard; // Optional. Unique across scenarios 1-4.
   reputationCalculator: ScenarioReputationCalculator;
   lastOnesStanding: SinisterAssaultVillain[];  // Default: []. Max 6. No duplicates. Villain names in play at scenario 4 victory. Backing dataset: sinisterAssaultData.json. Inherited to scenario 5 (informational display of matching Sinister Assault minions).
+  healedPlayers?: number[];               // Optional; missing reads as []. Player numbers (1-4) that used Expert healing during this scenario's setup. Valid unique values; reads filter to active players (1..playerCount); stored per scenario; never rewritten on read.
 }
 
 // Scenario 5 (Venom Goblin) — optional Final Reputation Score calculator.
 export interface Scenario5Data extends ScenarioEntry {
   finalReputationScore?: number;              // Optional. FINAL reputation track position — the cumulative total reached (scenarios 1-4 contributions), capped at 25. Campaign-log record of the outcome; does NOT contribute to the reputation track. Default: undefined (not filled).
+  healedPlayers?: number[];               // Optional; missing reads as []. Player numbers (1-4) that used Expert healing during this scenario's setup. Valid unique values; reads filter to active players (1..playerCount); stored per scenario, including scenario5; never rewritten on read.
 }
 
 // --- Full Campaign State Schema ---
@@ -246,9 +252,46 @@ Scenario 5 has NO reputation calculator. It records an OPTIONAL Final Reputation
 |---|---|---|---|---|
 | `scenario5.finalReputationScore` | Integer (0-25) | Optional. FINAL reputation track position reached (cumulative total from scenarios 1-4, capped at 25). Campaign-log record of the outcome; does NOT contribute to the reputation track. If left empty, nothing is persisted. Clamped to 0-25. Editable only when `CURRENT`; locked when `SUCCESSFUL`. | Puntuación de reputación final | Number Input / Stepper (+ / -) with clear option (optional) |
 
+#### Scenarios 2-5: Expert Healing (`Curar`)
+
+| Technical Key | Type | Description | UI Label (ES) | UI Component |
+|---|---|---|---|---|
+| `scenarios[key].healedPlayers` | Array\<Integer\> | Internal persisted record (not directly edited). Player numbers (1–4) that already used Expert healing during this scenario's setup; valid unique integer values, missing reads as `[]`, reads filter to active players (1..`playerCount`) and never rewrite the stored array; stored per scenario including `scenario5`. Drives `Curar` availability. | — | Internal persisted record (not directly edited) |
+
+#### Expert Healing Flow (`Curar`)
+
+In Expert runs the shared `Curar` control (feature 034, D-166) renders on each player card as a shared panel `[data-role="expert-heal-panel"]` with a button `[data-action="heal"]`; the panel/button selectors and their token-based styles are owned by feature 034. Normal runs render no Expert heal UI; terminal runs keep the button visible but disabled and read-only. Eligibility and confirmation behavior follow the campaign functional requirements (FR-36–FR-41) and the Expert Healing Policy section below.
+
+The shared native confirmation dialog shows the scenario-specific explanation (the player deals that many facedown encounter cards from the encounter deck on the tabletop):
+
+- Scenario 2 (`Veneno`): `Recibe 1 carta de encuentro boca abajo para curar al héroe hasta sus puntos de vida impresos.`
+- Scenarios 3 and 4 (`Mysterio`, `Los Seis Siniestros`): `Recibe 2 cartas de encuentro boca abajo para curar al héroe hasta sus puntos de vida impresos.`
+- Scenario 5 (`Duende Veneno`): `Recibe 3 cartas de encuentro boca abajo para curar al héroe hasta sus puntos de vida impresos.`
+
+Dialog actions are `Cancelar`, `Curar` and `Cerrar`. After a successful save the same dialog shows the scenario-specific result (`{printed}` is replaced by the hero's numeric printed HP):
+
+- Scenario 2: `1 carta de encuentro boca abajo: puntos de vida restaurados a {printed}.`
+- Scenarios 3 and 4: `2 cartas de encuentro boca abajo: puntos de vida restaurados a {printed}.`
+- Scenario 5: `3 cartas de encuentro boca abajo: puntos de vida restaurados a {printed}.`
+
+Domain refusals show their mapped Spanish message:
+
+- `La curación Experta solo está disponible en Experto.`
+- `La partida no es editable.`
+- `Supera el escenario 1 antes de curar.`
+- `No hay un escenario en curso para curar.`
+- `Jugador desconocido.`
+- `No se encontró el héroe en el catálogo.`
+- `El héroe ya tiene sus puntos de vida completos.`
+- `Este jugador ya ha usado la curación en este escenario.`
+
 ## 4. Rules and Constraints
 
 ### Business Logic & Campaign Rules
+
+#### Additive Field Defaults
+
+Campaign-specific fields are optional on the persisted run. Missing values read as: `shieldTech` `undefined`, `advantageAspectCard` `undefined`, `planningAheadCard` `undefined`, `osbornTechAdded` `[]`, `communityServiceCard` `undefined`, `lastOnesStanding` `[]`, `wakingNightmareCount` `0`, `finalReputationScore` `undefined` and `healedPlayers` `[]`. Reading a run never writes these defaults back; creation writes only common fields and scenario statuses (D-59; `healedPlayers` per D-170).
 
 #### Reactive Reputation Calculation
 
@@ -320,24 +363,27 @@ Calculator fields (`reputationCalculator`) are editable only when `CURRENT`. Whe
 
 Community Service card fields are editable only when `CURRENT`. When the scenario transitions to `SUCCESSFUL`, the field is locked. The track is NOT recalculated when Community Service cards change (they are not part of the calculator).
 
+`scenarios[key].healedPlayers` is an internal persisted record written only by the Expert healing flow (not directly editable) and cleared when its scenario resets to `PENDING`. Existing scenarios are never rewritten on read to add or normalize `healedPlayers`.
+
 #### Scenario Data Reversion
 
 If a scenario status reverts (from `SUCCESSFUL` to `CURRENT`):
 - Calculator fields are unlocked for editing.
 - `wakingNightmareCount` is NOT reset (Scenario 3). It remains editable while CURRENT.
 - `finalReputationScore` is NOT cleared (Scenario 5). It remains editable while CURRENT.
+- `healedPlayers` is preserved (Scenarios 2–5), not cleared.
 - Community Service card field is unlocked.
 - `reputationTrackValue` is NOT recalculated at this point. It is recalculated only when the scenario becomes `SUCCESSFUL` again.
 - Milestone unlocks are NOT re-evaluated at this point. They are re-evaluated when the track is recalculated.
 
 If a scenario status reverts (from `SUCCESSFUL` to `PENDING`):
-- All scenario-specific data fields revert to their default values.
+- All scenario-specific data fields revert to their default values, including `healedPlayers` cleared to `[]` (Scenarios 2–5).
 - `reputationTrackValue` is recalculated from the remaining `SUCCESSFUL` scenarios' calculator data.
 - Milestone unlocks are re-evaluated and reversed if the track drops below thresholds.
 - When milestones are reversed, a **warning** is shown to the player for any game-state side effects (e.g., cards already added to decks). The player must manually clean up side effects (e.g., remove card copies from their deck).
 
 If a scenario status reverts (from `CURRENT` to `PENDING`):
-- All scenario-specific data fields revert to their default values and the fields are locked.
+- All scenario-specific data fields revert to their default values and the fields are locked, including `healedPlayers` cleared to `[]` (Scenarios 2–5).
 
 #### Campaign Reversion
 
@@ -365,7 +411,22 @@ When a `FAILED` scenario is retried and won (transitions from `FAILED` to `SUCCE
 - `lastOnesStanding` is cleared (Scenario 4; the villains return to the available pool).
 - `wakingNightmareCount` is reset to 0 (Scenario 3).
 - `finalReputationScore` is cleared (Scenario 5).
+- `healedPlayers` is cleared to `[]` (Scenarios 2–5; the player can heal again in the new attempt).
 - The new calculator data from the winning attempt contributes to the reputation track.
+
+#### Expert Healing Policy (Feature 034)
+
+Source: `.sources/data/campaigns/004-sinister-motives/rulebook_en.pdf`, Expert Campaign Only setup instructions for Scenarios 2–5 (`Veneno`, `Mysterio`, `Los Seis Siniestros`, `Duende Veneno`): each player may deal themself N facedown encounter cards from the encounter deck to set their hit point dial to their identity's printed hit point value, where N = 1 in Scenario 2, 2 in Scenarios 3 and 4, and 3 in Scenario 5. The persisted usage marker is `scenarios[key].healedPlayers` (D-166, D-170, D-173).
+
+- **Eligibility:** `campaignDifficulty === "EXPERT"`, the run `status` is `IN_PROGRESS`, `scenario1` is `SUCCESSFUL`, one of `scenario2`–`scenario5` is `CURRENT`, the player exists, the hero catalog entry exists with numeric printed HP, the player's `currentHp` is numeric and below printed HP, and the player number is not already in the active scenario's `healedPlayers`.
+- **Effect:** Confirming `Curar` re-reads the latest run, repeats eligibility, appends the player number to the active scenario's `healedPlayers`, restores the player's `currentHp` to printed HP, persists the run in one write, and shows the scenario-specific result only after a successful save. Save failure uses the existing save-error handling with no success result; a domain refusal shows its mapped Spanish message.
+- **Limits and selection:** Each player may heal at most once per scenario setup (recorded in that scenario's `healedPlayers`), restoration sets `currentHp` to the full printed HP, and the policy never uses random selection or calls the injected random port. The tabletop cost is dealing 1, 2 or 3 facedown encounter cards (Scenarios 2, 3–4 and 5 respectively) as described in the dialog copy; the policy persists no other fields (D-170).
+- **Persisted field:** `scenarios[key].healedPlayers` is optional, defaults to `[]` when missing, accepts unique integer player numbers 1–4, is stored per scenario including `scenario5`, and is never rewritten on read. Reads filter entries to active players (1..`playerCount`). This additive field requires no persisted-shape, IndexedDB schema or backup format version bump (D-170).
+- **Reversion, duplication, backup and import:** Resetting a scenario to `PENDING` (full reversion or the reset of later scenarios during reopen) clears its `healedPlayers` to `[]`; reopening a scenario `SUCCESSFUL → CURRENT` preserves it; `duplicateRun` preserves it via structured clone; JSON backup export/import round-trips it. A run whose `healedPlayers` is a non-array, contains non-integers, values outside 1–4 or duplicate values fails campaign 004 import validation.
+
+#### Import Validation
+
+Per the common import contract (`F004-FR-024`–`F004-FR-031`), a 004 run is invalid when any scenario's `healedPlayers` is not an array of unique integer player numbers 1–4 (non-array, non-integer, out-of-range or duplicate values). An invalid run is discarded with the discarded-run count while valid runs in the same backup are still imported; the system does not normalize, deduplicate or silently drop individual entries. Local runs are never modified by an invalid run.
 
 ### Out of Scope
 
@@ -375,12 +436,14 @@ When a `FAILED` scenario is retried and won (transitions from `FAILED` to `SUCCE
 - Sinister Assault villains (`SinisterAssaultVillain` as `string`) — references `sinisterAssaultData.json`.
 - Minion resolution during Scenario 5 setup (informational only).
 - Complete reputation milestones (left/right, rewards/handicaps) — sourced from `reputationAdvantegesData.json` + `reputationDisadvantages.json`.
+- Tabletop effects of Expert healing (the facedown encounter cards dealt from the encounter deck) — only the per-scenario `healedPlayers` usage is persisted (D-170).
 
 ### Persistence
 
 - All campaign state is persisted in IndexedDB through the data-access layer (see architecture).
 - `reputationTrackValue` is NOT persisted. It is computed at runtime from SUCCESSFUL scenarios' calculator data on every app load and on every calculator field change.
 - Calculator fields are persisted per scenario.
+- `scenarios[key].healedPlayers` is persisted per scenario as an optional additive field (default `[]`) and round-trips through JSON export/import without a persisted-shape, IndexedDB schema or backup format version bump (D-170).
 - Export/import uses JSON format containing the full `SinisterMotivesCampaignState`. The export structure is:
   ```json
   {
@@ -407,6 +470,7 @@ When a `FAILED` scenario is retried and won (transitions from `FAILED` to `SUCCE
 - `reputationTrackValue` is computed at runtime, not persisted.
 - Calculator fields are editable only in `CURRENT`, locked in `SUCCESSFUL`.
 - `lastOnesStanding` are editable only in `CURRENT`.
+- Expert healing eligibility, shared `Curar` confirmation/result lifecycle, full printed-HP restoration, once-per-player-per-scenario limit, `healedPlayers` persistence, reversion/duplication/backup/import handling, and scenario-specific Spanish copy are specified (feature 034, D-166, D-170, D-173).
 
 ### Open Questions
 

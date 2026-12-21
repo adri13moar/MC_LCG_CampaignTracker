@@ -15,6 +15,15 @@ contract (`specs/campaigns/001-the-rise-of-red-skull/spec.md`,
 `data_spec.md` and `visual_spec.md`) and the campaign 001 decision feature
 (`specs/006-campaign-001-decisions/spec.md`). Persisted field shapes remain unchanged.
 
+> **Feature 034 amendment:** the `Curar` button/panel, native confirmation/result dialog,
+> pending/save/focus lifecycle and registry are shared across active campaigns
+> (`specs/034-expert-heal-policy/spec.md`, D-165–D-168). Campaign 001's existing behavior,
+> limits, HP restoration and Spanish copy are preserved as the registered campaign 001 policy
+> (`src/features/campaign-001/ui/expert-heal-policy.ts`); the shared dialog now supports
+> optional policy-declared fields and the button lives outside the obligation panel in
+> `[data-role="expert-heal-panel"]`. The feature 033 behavioral requirements below remain
+> authoritative for campaign 001.
+
 ## 1. Context and objective
 
 Campaign 001 Expert runs already persist per-player `obligations` (up to four) and
