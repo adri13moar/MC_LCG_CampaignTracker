@@ -28,12 +28,13 @@ export interface BackupDeliveryDeps {
 const SHARE_TITLE = 'Copia de seguridad de Marvel Champions';
 
 function isAbortError(error: unknown): boolean {
-  return (
-    typeof error === 'object' &&
-    error !== null &&
-    'name' in error &&
-    error.name === 'AbortError'
-  );
+  if (typeof error !== 'object' || error === null) {
+    return false;
+  }
+  if ('name' in error && error.name === 'AbortError') {
+    return true;
+  }
+  return 'code' in error && error.code === 20;
 }
 
 export async function deliverBackupFile(
@@ -42,7 +43,8 @@ export async function deliverBackupFile(
   deps: BackupDeliveryDeps,
 ): Promise<BackupDeliveryResult> {
   if (deps.showSaveFilePicker !== undefined) {
-    let handle: FileSystemFileHandle | undefined;
+    let handle: FileSystemFileHandle | undefined | null;
+    let pickerFailed = false;
     try {
       handle = await deps.showSaveFilePicker({
         suggestedName: filename,
@@ -57,9 +59,13 @@ export async function deliverBackupFile(
       if (isAbortError(error)) {
         return 'cancelled';
       }
+      pickerFailed = true;
     }
 
-    if (handle !== undefined) {
+    if (!pickerFailed) {
+      if (handle === undefined || handle === null) {
+        return 'cancelled';
+      }
       const writable = await handle.createWritable();
       await writable.write(content);
       await writable.close();

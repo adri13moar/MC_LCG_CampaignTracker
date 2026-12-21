@@ -86,6 +86,22 @@ describe('deliverBackupFile', () => {
     expect(downloadFile).not.toHaveBeenCalled();
   });
 
+  it('returns cancelled without fallback when the save picker resolves without a handle', async () => {
+    const showSaveFilePicker = vi.fn<ShowSaveFilePicker>(
+      async () => undefined as unknown as FileSystemFileHandle,
+    );
+    const share = vi.fn<ShareFile>(async () => {});
+    const canShare = vi.fn<CanShare>(() => true);
+    const { deps, downloadFile } = createDeps({ showSaveFilePicker, share, canShare });
+
+    await expect(deliverBackupFile(FILENAME, CONTENT, deps)).resolves.toBe('cancelled');
+
+    expect(showSaveFilePicker).toHaveBeenCalledTimes(1);
+    expect(canShare).not.toHaveBeenCalled();
+    expect(share).not.toHaveBeenCalled();
+    expect(downloadFile).not.toHaveBeenCalled();
+  });
+
   it('falls through to sharing when the save picker fails with a non-abort error', async () => {
     const showSaveFilePicker = vi.fn<ShowSaveFilePicker>(async () => {
       throw new Error('picker unavailable');

@@ -13,11 +13,17 @@ import { HERO_CATALOG } from './features/campaign-run-detail/data/hero-catalog';
 import { getCampaignScenarioDefinitions } from './features/campaign-registry/domain/campaign-scenarios';
 import type { ShellView, TrailDestination } from './features/navigation-shell/domain/trail';
 import { createNavigationShell } from './features/navigation-shell/ui/navigation-shell';
+import { IndexedDbLocalMetadataRepository } from './features/run-lifecycle/data/indexeddb-local-metadata';
 import { IndexedDbRunRepository } from './features/run-lifecycle/data/indexeddb-run-repository';
 import { IndexedDbRunIdCounterStore } from './features/run-lifecycle/data/indexeddb-run-id-counter';
+import type { LocalMetadataRepository } from './features/run-lifecycle/data/local-metadata';
 import type { RunIdCounterStore } from './features/run-lifecycle/data/run-id-counter';
 import { notifyingRunRepository } from './features/run-lifecycle/data/notifying-run-repository';
+import { persistentStorageRunRepository } from './features/run-lifecycle/data/persistent-storage-run-repository';
+import { requestPersistentStorageAfterWrite } from './features/run-lifecycle/data/persistence-policy';
 import type { RunRepository } from './features/run-lifecycle/data/run-repository';
+import { createBrowserStorageProtection } from './features/run-lifecycle/data/storage-protection';
+import type { StorageProtection } from './features/run-lifecycle/data/storage-protection';
 import { createTabSync } from './features/run-lifecycle/data/tab-sync';
 import type { TabSync } from './features/run-lifecycle/data/tab-sync';
 import type { CampaignRun } from './features/run-lifecycle/domain/campaign-run';
@@ -32,6 +38,8 @@ export interface AppDeps {
   confirm: (message: string) => boolean;
   notify: (message: string) => void;
   tabSync: TabSync;
+  metadata: LocalMetadataRepository;
+  storageProtection: StorageProtection;
 }
 
 type AppView = ShellView;
@@ -44,15 +52,22 @@ function trimmedName(value: string | undefined): string | undefined {
 
 function resolveDeps(overrides: Partial<AppDeps>): AppDeps {
   const tabSync = overrides.tabSync ?? createTabSync();
+  const metadata = overrides.metadata ?? new IndexedDbLocalMetadataRepository();
+  const storageProtection = overrides.storageProtection ?? createBrowserStorageProtection();
+  const repository = persistentStorageRunRepository(
+    overrides.repository ?? notifyingRunRepository(new IndexedDbRunRepository(), tabSync),
+    () => requestPersistentStorageAfterWrite({ metadata, storageProtection }),
+  );
   return {
     loadCatalog: overrides.loadCatalog ?? loadCatalog,
-    repository:
-      overrides.repository ?? notifyingRunRepository(new IndexedDbRunRepository(), tabSync),
+    repository,
     counters: overrides.counters ?? new IndexedDbRunIdCounterStore(),
     today: overrides.today ?? localDateStamp(new Date()),
     confirm: overrides.confirm ?? ((message) => window.confirm(message)),
     notify: overrides.notify ?? ((message) => window.alert(message)),
     tabSync,
+    metadata,
+    storageProtection,
   };
 }
 
@@ -210,6 +225,8 @@ export function App(overrides: Partial<AppDeps> = {}): HTMLElement {
       counters: deps.counters,
       knownCampaignIds: ACTIVE_CAMPAIGN_IDS,
       today: deps.today,
+      metadata: deps.metadata,
+      storageProtection: deps.storageProtection,
     });
     shell.content.replaceChildren(screen.element);
     orientToView();

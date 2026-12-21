@@ -1,6 +1,8 @@
 import { afterEach, describe, expect, it, vi } from 'vitest';
 
 import type { CampaignCatalogEntry } from './features/campaign-selection/domain/campaign-catalog';
+import { InMemoryLocalMetadataRepository } from './features/run-lifecycle/data/local-metadata';
+import type { StorageProtection } from './features/run-lifecycle/data/storage-protection';
 import type { TabSync } from './features/run-lifecycle/data/tab-sync';
 import type { RunRepository } from './features/run-lifecycle/data/run-repository';
 import type { CampaignRun } from './features/run-lifecycle/domain/campaign-run';
@@ -18,6 +20,11 @@ import {
 
 let mounted: HTMLElement | null = null;
 
+const PROTECTION_GRANTED =
+  'El navegador ha aceptado proteger los datos frente al borrado automático.';
+const PROTECTION_NOT_GRANTED =
+  'El navegador puede borrar los datos si falta espacio en el dispositivo.';
+
 const CATALOG: readonly CampaignCatalogEntry[] = [
   {
     campaignId: '001',
@@ -32,6 +39,23 @@ function createTabSync(): TabSync {
     subscribe: vi.fn(() => () => undefined),
     close: vi.fn(),
   };
+}
+
+function createStorageProtection(
+  options: {
+    available?: boolean;
+    persisted?: () => Promise<boolean>;
+    persist?: () => Promise<boolean>;
+  } = {},
+) {
+  const isPersisted = vi.fn<() => Promise<boolean>>(options.persisted ?? (async () => false));
+  const requestPersist = vi.fn<() => Promise<boolean>>(options.persist ?? (async () => true));
+  const storageProtection: StorageProtection = {
+    available: options.available ?? true,
+    isPersisted,
+    requestPersist,
+  };
+  return { storageProtection, isPersisted, requestPersist };
 }
 
 function createDeps(overrides: Partial<AppDeps> = {}): AppDeps {
@@ -53,6 +77,8 @@ function createDeps(overrides: Partial<AppDeps> = {}): AppDeps {
     confirm: vi.fn(() => true),
     notify: vi.fn(),
     tabSync: createTabSync(),
+    metadata: new InMemoryLocalMetadataRepository(),
+    storageProtection: createStorageProtection({ available: false }).storageProtection,
     ...overrides,
   };
 }
@@ -61,6 +87,10 @@ function required(root: HTMLElement, selector: string): HTMLElement {
   const element = root.querySelector<HTMLElement>(selector);
   if (element === null) throw new Error(`Expected element matching ${selector}`);
   return element;
+}
+
+function textOf(element: Element): string {
+  return (element.textContent ?? '').trim();
 }
 
 afterEach(() => {
@@ -705,6 +735,115 @@ describe('App backup navigation', () => {
     const stored = await repository.getAll();
     expect(stored).toEqual([initialRun]);
     expect(stored.some((run) => run.runId === newRun.runId)).toBe(false);
+  });
+});
+
+describe('App backup data protection', () => {
+  afterEach(() => {
+    vi.restoreAllMocks();
+  });
+
+  it('shows the status block and triggers one persistence request on open with persisted runs', async () => {
+    const metadata = new InMemoryLocalMetadataRepository({
+      lastBackupDate: '2026-12-21',
+      persistenceRequested: false,
+    });
+    const { storageProtection, requestPersist } = createStorageProtection({
+      persisted: async () => false,
+      persist: async () => true,
+    });
+    const app = App(createDeps({ metadata, storageProtection }));
+    mounted = app;
+    document.body.append(app);
+
+    await openBackup(app);
+
+    const backup = required(app, '[data-role="backup"]');
+    const status = required(backup, '[data-role="backup-status"]');
+    expect(textOf(required(status, 'h2'))).toBe('Protección de los datos');
+    await vi.waitFor(() =>
+      expect(textOf(required(status, '[data-field="last-export"]'))).toBe(
+        'Última copia de seguridad: 2026-12-21',
+      ),
+    );
+    await vi.waitFor(() =>
+      expect(textOf(required(status, '[data-field="storage-protection"]'))).toBe(
+        PROTECTION_GRANTED,
+      ),
+    );
+    expect(requestPersist).toHaveBeenCalledTimes(1);
+    expect(await metadata.read()).toEqual({
+      lastBackupDate: '2026-12-21',
+      persistenceRequested: true,
+    });
+  });
+
+  it('opens the status block without requesting when there are zero runs', async () => {
+    const metadata = new InMemoryLocalMetadataRepository();
+    const { storageProtection, requestPersist } = createStorageProtection({
+      persisted: async () => false,
+      persist: async () => true,
+    });
+    const app = App(
+      createDeps({
+        repository: new InMemoryRunRepository([]),
+        metadata,
+        storageProtection,
+      }),
+    );
+    mounted = app;
+    document.body.append(app);
+
+    await openBackup(app);
+
+    const backup = required(app, '[data-role="backup"]');
+    const status = required(backup, '[data-role="backup-status"]');
+    await vi.waitFor(() =>
+      expect(textOf(required(status, '[data-field="storage-protection"]'))).toBe(
+        PROTECTION_NOT_GRANTED,
+      ),
+    );
+    expect(requestPersist).not.toHaveBeenCalled();
+    expect(await metadata.read()).toEqual({ persistenceRequested: false });
+  });
+
+  it('triggers the single persistence request after a successful import write', async () => {
+    const metadata = new InMemoryLocalMetadataRepository();
+    const { storageProtection, requestPersist } = createStorageProtection({
+      persisted: async () => false,
+      persist: async () => true,
+    });
+    const app = App(
+      createDeps({
+        repository: new InMemoryRunRepository([]),
+        metadata,
+        storageProtection,
+      }),
+    );
+    mounted = app;
+    document.body.append(app);
+
+    await openBackup(app);
+    const importedRun = makeValidRun({ runId: '001-SMPP-LEADERSHIP-002' });
+    const backupText = encodeBackup([importedRun], '2026-11-20T12:00:00.000Z');
+    const file = new File([backupText], 'backup.json', { type: 'application/json' });
+    Object.defineProperty(file, 'text', { value: async () => backupText });
+    const input = required(app, '[data-role="backup-file"]') as HTMLInputElement;
+    Object.defineProperty(input, 'files', { configurable: true, value: [file] });
+    input.dispatchEvent(new Event('change', { bubbles: true }));
+
+    await vi.waitFor(() =>
+      expect(app.querySelector('[data-role="import-preview"]')).not.toBeNull(),
+    );
+    required(app, '[data-action="confirm-import"]').click();
+
+    await vi.waitFor(() =>
+      expect(textOf(required(app, '[data-role="backup-feedback"]'))).toBe(
+        'Importación completada: 1 importadas, 0 ignoradas y 0 descartadas.',
+      ),
+    );
+    await vi.waitFor(() => expect(requestPersist).toHaveBeenCalledTimes(1));
+    await vi.waitFor(() => expect(metadata.read()).resolves.toEqual({ persistenceRequested: true }));
   });
 });
 

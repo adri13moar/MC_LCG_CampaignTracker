@@ -59,8 +59,8 @@ describe('backup-codec', () => {
     expect(CURRENT_SCHEMA_VERSION).toBe(2);
   });
 
-  it('keeps the IndexedDB storage version at 4', () => {
-    expect(CURRENT_STORAGE_VERSION).toBe(4);
+  it('keeps the IndexedDB storage version at 5', () => {
+    expect(CURRENT_STORAGE_VERSION).toBe(5);
   });
 
   it('round-trips endingAspects snapshots in a v2 backup', () => {

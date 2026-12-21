@@ -81,6 +81,7 @@ This feature makes no claim to detect a wipe, prevent user-initiated site-data c
 13. **Given** the backup view opens, **When** the protection state is still being read asynchronously, **Then** the view renders its heading, actions and last-backup field without waiting and remains fully operable; the protection field appears once its state is known.
 14. **Given** the backup view at 320 CSS px width with the status block and an import preview, **When** it renders, **Then** there is no horizontal scrolling and the existing focus and heading order remains usable; the status block is non-interactive static content and does not use live or alert regions.
 15. **Given** the main menu and any other view, **When** this feature ships, **Then** no banner, badge, reminder, dialog, new menu entry or changed delete confirmation appears, and no export or persistence request starts automatically from the main menu or other views without a run write.
+16. **Given** a browser where export must use the standard download fallback, **When** the player exports, **Then** the view shows `Se ha iniciado la descarga de la copia de seguridad con N partida(s).`, does not claim the file was saved, and leaves the last-backup field and stored date unchanged because the browser's download dialog cannot report save or cancel (D-188).
 
 ### User Story 3 — Local metadata and storage upgrade (Priority: P2)
 
@@ -131,7 +132,7 @@ This feature makes no claim to detect a wipe, prevent user-initiated site-data c
 ### Local metadata and persistence
 
 - **F038-FR-010**: THE SYSTEM SHALL store app-level local metadata (the last successful backup local date and whether a persistence request was recorded) in a dedicated store of the existing IndexedDB database, separate from runs and run ID counters, behind the existing data-access layer; the storage schema version SHALL become `5` with an in-place upgrade from versions 1–4 preserving every run and run ID counter, and reading missing metadata SHALL perform no writes.
-- **F038-FR-011**: THE SYSTEM SHALL update the stored last-backup date exactly when the export success feedback of F025-FR-011 is shown after a successful delivery (including a zero-run export); a cancelled save dialog or share sheet, a failed export, a metadata write failure, an import or a backup-view open SHALL NOT update it; WHEN the local metadata write fails after a successful export, its error SHALL NOT hide or replace the export success message.
+- **F038-FR-011**: THE SYSTEM SHALL update the stored last-backup date exactly when the confirmed export success feedback of F025-FR-011 is shown after a native save-dialog write or share-sheet completion (including a zero-run export); a cancelled save dialog or share sheet, the standard download fallback whose save or cancel outcome cannot be confirmed, a failed export, a metadata write failure, an import or a backup-view open SHALL NOT update it; WHEN the local metadata write fails after a successful export, its error SHALL NOT hide or replace the export success message.
 - **F038-FR-012**: THE SYSTEM SHALL exclude app-level local metadata from exported backups, SHALL keep the backup schema version `2` with no new envelope or run fields, and SHALL leave local metadata unchanged on import and on every run lifecycle operation, including deleting all runs.
 - **F038-FR-013**: THE SYSTEM SHALL write technical documents, identifiers, comments and test names in English and player-facing text in European Spanish; SHALL add no runtime dependency; SHALL leave campaign definitions, rules, run shape and existing screens other than the backup view unchanged; and SHALL preserve offline behavior for every flow this feature touches.
 
@@ -146,7 +147,7 @@ This feature makes no claim to detect a wipe, prevent user-initiated site-data c
 
 - SC-001: Every F038-FR has automated tests that fail for the intended reason before the implementation and pass after it, including request-count, persisted-outcome and protection-state assertions with injected browser-storage fakes.
 - SC-002: The backup view renders the exact three protection messages, the `nunca` and dated last-backup texts, and the documented hooks and placement for a granted, not-granted, rejected, unavailable and never-exported state.
-- SC-003: Exporting updates the stored and displayed last-backup date when the success feedback appears, including a zero-run export, while cancel, delivery failure, import and metadata write failure leave it unchanged; an export from another tab is visible when the view opens again.
+- SC-003: Exporting through the native save dialog or share sheet updates the stored and displayed last-backup date when the confirmed success feedback appears, including a zero-run export, while cancel, the standard download fallback, delivery failure, import and metadata write failure leave it unchanged; an export from another tab is visible when the view opens again.
 - SC-004: A successful run write or backup-view open issues at most one automatic persistence request per origin while no record exists, records the attempt for every outcome, never repeats it once recorded, and never changes or delays the triggering operation's feedback.
 - SC-005: An IndexedDB database at version 4 with runs and counters upgrades in place to version 5 preserving every run and counter, verified by an integration test; missing metadata reads without writes; backups stay at schema version `2` and contain no metadata; import and run lifecycle operations leave metadata unchanged.
 - SC-006: `npm run test:ci`, `npm run lint`, `npm run build` and `npm run verify:docs` pass; no runtime dependency is added.
@@ -156,7 +157,11 @@ This feature makes no claim to detect a wipe, prevent user-initiated site-data c
 
 - The Storage API (persistent storage request and query) is a browser capability that depends on secure contexts and varies in grant policy: Chromium and Safari decide silently, while Firefox may prompt the user; the application reports the browser-reported result and never requires a specific outcome.
 - An automatic request is acceptable as a result of run persistence or opening the backup view; no manual "request protection" control is added because the chosen scope is subtle status only.
-- "Successful export" means the moment the existing success feedback of F025-FR-011 is shown after delivery, including a download started by the standard fallback; cancelled or failed deliveries are not successful exports.
+- "Successful export" means the moment the confirmed success feedback of F025-FR-011 is shown
+  after a native save-dialog write or share-sheet completion; the standard download fallback
+  cannot observe whether the browser saved or cancelled the file, so it shows the
+  download-started message and does not count as a successful export; cancelled or failed
+  deliveries are not successful exports (D-188).
 - The local backup date is the same local calendar date already used to build `marvel-champions-backup-YYYY-MM-DD.json`, supplied by the existing date source.
 - App-level metadata belongs to the application origin and is wiped with everything else; the feature does not detect a wipe and does not prevent clearing site data, private browsing or changing browser, profile, device or origin.
 - The existing IndexedDB database can add a store in a version 5 upgrade transaction without disturbing runs or counters, following the versioned upgrade pattern of spec 008 and spec 004.
@@ -196,5 +201,6 @@ This feature makes no claim to detect a wipe, prevent user-initiated site-data c
 | D-185 | Request persistent browser storage automatically once per origin after a successful run write or when `Copia de seguridad` opens with persisted runs, gated by a local metadata record, ignoring already-persistent or unavailable states, and never surfacing errors or retrying after an attempt is recorded. |
 | D-186 | Show the storage-protection state and the last successful export date in a `Protección de los datos` status block in `Copia de seguridad`, with the three fixed protection messages and the `nunca` or `YYYY-MM-DD` last-backup text updated only on successful export feedback. |
 | D-187 | Store last-backup date and persistence-request record as app-level local metadata in a new IndexedDB store via an in-place version 4 → 5 storage upgrade preserving runs and counters; keep metadata out of backups and imports and keep backup schema version `2`. |
+| D-188 | The standard download fallback shows `Se ha iniciado la descarga de la copia de seguridad con N partida(s).` instead of the confirmed export message and does not update the last-backup date, because the browser's download dialog cannot report whether the player saved or cancelled it; only a native save-dialog write or share-sheet completion confirms an export. |
 
 Full rationale is recorded in `specs/decisions-2026-12-21-data-loss-prevention.md`.
