@@ -129,7 +129,7 @@ function required<T extends HTMLElement = HTMLElement>(
 function healButton(element: HTMLElement, playerNumber = 1): HTMLButtonElement {
   return required<HTMLButtonElement>(
     element,
-    `[data-role="player-entry"][data-player="${playerNumber}"] [data-role="expert-heal-panel"] [data-action="heal"]`,
+    `[data-role="player-card"][data-player="${playerNumber}"] [data-role="expert-heal-panel"] [data-action="heal"]`,
   );
 }
 
@@ -137,7 +137,7 @@ function currentHpText(element: HTMLElement, playerNumber: number): string {
   return (
     required(
       element,
-      `[data-role="player-entry"][data-player="${playerNumber}"] [data-role="current-hp"]`,
+      `[data-role="player-card"][data-player="${playerNumber}"] [data-role="current-hp"]`,
     ).textContent ?? ''
   );
 }

@@ -94,7 +94,7 @@ function required<T extends HTMLElement = HTMLElement>(root: ParentNode, selecto
 
 function createEntry(): HTMLElement {
   const entry = document.createElement('div');
-  entry.dataset.role = 'player-entry';
+  entry.dataset.role = 'player-card';
   document.body.append(entry);
   return entry;
 }

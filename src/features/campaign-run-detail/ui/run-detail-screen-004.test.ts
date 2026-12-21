@@ -395,7 +395,7 @@ describe('campaign 004 results, defeat, retry and lifecycle', () => {
     expect(currentHp.tagName).not.toBe('INPUT');
     expect(currentHp.textContent).toBe('HP actual: 7');
     expect(element.querySelector('input[data-role="current-hp"]')).toBeNull();
-    expect(element.querySelector('[data-role="player-entry"] input[type="number"]')).toBeNull();
+    expect(element.querySelector('[data-role="player-card"] input[type="number"]')).toBeNull();
     expect(
       (required(element, '[data-role="aspect"][data-player="1"]') as HTMLSelectElement).disabled,
     ).toBe(true);

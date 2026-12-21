@@ -1,4 +1,4 @@
-import type { CampaignRun, HeroAspect, ScenarioEntry } from '../../run-lifecycle/domain/campaign-run';
+import type { CampaignRun, HeroAspect, PlayerData, ScenarioEntry } from '../../run-lifecycle/domain/campaign-run';
 import { isHeroAspect } from '../../run-lifecycle/domain/aspect-catalog';
 import { getHeroAspectPolicy } from '../../run-lifecycle/domain/hero-aspect-policy';
 import { DIFFICULTY_LABELS, STATUS_LABELS } from '../../run-lifecycle/domain/run-labels';
@@ -28,6 +28,8 @@ import {
 } from '../domain/scenario-progress';
 import { campaignScenarioPolicy } from '../../campaign-registry/domain/campaign-policies';
 import type { ReputationMilestoneEvent } from '../../campaign-004/domain/reputation';
+import { createPlayerCardsFrame } from '../../player-cards/ui/player-cards-frame';
+import type { PlayerCardInput } from '../../player-cards/ui/player-cards-frame';
 import { getCampaignDetailExtension } from './campaign-detail-registry';
 import type {
   CampaignDetailContext,
@@ -195,13 +197,9 @@ export function createRunDetailScreen(deps: RunDetailDeps): RunDetailScreen {
     element.append(container);
   }
 
-  function createPlayerPanel(run: CampaignRun, readOnly: boolean): HTMLElement {
-    const panel = document.createElement('div');
-    panel.dataset.role = 'player-panel';
-    panel.dataset.player = String(run.playerCount);
-
+  function createPlayerCards(run: CampaignRun, readOnly: boolean): HTMLElement {
     function createAspectSelect(
-      entry: HTMLElement,
+      region: HTMLElement,
       playerNumber: number,
       role: 'aspect' | 'aspect-secondary',
       labelText: string,
@@ -216,62 +214,55 @@ export function createRunDetailScreen(deps: RunDetailDeps): RunDetailScreen {
       select.value = selected ?? '';
       select.disabled = readOnly;
       label.append(select);
-      entry.append(label);
+      region.append(label);
       return select;
     }
 
-    for (const player of run.players) {
-      const entry = document.createElement('div');
-      entry.dataset.role = 'player-entry';
-      entry.dataset.player = String(player.playerNumber);
+    function appendExpertHp(header: HTMLElement, player: PlayerData): void {
+      const hero = getHeroByHeroeId(player.heroeId);
+      const baseHp = createField('base-hp', `HP impreso: ${hero?.heroePrintedHp ?? '—'}`);
+      header.append(baseHp);
 
-      const name = createField('hero-name', player.heroeName);
-      entry.append(name);
-
-      if (run.campaignDifficulty === 'EXPERT') {
-        const hero = getHeroByHeroeId(player.heroeId);
-        const baseHp = createField('base-hp', `HP impreso: ${hero?.heroePrintedHp ?? '—'}`);
-        entry.append(baseHp);
-
-        const expertHpEditing = getCampaignDetailExtension(run.campaignId)?.expertHpEditing;
-        if (expertHpEditing === 'inline') {
-          const hpLabel = document.createElement('label');
-          hpLabel.textContent = 'HP actual';
-          const hpInput = document.createElement('input');
-          hpInput.type = 'number';
-          hpInput.min = '0';
-          hpInput.dataset.role = 'current-hp';
-          hpInput.dataset.player = String(player.playerNumber);
-          hpInput.value = player.currentHp === null ? '' : String(player.currentHp);
-          hpInput.disabled = readOnly;
-          hpInput.addEventListener('change', () => {
-            const value = hpInput.value === '' ? null : Number(hpInput.value);
-            void updateRun((current) => setPlayerHp(current, player.playerNumber, value));
-          });
-          hpLabel.append(hpInput);
-          entry.append(hpLabel);
-        } else {
-          const currentHp = document.createElement('span');
-          currentHp.dataset.role = 'current-hp';
-          currentHp.dataset.player = String(player.playerNumber);
-          currentHp.textContent = `HP actual: ${player.currentHp === null ? '—' : player.currentHp}`;
-          entry.append(currentHp);
-        }
+      const expertHpEditing = getCampaignDetailExtension(run.campaignId)?.expertHpEditing;
+      if (expertHpEditing === 'inline') {
+        const hpLabel = document.createElement('label');
+        hpLabel.textContent = 'HP actual';
+        const hpInput = document.createElement('input');
+        hpInput.type = 'number';
+        hpInput.min = '0';
+        hpInput.dataset.role = 'current-hp';
+        hpInput.dataset.player = String(player.playerNumber);
+        hpInput.value = player.currentHp === null ? '' : String(player.currentHp);
+        hpInput.disabled = readOnly;
+        hpInput.addEventListener('change', () => {
+          const value = hpInput.value === '' ? null : Number(hpInput.value);
+          void updateRun((current) => setPlayerHp(current, player.playerNumber, value));
+        });
+        hpLabel.append(hpInput);
+        header.append(hpLabel);
+      } else {
+        const currentHp = document.createElement('span');
+        currentHp.dataset.role = 'current-hp';
+        currentHp.dataset.player = String(player.playerNumber);
+        currentHp.textContent = `HP actual: ${player.currentHp === null ? '—' : player.currentHp}`;
+        header.append(currentHp);
       }
+    }
 
+    function appendAspectControls(header: HTMLElement, player: PlayerData): void {
       const heroAspectPolicy = getHeroAspectPolicy(player.heroeId);
       if (heroAspectPolicy === 'MULTIASPECT') {
-        entry.append(createAspectChip([]));
+        header.append(createAspectChip([]));
       } else if (heroAspectPolicy === 'DUAL_DISTINCT') {
         const primary = createAspectSelect(
-          entry,
+          header,
           player.playerNumber,
           'aspect',
           'Aspecto 1',
           player.aspects[0],
         );
         const secondary = createAspectSelect(
-          entry,
+          header,
           player.playerNumber,
           'aspect-secondary',
           'Aspecto 2',
@@ -288,7 +279,7 @@ export function createRunDetailScreen(deps: RunDetailDeps): RunDetailScreen {
         secondary.addEventListener('change', updatePair);
       } else {
         const aspectSelect = createAspectSelect(
-          entry,
+          header,
           player.playerNumber,
           'aspect',
           'Aspecto',
@@ -302,18 +293,28 @@ export function createRunDetailScreen(deps: RunDetailDeps): RunDetailScreen {
           );
         });
       }
-
-      activeSection?.appendPlayerControls?.(entry, run, player, readOnly);
-      appendExpertHealControl(entry, run, player, readOnly, {
-        apply: (next) => persist(next),
-        getCurrentRun: () => state.run,
-        random: context.random,
-      });
-
-      panel.append(entry);
     }
 
-    return panel;
+    const inputs: PlayerCardInput[] = run.players.map((player) => ({
+      playerNumber: player.playerNumber,
+      renderHeader: (header) => {
+        header.append(createField('hero-name', player.heroeName));
+        if (run.campaignDifficulty === 'EXPERT') {
+          appendExpertHp(header, player);
+        }
+        appendAspectControls(header, player);
+      },
+      renderBody: (body) => {
+        activeSection?.appendPlayerControls?.(body, run, player, readOnly);
+        appendExpertHealControl(body, run, player, readOnly, {
+          apply: (next) => persist(next),
+          getCurrentRun: () => state.run,
+          random: context.random,
+        });
+      },
+    }));
+
+    return createPlayerCardsFrame(inputs);
   }
 
   function createScenarioList(
@@ -527,7 +528,7 @@ export function createRunDetailScreen(deps: RunDetailDeps): RunDetailScreen {
         fallbackName: deps.runId,
       }),
       summary,
-      createPlayerPanel(run, readOnly),
+      createPlayerCards(run, readOnly),
     ];
     if (activeSection?.element !== undefined) {
       activeSection.render?.(run, readOnly);

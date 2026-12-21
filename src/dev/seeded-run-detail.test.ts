@@ -72,7 +72,7 @@ describe('seeded run detail preview helper', () => {
     const { host, status } = await mountDetail(repository);
 
     expect(required(host, '[data-role="run-detail"]').dataset.state).toBe('ready');
-    expect(required(host, '[data-role="player-panel"]').dataset.player).toBe('1');
+    expect(required(host, '[data-role="player-cards"]').dataset.players).toBe('1');
     expect(required(host, '[data-role="scenario-row"][data-scenario="scenario1"]').dataset.status).toBe('CURRENT');
     expect((await repository.get(SEED_RUN_IDS.ONE_PLAYER))?.campaignDifficulty).toBe('EXPERT');
     expect(status.textContent).toBe('');
@@ -85,7 +85,7 @@ describe('seeded run detail preview helper', () => {
     const { host } = await mountDetail(repository, SEED_RUN_IDS.FOUR_PLAYERS);
 
     expect((await repository.get(SEED_RUN_IDS.FOUR_PLAYERS))?.notes).toBe('Local edit');
-    expect(required(host, '[data-role="player-panel"]').dataset.player).toBe('4');
+    expect(required(host, '[data-role="player-cards"]').dataset.players).toBe('4');
     expect((required(host, '[data-role="aspect"][data-player="3"]') as HTMLSelectElement).value).toBe('JUSTICE');
   });
 
@@ -254,7 +254,7 @@ describe('seeded run detail preview helper', () => {
 
       expect(stored?.campaignId).toBe('004');
       expect(required(host, '[data-role="run-detail"]').dataset.campaign).toBe('004');
-      expect(required(host, '[data-role="player-panel"]').dataset.player).toBe(String(stored?.playerCount));
+      expect(required(host, '[data-role="player-cards"]').dataset.players).toBe(String(stored?.playerCount));
       expect(required(host, '[data-field="scenario-name"]').textContent).toBe('Hombre de Arena');
       expect(
         required(host, '[data-role="scenario-row"][data-scenario="scenario5"] [data-field="scenario-name"]')

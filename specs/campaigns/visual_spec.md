@@ -44,6 +44,7 @@ This specification defines the **shared visual foundation** used across all camp
 | `--color-danger` | `#DC143C` | Error, defeat |
 | `--color-warning` | `#DAA520` | Warning |
 | `--color-info` | `#1E3A8A` | Information |
+| `--text-on-info` | `#FFFFFF` | Text over info-colored backgrounds (white default; campaigns with a light `--color-info` override it, e.g. to `--color-black`) |
 
 > **Override contract (documented fallback).** Overriding any of the annotated tokens is optional. When a campaign does not override them, `.btn-primary`, `.input:focus`, `.checkbox` and friends resolve to the base values above. There is no required override set and no validation; the fallback result (base blue `#3B82F6`, light surfaces) is correct behavior and should not be treated as an error.
 

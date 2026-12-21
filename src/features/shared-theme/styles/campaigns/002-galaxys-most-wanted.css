@@ -12,6 +12,8 @@
   --color-success: #00C853;
   --color-info: #00CED1;
   --text-on-primary: #FFFFFF;
+  /* Light info color (#00CED1): black text keeps WCAG AA contrast. */
+  --text-on-info: var(--color-black);
 
   --surface-base: #060D18;
   --surface-card: #0F1A2E;

@@ -94,36 +94,48 @@
 
 /* --- Players --- */
 
-[data-role="player-panel"] {
-  display: grid;
-  gap: var(--space-3);
-  padding: var(--space-3);
-  border: 1px solid var(--surface-border);
-  border-radius: var(--radius-md);
-  background-color: var(--surface-elevated);
-}
-
-[data-role="player-entry"] {
-  display: flex;
-  flex-wrap: wrap;
-  align-items: flex-end;
-  gap: var(--space-3);
-}
-
-[data-role="player-entry"] > [data-field="hero-name"] {
+[data-role="player-card-header"] > [data-field="hero-name"] {
   flex: 1 1 160px;
   font-weight: 700;
 }
 
-[data-role="player-entry"] label {
+/* Expert HP read-outs stay compact chips; the attribute selectors outrank
+   the narrow-screen header rule that stretches the other children. */
+[data-role="player-card-header"] > [data-field="base-hp"],
+[data-role="player-card-header"] > span[data-role="current-hp"] {
+  display: inline-flex;
+  align-items: center;
+  flex: 0 0 auto;
+  min-height: 24px;
+  padding-inline: var(--space-2);
+  border: 1px solid var(--surface-border);
+  border-radius: var(--radius-full);
+  font-size: var(--text-xs);
+  font-weight: 600;
+  line-height: 1;
+  white-space: nowrap;
+}
+
+[data-role="player-card-header"] > [data-field="base-hp"] {
+  color: var(--text-primary);
+  background-color: var(--surface-card);
+}
+
+[data-role="player-card-header"] > span[data-role="current-hp"] {
+  color: var(--text-on-info);
+  border-color: transparent;
+  background-color: var(--color-info);
+}
+
+[data-role="player-card"] label {
   display: flex;
   flex-direction: column;
   gap: var(--space-1);
   font-size: var(--text-sm);
 }
 
-[data-role="player-entry"] input,
-[data-role="player-entry"] select {
+[data-role="player-card"] input,
+[data-role="player-card"] select {
   min-height: 44px;
   padding: var(--space-2);
   color: var(--text-primary);
@@ -134,7 +146,7 @@
   font-size: var(--text-sm);
 }
 
-[data-role="player-entry"] input[type="number"] {
+[data-role="player-card"] input[type="number"] {
   width: 88px;
 }
 
@@ -272,11 +284,11 @@
 
 /* --- Campaign 001 decision controls --- */
 
-[data-role="player-entry"] [data-role^="tech-upgrade"],
-[data-role="player-entry"] [data-role^="basic-upgrade"],
-[data-role="player-entry"] [data-role="rescued-ally"],
-[data-role="player-entry"] [data-role="expert-heal-panel"],
-[data-role="player-entry"] [data-role="obligation-panel"] {
+[data-role="player-card"] [data-role^="tech-upgrade"],
+[data-role="player-card"] [data-role^="basic-upgrade"],
+[data-role="player-card"] [data-role="rescued-ally"],
+[data-role="player-card"] [data-role="expert-heal-panel"],
+[data-role="player-card"] [data-role="obligation-panel"] {
   display: flex;
   flex: 1 1 180px;
   flex-wrap: wrap;
@@ -288,21 +300,21 @@
   background-color: var(--surface-card);
 }
 
-[data-role="player-entry"] [data-field="tech-upgrade"],
-[data-role="player-entry"] [data-field="basic-upgrade"],
-[data-role="player-entry"] [data-field="rescued-ally"],
-[data-role="player-entry"] [data-field="obligation"] {
+[data-role="player-card"] [data-field="tech-upgrade"],
+[data-role="player-card"] [data-field="basic-upgrade"],
+[data-role="player-card"] [data-field="rescued-ally"],
+[data-role="player-card"] [data-field="obligation"] {
   font-size: var(--text-sm);
   font-weight: 600;
 }
 
-[data-role="player-entry"] label {
+[data-role="player-card"] label {
   min-height: 44px;
   flex-direction: row;
   align-items: center;
 }
 
-[data-role="player-entry"] select {
+[data-role="player-card"] select {
   min-height: 44px;
   padding: var(--space-2);
   color: var(--text-primary);
@@ -312,14 +324,14 @@
   font-family: var(--font-sans);
 }
 
-[data-role="player-entry"] input[type="checkbox"],
+[data-role="player-card"] input[type="checkbox"],
 [data-role="scenario-data"] input[type="checkbox"] {
   width: 24px;
   height: 24px;
   accent-color: var(--color-primary);
 }
 
-[data-role="player-entry"] [data-action="heal"] {
+[data-role="player-card"] [data-action="heal"] {
   display: inline-flex;
   align-items: center;
   justify-content: center;
@@ -337,7 +349,7 @@
   transition: background-color var(--transition-normal), box-shadow var(--transition-normal);
 }
 
-[data-role="player-entry"] [data-action="heal"]:hover:not(:disabled) {
+[data-role="player-card"] [data-action="heal"]:hover:not(:disabled) {
   background-color: var(--color-primary-hover);
   box-shadow: var(--shadow-md);
 }
@@ -461,7 +473,7 @@
 [data-role="scenario-row"] [data-field^="ally-count-warning"],
 [data-role="scenario-row"] [data-field^="removed-ally-"],
 [data-role="scenario-row"] [data-field^="defeated-with-removals"],
-[data-role="player-entry"] [data-field$="-warning"] {
+[data-role="player-card"] [data-field$="-warning"] {
   flex: 1 1 100%;
   color: var(--color-warning);
   font-size: var(--text-sm);
@@ -480,11 +492,11 @@
 }
 
 @media (max-width: 480px) {
-  [data-role="player-entry"] [data-role^="tech-upgrade"],
-  [data-role="player-entry"] [data-role^="basic-upgrade"],
-  [data-role="player-entry"] [data-role="rescued-ally"],
-  [data-role="player-entry"] [data-role="expert-heal-panel"],
-  [data-role="player-entry"] [data-role="obligation-panel"],
+  [data-role="player-card"] [data-role^="tech-upgrade"],
+  [data-role="player-card"] [data-role^="basic-upgrade"],
+  [data-role="player-card"] [data-role="rescued-ally"],
+  [data-role="player-card"] [data-role="expert-heal-panel"],
+  [data-role="player-card"] [data-role="obligation-panel"],
   [data-role="scenario-data"] label {
     flex: 1 1 100%;
   }
@@ -499,7 +511,8 @@
     margin-inline: var(--space-2);
   }
 
-  [data-role="player-entry"] > * {
+  [data-role="player-card-header"] > *,
+  [data-role="player-card-body"] > * {
     flex: 1 1 100%;
   }
 

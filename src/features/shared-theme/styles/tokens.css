@@ -13,6 +13,8 @@
   --color-warning: #DAA520;
   --color-success: #2D7A27;
   --color-info: #1E3A8A;
+  /* Text color over --color-info backgrounds; campaigns with a light --color-info override it. */
+  --text-on-info: #FFFFFF;
 
   /* --- Neutral surfaces --- */
   --surface-base: #FFFFFF;

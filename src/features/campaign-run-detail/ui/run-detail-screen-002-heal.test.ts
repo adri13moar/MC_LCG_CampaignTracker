@@ -125,7 +125,7 @@ function required<T extends HTMLElement = HTMLElement>(
 function healButton(element: HTMLElement, playerNumber = 1): HTMLButtonElement {
   return required<HTMLButtonElement>(
     element,
-    `[data-role="player-entry"][data-player="${playerNumber}"] [data-role="expert-heal-panel"] [data-action="heal"]`,
+    `[data-role="player-card"][data-player="${playerNumber}"] [data-role="expert-heal-panel"] [data-action="heal"]`,
   );
 }
 
@@ -183,7 +183,7 @@ describe('campaign 002 run detail Expert heal integration', () => {
       expect(
         required(
           element,
-          '[data-role="player-entry"][data-player="1"] [data-role="current-hp"]',
+          '[data-role="player-card"][data-player="1"] [data-role="current-hp"]',
         ).textContent,
       ).toBe('HP actual: 10');
       expect(playerUnitsText(element, 1)).toContain('Unidades consumidas: 1');
@@ -196,7 +196,7 @@ describe('campaign 002 run detail Expert heal integration', () => {
     expect(
       required(
         element,
-        '[data-role="player-entry"][data-player="2"] [data-role="current-hp"]',
+        '[data-role="player-card"][data-player="2"] [data-role="current-hp"]',
       ).textContent,
     ).toBe('HP actual: 4');
     expect(random).not.toHaveBeenCalled();

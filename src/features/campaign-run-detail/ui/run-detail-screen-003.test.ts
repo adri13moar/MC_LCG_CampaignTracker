@@ -549,8 +549,30 @@ describe('campaign 003 run detail', () => {
     expect(hp.textContent).toBe('HP actual: 7');
     expect(hp.hasAttribute('disabled')).toBe(false);
     expect(element.querySelector('input[data-role="current-hp"]')).toBeNull();
-    expect(element.querySelector('[data-role="player-entry"] input[type="number"]')).toBeNull();
+    expect(element.querySelector('[data-role="player-card"] input[type="number"]')).toBeNull();
     expect(element.querySelector('[data-action="complete-campaign"]')).toBeNull();
     expect(element.querySelector('[data-action="lose-campaign"]')).toBeNull();
+  });
+
+  it('renders an empty player-card body for each player in campaign 003', async () => {
+    const { element } = await mountRun(run003());
+
+    const frame = required(element, '[data-role="player-cards"]');
+    expect(frame.dataset.players).toBe('2');
+    const cards = Array.from(frame.children) as HTMLElement[];
+    expect(cards).toHaveLength(2);
+    expect(cards.map((card) => card.dataset.role)).toEqual(['player-card', 'player-card']);
+    expect(cards.map((card) => card.dataset.player)).toEqual(['1', '2']);
+
+    for (const card of cards) {
+      expect(card.children).toHaveLength(2);
+      const header = card.children[0] as HTMLElement;
+      const body = card.children[1] as HTMLElement;
+      expect(header.dataset.role).toBe('player-card-header');
+      expect(body.dataset.role).toBe('player-card-body');
+      expect(body.children).toHaveLength(0);
+      expect(body.childNodes).toHaveLength(0);
+      expect(required(header, '[data-field="hero-name"]')).toBeTruthy();
+    }
   });
 });

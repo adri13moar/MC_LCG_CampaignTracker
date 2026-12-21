@@ -113,21 +113,21 @@ function required<T extends HTMLElement = HTMLElement>(
 
 function healPanel(element: HTMLElement, playerNumber = 1): HTMLElement | null {
   return element.querySelector<HTMLElement>(
-    `[data-role="player-entry"][data-player="${playerNumber}"] [data-role="expert-heal-panel"]`,
+    `[data-role="player-card"][data-player="${playerNumber}"] [data-role="expert-heal-panel"]`,
   );
 }
 
 function healButton(element: HTMLElement, playerNumber = 1): HTMLButtonElement {
   return required<HTMLButtonElement>(
     element,
-    `[data-role="player-entry"][data-player="${playerNumber}"] [data-role="expert-heal-panel"] [data-action="heal"]`,
+    `[data-role="player-card"][data-player="${playerNumber}"] [data-role="expert-heal-panel"] [data-action="heal"]`,
   );
 }
 
 function currentHpInput(element: HTMLElement, playerNumber = 1): HTMLInputElement {
   return required<HTMLInputElement>(
     element,
-    `[data-role="player-entry"][data-player="${playerNumber}"] [data-role="current-hp"]`,
+    `[data-role="player-card"][data-player="${playerNumber}"] [data-role="current-hp"]`,
   );
 }
 
