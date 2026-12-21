@@ -26,3 +26,8 @@ Legend: `[R]` red test, `[G]` green implementation, `[V]` verification. All IDs 
 - [x] T011 `[V]` Verify the layout manually in a browser for one to four players at narrow (below 640 CSS px) and wide (1024 CSS px or more) widths, confirming the single-column full-width card stack, horizontal header and body content, including a campaign without player controls, long content overflow and preserved control styling; record the checks in `src/features/player-cards/ui/player-cards.manual-check.md`.
 - [x] T012 `[V]` Check off completed tasks in `specs/035-player-cards-layout/tasks.md` and confirm the decision log entry covers D-165 to D-168.
 - [x] T013 `[V]` Run `npm run verify:docs`, `npm run build`, `npm run lint` and `npm run test:ci`, and confirm no runtime dependency, second persistence mechanism or campaign identifier inside the shared frame was introduced.
+
+## Block 5 — Expert HP chips (F035-FR-014, D-169)
+
+- [x] T014 `[G]` Style the Expert header HP read-outs as inline chips in `src/features/campaign-run-detail/ui/run-detail.css` through the existing `data-field="base-hp"` and read-only `span[data-role="current-hp"]` hooks using declared design tokens, keeping intrinsic width in the wrapping header row (including the narrow-screen full-width header rule) and leaving the campaign 010 inline-editing label and input untouched.
+- [x] T015 `[V]` Run `npm run test:ci`, `npm run lint`, `npm run lint:lang`, `npm run lint:tokens`, `npm run build` and `npm run verify:docs`, and verify the header chips render in the browser at narrow and wide widths with the text `HP impreso: {printed}` and `HP actual: {current}`.

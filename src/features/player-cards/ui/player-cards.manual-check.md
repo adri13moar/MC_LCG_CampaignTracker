@@ -1,10 +1,10 @@
 # Manual verification checklist — Player cards layout frame (Spec 035)
 
 Scope: spec 035 shared player-card layout frame and run detail adoption
-(F035-FR-001–F035-FR-013). Automated tests cover the frame DOM contract (roles, player count,
+(F035-FR-001–F035-FR-014). Automated tests cover the frame DOM contract (roles, player count,
 card order, region order, callback isolation) and the migrated run detail selectors and structure;
 this checklist covers the single-column card stack, horizontal header and body content, overflow,
-empty body collapse and preserved control styling that jsdom cannot evaluate.
+empty body collapse, Expert HP chips and preserved control styling that jsdom cannot evaluate.
 
 ## How to run
 
@@ -80,6 +80,36 @@ one-player fixture to exercise the three-player count.
 - [x] The campaign 001 themed card kept padding and gap 12 px (`--space-3`) and radius 4 px
   (`--radius-md`).
 - [x] The header select kept `min-height: 44px` and the aspect label kept `display: flex`.
+
+## Expert HP chips verification (2026-12-18)
+
+Checked manually in Chrome on `/preview.html` (`Run detail — 1 player (Expert)`, campaign 001)
+after the Developer decision D-169 chip styling landed in `run-detail.css`.
+
+- [x] The header showed the two read-outs as chips with unchanged text: `HP impreso: 10` and
+  `HP actual: 10`. Both computed `border-radius: 9999px`, height 24 px, 8 px inline padding and
+  `flex: 0 0 auto`.
+- [x] Printed HP computed the neutral bordered chip (`--surface-card` background,
+  `--text-primary` text) and current HP computed the info chip (`--color-info` background,
+  `--text-on-info` text, transparent border) with the campaign 001 theme overrides applied.
+  `--text-on-info` is white in campaign 001, so the rendered color matches the original
+  `--color-white` value.
+- [x] At 1024 CSS px the two chips sat on the header row between the hero name and the aspect
+  select without pushing the header wider than its card.
+- [x] At 502 CSS px the header wrapped to multiple lines and the chips kept intrinsic widths
+  (103 px and 92 px) instead of stretching to the full header width; the document had no
+  horizontal overflow. The `@media (max-width: 480px)` full-width header rule was not reached
+  because Chrome enforces a 502 CSS px minimum window width; its specificity `(0,1,0)` stays
+  below the chip selectors, so `flex: 0 0 auto` keeps winning there.
+- [x] The campaign 010 inline-editing label and number input are untouched: the chip selectors
+  only match `[data-field="base-hp"]` and the read-only `span[data-role="current-hp"]`, and the
+  `run-detail-screen-010` suite passed with the label and `input[data-role="current-hp"]` intact.
+- [x] On 2026-12-21 the current HP chip text moved to `--text-on-info` because white text on
+  the light `--color-info` values of campaigns 002 (`#00CED1`), 003 (`#00BFFF`) and 006
+  (`#B0B0B0`) failed WCAG AA at 1.95:1, 2.12:1 and 2.17:1. Those themes override the token
+  to `var(--color-black)`; computed contrast ratios are 10.75:1, 9.90:1 and 9.68:1. The
+  remaining themes keep white text at 12.95:1 (004), 11.57:1 (007), 11.50:1 (005), 10.36:1
+  (008 and neutral), 5.87:1 (010) and 5.65:1 (001), all above the 4.5:1 AA threshold.
 
 ## Notes
 

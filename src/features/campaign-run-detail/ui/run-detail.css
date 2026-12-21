@@ -99,6 +99,34 @@
   font-weight: 700;
 }
 
+/* Expert HP read-outs stay compact chips; the attribute selectors outrank
+   the narrow-screen header rule that stretches the other children. */
+[data-role="player-card-header"] > [data-field="base-hp"],
+[data-role="player-card-header"] > span[data-role="current-hp"] {
+  display: inline-flex;
+  align-items: center;
+  flex: 0 0 auto;
+  min-height: 24px;
+  padding-inline: var(--space-2);
+  border: 1px solid var(--surface-border);
+  border-radius: var(--radius-full);
+  font-size: var(--text-xs);
+  font-weight: 600;
+  line-height: 1;
+  white-space: nowrap;
+}
+
+[data-role="player-card-header"] > [data-field="base-hp"] {
+  color: var(--text-primary);
+  background-color: var(--surface-card);
+}
+
+[data-role="player-card-header"] > span[data-role="current-hp"] {
+  color: var(--text-on-info);
+  border-color: transparent;
+  background-color: var(--color-info);
+}
+
 [data-role="player-card"] label {
   display: flex;
   flex-direction: column;
