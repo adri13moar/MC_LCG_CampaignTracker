@@ -408,6 +408,16 @@ The modal uses the native dialog element with a titled heading, option body and 
 prerequisite blocks success, with the blocking Spanish message visible in the modal. Summary
 blocks are plain text rows on successful scenarios, never inputs.
 
+**Native dialog centring and theme scope (Feature 036):**
+Both the scenario success dialog and the Expert heal dialog are mounted on `document.body` and
+opened through the shared `openThemedDialog(dialog, campaignId)` helper, which applies
+`data-campaign="001"` and `data-theme="campaign"` to the dialog element itself. Their surfaces,
+borders, text, status colours, display font and `::backdrop` therefore resolve the campaign 001
+palette through the existing token scopes. Centring comes from the shared base rule
+`dialog:modal { position: fixed; inset: 0; margin: auto; }` in `src/index.css`; the heal
+dialog's existing `margin: auto` stays harmless. At 360 CSS px both dialogs remain inside the
+viewport and scroll internally when taller than their maximum height.
+
 **Expert Heal Dialog (Feature 033; shared Feature 034):**
 Each Expert player card shows the read-only obligation list next to the shared feature 034
 `Curar` panel (`[data-role="expert-heal-panel"]`, button `[data-action="heal"]`), rendered

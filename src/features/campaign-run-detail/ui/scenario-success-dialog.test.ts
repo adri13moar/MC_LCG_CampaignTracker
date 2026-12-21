@@ -2,6 +2,7 @@ import { afterEach, describe, expect, it, vi } from 'vitest';
 
 import type { CampaignRun } from '../../run-lifecycle/domain/campaign-run';
 import { makeValidExpertPlayer, makeValidRun } from '../../run-lifecycle/domain/test-fixtures';
+import { ACTIVE_CAMPAIGN_IDS } from '../../campaign-registry/domain/campaign-ids';
 import type { HeroCatalogEntry } from '../data/hero-catalog';
 import type { HeroLookup, ProgressError } from '../domain/scenario-progress';
 import { openScenarioSuccessDialog } from './scenario-success-dialog';
@@ -582,5 +583,42 @@ describe('scenario success dialog', () => {
     const dialog = requiredDialog();
     expect(dialog.querySelector('[data-role="ending-hp-fields"]')).toBeNull();
     expect(dialog.querySelector('[data-role="ending-hp-input"]')).toBeNull();
+  });
+
+  // ACTIVE_CAMPAIGN_IDS is the shared theme registry's source of truth (001–008 plus 010);
+  // campaign 010 never opens this dialog in production, but its active theme still resolves here.
+  it.each(ACTIVE_CAMPAIGN_IDS)(
+    'applies the active campaign theme to the dialog for campaign %s',
+    (campaignId) => {
+      const handle = openScenarioSuccessDialog({
+        scenarioName: 'Calavera',
+        run: makeValidRun({ campaignId, runId: `${campaignId}-TEST-001` }),
+        opener: null,
+        renderOptions: () => {},
+        confirm: vi.fn(() => Promise.resolve()),
+      });
+
+      const dialog = requiredDialog();
+      expect(dialog.dataset.campaign).toBe(campaignId);
+      expect(dialog.dataset.theme).toBe('campaign');
+      expect(dialog.parentElement).toBe(document.body);
+      handle.close();
+    },
+  );
+
+  it('falls back to the neutral theme for an unknown campaign id', () => {
+    const handle = openScenarioSuccessDialog({
+      scenarioName: 'Calavera',
+      run: makeValidRun({ campaignId: '999', runId: '999-TEST-001' }),
+      opener: null,
+      renderOptions: () => {},
+      confirm: vi.fn(() => Promise.resolve()),
+    });
+
+    const dialog = requiredDialog();
+    expect(dialog.dataset.campaign).toBeUndefined();
+    expect(dialog.dataset.theme).toBe('neutral');
+    expect(dialog.parentElement).toBe(document.body);
+    handle.close();
   });
 });

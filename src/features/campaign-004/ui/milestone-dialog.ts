@@ -1,3 +1,4 @@
+import { openThemedDialog } from '../../shared-theme/ui/themed-dialog';
 import type { ReputationMilestoneEvent } from '../domain/reputation';
 
 export interface MilestoneDialogHandle {
@@ -6,6 +7,7 @@ export interface MilestoneDialogHandle {
 
 export function openMilestoneDialog(
   events: readonly ReputationMilestoneEvent[],
+  campaignId: string,
 ): MilestoneDialogHandle {
   const activeElement = document.activeElement;
   const previousFocus = activeElement instanceof HTMLElement && activeElement !== document.body
@@ -93,17 +95,7 @@ export function openMilestoneDialog(
     }
   });
 
-  document.body.append(dialog);
-  if (typeof dialog.showModal === 'function') {
-    try {
-      dialog.showModal();
-    } catch {
-      dialog.setAttribute('open', '');
-    }
-  } else {
-    dialog.setAttribute('open', '');
-  }
-  if (!dialog.open) dialog.setAttribute('open', '');
+  openThemedDialog(dialog, campaignId);
   closeButton.focus();
   return { close };
 }

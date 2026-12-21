@@ -167,6 +167,20 @@ describe('shared Expert heal control', () => {
     expect(dialogB.textContent).not.toContain(EXPLANATION_A);
   });
 
+  it('themes the heal dialog with the run campaign when Curar opens it', () => {
+    const policyB = makePolicy('B');
+    const run = expertRun('002');
+    const entry = createEntry();
+    const { handlers } = makeHandlers({ '002': policyB.policy });
+
+    appendExpertHealControl(entry, run, run.players[0], false, handlers);
+    healButton(entry).click();
+
+    const dialog = healDialog();
+    expect(dialog.dataset.campaign).toBe('002');
+    expect(dialog.dataset.theme).toBe('campaign');
+  });
+
   it('renders a visible disabled Curar button when canHeal is false and passes the injected ports', () => {
     const policyA = makePolicy('A', { canHeal: () => false });
     const run = expertRun('001');
