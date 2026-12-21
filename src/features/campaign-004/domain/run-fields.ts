@@ -30,6 +30,7 @@ export interface Campaign004ScenarioFields {
   wakingNightmareCount?: number;
   lastOnesStanding?: string[];
   finalReputationScore?: number;
+  healedPlayers?: number[];
 }
 
 export function createDefaultReputationCalculator(): ScenarioReputationCalculator {

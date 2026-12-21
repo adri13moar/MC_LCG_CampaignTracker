@@ -33,6 +33,11 @@ function hasValidScenarioFields(scenario: Record<string, unknown>): boolean {
     if (!Array.isArray(eliminated) || !eliminated.every(isPlayerNumber)) return false;
     if (new Set(eliminated).size !== eliminated.length) return false;
   }
+  if (scenario.healedPlayers !== undefined) {
+    const healed = scenario.healedPlayers;
+    if (!Array.isArray(healed) || !healed.every(isPlayerNumber)) return false;
+    if (new Set(healed).size !== healed.length) return false;
+  }
   return true;
 }
 

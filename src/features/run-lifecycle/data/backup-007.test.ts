@@ -1,6 +1,7 @@
 import { describe, expect, it } from 'vitest';
 
 import { encodeBackup, isValidRun } from '../domain/backup-codec';
+import { exportBackup, importBackup } from '../domain/backup';
 import { duplicateRun } from '../domain/lifecycle';
 import { InMemoryRunRepository } from './run-repository';
 import { InMemoryRunIdCounterStore } from './run-id-counter';
@@ -13,7 +14,7 @@ function run007(): CampaignRun {
     campaignId: '007',
     scenarios: {
       scenario1: { status: 'SUCCESSFUL' },
-      scenario2: { status: 'CURRENT' },
+      scenario2: { status: 'CURRENT', healedPlayers: [1] },
       scenario3: { status: 'PENDING' },
       scenario4: { status: 'PENDING' },
       scenario5: { status: 'PENDING' },
@@ -74,6 +75,43 @@ describe('campaign 007 backup preservation and validation', () => {
     const encoded = encodeBackup([run], EXPORTED_AT);
     expect((JSON.parse(encoded) as { schemaVersion: number }).schemaVersion).toBe(2);
     expect(JSON.parse(encoded).runs).toEqual([run]);
+
+    const imported = importBackup([], encoded, ['001', '007']);
+    expect(imported.outcome.result).toEqual({ imported: 1, ignored: 0, discarded: 0 });
+    expect(imported.runs).toEqual([run]);
+    expect(imported.runs[0].scenarios.scenario2.healedPlayers).toEqual([1]);
+    expect(JSON.parse(exportBackup(imported.runs)).runs).toEqual([run]);
+  });
+
+  it('discards a 007 run with invalid or duplicated healedPlayers while keeping valid runs', () => {
+    for (const healedPlayers of [
+      '1',
+      42,
+      null,
+      {},
+      [0],
+      [5],
+      [-1],
+      [1.5],
+      ['1'],
+      [Number.NaN],
+      [Number.POSITIVE_INFINITY],
+      [1, 1],
+      [1, 2, 2],
+    ]) {
+      const invalid = run007();
+      invalid.scenarios.scenario2.healedPlayers = healedPlayers;
+      expect(isValidRun(invalid)).toBe(false);
+    }
+
+    const valid = run007();
+    const invalid = run007();
+    invalid.runId = '007-SMPP-LEADERSHIP-002';
+    invalid.scenarios.scenario2.healedPlayers = [1, 1];
+
+    const result = importBackup([], encodeBackup([valid, invalid], EXPORTED_AT), ['001', '007']);
+    expect(result.outcome.result).toEqual({ imported: 1, ignored: 0, discarded: 1 });
+    expect(result.runs).toEqual([valid]);
   });
 
   it('rejects duplicate scenario assignments and a misassigned professor', () => {
@@ -122,5 +160,7 @@ describe('campaign 007 backup preservation and validation', () => {
     expect(duplicated.sideMissions).toEqual(source.sideMissions);
     expect(duplicated.overseers).toEqual(source.overseers);
     expect(duplicated.campaignResult).toBeNull();
+    expect(duplicated.scenarios).toEqual(source.scenarios);
+    expect(duplicated.scenarios.scenario2.healedPlayers).toEqual([1]);
   });
 });

@@ -115,6 +115,22 @@ function hasValidCapturedAllies(value: unknown): boolean {
   return true;
 }
 
+function hasValidHealedPlayers(value: unknown): boolean {
+  if (value === undefined) return true;
+  if (!Array.isArray(value)) return false;
+  if (!value.every((entry) => Number.isInteger(entry) && entry >= 1 && entry <= 4)) {
+    return false;
+  }
+  return new Set(value).size === value.length;
+}
+
+function hasValidScenarioHealedPlayers(scenarios: unknown): boolean {
+  if (!isRecord(scenarios)) return true;
+  return Object.values(scenarios).every(
+    (scenario) => !isRecord(scenario) || hasValidHealedPlayers(scenario.healedPlayers),
+  );
+}
+
 /**
  * Validates only the optional campaign 005 fields of an imported run.
  * Runs from other campaigns are left to their own validators.
@@ -136,6 +152,7 @@ export function isValidCampaign005Fields(value: unknown): boolean {
 
   if (!hasValidBooleanFields(value.jubileeState, JUBILEE_FIELDS)) return false;
   if (!hasValidCapturedAllies(value.capturedAllies)) return false;
+  if (!hasValidScenarioHealedPlayers(value.scenarios)) return false;
 
   return true;
 }

@@ -1,8 +1,11 @@
 import { describe, expect, it } from 'vitest';
 
 import type { CampaignRun } from '../../run-lifecycle/domain/campaign-run';
+import { isValidRun } from '../../run-lifecycle/domain/backup-codec';
 import { makeValidNormalPlayer, makeValidRun } from '../../run-lifecycle/domain/test-fixtures';
 import { isValidCampaign003Fields } from './validation';
+
+const SCENARIO_KEYS = ['scenario1', 'scenario2', 'scenario3', 'scenario4', 'scenario5'] as const;
 
 type Run003 = CampaignRun & {
   scenarios: Record<string, Record<string, unknown> & { status: string }>;
@@ -77,6 +80,49 @@ describe('campaign 003 import validation', () => {
       const run = completeRun();
       run.scenarios[scenarioKey][field] = 'invalid';
       expect(isValidCampaign003Fields(run)).toBe(false);
+    }
+  });
+
+  it('accepts valid unique healedPlayers lists in every scenario entry', () => {
+    for (const healedPlayers of [[], [1], [1, 2, 3, 4], [2, 4]]) {
+      for (const key of SCENARIO_KEYS) {
+        const run = completeRun();
+        run.scenarios[key].healedPlayers = healedPlayers;
+        expect(isValidCampaign003Fields(run)).toBe(true);
+      }
+    }
+  });
+
+  it('rejects invalid, out-of-range or duplicated healedPlayers lists in every scenario', () => {
+    for (const healedPlayers of [
+      '1',
+      42,
+      {},
+      null,
+      [0],
+      [5],
+      [1.5],
+      ['1'],
+      [Number.NaN],
+      [Number.POSITIVE_INFINITY],
+      [1, 1],
+      [1, 2, 2],
+    ]) {
+      for (const key of SCENARIO_KEYS) {
+        const run = completeRun();
+        run.scenarios[key].healedPlayers = healedPlayers;
+        expect(isValidCampaign003Fields(run)).toBe(false);
+      }
+    }
+  });
+
+  it('causes a 003 run with invalid healedPlayers to fail shared run validation', () => {
+    expect(isValidRun(completeRun())).toBe(true);
+
+    for (const key of SCENARIO_KEYS) {
+      const run = completeRun();
+      run.scenarios[key].healedPlayers = [1, 1];
+      expect(isValidRun(run)).toBe(false);
     }
   });
 

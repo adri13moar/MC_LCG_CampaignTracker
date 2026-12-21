@@ -131,4 +131,80 @@ describe('campaign 006 reversion', () => {
     expect(isLastSuccessful006Scenario(progressed(), 'scenario3')).toBe(true);
     expect(isLastSuccessful006Scenario(progressed(), 'scenario2')).toBe(false);
   });
+
+  it('clears healedPlayers on every reverted scenario including scenario 5', () => {
+    const run = progressed();
+    run.scenarios.scenario1.healedPlayers = [1];
+    run.scenarios.scenario2.healedPlayers = [1];
+    run.scenarios.scenario3.healedPlayers = [1];
+    run.scenarios.scenario4 = { status: 'SUCCESSFUL', healedPlayers: [1] };
+    run.scenarios.scenario5 = { status: 'CURRENT', healedPlayers: [1] };
+
+    const result = revertCampaign006Scenario(run, 'scenario1');
+    expect(result.ok).toBe(true);
+    if (!result.ok) return;
+
+    for (const key of [
+      'scenario1',
+      'scenario2',
+      'scenario3',
+      'scenario4',
+      'scenario5',
+    ] as const) {
+      expect(result.run.scenarios[key].healedPlayers).toEqual([]);
+    }
+    expect(result.run.scenarios.scenario1.status).toBe('CURRENT');
+    expect(result.run.scenarios.scenario5.status).toBe('PENDING');
+  });
+
+  it('clears healedPlayers on the reverted target and later reset entries while keeping earlier scenarios', () => {
+    const run = progressed();
+    run.scenarios.scenario1.healedPlayers = [1];
+    run.scenarios.scenario2.healedPlayers = [1];
+    run.scenarios.scenario3.healedPlayers = [1];
+    run.scenarios.scenario4 = { status: 'CURRENT', healedPlayers: [1] };
+
+    const result = revertCampaign006Scenario(run, 'scenario3');
+    expect(result.ok).toBe(true);
+    if (!result.ok) return;
+
+    expect(result.run.scenarios.scenario1.healedPlayers).toEqual([1]);
+    expect(result.run.scenarios.scenario2.healedPlayers).toEqual([1]);
+    expect(result.run.scenarios.scenario3.status).toBe('CURRENT');
+    expect(result.run.scenarios.scenario3.healedPlayers).toEqual([]);
+    expect(result.run.scenarios.scenario4.status).toBe('PENDING');
+    expect(result.run.scenarios.scenario4.healedPlayers).toEqual([]);
+  });
+
+  it('preserves the reopened target healedPlayers while clearing later current entries', () => {
+    const run = progressed();
+    run.scenarios.scenario2 = { status: 'SUCCESSFUL', healedPlayers: [1] };
+    run.scenarios.scenario3 = { status: 'CURRENT', healedPlayers: [1] };
+    run.scenarios.scenario4 = { status: 'PENDING' };
+    run.scenarios.scenario5 = { status: 'PENDING' };
+
+    const result = reopenCampaign006Scenario(run, 'scenario2');
+    expect(result.ok).toBe(true);
+    if (!result.ok) return;
+
+    expect(result.run.scenarios.scenario2.status).toBe('CURRENT');
+    expect(result.run.scenarios.scenario2.healedPlayers).toEqual([1]);
+    expect(result.run.scenarios.scenario3.status).toBe('PENDING');
+    expect(result.run.scenarios.scenario3.healedPlayers).toEqual([]);
+  });
+
+  it('clears scenario 5 healedPlayers when reopening resets it to pending', () => {
+    const run = progressed();
+    run.scenarios.scenario4 = { status: 'SUCCESSFUL', healedPlayers: [1] };
+    run.scenarios.scenario5 = { status: 'CURRENT', healedPlayers: [1] };
+
+    const result = reopenCampaign006Scenario(run, 'scenario4');
+    expect(result.ok).toBe(true);
+    if (!result.ok) return;
+
+    expect(result.run.scenarios.scenario4.status).toBe('CURRENT');
+    expect(result.run.scenarios.scenario4.healedPlayers).toEqual([1]);
+    expect(result.run.scenarios.scenario5.status).toBe('PENDING');
+    expect(result.run.scenarios.scenario5.healedPlayers).toEqual([]);
+  });
 });

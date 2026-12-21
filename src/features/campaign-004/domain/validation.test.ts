@@ -98,6 +98,40 @@ describe('campaign 004 import validation', () => {
     expect(isValidCampaign004Fields(failed)).toBe(false);
   });
 
+  it('accepts valid unique healedPlayers on every scenario entry', () => {
+    const byScenario: Record<string, number[]> = {
+      scenario1: [1],
+      scenario2: [2],
+      scenario3: [1, 2],
+      scenario4: [3, 4],
+      scenario5: [1, 2, 3, 4],
+    };
+    for (const [key, healedPlayers] of Object.entries(byScenario)) {
+      const run = completeRun();
+      run.scenarios[key].healedPlayers = healedPlayers;
+      expect(isValidCampaign004Fields(run), key).toBe(true);
+    }
+  });
+
+  it.each([
+    { label: 'a non-array string', value: '1' },
+    { label: 'a non-array number', value: 1 },
+    { label: 'a non-array object', value: { 1: true } },
+    { label: 'a non-integer number', value: [1.5] },
+    { label: 'a string entry', value: ['1'] },
+    { label: 'a NaN entry', value: [Number.NaN] },
+    { label: 'a zero player number', value: [0] },
+    { label: 'a player number above four', value: [5] },
+    { label: 'a negative player number', value: [-1] },
+    { label: 'duplicate player numbers', value: [1, 1] },
+  ])('rejects $label in healedPlayers on every scenario', ({ value }) => {
+    for (const key of ['scenario1', 'scenario2', 'scenario3', 'scenario4', 'scenario5']) {
+      const run = completeRun();
+      run.scenarios[key].healedPlayers = value as never;
+      expect(isValidCampaign004Fields(run), key).toBe(false);
+    }
+  });
+
   it('rejects persisted derived values', () => {
     const run = completeRun();
     (run as unknown as Record<string, unknown>).reputationTrackValue = 12;

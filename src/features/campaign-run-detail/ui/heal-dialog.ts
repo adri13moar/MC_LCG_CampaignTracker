@@ -1,15 +1,17 @@
+import type { ExpertHealField, ExpertHealInput } from '../domain/expert-heal';
+
 export type HealConfirmOutcome =
-  | { ok: true; obligationName: string }
+  | { ok: true; resultText: string }
   | { ok: false; message: string | null };
 
 export interface HealDialogDeps {
   opener: HTMLElement | null;
-  confirm(): Promise<HealConfirmOutcome> | HealConfirmOutcome;
+  explanation: string;
+  fields?: readonly ExpertHealField[];
+  confirm(values: ExpertHealInput): Promise<HealConfirmOutcome> | HealConfirmOutcome;
 }
 
 const TITLE_ID = 'heal-dialog-title';
-const EXPLANATION =
-  'Se añadirá una obligación aleatoria al mazo del jugador y se restaurarán sus puntos de vida.';
 
 function restoreFocus(opener: HTMLElement | null): void {
   if (opener?.isConnected) {
@@ -51,8 +53,42 @@ export function openHealDialog(deps: HealDialogDeps): void {
   dialog.append(title);
 
   const explanation = document.createElement('p');
-  explanation.textContent = EXPLANATION;
+  explanation.textContent = deps.explanation;
   dialog.append(explanation);
+
+  const fieldControls: { key: string; control: HTMLInputElement | HTMLSelectElement }[] = [];
+  let fieldsContainer: HTMLElement | null = null;
+  if (deps.fields !== undefined && deps.fields.length > 0) {
+    fieldsContainer = document.createElement('div');
+    fieldsContainer.dataset.role = 'heal-fields';
+    for (const field of deps.fields) {
+      const label = document.createElement('label');
+      label.append(document.createTextNode(field.label));
+      if (field.kind === 'number') {
+        const input = document.createElement('input');
+        input.type = 'number';
+        input.step = '1';
+        input.dataset.field = field.key;
+        input.value = field.initialValue ?? '';
+        fieldControls.push({ key: field.key, control: input });
+        label.append(input);
+      } else {
+        const select = document.createElement('select');
+        select.dataset.field = field.key;
+        for (const option of field.options) {
+          const element = document.createElement('option');
+          element.value = option.value;
+          element.textContent = option.label;
+          select.append(element);
+        }
+        select.value = field.initialValue ?? field.options[0]?.value ?? '';
+        fieldControls.push({ key: field.key, control: select });
+        label.append(select);
+      }
+      fieldsContainer.append(label);
+    }
+    dialog.append(fieldsContainer);
+  }
 
   let message: HTMLParagraphElement | null = null;
 
@@ -91,13 +127,14 @@ export function openHealDialog(deps: HealDialogDeps): void {
     message.textContent = text;
   }
 
-  function showSuccess(obligationName: string): void {
+  function showSuccess(resultText: string): void {
     message?.remove();
     message = null;
+    fieldsContainer?.remove();
 
     const result = document.createElement('p');
     result.dataset.role = 'heal-result';
-    result.textContent = `Obligación añadida: ${obligationName}`;
+    result.textContent = resultText;
     dialog.insertBefore(result, actions);
 
     const closeButton = document.createElement('button');
@@ -118,7 +155,7 @@ export function openHealDialog(deps: HealDialogDeps): void {
   function handleOutcome(outcome: HealConfirmOutcome): void {
     confirming = false;
     if (outcome.ok) {
-      showSuccess(outcome.obligationName);
+      showSuccess(outcome.resultText);
       return;
     }
     if (outcome.message === null) {
@@ -146,9 +183,11 @@ export function openHealDialog(deps: HealDialogDeps): void {
     confirming = true;
     cancelButton.disabled = true;
     confirmButton.disabled = true;
+    const values: Record<string, string> = {};
+    for (const { key, control } of fieldControls) values[key] = control.value;
     let pending: Promise<HealConfirmOutcome>;
     try {
-      pending = Promise.resolve(deps.confirm());
+      pending = Promise.resolve(deps.confirm(values));
     } catch {
       pending = Promise.resolve({ ok: false, message: null });
     }

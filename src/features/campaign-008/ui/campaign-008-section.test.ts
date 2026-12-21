@@ -172,7 +172,26 @@ describe('campaign 008 section', () => {
     input!.value = '9';
     input!.dispatchEvent(new Event('change'));
     await vi.waitFor(() => expect(save).toHaveBeenCalledTimes(1));
-    expect(save.mock.calls[0][0].remainingSecrets?.[1]?.medicalDirector).toBe(3);
+    expect(save.mock.calls[0][0].remainingSecrets?.[1]?.medicalDirector).toBe(4);
+  });
+
+  it('renders secret inputs with the extended Normal 4 and Expert 3 maximums', () => {
+    const normal = run008();
+    const { section } = setup();
+    section.render(normal, false);
+    const normalInput = section.element.querySelector<HTMLInputElement>(
+      '[data-role="secret"][data-director="medicalDirector"][data-scenario="1"]',
+    );
+    expect(normalInput?.max).toBe('4');
+
+    const expert = structuredClone(normal);
+    expert.campaignDifficulty = 'EXPERT';
+    expert.scenarioDifficulty = 'EXPERT';
+    section.render(expert, false);
+    const expertInput = section.element.querySelector<HTMLInputElement>(
+      '[data-role="secret"][data-director="medicalDirector"][data-scenario="1"]',
+    );
+    expect(expertInput?.max).toBe('3');
   });
 
   it('names every secret input for its director and scenario', () => {

@@ -28,6 +28,13 @@ scenarios 1-4 `SUCCESSFUL`. The mole is revealed automatically when the
 deduction narrows to exactly one suspicion, or when the player records a
 failed accusation.
 
+In Expert runs, players can use the shared `Curar` flow (feature 034) to heal
+damage equal to their hero's REC by placing a secret counter on a Board Member
+environment. The first use asks for the hero's REC, stored per player in
+`heroeRec` for the rest of the run, and scenarios 2–4 increment the selected
+director's `remainingSecrets` row; scenario 5 has no persisted row. Exact
+Spanish copy is defined in `data_spec.md`.
+
 All user-facing messages are in **Spanish (Spain)**.
 
 ## Clarifications
@@ -121,6 +128,17 @@ only in Expert campaign difficulty) is inherited from
 - FR-24: IF all 9 suspicions of a single director grid are eliminated, THEN THE SYSTEM SHALL notify the user of that director's inconsistency (Spanish).
 - FR-25: IF all 27 suspicions across the 3 grids are eliminated, THEN THE SYSTEM SHALL notify the user of complete inconsistency (Spanish).
 
+#### Expert Healing (Feature 034)
+
+Source: `.sources/data/campaigns/008-agents-of-shield/rulebook_en.pdf`, Expert Campaign Only setup instructions for Scenarios 2–5: "Each player may place one secret counter on a Board Member environment to heal damage from their identity equal to their REC." The persisted fields are the optional per-player `heroeRec` (REC asked once per player/run) and the selected Board Member's `remainingSecrets` entry for the active scenario row (scenarios 2–4; scenario 5 has no persisted row). Developer decisions D-166, D-171, D-172 and D-173 apply. Exact Spanish copy is specified in `data_spec.md`.
+
+- FR-28: WHEN `campaignDifficulty` is `EXPERT`, THEN THE SYSTEM SHALL render the shared `Curar` panel/button (feature 034, `[data-role="expert-heal-panel"]` / `[data-action="heal"]`) on each Expert player card. `NORMAL` runs SHALL hide the Expert heal UI; terminal runs (`COMPLETED`, `ABANDONED`, `LOST`) SHALL keep the button visible but disabled and read-only (D-166).
+- FR-29: THE SYSTEM SHALL enable `Curar` only while `campaignDifficulty` is `EXPERT`, the run `status` is `IN_PROGRESS`, `scenario1` is `SUCCESSFUL`, one of `scenario2`–`scenario5` is `CURRENT`, the player exists, the hero catalog entry exists with numeric printed HP, and the player's `currentHp` is numeric and below printed HP (D-173). There is no per-scenario usage marker: repeated uses SHALL be allowed while HP remains damaged, each paying the healing cost.
+- FR-30: WHEN an enabled `Curar` button is clicked, THEN THE SYSTEM SHALL open the shared native confirmation dialog with the campaign explanation and campaign fields defined in `data_spec.md`, without writes or randomness: a `REC del héroe` positive-integer input shown only when the player's `heroeRec` is not yet stored, and a `Miembro de la Junta` select among `Director médico` (`medicalDirector`), `Director de vigilancia` (`surveillanceDirector`) and `Directora de operaciones` (`operationsDirector`) in the shared `[data-role="heal-fields"]` form. Cancelling, pressing Escape or the native cancel event SHALL change nothing and consume no randomness (D-166).
+- FR-31: WHEN `Curar` is confirmed, THEN THE SYSTEM SHALL re-read the latest run, repeat eligibility, resolve REC (the stored `heroeRec`, otherwise the validated entered value), validate the chosen director, heal damage equal to REC clamped to printed HP (`currentHp = min(printed HP, currentHp + REC)`), store `heroeRec` when newly entered, and for active scenarios 2–4 increment the chosen director's `remainingSecrets[scenarioNumber]` by 1 capped at the difficulty maximum; scenario 5 has no persisted `remainingSecrets` row, so only `currentHp` and `heroeRec` change. The run SHALL be persisted in one write and the result SHALL be shown only after the save succeeds. On save failure the existing save-error handling SHALL run with no success result; on validation or domain refusal the shared dialog SHALL show the mapped Spanish message without persisting (D-166, D-171, D-172).
+- FR-32: `remainingSecrets` SHALL use the extended range 0–3 in `EXPERT` and 0–4 in `NORMAL` (previously 0–2 and 0–3) to record the secret counter that flips a Board Member; existing 0–2/0–3 values remain valid, and Expert healing increments clamp to the new maximum (D-172). Scenario 5 SHALL have no `remainingSecrets` row; its Board Members take counters from scenario 4.
+- FR-33: Each player SHALL have an optional additive positive-integer `heroeRec` field. It SHALL be asked on the first `Curar` use for that player in the run and persisted for the remainder of the run; reading SHALL never rewrite it; it SHALL be unaffected by scenario reversion, preserved by duplication and round-tripped by backup export/import, and a non-integer or `<= 0` `heroeRec` SHALL fail campaign 008 import validation. No persisted-shape, IndexedDB schema or backup format version bump is required (D-171).
+
 ## 4. Rules and Constraints
 
 ### Non-Functional Requirements
@@ -136,6 +154,7 @@ only in Expert campaign difficulty) is inherited from
 - FR-10 confirmation: "Ha marcado que acertó el topo, pero aún hay más de una sospecha posible. ¿Confirma que acertó?"
 - FR-24 message: "Inconsistencia detectada: todas las sospechas del director {directorName} han sido eliminadas."
 - FR-25 message: "Inconsistencia completa: todas las sospechas han sido eliminadas. Revise sus selecciones de evidencia."
+- FR-28–FR-33 Expert healing explanation, field labels, result and validation messages: defined in `data_spec.md` (Expert Healing Flow).
 
 ### Edge Cases
 
@@ -154,6 +173,11 @@ only in Expert campaign difficulty) is inherited from
 - **Campaign abandonment:** The grids remain viewable with the last calculated state; every non-`SUCCESSFUL` scenario becomes `PENDING` (per common spec reversion rules). The accumulated evidence section locks all revealed cards (no new reveal slots: only already-`SUCCESSFUL` scenarios keep their locked slots; `PENDING` ones are hidden). Scenario 5 reverts to `PENDING` if it was `CURRENT`, clearing `guessedMole` and `assignedEvidence`.
 - **Expert final defeat:** Marking scenario 5 `FAILED` in an `EXPERT` run ends the campaign as `LOST` and sets `endDate` (FR-26).
 - **Normal final defeat:** Marking scenario 5 `FAILED` in a `NORMAL` run keeps the campaign `IN_PROGRESS`; the scenario can be retried (FR-27).
+- **Expert healing (`Curar`, FR-28–FR-33):** In Expert, an eligible player may place a secret counter on a Board Member environment while scenarios 2–5 are active. REC is asked once per player per run (`heroeRec`) and reused; repeated uses are allowed while HP remains damaged, each paying the cost. For scenarios 2–4, the chosen director's `remainingSecrets[scenarioNumber]` increments by 1 capped at 3 (Expert) or 4 (Normal). Healing is clamped to printed HP (`min(printed HP, currentHp + REC)`). Normal runs hide the heal UI; terminal runs keep `Curar` visible but disabled and read-only. Scenario reversion never resets `heroeRec`.
+- **Expert healing on scenario 5:** While scenario 5 is `CURRENT` in an Expert run, an eligible player can use `Curar`; because scenario 5 has no persisted `remainingSecrets` row (its Board Members take counters from scenario 4), only `currentHp` and `heroeRec` (when newly entered) change.
+- **Expert healing at the secret cap:** When the selected director's active-scenario count is already at the maximum (3 in Expert, 4 in Normal), the heal still applies HP and `heroeRec` changes, and the row stays capped at the maximum. Existing 0–2/0–3 values remain valid under the extended cap.
+- **Expert healing invalid input:** When `heroeRec` is not stored, a non-integer or `<= 0` REC is rejected with `Introduce un REC válido.`; if no board member is selected, `Selecciona un miembro de la Junta.` is shown; neither refusal persists or consumes randomness. A stored `heroeRec` is not asked again and is never rewritten on read.
+- **Imported invalid `heroeRec`:** A 008 run whose player `heroeRec` is present but not a positive integer fails campaign 008 import validation and is discarded; valid runs still import and local data is untouched.
 - **Reveal permanence:** Once the mole is revealed (`moleRevealed` `true`), it stays visible even if the deduction changes later.
 - **Concurrent tabs:** Evidence reveals and the mole outcome in one tab must be reflected in other tabs (via `BroadcastChannel`, per the common contract).
 
@@ -161,12 +185,14 @@ only in Expert campaign difficulty) is inherited from
 
 - The mole is identified automatically by the system through deduction grid calculation (FR-11/FR-21): when exactly one suspicion row remains non-eliminated, that row matches the hidden `moleTruth` and the system reveals it. The player does not need to manually identify the mole from the grids.
 - Visual behavior of the deduction grid (icons, colors, layout) is defined in `visual_spec.md`.
+- Persisting or modelling the physical Board Member environment flip or its state beyond the secret count; the extended `remainingSecrets` cap (3 Expert / 4 Normal) records the secret counter that flips a Board Member (D-172).
+- Static hero REC values in the hero catalogue: REC is asked once per player per run and stored in `heroeRec` (D-171).
 
 ## 5. Closure
 
 ### Completion Criteria
 
-- All FRs (FR-1 through FR-27) have passing unit tests.
+- All FRs (FR-1 through FR-33) have passing unit tests.
 - Grid calculation logic is tested with various evidence accumulation combinations, including rows shared across director grids.
 - Scenario 5 validation (`guessedMole` required; 0-2 assigned cards accepted) is tested.
 - Evidence is not a gate for marking scenarios 1-4 successful (tested).
@@ -177,6 +203,7 @@ only in Expert campaign difficulty) is inherited from
 - Scenario reversion removes accumulated cards, returns them to the pool, and resets Scenario 5 button (tested).
 - The Expert scenario 5 defeat sets `LOST` and `endDate` (FR-26, tested).
 - The Normal scenario 5 defeat stays `IN_PROGRESS` and is retryable (FR-27, tested).
+- Expert healing eligibility (no per-scenario usage marker), shared `Curar` confirmation/result lifecycle, REC input/persistence in `heroeRec`, damage-equal-to-REC healing clamped to printed HP, secret-counter increment for scenarios 2–4, scenario 5 behavior, extended `remainingSecrets` cap (0–3 Expert / 0–4 Normal), reversion/duplication/backup/import handling and mapped Spanish copy are tested (feature 034, D-166, D-171, D-172, D-173).
 - Explicit `ABANDONED` wins over the derived status (tested).
 - All user-facing messages are in Spanish (Spain).
 

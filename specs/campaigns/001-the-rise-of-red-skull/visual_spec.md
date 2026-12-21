@@ -408,12 +408,16 @@ The modal uses the native dialog element with a titled heading, option body and 
 prerequisite blocks success, with the blocking Spanish message visible in the modal. Summary
 blocks are plain text rows on successful scenarios, never inputs.
 
-**Expert Heal Dialog (Feature 033):**
-Each Expert player card shows the read-only obligation list next to an always-visible `Curar`
-button. The button is disabled when healing is unavailable and stays visibly present. Activating
-it opens a native confirmation dialog; confirming replaces the confirmation content with the
-added obligation result and a `Cerrar` action. Domain errors use `[data-role="heal-message"]`
-in danger color; the successful result uses `[data-role="heal-result"]` in success color.
+**Expert Heal Dialog (Feature 033; shared Feature 034):**
+Each Expert player card shows the read-only obligation list next to the shared feature 034
+`Curar` panel (`[data-role="expert-heal-panel"]`, button `[data-action="heal"]`), rendered
+outside the campaign obligation panel. The button is disabled when healing is unavailable and
+stays visibly present. Activating it opens the shared native confirmation dialog
+(`[data-role="heal-dialog"]`); confirming replaces the confirmation content with the added
+obligation result and a `Cerrar` action. Domain errors use `[data-role="heal-message"]` in
+danger color; the successful result uses `[data-role="heal-result"]` in success color. The
+shared button/dialog styles and optional `[data-role="heal-fields"]` controls live in
+`src/features/campaign-run-detail/ui/run-detail.css` and `heal-dialog.ts` (feature 034, D-166).
 ```css
 [data-role="player-entry"] [data-action="heal"] {
   display: inline-flex;

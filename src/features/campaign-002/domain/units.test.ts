@@ -74,6 +74,29 @@ describe('campaign 002 derived units', () => {
     expect(computePlayerUnits(normal).map((units) => units.totalUnitsEarned)).toEqual([6, 6]);
   });
 
+  it('subtracts one unit per healed scenario and player, including scenario 5, plus card costs', () => {
+    const run = makeValidRun({
+      campaignId: '002',
+      playerCount: 3,
+      players: [player(1), player(2), player(3)],
+      scenarios: {
+        scenario1: { status: 'SUCCESSFUL', earnedUnits: 3 },
+        scenario2: { status: 'SUCCESSFUL', earnedUnits: 2, healedPlayers: [1] },
+        scenario3: { status: 'SUCCESSFUL', earnedUnits: 1, healedPlayers: [1] },
+        scenario4: { status: 'SUCCESSFUL', earnedUnits: 1, healedPlayers: [2] },
+        scenario5: { status: 'CURRENT', healedPlayers: [1] },
+      },
+    });
+    run.players[0].purchasedMarketCards = purchased(['1', '5']);
+    run.players[1].purchasedMarketCards = purchased(['9']);
+
+    expect(computePlayerUnits(run)).toEqual([
+      { playerNumber: 1, totalUnitsEarned: 7, unitsSpent: 6, availableUnits: 1 },
+      { playerNumber: 2, totalUnitsEarned: 7, unitsSpent: 4, availableUnits: 3 },
+      { playerNumber: 3, totalUnitsEarned: 7, unitsSpent: 0, availableUnits: 7 },
+    ]);
+  });
+
   it('ignores scenario 5 units and unknown catalog cards', () => {
     const run = makeValidRun({
       campaignId: '002',

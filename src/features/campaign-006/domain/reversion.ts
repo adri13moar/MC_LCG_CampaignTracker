@@ -22,10 +22,13 @@ export function isLastSuccessful006Scenario(run: CampaignRun, key: string): bool
 
 /** Applies the campaign 006 full-reversion defaults to one scenario, in place. */
 function resetScenario(run: CampaignRun, key: string): void {
+  const scenario = run.scenarios[key];
+  if (scenario === undefined) return;
   const scenarioNumber = Number(key.replace('scenario', ''));
   if (scenarioNumber <= 2) run.marauderScenario2 = null;
   if (scenarioNumber === 3) run.hopeSummersDamageScenario3 = 0;
   if (scenarioNumber === 4) run.hopeSummersDamageScenario4 = 0;
+  scenario.healedPlayers = [];
   resetSideSchemesForScenario(run, scenarioNumber);
 }
 

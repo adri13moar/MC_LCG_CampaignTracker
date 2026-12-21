@@ -109,6 +109,17 @@ Players (1 to 4), the group playing the Campaign Run, and the system that enforc
 - FR-34: THE SYSTEM SHALL provide an optional single numeric input for scenario 5 that records the FINAL reputation track position — the cumulative total reached on the track (scenarios 1–4 contributions), capped at 25. WHEN scenario 5 transitions from `CURRENT` to `SUCCESSFUL` and a value is present, THEN THE SYSTEM SHALL lock the field. The value is a campaign-log record of the campaign outcome; it does NOT contribute to the reputation track (no double counting).
 - FR-35: The `finalReputationScore` field SHALL be optional and editable only while scenario 5 is `CURRENT`. If left empty, nothing is persisted. Values are clamped to 0–25.
 
+#### Expert Healing (Feature 034)
+
+Source: `.sources/data/campaigns/004-sinister-motives/rulebook_en.pdf`, Expert Campaign Only setup instructions for Scenarios 2–5 (`Veneno`, `Mysterio`, `Los Seis Siniestros`, `Duende Veneno`): each player may deal themself N facedown encounter cards from the encounter deck to set their hit point dial to their identity's printed hit point value, where N = 1 in Scenario 2, 2 in Scenarios 3 and 4, and 3 in Scenario 5. Each scenario records heal usage in `scenarios[key].healedPlayers`; developer decisions D-166, D-170 and D-173 apply.
+
+- FR-36: WHEN `campaignDifficulty` is `EXPERT`, THEN THE SYSTEM SHALL render the shared `Curar` panel/button (feature 034) on each Expert player card (`[data-role="expert-heal-panel"]` / `[data-action="heal"]`). `NORMAL` runs SHALL hide the Expert heal UI; terminal runs (`COMPLETED`, `ABANDONED`, `LOST`) SHALL keep the button visible but disabled and read-only (D-166).
+- FR-37: THE SYSTEM SHALL enable `Curar` only while `campaignDifficulty` is `EXPERT`, the run `status` is `IN_PROGRESS`, `scenario1` is `SUCCESSFUL`, one of `scenario2`–`scenario5` is `CURRENT`, the player exists, the hero catalog entry exists with numeric printed HP, the player's `currentHp` is numeric and below printed HP, and the player number is not already in the active scenario's `healedPlayers` list (D-173).
+- FR-38: WHEN an enabled `Curar` button is clicked, THEN THE SYSTEM SHALL open the shared native confirmation dialog with the scenario-specific explanation (exact Spanish copy in `data_spec.md`) without writes or randomness. Cancelling, pressing Escape or the native cancel event SHALL change nothing (D-166).
+- FR-39: WHEN `Curar` is confirmed, THEN THE SYSTEM SHALL re-read the latest run, repeat eligibility, append the player number to the active scenario's `healedPlayers`, restore the player's `currentHp` to printed HP, persist the run in one write, and show the scenario-specific result only after the save succeeds. On save failure the existing save-error handling SHALL run with no success result; on domain refusal the shared dialog SHALL show the mapped Spanish message (D-166, D-170).
+- FR-40: Each Expert heal SHALL restore the hero's `currentHp` to its full printed HP, SHALL be allowed at most once per player per scenario setup (recorded in that scenario's `healedPlayers`), and SHALL NOT use random selection; the policy SHALL never call the injected random port. The tabletop cost — dealing 1, 2 or 3 facedown encounter cards to the player depending on the scenario — is described in the dialog copy and is not otherwise persisted (D-170).
+- FR-41: `scenarios[key].healedPlayers` SHALL be an optional additive field on every Sinister Motives scenario entry (including `scenario5`), defaulting to `[]` when missing and never rewritten on read. The field SHALL require no persisted-shape, IndexedDB schema or backup format version bump; existing runs remain readable and backup/import round-trips the field (D-170).
+
 ## 4. Rules and Constraints
 
 ### Non-Functional Requirements
@@ -129,12 +140,15 @@ Players (1 to 4), the group playing the Campaign Run, and the system that enforc
 - "Last Ones Standing": all 6 villains may be in play at victory; duplicates are rejected. Scenario 5 only displays the list; no minion-resolve action is required by the system.
 - Manual campaign completion while a scenario is `CURRENT`: the CURRENT scenario automatically becomes `SUCCESSFUL` — its calculator contribution is computed and locked, and its community service card is locked. `PENDING` scenarios remain `PENDING`.
 - Expert Scenario 5 defeat: players losing the final scenario (Venom Goblin) on Expert difficulty transitions the campaign to `LOST` and sets `endDate` (FR-3b). On Normal difficulty the scenario is retryable.
+- **Expert healing (`Curar`, FR-36–FR-41):** In Expert, each player may deal themself the scenario's facedown encounter cards once per scenario setup to restore their hero's `currentHp` to printed HP (1 card in Scenario 2, 2 in Scenarios 3–4, 3 in Scenario 5); the use is recorded in that scenario's `healedPlayers`. Normal runs hide the heal UI; terminal runs keep `Curar` visible but disabled and read-only. Resetting a scenario to `PENDING` clears `healedPlayers`; reopening `SUCCESSFUL` to `CURRENT` preserves it. Healing never uses randomness, and the dealt encounter cards are a tabletop cost not otherwise persisted.
+- **Imported `healedPlayers`:** A 004 run whose `healedPlayers` is a non-array, contains non-integers, values outside 1–4 or duplicate values is invalid on import; it is discarded with the discarded-run count, valid runs are still imported, and local data is untouched.
 
 ### Out of Scope
 
 - Visual styling and aesthetics (defined in `visual_spec.md`).
 - SHIELD Tech selection helper function (defined by the feature spec `specs/009-campaign-004-shield-tech/spec.md`, not by this campaign spec).
 - Minion resolution during Scenario 5 setup (the "Last Ones Standing" names are informational; the player physically adds the minions to the encounter deck).
+- Tabletop effects of Expert healing (the facedown encounter cards dealt from the encounter deck) — only per-scenario `healedPlayers` usage is persisted (D-170).
 
 ## 5. Closure
 
@@ -149,6 +163,7 @@ Players (1 to 4), the group playing the Campaign Run, and the system that enforc
 - Waking Nightmare → Light at the End threat inheritance verified.
 - Last Ones Standing villain list inherited from scenario 4 to 5 verified.
 - Final Reputation Score optional record (final cumulative track position, capped at 25) verified.
+- Expert healing eligibility, shared `Curar` confirmation/result lifecycle, full printed-HP restoration, once-per-player-per-scenario limit, `healedPlayers` persistence, reversion/duplication/backup/import handling, and scenario-specific Spanish copy verified (feature 034, D-166, D-170, D-173).
 
 ### Open Questions
 

@@ -19,7 +19,7 @@ function run002(): CampaignRun {
         headhunterDefeated: true,
         eliminatedPlayers: [],
       },
-      scenario2: { status: 'CURRENT', earnedUnits: 0, evasionCounters: null },
+      scenario2: { status: 'CURRENT', earnedUnits: 0, evasionCounters: null, healedPlayers: [1] },
       scenario3: { status: 'PENDING' },
       scenario4: { status: 'PENDING' },
       scenario5: { status: 'PENDING' },
@@ -48,6 +48,7 @@ describe('campaign 002 backup preservation and validation', () => {
     const imported = importBackup([], encoded, ['001', '002']);
     expect(imported.outcome.result).toEqual({ imported: 1, ignored: 0, discarded: 0 });
     expect(imported.runs).toEqual([run]);
+    expect(imported.runs[0].scenarios.scenario2.healedPlayers).toEqual([1]);
     expect(JSON.parse(exportBackup(imported.runs)).runs).toEqual([run]);
   });
 
@@ -61,6 +62,45 @@ describe('campaign 002 backup preservation and validation', () => {
 
     expect(result.outcome.result).toEqual({ imported: 1, ignored: 0, discarded: 1 });
     expect(result.runs).toEqual([valid]);
+  });
+
+  it('discards a 002 run with invalid or duplicated healedPlayers', () => {
+    for (const healedPlayers of [
+      '1',
+      42,
+      null,
+      [0],
+      [5],
+      [1.5],
+      ['1'],
+      [1, 1],
+      [1, 2, 2],
+    ]) {
+      const invalid = run002();
+      invalid.scenarios.scenario2.healedPlayers = healedPlayers;
+      expect(isValidRun(invalid)).toBe(false);
+    }
+
+    const valid = run002();
+    const invalid = run002();
+    invalid.runId = '002-SMPP-LEADERSHIP-002';
+    invalid.scenarios.scenario2.healedPlayers = [1, 1];
+
+    const result = importBackup([], encodeBackup([valid, invalid], EXPORTED_AT), ['001', '002']);
+    expect(result.outcome.result).toEqual({ imported: 1, ignored: 0, discarded: 1 });
+    expect(result.runs).toEqual([valid]);
+  });
+
+  it('ignores an imported duplicate run id and preserves the local healedPlayers', () => {
+    const local = run002();
+    const incoming = run002();
+    incoming.scenarios.scenario2.healedPlayers = [2];
+
+    const imported = importBackup([local], encodeBackup([incoming], EXPORTED_AT), ['001', '002']);
+
+    expect(imported.outcome.result).toEqual({ imported: 0, ignored: 1, discarded: 0 });
+    expect(imported.runs).toHaveLength(1);
+    expect(imported.runs[0].scenarios.scenario2.healedPlayers).toEqual([1]);
   });
 
   it('preserves unknown extra fields through export and import', () => {
@@ -96,5 +136,6 @@ describe('campaign 002 backup preservation and validation', () => {
     expect(duplicated.hasPowerGemControl).toBe('Spider-Man');
     expect(duplicated.players[0].purchasedMarketCards).toEqual([{ cardId: '1' }]);
     expect(duplicated.scenarios).toEqual(source.scenarios);
+    expect(duplicated.scenarios.scenario2.healedPlayers).toEqual([1]);
   });
 });

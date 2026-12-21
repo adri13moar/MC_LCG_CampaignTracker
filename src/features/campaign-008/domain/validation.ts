@@ -25,9 +25,25 @@ export function isValidCampaign008Fields(value: unknown): boolean {
   }
   if (value.moleRevealed !== undefined && typeof value.moleRevealed !== 'boolean') return false;
 
+  if (value.players !== undefined) {
+    if (!Array.isArray(value.players)) return false;
+    for (const player of value.players) {
+      if (!isRecord(player)) return false;
+      if (player.heroeRec !== undefined) {
+        if (
+          typeof player.heroeRec !== 'number' ||
+          !Number.isInteger(player.heroeRec) ||
+          player.heroeRec < 1
+        ) {
+          return false;
+        }
+      }
+    }
+  }
+
   if (value.remainingSecrets !== undefined) {
     if (!isRecord(value.remainingSecrets)) return false;
-    const maxSecret = value.campaignDifficulty === 'EXPERT' ? 2 : 3;
+    const maxSecret = value.campaignDifficulty === 'EXPERT' ? 3 : 4;
     for (const key of [1, 2, 3, 4]) {
       const row = value.remainingSecrets[key];
       if (row === undefined) continue;

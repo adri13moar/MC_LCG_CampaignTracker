@@ -66,10 +66,10 @@ Each block is RED → GREEN → refactor, with tests written and observed failin
 
 | ID | Effect on this plan |
 |---|---|
-| D-165 | Build a dumb composition frame with header and body slots; do not render common player cells in the frame and do not introduce base/override inheritance. |
-| D-166 | Every card renders both a header region and a body region; run detail fills the header with existing common fields, campaigns target the body via the unchanged `appendPlayerControls` hook, and empty body regions stay in the DOM and collapse via CSS. |
-| D-167 | Keep every card in one vertical column at every viewport width with horizontal wrapping rows inside the header and body regions, and migrate run detail in the same feature, retargeting the former panel/entry roles, styles and test selectors. |
-| D-168 | Keep the frame free of domain and data imports and leave persisted shapes, schemas, backups and the merged `PlayerData` type unchanged. |
+| D-174 | Build a dumb composition frame with header and body slots; do not render common player cells in the frame and do not introduce base/override inheritance. |
+| D-175 | Every card renders both a header region and a body region; run detail fills the header with existing common fields, campaigns target the body via the unchanged `appendPlayerControls` hook, and empty body regions stay in the DOM and collapse via CSS. |
+| D-176 | Keep every card in one vertical column at every viewport width with horizontal wrapping rows inside the header and body regions, and migrate run detail in the same feature, retargeting the former panel/entry roles, styles and test selectors. |
+| D-177 | Keep the frame free of domain and data imports and leave persisted shapes, schemas, backups and the merged `PlayerData` type unchanged. |
 
 ## 5. Risks and mitigations
 

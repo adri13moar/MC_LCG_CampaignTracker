@@ -1137,6 +1137,7 @@ describe('run detail screen', () => {
       expect(header.querySelector('[data-role="tech-upgrade"]')).toBeNull();
       expect(header.querySelector('[data-role="basic-upgrade"]')).toBeNull();
       expect(header.querySelector('[data-action="heal"]')).toBeNull();
+      expect(header.querySelector('[data-role="expert-heal-panel"]')).toBeNull();
       expect(header.querySelector('[data-field="obligation"]')).toBeNull();
 
       const bodyPanels = body.querySelectorAll<HTMLElement>(
@@ -1145,7 +1146,9 @@ describe('run detail screen', () => {
       expect(bodyPanels).toHaveLength(1);
       const panel = bodyPanels[0];
       panels.push(panel);
-      expect(panel.querySelector('[data-action="heal"]')?.textContent).toBe('Curar');
+      const healPanel = required(body, '[data-role="expert-heal-panel"]');
+      expect(required(healPanel, '[data-action="heal"]').textContent).toBe('Curar');
+      expect(panel.querySelector('[data-action="heal"]')).toBeNull();
       expect(
         required(body, '[data-role="tech-upgrade"] [data-field="tech-upgrade"]'),
       ).toBeTruthy();
@@ -1156,6 +1159,7 @@ describe('run detail screen', () => {
       for (const otherCard of cards) {
         if (otherCard === card) continue;
         expect(otherCard.contains(panel)).toBe(false);
+        expect(otherCard.contains(healPanel)).toBe(false);
       }
     }
 

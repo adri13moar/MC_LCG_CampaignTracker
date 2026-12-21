@@ -86,6 +86,39 @@ describe('campaign 002 import validation', () => {
     }
   });
 
+  it('accepts valid unique healedPlayers lists in scenario entries', () => {
+    for (const healedPlayers of [[1], [1, 2, 3, 4], [2, 4]]) {
+      for (const key of ['scenario2', 'scenario3', 'scenario4', 'scenario5'] as const) {
+        const run = completeRun();
+        run.scenarios[key].healedPlayers = healedPlayers;
+        expect(isValidCampaign002Fields(run)).toBe(true);
+      }
+    }
+  });
+
+  it('rejects invalid or duplicated healedPlayers lists', () => {
+    for (const healedPlayers of [
+      '1',
+      42,
+      {},
+      null,
+      [0],
+      [5],
+      [1.5],
+      ['1'],
+      [Number.NaN],
+      [Number.POSITIVE_INFINITY],
+      [1, 1],
+      [1, 2, 2],
+    ]) {
+      for (const key of ['scenario2', 'scenario5'] as const) {
+        const run = completeRun();
+        run.scenarios[key].healedPlayers = healedPlayers;
+        expect(isValidCampaign002Fields(run)).toBe(false);
+      }
+    }
+  });
+
   it('rejects purchased market cards with unknown catalog ids or duplicates across players', () => {
     const unknown = completeRun();
     unknown.players[0].purchasedMarketCards = [{ cardId: '99' }];

@@ -12,6 +12,7 @@ function resetScenario(run: CampaignRun, key: string): void {
 
   delete entry.endingHp;
   entry.headhunterDefeated = false;
+  entry.healedPlayers = [];
 
   if (key !== 'scenario5') {
     entry.earnedUnits = 0;

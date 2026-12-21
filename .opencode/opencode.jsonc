@@ -10,10 +10,14 @@
           "chrome-devtools-mcp@latest",
           "--no-usage-statistics",
           "--no-performance-crux",
-          "--isolated"
+          "--isolated",
+          "--headless",
+          "--executablePath",
+          "{env:HOME}/.local/chrome-for-testing/chrome-linux64/chrome"
         ],
         "environment": {
-          "CHROME_DEVTOOLS_MCP_NO_UPDATE_CHECKS": "1"
+          "CHROME_DEVTOOLS_MCP_NO_UPDATE_CHECKS": "1",
+          "LD_LIBRARY_PATH": "{env:HOME}/.local/chromedeps/usr/lib/x86_64-linux-gnu:{env:HOME}/.local/chrome-for-testing/chrome-linux64"
         }
       },
       "context7": {

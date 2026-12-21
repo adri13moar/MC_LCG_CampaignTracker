@@ -1,8 +1,27 @@
-import { OVERSEER_KEYS, PROFESSOR_MISSION_KEY, SIDE_MISSION_KEYS } from '../data/catalogs';
+import { CAMPAIGN_007_SCENARIO_KEYS, OVERSEER_KEYS, PROFESSOR_MISSION_KEY, SIDE_MISSION_KEYS } from '../data/catalogs';
 import type { OverseerKey } from '../data/catalogs';
 
 function isRecord(value: unknown): value is Record<string, unknown> {
   return typeof value === 'object' && value !== null && !Array.isArray(value);
+}
+
+function isPlayerNumber(value: unknown): boolean {
+  return typeof value === 'number' && Number.isInteger(value) && value >= 1 && value <= 4;
+}
+
+function hasValidHealedPlayers(scenarios: unknown): boolean {
+  if (scenarios === undefined) return true;
+  if (!isRecord(scenarios)) return false;
+  for (const key of CAMPAIGN_007_SCENARIO_KEYS) {
+    const scenario = scenarios[key];
+    if (scenario === undefined) continue;
+    if (!isRecord(scenario)) return false;
+    if (scenario.healedPlayers === undefined) continue;
+    const healed = scenario.healedPlayers;
+    if (!Array.isArray(healed) || !healed.every(isPlayerNumber)) return false;
+    if (new Set(healed).size !== healed.length) return false;
+  }
+  return true;
 }
 
 const MISSIONS = new Set<string>(SIDE_MISSION_KEYS);
@@ -19,6 +38,8 @@ export function isValidCampaign007Fields(value: unknown): boolean {
       return false;
     }
   }
+
+  if (!hasValidHealedPlayers(value.scenarios)) return false;
 
   if (value.sideMissions !== undefined) {
     if (!Array.isArray(value.sideMissions)) return false;

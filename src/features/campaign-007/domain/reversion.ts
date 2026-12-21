@@ -79,6 +79,7 @@ export function revertCampaign007Scenario(
 
     if (position === index) {
       // The replayed scenario keeps its mission but resets the recorded result.
+      if (mode === 'PENDING') current.healedPlayers = [];
       resetMissionForScenario(next, position + 1, true);
       continue;
     }
@@ -89,6 +90,7 @@ export function revertCampaign007Scenario(
       continue;
     }
 
+    current.healedPlayers = [];
     resetMissionForScenario(next, position + 1, false);
     current.status = 'PENDING';
     if (currentKey === 'scenario5') clearCampaignOutcome(next);

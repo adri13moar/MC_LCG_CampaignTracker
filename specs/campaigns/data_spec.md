@@ -231,6 +231,24 @@ When a scenario transitions to `"SUCCESSFUL"` and `campaignDifficulty === "NORMA
 
 When a scenario becomes `"CURRENT"`, if `campaignDifficulty === "EXPERT"`, `currentHp` for each player is initialized with the `endingHp` value from the last completed scenario (the most recent `"SUCCESSFUL"` scenario with a stored `endingHp`). If no previous `endingHp` exists (e.g., first scenario), `currentHp` is initialized with the hero's base HP from the catalog.
 
+### Shared Expert Healing Policy (Feature 034, D-165–D-173)
+
+Expert healing is a shared contract (`ExpertHealPolicy`) with one registered policy per active
+campaign (`001`–`008`, `010`) in `src/features/campaign-run-detail/ui/campaign-expert-heal-registry.ts`;
+unknown or inactive identifiers return no policy and never fall back to another campaign.
+Eligibility, handicap selection/effects, persisted field changes and Spanish
+explanation/result/error copy belong to each campaign's domain/UI module and its `spec.md` /
+`data_spec.md` (D-166, D-169–D-173). Shared UI renders one `Curar` button inside
+`[data-role="expert-heal-panel"]` on each Expert player card, `[data-role="heal-dialog"]` with
+`Cancelar`, `Curar` and `Cerrar`, optional policy-declared fields `[data-role="heal-fields"]`
+(number/select controls with `data-field` keys), pending-disable, latest-run re-read, one
+save, save-failure handling and focus restoration; Normal runs render no heal UI and terminal
+runs keep the button visible but disabled/read-only (D-166). No generic persisted heal or
+handicap field exists; each campaign's optional additive fields (per-scenario `healedPlayers`
+for `002`–`007`, per-player `heroeRec` for `008`/`010`, and campaign 008's `remainingSecrets`
+cap 0–4 Normal / 0–3 Expert) are documented in its own `data_spec.md`, default safely when
+missing and require no internal schema or backup envelope version bump (D-169–D-172).
+
 ### Feature 030 Amendment — Expert Ending HP Modal (D-150–D-154)
 
 - **Hero panel:** For Expert runs of active campaigns 001–008, `currentHp` is the read-only carried value displayed as `Vida actual`/`HP actual` with no numeric input; `HP impreso` stays read-only from the hero catalog (D-150).

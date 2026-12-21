@@ -1,7 +1,13 @@
 import type { CampaignRun } from '../../run-lifecycle/domain/campaign-run';
 import { MARKET_CARDS } from '../data/catalogs';
 import type { MarketCard } from '../data/catalogs';
-import { readEarnedUnits, readEliminatedPlayers, readPurchasedMarketCards } from './run-fields';
+import {
+  readEarnedUnits,
+  readEliminatedPlayers,
+  readHealedPlayers,
+  readPurchasedMarketCards,
+} from './run-fields';
+import type { Campaign002ScenarioFields } from './run-fields';
 import type { Campaign002MutationResult } from './mutations';
 
 /** Derived per-player unit economy. Only scenario 1-4 rewards are counted. */
@@ -33,17 +39,23 @@ function scenarioUnitsForPlayer(run: CampaignRun, playerNumber: number): number 
   }, 0);
 }
 
-function spentUnits(player: CampaignRun['players'][number]): number {
-  return readPurchasedMarketCards(player).reduce(
+function spentUnits(run: CampaignRun, player: CampaignRun['players'][number]): number {
+  const cardCost = readPurchasedMarketCards(player).reduce(
     (total, card) => total + (marketCardCost(card.cardId) ?? 0),
     0,
   );
+  const healCount = Object.values(run.scenarios).filter((scenario) =>
+    readHealedPlayers(scenario as Campaign002ScenarioFields, run.playerCount).includes(
+      player.playerNumber,
+    ),
+  ).length;
+  return cardCost + healCount;
 }
 
 export function computePlayerUnits(run: CampaignRun): PlayerUnits[] {
   return run.players.map((player) => {
     const totalUnitsEarned = scenarioUnitsForPlayer(run, player.playerNumber);
-    const unitsSpent = spentUnits(player);
+    const unitsSpent = spentUnits(run, player);
     return {
       playerNumber: player.playerNumber,
       totalUnitsEarned,

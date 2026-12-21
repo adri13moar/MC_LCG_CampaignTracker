@@ -37,6 +37,7 @@ import type {
   CampaignDetailSection,
 } from './campaign-detail-registry';
 import { openScenarioSuccessDialog } from './scenario-success-dialog';
+import { appendExpertHealControl } from './expert-heal-control';
 
 export interface RunDetailDeps {
   runId: string;
@@ -305,6 +306,11 @@ export function createRunDetailScreen(deps: RunDetailDeps): RunDetailScreen {
       },
       renderBody: (body) => {
         activeSection?.appendPlayerControls?.(body, run, player, readOnly);
+        appendExpertHealControl(body, run, player, readOnly, {
+          apply: (next) => persist(next),
+          getCurrentRun: () => state.run,
+          random: context.random,
+        });
       },
     }));
 

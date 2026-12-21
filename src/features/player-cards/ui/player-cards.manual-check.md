@@ -26,7 +26,7 @@ and `Run detail 003 — Early run` (campaign 003).
 
 Checked manually in Chrome against the local dev server. The multi-column grid from the initial
 implementation was replaced after developer review by a single vertical column of full-width cards
-with horizontal header and body content (D-167).
+with horizontal header and body content (D-176).
 
 ### Run detail — 4 players (Normal), campaign 001
 
@@ -84,7 +84,7 @@ one-player fixture to exercise the three-player count.
 ## Expert HP chips verification (2026-12-18)
 
 Checked manually in Chrome on `/preview.html` (`Run detail — 1 player (Expert)`, campaign 001)
-after the Developer decision D-169 chip styling landed in `run-detail.css`.
+after the Developer decision D-178 chip styling landed in `run-detail.css`.
 
 - [x] The header showed the two read-outs as chips with unchanged text: `HP impreso: 10` and
   `HP actual: 10`. Both computed `border-radius: 9999px`, height 24 px, 8 px inline padding and
