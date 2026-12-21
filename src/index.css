@@ -113,6 +113,13 @@
   box-sizing: border-box;
 }
 
+/* Restore native modal dialog centring removed by the universal margin reset. */
+dialog:modal {
+  position: fixed;
+  inset: 0;
+  margin: auto;
+}
+
 html {
   font-size: 16px;
   scroll-behavior: smooth;

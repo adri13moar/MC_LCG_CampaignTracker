@@ -42,6 +42,7 @@ export function appendExpertHealControl(
   button.addEventListener('click', () => {
     openHealDialog({
       opener: button,
+      campaignId: run.campaignId,
       explanation: policy.explanation(run, player.playerNumber, deps),
       fields: policy.fields?.(run, player.playerNumber, deps) ?? [],
       confirm: async (values): Promise<HealConfirmOutcome> => {

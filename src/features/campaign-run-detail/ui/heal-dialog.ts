@@ -1,3 +1,4 @@
+import { openThemedDialog } from '../../shared-theme/ui/themed-dialog';
 import type { ExpertHealField, ExpertHealInput } from '../domain/expert-heal';
 
 export type HealConfirmOutcome =
@@ -6,6 +7,7 @@ export type HealConfirmOutcome =
 
 export interface HealDialogDeps {
   opener: HTMLElement | null;
+  campaignId: string;
   explanation: string;
   fields?: readonly ExpertHealField[];
   confirm(values: ExpertHealInput): Promise<HealConfirmOutcome> | HealConfirmOutcome;
@@ -22,20 +24,6 @@ function restoreFocus(opener: HTMLElement | null): void {
     document.querySelector<HTMLElement>('[data-role="breadcrumb"] button') ??
     document.querySelector<HTMLElement>('[data-role="view-content"]');
   fallbackTarget?.focus();
-}
-
-function openModal(dialog: HTMLDialogElement): void {
-  document.body.append(dialog);
-  if (typeof dialog.showModal === 'function') {
-    try {
-      dialog.showModal();
-    } catch {
-      dialog.setAttribute('open', '');
-    }
-  } else {
-    dialog.setAttribute('open', '');
-  }
-  if (!dialog.open) dialog.setAttribute('open', '');
 }
 
 export function openHealDialog(deps: HealDialogDeps): void {
@@ -203,6 +191,6 @@ export function openHealDialog(deps: HealDialogDeps): void {
     );
   });
 
-  openModal(dialog);
+  openThemedDialog(dialog, deps.campaignId);
   cancelButton.focus();
 }

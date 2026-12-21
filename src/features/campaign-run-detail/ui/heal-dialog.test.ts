@@ -51,7 +51,7 @@ describe('shared heal dialog', () => {
     opener.focus();
     const confirm = vi.fn(() => Promise.resolve(successOutcome()));
 
-    openHealDialog({ opener, explanation: EXPLANATION, confirm });
+    openHealDialog({ opener, campaignId: '001', explanation: EXPLANATION, confirm });
 
     const dialog = healDialog();
     expect(dialog.tagName).toBe('DIALOG');
@@ -77,7 +77,7 @@ describe('shared heal dialog', () => {
     const opener = createOpener();
     const confirm = vi.fn(() => Promise.resolve(successOutcome(resultText)));
 
-    openHealDialog({ opener, explanation, confirm });
+    openHealDialog({ opener, campaignId: '001', explanation, confirm });
     const dialog = healDialog();
 
     const explanationParagraph = Array.from(dialog.querySelectorAll('p')).find(
@@ -101,7 +101,7 @@ describe('shared heal dialog', () => {
     for (const trigger of ['cancel', 'escape', 'cancel-event'] as const) {
       const opener = createOpener();
       opener.focus();
-      openHealDialog({ opener, explanation: EXPLANATION, confirm });
+      openHealDialog({ opener, campaignId: '001', explanation: EXPLANATION, confirm });
       const dialog = healDialog();
 
       if (trigger === 'cancel') {
@@ -123,7 +123,12 @@ describe('shared heal dialog', () => {
   it('restores focus to a connected opener, then breadcrumb or view-content fallbacks', () => {
     const opener = createOpener();
     opener.focus();
-    openHealDialog({ opener, explanation: EXPLANATION, confirm: () => successOutcome() });
+    openHealDialog({
+      opener,
+      campaignId: '001',
+      explanation: EXPLANATION,
+      confirm: () => successOutcome(),
+    });
     required<HTMLButtonElement>(healDialog(), '[data-action="cancel-heal"]').click();
     expect(document.activeElement).toBe(opener);
     opener.remove();
@@ -135,7 +140,12 @@ describe('shared heal dialog', () => {
     const detached = createOpener();
     document.body.append(nav);
     detached.focus();
-    openHealDialog({ opener: detached, explanation: EXPLANATION, confirm: () => successOutcome() });
+    openHealDialog({
+      opener: detached,
+      campaignId: '001',
+      explanation: EXPLANATION,
+      confirm: () => successOutcome(),
+    });
     detached.remove();
     required<HTMLButtonElement>(healDialog(), '[data-action="cancel-heal"]').click();
     expect(document.activeElement).toBe(trailButton);
@@ -145,12 +155,22 @@ describe('shared heal dialog', () => {
     content.dataset.role = 'view-content';
     content.tabIndex = -1;
     document.body.append(content);
-    openHealDialog({ opener: null, explanation: EXPLANATION, confirm: () => successOutcome() });
+    openHealDialog({
+      opener: null,
+      campaignId: '001',
+      explanation: EXPLANATION,
+      confirm: () => successOutcome(),
+    });
     required<HTMLButtonElement>(healDialog(), '[data-action="cancel-heal"]').click();
     expect(document.activeElement).toBe(content);
     content.remove();
 
-    openHealDialog({ opener: null, explanation: EXPLANATION, confirm: () => successOutcome() });
+    openHealDialog({
+      opener: null,
+      campaignId: '001',
+      explanation: EXPLANATION,
+      confirm: () => successOutcome(),
+    });
     const dialog = healDialog();
     expect(() =>
       required<HTMLButtonElement>(dialog, '[data-action="cancel-heal"]').click(),
@@ -169,7 +189,7 @@ describe('shared heal dialog', () => {
         }),
     );
 
-    openHealDialog({ opener, explanation: EXPLANATION, confirm });
+    openHealDialog({ opener, campaignId: '001', explanation: EXPLANATION, confirm });
     const dialog = healDialog();
     const cancel = required<HTMLButtonElement>(dialog, '[data-action="cancel-heal"]');
     const confirmButton = required<HTMLButtonElement>(dialog, '[data-action="confirm-heal"]');
@@ -209,7 +229,7 @@ describe('shared heal dialog', () => {
       );
     });
 
-    openHealDialog({ opener, explanation: EXPLANATION, confirm });
+    openHealDialog({ opener, campaignId: '001', explanation: EXPLANATION, confirm });
     const dialog = healDialog();
     const cancel = required<HTMLButtonElement>(dialog, '[data-action="cancel-heal"]');
     const confirmButton = required<HTMLButtonElement>(dialog, '[data-action="confirm-heal"]');
@@ -244,7 +264,7 @@ describe('shared heal dialog', () => {
     opener.focus();
     const confirm = vi.fn(() => Promise.resolve(failureOutcome(null)));
 
-    openHealDialog({ opener, explanation: EXPLANATION, confirm });
+    openHealDialog({ opener, campaignId: '001', explanation: EXPLANATION, confirm });
     required<HTMLButtonElement>(healDialog(), '[data-action="confirm-heal"]').click();
 
     await vi.waitFor(() => {
@@ -264,7 +284,7 @@ describe('shared heal dialog', () => {
       throw new Error('host failure');
     });
 
-    openHealDialog({ opener, explanation: EXPLANATION, confirm });
+    openHealDialog({ opener, campaignId: '001', explanation: EXPLANATION, confirm });
     required<HTMLButtonElement>(healDialog(), '[data-action="confirm-heal"]').click();
 
     await vi.waitFor(() => {
@@ -282,7 +302,7 @@ describe('shared heal dialog', () => {
     opener.focus();
     const confirm = vi.fn(() => Promise.reject(new Error('host failure')));
 
-    openHealDialog({ opener, explanation: EXPLANATION, confirm });
+    openHealDialog({ opener, campaignId: '001', explanation: EXPLANATION, confirm });
     required<HTMLButtonElement>(healDialog(), '[data-action="confirm-heal"]').click();
 
     await vi.waitFor(() => {
@@ -306,7 +326,7 @@ describe('shared heal dialog', () => {
         }),
     );
 
-    openHealDialog({ opener, explanation: EXPLANATION, confirm });
+    openHealDialog({ opener, campaignId: '001', explanation: EXPLANATION, confirm });
     const dialog = healDialog();
     const cancel = required<HTMLButtonElement>(dialog, '[data-action="cancel-heal"]');
     const confirmButton = required<HTMLButtonElement>(dialog, '[data-action="confirm-heal"]');
@@ -337,7 +357,7 @@ describe('shared heal dialog', () => {
     opener.focus();
     const confirm = vi.fn(() => successOutcome(RESULT_TEXT));
 
-    openHealDialog({ opener, explanation: EXPLANATION, confirm });
+    openHealDialog({ opener, campaignId: '001', explanation: EXPLANATION, confirm });
     const dialog = healDialog();
 
     required<HTMLButtonElement>(dialog, '[data-action="confirm-heal"]').click();
@@ -384,6 +404,7 @@ describe('shared heal dialog fields', () => {
 
     openHealDialog({
       opener,
+      campaignId: '001',
       explanation: EXPLANATION,
       confirm,
       ...(fields === undefined ? {} : { fields }),
@@ -414,6 +435,7 @@ describe('shared heal dialog fields', () => {
 
     openHealDialog({
       opener,
+      campaignId: '001',
       explanation: EXPLANATION,
       confirm: () => successOutcome(),
       fields,
@@ -456,7 +478,7 @@ describe('shared heal dialog fields', () => {
       (values: Readonly<Record<string, string>>) => Promise<HealConfirmOutcome>
     >(() => Promise.resolve(successOutcome(RESULT_TEXT)));
 
-    openHealDialog({ opener, explanation: EXPLANATION, confirm, fields });
+    openHealDialog({ opener, campaignId: '001', explanation: EXPLANATION, confirm, fields });
     const dialog = healDialog();
 
     expect(fieldControl(dialog, 'rec').value).toBe('');
@@ -496,7 +518,7 @@ describe('shared heal dialog fields', () => {
       );
     });
 
-    openHealDialog({ opener, explanation: EXPLANATION, confirm, fields });
+    openHealDialog({ opener, campaignId: '001', explanation: EXPLANATION, confirm, fields });
     const dialog = healDialog();
     const confirmButton = required<HTMLButtonElement>(dialog, '[data-action="confirm-heal"]');
 
@@ -521,4 +543,48 @@ describe('shared heal dialog fields', () => {
     expect(dialog.querySelector('[data-role="heal-message"]')).toBeNull();
     expect(dialog.querySelector('[data-role="heal-fields"]')).toBeNull();
   });
+});
+
+describe('shared heal dialog theme', () => {
+  it.each(['001', '008'])(
+    'applies the campaign theme and stays under document.body for campaign %s',
+    (campaignId) => {
+      const opener = createOpener();
+      openHealDialog({
+        opener,
+        campaignId,
+        explanation: EXPLANATION,
+        confirm: () => successOutcome(),
+      });
+
+      const dialog = healDialog();
+      expect(dialog.dataset.campaign).toBe(campaignId);
+      expect(dialog.dataset.theme).toBe('campaign');
+      expect(dialog.parentElement).toBe(document.body);
+
+      required<HTMLButtonElement>(dialog, '[data-action="cancel-heal"]').click();
+      opener.remove();
+    },
+  );
+
+  it.each(['999', ''])(
+    'uses the neutral theme without data-campaign for unknown campaign %j',
+    (campaignId) => {
+      const opener = createOpener();
+      openHealDialog({
+        opener,
+        campaignId,
+        explanation: EXPLANATION,
+        confirm: () => successOutcome(),
+      });
+
+      const dialog = healDialog();
+      expect(dialog.dataset.campaign).toBeUndefined();
+      expect(dialog.dataset.theme).toBe('neutral');
+      expect(dialog.parentElement).toBe(document.body);
+
+      required<HTMLButtonElement>(dialog, '[data-action="cancel-heal"]').click();
+      opener.remove();
+    },
+  );
 });

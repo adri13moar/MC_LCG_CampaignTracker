@@ -1,4 +1,5 @@
 import type { CampaignRun } from '../../run-lifecycle/domain/campaign-run';
+import { openThemedDialog } from '../../shared-theme/ui/themed-dialog';
 import { getHeroByHeroeId } from '../data/hero-catalog';
 import type { HeroLookup, ProgressError } from '../domain/scenario-progress';
 import { resolveEndingHpInputs } from '../domain/scenario-progress';
@@ -271,17 +272,7 @@ export function openScenarioSuccessDialog(
     void pending.then(finish, finish);
   });
 
-  document.body.append(dialog);
-  if (typeof dialog.showModal === 'function') {
-    try {
-      dialog.showModal();
-    } catch {
-      dialog.setAttribute('open', '');
-    }
-  } else {
-    dialog.setAttribute('open', '');
-  }
-  if (!dialog.open) dialog.setAttribute('open', '');
+  openThemedDialog(dialog, deps.run.campaignId);
   renderBody(true);
 
   return { close };

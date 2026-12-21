@@ -491,6 +491,29 @@ Campaign specs historically use parallel names for the same contract tokens. Bot
 }
 ```
 
+**Native modal dialog centring and theme scope (Feature 036):**
+
+The application mounts its native `<dialog>` modals (scenario success, Expert heal and campaign
+004 milestone) on `document.body` and opens them with `showModal()`. Because the universal reset
+sets `margin: 0` on every element, it would override the user-agent `margin: auto` that centres
+a top-layer modal dialog. A single base rule in `src/index.css` restores centring for every
+native modal dialog without changing the reset or repeating margins per dialog:
+
+```css
+dialog:modal {
+  position: fixed;
+  inset: 0;
+  margin: auto;
+}
+```
+
+Each dialog keeps its own width, maximum-height and `overflow-y` declarations, so tall content
+scrolls inside a centred dialog that remains within the viewport. Dialogs live outside the
+themed screen subtree, so each dialog element itself carries the active campaign theme scope
+(`data-campaign` / `data-theme`) applied through `openThemedDialog(dialog, campaignId)`; its
+surfaces, text, status colours, display font and `::backdrop` then resolve the campaign palette
+through the existing token scopes described in §7.
+
 ### 3.7 Tooltips
 
 ```css
@@ -654,7 +677,16 @@ Campaign specs historically use parallel names for the same contract tokens. Bot
 
 ### Override model
 
-Each campaign provides its own CSS variables that extend and override the shared defaults via the `:root[data-campaign="NNN"]` scope selector. The app sets the `data-campaign` attribute on the root element of the active campaign view; only that scope's overrides are in effect. Base `:root` tokens always apply first and a campaign may override all, some, or none of them — missing overrides fall back to the base values (§2.2). A campaign file is the authoritative source of its own overrides.
+Each campaign provides its own CSS variables that extend and override the shared defaults via
+the `:root[data-campaign="NNN"]` scope selector. Campaign stylesheets also declare the same
+overrides on the bare `[data-campaign="NNN"]` attribute selector so a body-appended native modal
+dialog can carry its own scope. The app sets the `data-campaign` attribute on the root element
+of the active campaign view, and `openThemedDialog` sets it (with `data-theme`) directly on the
+dialog element for the run's campaign identifier; unknown or retired identifiers resolve to the
+neutral theme with no `data-campaign`. Only the themed scope's overrides are in effect. Base
+`:root` tokens always apply first and a campaign may override all, some, or none of them —
+missing overrides fall back to the base values (§2.2). A campaign file is the authoritative
+source of its own overrides.
 
 ```css
 /* Illustrative synthetic example ONLY — placeholder values, not a real campaign.

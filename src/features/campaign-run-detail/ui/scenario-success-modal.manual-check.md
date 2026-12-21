@@ -126,3 +126,47 @@ the local development server for any remaining browser-only checks below.
       and screen-reader labels work for options and actions.
 - [ ] All new labels, summaries, messages and warnings are in European Spanish; technical
       identifiers remain in English.
+
+## Native dialog centring and theme scope pass (2026-12-21, Feature 036)
+
+Automated browser pass against the local Vite dev server (`preview.html`) in Chrome at
+360 × 740 and 1280 × 900 CSS px, using seeded preview runs:
+
+- Scenario success dialog, campaign 001 (`Run detail — 1 player (Expert)`): opening `Superado`
+  on the `CURRENT` `Calavera` row produced `<dialog data-role="scenario-success-dialog">` with
+  `data-campaign="001"`, `data-theme="campaign"`, `parentElement === document.body`, computed
+  `position: fixed`, `inset: 0px`, and `margin: auto`. At 360 px the dialog measured 314 × 666
+  at x 19 / y 37, centred on both axes inside the 352 px layout width (8 px scrollbar gutter)
+  and 740 px viewport, fitting inside the viewport while its 682 px scroll height scrolled
+  internally; at 1280 × 900 it measured 720 × 451 at x 276 / y 224.5 and stayed centred. Dialog
+  tokens matched the 001 screen behind it: `--surface-elevated #2A2A2A`,
+  `--surface-border #333333`, `--text-primary #E8E8E8`, `--color-warning #C5A55A`,
+  `--font-display 'Oswald', Impact, sans-serif`, with backdrop `rgb(18, 18, 18)` at opacity
+  0.85.
+- Scenario success dialog, campaign 008 (`Run detail 008 — Mid campaign`): at 360 px the dialog
+  carried `data-campaign="008"`, `data-theme="campaign"`, was centred (314 × 666 at x 19 /
+  y 37), scrolled internally (1359 px content in 664 px client height), and resolved the 008
+  tokens (`--surface-elevated #1E2E45`, `--surface-border #2A3A55`, `--text-primary #E0E8F0`,
+  `--color-warning #FFD700`, `--color-success #2D7A27`,
+  `--font-display 'Rajdhani', Arial, sans-serif`, backdrop `rgb(10, 15, 26)` at 0.85).
+- Expert heal dialog, campaign 002 (`Run detail 002 — Expert economy`, player 1 at 4 HP):
+  enabling `Curar` opened `<dialog data-role="heal-dialog">` with `data-campaign="002"`,
+  `data-theme="campaign"`, `parentElement === document.body`, `position: fixed`, `inset: 0px`,
+  `margin: auto`. At 360 px it measured 328 × 280 at x 12 / y 230, exactly centred inside the
+  352 px layout width; at 1280 × 900 it measured 448 × 207 at x 412 / y 346.5. It resolved the
+  002 tokens (`--surface-elevated #1A2A4A`, `--surface-border #2A3A5A`,
+  `--text-primary #E0E8F0`, `--color-warning #FFD700`,
+  `--font-display 'Orbitron', 'Arial Black', sans-serif`, backdrop `rgb(0, 0, 0)` at 0.65)
+  matching the 002 screen, and closing returned focus to `Curar`.
+- Campaign 004 milestone dialog (`Run detail 004 — Reputation`, scenario 2 `Reiniciar escenario`):
+  the resulting reverse events opened `<dialog data-role="milestone-dialog">` with
+  `data-campaign="004"`, `data-theme="campaign"`, `parentElement === document.body`,
+  `position: fixed`, `inset: 0px`, `margin: auto`. At 360 px it measured 314 × 629 at x 19 /
+  y 55.5 (centred; 1156 px content scrolled inside 627 px client height); at 1280 × 900 it
+  measured 680 × 765 at x 296 / y 67.5, centred with internal scroll (1032 px content in 763 px
+  client height). It resolved the 004 tokens (`--surface-elevated #1A1A1A`,
+  `--surface-border #2A2A2A`, `--text-primary #E8E8E8`, `--color-warning #FFD700`,
+  `--font-display 'Creepster', Impact, sans-serif`, backdrop `rgb(5, 5, 5)` at 0.85) matching
+  the 004 screen.
+- Campaign 010 (`Run detail 010 — Mid campaign`) still rendered five `scenario-completed`
+  checkboxes with no `scenario-success-dialog` and no `<dialog>` elements.

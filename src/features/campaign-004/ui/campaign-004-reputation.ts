@@ -357,7 +357,7 @@ export function createCampaign004ReputationSection(
     showMilestones(events): void {
       if (events.length === 0) return;
       dialog?.close();
-      dialog = openMilestoneDialog(events);
+      dialog = openMilestoneDialog(events, currentRun?.campaignId ?? '004');
     },
     dispose(): void {
       dialog?.close();
