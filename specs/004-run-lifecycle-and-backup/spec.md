@@ -361,6 +361,7 @@ The player-facing file selection, preview and confirmation flow is defined by
 | D-115 | Spec 025 owns the player-facing export/import view and flow; this spec keeps the backup behavioral contract. |
 | 2026-09-20 | Duplicated runs preserve the source run's status; only ID and start date change. |
 | D-155, D-160 | Players store `aspects: HeroAspect[]`; backup schema version 2 exports `aspects`, valid v1 backups convert on import, IndexedDB version 4 migrates legacy aspects and `MULTIASPECT` is the run-ID segment for zero or two aspects. |
+| D-185, D-187 | A successful run write requests persistent browser storage once per origin; app metadata lives in a dedicated IndexedDB store via schema version 4 → 5, excluded from backups, backup schema version unchanged. |
 
 ### Feature 032 amendment (2026-12-18)
 
@@ -372,3 +373,14 @@ place preserving all other data, and run identifiers use the `MULTIASPECT` aspec
 a first player with zero or two aspects while existing five-aspect identifiers remain valid.
 The backup wire format stays defined by `specs/campaigns/data_spec.md`. See
 `specs/032-hero-aspect-exceptions/spec.md` (F032-FR-010–F032-FR-012; D-155, D-160).
+
+### Feature 038 amendment (2026-12-21)
+
+The persistence rules gain a local-only data-loss prevention slice: a successful run write
+requests persistent browser storage once per origin (gated by a local metadata record), and
+the `Copia de seguridad` view shows storage protection and last-backup status. App-level
+local metadata (last successful backup local date and persistence-request record) is stored
+in a dedicated store of the existing IndexedDB database; the storage schema version becomes
+`5` with an in-place upgrade from versions 1–4 preserving every run and run ID counter.
+Metadata is excluded from backups and imports, and the backup schema version remains `2`.
+See `specs/038-data-loss-prevention/spec.md` (F038-FR-006–F038-FR-012; D-185, D-187).

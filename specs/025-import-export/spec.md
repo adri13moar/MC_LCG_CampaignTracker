@@ -5,7 +5,9 @@ backup flow on top of the backup behavioral contract of spec 004 and the wire fo
 `specs/campaigns/data_spec.md`: a new `Copia de seguridad` view reachable from the main menu,
 the global export delivery (native save dialog, share sheet or download), and the
 validate-preview-confirm import flow. It amends spec 021 to add a fourth main-menu entry and
-spec 004 to move the user-facing backup surface here (D-112–D-117).
+spec 004 to move the user-facing backup surface here (D-112–D-117). Feature 038 adds the
+storage-protection and last-backup status block to the backup view (F038-FR-001–F038-FR-005,
+F038-FR-011; D-184, D-186, D-187).
 
 ## 1. Context and objective
 
@@ -492,3 +494,14 @@ import with a screen reader, and inspect the layout at 320 CSS px.
 | D-116 | Export opens the native save dialog with the suggested filename and JSON type when available, letting the player choose path and name; cancelling aborts without fallback or feedback. |
 | D-117 | When the save dialog is unavailable and file sharing is supported, export opens the native share sheet with the JSON file (Drive, OneDrive, local files, etc.); cancelling aborts without fallback or feedback, and otherwise the download fallback remains. |
 | D-11 | No runtime detection of backup existence is performed. |
+
+### Feature 038 amendment (2026-12-21)
+
+The backup view gains a non-interactive `Protección de los datos` status block with the
+browser-reported storage-protection state (granted, best effort or unavailable) and the last
+successful backup date (`nunca` or `YYYY-MM-DD`). The last-backup date updates exactly when
+the export success feedback of F025-FR-011 is shown, including zero-run exports, and never on
+cancel, delivery failure, metadata write failure or import. The block adds no new entry point,
+banner, reminder or confirmation change and keeps the existing view behavior, focus, trail
+and mobile contracts. See `specs/038-data-loss-prevention/spec.md` (F038-FR-001–F038-FR-005,
+F038-FR-011; D-184, D-186, D-187).
