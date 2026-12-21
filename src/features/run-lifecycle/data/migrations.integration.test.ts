@@ -9,10 +9,16 @@ import {
   COUNTER_STORE_NAME,
   CURRENT_STORAGE_VERSION,
   DATABASE_NAME,
+  METADATA_STORE_NAME,
   STORE_NAME,
   openDatabase,
 } from './indexeddb-migrations';
 import type { CampaignRun } from '../domain/campaign-run';
+
+interface StoredCounter {
+  combination: string;
+  sequence: number;
+}
 
 let databaseCounter = 0;
 let databaseName: string;
@@ -75,11 +81,15 @@ function sortRuns(runs: CampaignRun[]): CampaignRun[] {
   return [...runs].sort((a, b) => a.runId.localeCompare(b.runId));
 }
 
+function sortCounters(counters: StoredCounter[]): StoredCounter[] {
+  return [...counters].sort((a, b) => a.combination.localeCompare(b.combination));
+}
+
 async function createDatabaseWithRuns(
   name: string,
   version: number,
   runs: readonly CampaignRun[],
-  options: { statusIndex: boolean; counterStore?: boolean },
+  options: { statusIndex: boolean; counterStore?: boolean; counters?: readonly StoredCounter[] },
 ): Promise<void> {
   await new Promise<void>((resolve, reject) => {
     const request = indexedDB.open(name, version);
@@ -98,10 +108,19 @@ async function createDatabaseWithRuns(
     request.onblocked = () => reject(new Error('Upgrade blocked'));
     request.onsuccess = () => {
       const database = request.result;
-      const transaction = database.transaction(STORE_NAME, 'readwrite');
+      const transaction = database.transaction(
+        options.counters === undefined ? STORE_NAME : [STORE_NAME, COUNTER_STORE_NAME],
+        'readwrite',
+      );
       const store = transaction.objectStore(STORE_NAME);
       for (const run of runs) {
         store.put(cloneDeep(run));
+      }
+      if (options.counters !== undefined) {
+        const counterStore = transaction.objectStore(COUNTER_STORE_NAME);
+        for (const counter of options.counters) {
+          counterStore.put({ ...counter });
+        }
       }
       transaction.oncomplete = () => {
         database.close();
@@ -125,6 +144,18 @@ function createVersionThreeDatabase(name: string, runs: CampaignRun[]): Promise<
   return createDatabaseWithRuns(name, 3, runs, { statusIndex: true, counterStore: true });
 }
 
+function createVersionFourDatabase(
+  name: string,
+  runs: CampaignRun[],
+  counters: readonly StoredCounter[],
+): Promise<void> {
+  return createDatabaseWithRuns(name, 4, runs, {
+    statusIndex: true,
+    counterStore: true,
+    counters,
+  });
+}
+
 async function readAllRuns(name: string): Promise<CampaignRun[]> {
   const database = await openDatabase(indexedDB, name, CURRENT_STORAGE_VERSION);
   try {
@@ -135,12 +166,25 @@ async function readAllRuns(name: string): Promise<CampaignRun[]> {
   }
 }
 
+async function readAllCounters(name: string): Promise<StoredCounter[]> {
+  const database = await openDatabase(indexedDB, name, CURRENT_STORAGE_VERSION);
+  try {
+    const transaction = database.transaction(COUNTER_STORE_NAME, 'readonly');
+    return await requestToPromise(
+      transaction.objectStore(COUNTER_STORE_NAME).getAll() as IDBRequest<StoredCounter[]>,
+    );
+  } finally {
+    database.close();
+  }
+}
+
 describe('schema evolution (SC-010)', () => {
-  it('uses the canonical database and store names and current storage version 4', () => {
+  it('uses the canonical database and store names and current storage version 5', () => {
     expect(DATABASE_NAME).toBe('mc-lcg-campaigntracker');
     expect(STORE_NAME).toBe('runs');
     expect(COUNTER_STORE_NAME).toBe('run-id-counters');
-    expect(CURRENT_STORAGE_VERSION).toBe(4);
+    expect(METADATA_STORE_NAME).toBe('app-metadata');
+    expect(CURRENT_STORAGE_VERSION).toBe(5);
   });
 
   it('upgrades a version-1 database to CURRENT_STORAGE_VERSION without losing run data', async () => {
@@ -155,6 +199,7 @@ describe('schema evolution (SC-010)', () => {
       expect(upgraded.version).toBe(CURRENT_STORAGE_VERSION);
       expect(upgraded.objectStoreNames.contains(STORE_NAME)).toBe(true);
       expect(upgraded.objectStoreNames.contains(COUNTER_STORE_NAME)).toBe(true);
+      expect(upgraded.objectStoreNames.contains(METADATA_STORE_NAME)).toBe(true);
       const store = upgraded.transaction(STORE_NAME, 'readonly').objectStore(STORE_NAME);
       expect(store.indexNames.contains('campaignId')).toBe(true);
       expect(store.indexNames.contains('status')).toBe(true);
@@ -180,6 +225,7 @@ describe('schema evolution (SC-010)', () => {
       expect(upgraded.version).toBe(CURRENT_STORAGE_VERSION);
       expect(upgraded.objectStoreNames.contains(STORE_NAME)).toBe(true);
       expect(upgraded.objectStoreNames.contains(COUNTER_STORE_NAME)).toBe(true);
+      expect(upgraded.objectStoreNames.contains(METADATA_STORE_NAME)).toBe(true);
       const store = upgraded.transaction(STORE_NAME, 'readonly').objectStore(STORE_NAME);
       expect(store.indexNames.contains('campaignId')).toBe(true);
       expect(store.indexNames.contains('status')).toBe(true);
@@ -242,6 +288,7 @@ describe('schema evolution (SC-010)', () => {
       expect(upgraded.version).toBe(CURRENT_STORAGE_VERSION);
       expect(upgraded.objectStoreNames.contains(STORE_NAME)).toBe(true);
       expect(upgraded.objectStoreNames.contains(COUNTER_STORE_NAME)).toBe(true);
+      expect(upgraded.objectStoreNames.contains(METADATA_STORE_NAME)).toBe(true);
       const store = upgraded.transaction(STORE_NAME, 'readonly').objectStore(STORE_NAME);
       expect(store.indexNames.contains('campaignId')).toBe(true);
       expect(store.indexNames.contains('status')).toBe(true);
@@ -323,12 +370,50 @@ describe('schema evolution (SC-010)', () => {
     }
   });
 
-  it('adds both indexes when opening a brand-new database at the current version', async () => {
+  it('upgrades a version-4 database to version 5 preserving runs and run ID counters', async () => {
+    const runs = [
+      makeStoredRun({ runId: '001-SMPP-LEADERSHIP-003', startDate: '2026-11-02' }),
+      makeStoredRun({
+        runId: '002-CAPP-JUSTICE-001',
+        campaignId: '002',
+        status: 'COMPLETED',
+        endDate: '2026-11-19',
+      }),
+    ];
+    const counters: StoredCounter[] = [
+      { combination: '001-SMPP-LEADERSHIP', sequence: 3 },
+      { combination: '002-CAPP-JUSTICE', sequence: 1 },
+    ];
+    await createVersionFourDatabase(databaseName, runs, counters);
+
+    const upgraded = await openDatabase(indexedDB, databaseName, CURRENT_STORAGE_VERSION);
+    try {
+      expect(CURRENT_STORAGE_VERSION).toBe(5);
+      expect(upgraded.version).toBe(5);
+      expect(upgraded.objectStoreNames.contains(STORE_NAME)).toBe(true);
+      expect(upgraded.objectStoreNames.contains(COUNTER_STORE_NAME)).toBe(true);
+      expect(upgraded.objectStoreNames.contains(METADATA_STORE_NAME)).toBe(true);
+      const store = upgraded.transaction(STORE_NAME, 'readonly').objectStore(STORE_NAME);
+      expect(store.indexNames.contains('campaignId')).toBe(true);
+      expect(store.indexNames.contains('status')).toBe(true);
+    } finally {
+      upgraded.close();
+    }
+
+    expect(sortRuns(await readAllRuns(databaseName))).toEqual(sortRuns(runs));
+    expect(sortCounters(await readAllCounters(databaseName))).toEqual(sortCounters(counters));
+    expect(
+      sortRuns(await new IndexedDbRunRepository({ indexedDb: indexedDB, name: databaseName }).getAll()),
+    ).toEqual(sortRuns(runs));
+  });
+
+  it('adds all three stores when opening a brand-new database at the current version', async () => {
     const database = await openDatabase(indexedDB, databaseName, CURRENT_STORAGE_VERSION);
     try {
       expect(database.version).toBe(CURRENT_STORAGE_VERSION);
       expect(database.objectStoreNames.contains(STORE_NAME)).toBe(true);
       expect(database.objectStoreNames.contains(COUNTER_STORE_NAME)).toBe(true);
+      expect(database.objectStoreNames.contains(METADATA_STORE_NAME)).toBe(true);
       const store = database.transaction(STORE_NAME, 'readonly').objectStore(STORE_NAME);
       expect(store.indexNames.contains('campaignId')).toBe(true);
       expect(store.indexNames.contains('status')).toBe(true);

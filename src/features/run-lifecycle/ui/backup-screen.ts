@@ -1,7 +1,15 @@
+import type { LocalMetadataRepository } from '../data/local-metadata';
+import { openStorageProtection } from '../data/persistence-policy';
 import type { RunIdCounterStore } from '../data/run-id-counter';
 import type { RunRepository } from '../data/run-repository';
+import type { StorageProtection } from '../data/storage-protection';
 import { decodeBackup } from '../domain/backup-codec';
 import type { MergeResult } from '../domain/backup';
+import {
+  lastBackupMessage,
+  protectionMessage,
+  type StorageProtectionState,
+} from '../domain/storage-protection';
 import type { BackupActionDeps } from './backup-actions';
 import {
   confirmImportAction,
@@ -16,6 +24,8 @@ export interface BackupScreenDeps {
   readonly counters: RunIdCounterStore;
   readonly knownCampaignIds: readonly string[];
   readonly today: string;
+  readonly metadata: LocalMetadataRepository;
+  readonly storageProtection: StorageProtection;
   readonly readFile?: (file: File) => Promise<string>;
   readonly downloadFile?: (filename: string, content: string) => void;
   readonly deliverBackupFile?: (
@@ -29,6 +39,7 @@ export interface BackupScreen {
 }
 
 const HEADING_TEXT = 'Copia de seguridad';
+const STATUS_HEADING_TEXT = 'Protección de los datos';
 const EXPORT_LABEL = 'Exportar';
 const IMPORT_LABEL = 'Importar';
 const EXPORT_ERROR_MESSAGE = 'No se ha podido exportar la copia de seguridad.';
@@ -39,6 +50,10 @@ const CANCEL_IMPORT_LABEL = 'Cancelar';
 
 function exportedMessage(count: number): string {
   return `Se ha exportado una copia de seguridad con ${count} partida(s).`;
+}
+
+function downloadStartedMessage(count: number): string {
+  return `Se ha iniciado la descarga de la copia de seguridad con ${count} partida(s).`;
 }
 
 function defaultDownloadFile(filename: string, content: string): void {
@@ -133,6 +148,21 @@ export function createBackupScreen(deps: BackupScreenDeps): BackupScreen {
   feedback.setAttribute('role', 'status');
   feedback.setAttribute('aria-live', 'polite');
 
+  const status = document.createElement('section');
+  status.className = 'backup__status';
+  status.dataset.role = 'backup-status';
+
+  const statusHeading = document.createElement('h2');
+  statusHeading.className = 'backup__status-title';
+  statusHeading.textContent = STATUS_HEADING_TEXT;
+
+  const lastExport = document.createElement('p');
+  lastExport.className = 'backup__status-field';
+  lastExport.dataset.field = 'last-export';
+  lastExport.textContent = lastBackupMessage(undefined);
+
+  status.append(statusHeading, lastExport);
+
   const downloadFile = deps.downloadFile ?? defaultDownloadFile;
   const readFile = deps.readFile ?? defaultReadFile;
   const deliver = deps.deliverBackupFile ?? createDefaultDeliver(downloadFile);
@@ -140,10 +170,58 @@ export function createBackupScreen(deps: BackupScreenDeps): BackupScreen {
   let pendingBackupText: string | undefined;
   let previewElement: HTMLElement | undefined;
   let applying = false;
+  let exporting = false;
   let selectionToken = 0;
 
   function setFeedback(message: string): void {
     feedback.textContent = message;
+  }
+
+  function renderProtection(state: StorageProtectionState): void {
+    let field = status.querySelector<HTMLElement>('[data-field="storage-protection"]');
+    if (field === null) {
+      field = document.createElement('p');
+      field.className = 'backup__status-field';
+      field.dataset.field = 'storage-protection';
+      status.insertBefore(field, lastExport);
+    }
+    field.textContent = protectionMessage(state);
+  }
+
+  async function loadLastBackupDate(): Promise<void> {
+    try {
+      const metadata = await deps.metadata.read();
+      lastExport.textContent = lastBackupMessage(metadata.lastBackupDate);
+    } catch {
+      // Keep the never-exported text; a metadata read never blocks the view.
+    }
+  }
+
+  async function loadStorageProtection(): Promise<void> {
+    let hasRuns = false;
+    try {
+      hasRuns = (await deps.repository.getAll()).length > 0;
+    } catch {
+      hasRuns = false;
+    }
+    try {
+      const state = await openStorageProtection(
+        { metadata: deps.metadata, storageProtection: deps.storageProtection },
+        hasRuns,
+      );
+      renderProtection(state);
+    } catch {
+      // A protection read never blocks or breaks the backup view.
+    }
+  }
+
+  async function recordSuccessfulExport(): Promise<void> {
+    try {
+      await deps.metadata.recordLastBackup(deps.today);
+      lastExport.textContent = lastBackupMessage(deps.today);
+    } catch {
+      // Keep the previous date and the export success feedback.
+    }
   }
 
   const actionDeps: BackupActionDeps = {
@@ -211,6 +289,11 @@ export function createBackupScreen(deps: BackupScreenDeps): BackupScreen {
   }
 
   async function handleExport(): Promise<void> {
+    if (exporting) {
+      return;
+    }
+    exporting = true;
+    setFeedback('');
     try {
       const json = await exportBackupAction(actionDeps);
       const decoded = decodeBackup(json);
@@ -219,12 +302,19 @@ export function createBackupScreen(deps: BackupScreenDeps): BackupScreen {
       }
       const result = await deliver(`marvel-champions-backup-${deps.today}.json`, json);
       if (result === 'cancelled') {
-        setFeedback('');
+        return;
+      }
+      if (result === 'downloaded') {
+        // The browser's own download dialog cannot report save or cancel.
+        setFeedback(downloadStartedMessage(decoded.envelope.runs.length));
         return;
       }
       setFeedback(exportedMessage(decoded.envelope.runs.length));
+      await recordSuccessfulExport();
     } catch {
       setFeedback(EXPORT_ERROR_MESSAGE);
+    } finally {
+      exporting = false;
     }
   }
 
@@ -304,7 +394,10 @@ export function createBackupScreen(deps: BackupScreenDeps): BackupScreen {
   });
 
   actions.append(exportButton, importButton);
-  element.append(heading, actions, fileInput, feedback);
+  element.append(heading, actions, status, fileInput, feedback);
+
+  void loadLastBackupDate();
+  void loadStorageProtection();
 
   return { element };
 }

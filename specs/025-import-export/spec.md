@@ -5,7 +5,9 @@ backup flow on top of the backup behavioral contract of spec 004 and the wire fo
 `specs/campaigns/data_spec.md`: a new `Copia de seguridad` view reachable from the main menu,
 the global export delivery (native save dialog, share sheet or download), and the
 validate-preview-confirm import flow. It amends spec 021 to add a fourth main-menu entry and
-spec 004 to move the user-facing backup surface here (D-112–D-117).
+spec 004 to move the user-facing backup surface here (D-112–D-117). Feature 038 adds the
+storage-protection and last-backup status block to the backup view (F038-FR-001–F038-FR-005,
+F038-FR-011; D-184, D-186, D-187).
 
 ## 1. Context and objective
 
@@ -86,7 +88,8 @@ activate `Exportar` and verify the downloaded file name, envelope and run list.
    download fallback starts and neither success nor error feedback is shown (F025-FR-039).
 9. **Given** the save dialog or share sheet cannot open for a reason other than cancellation,
    **When** export continues, **Then** the next available mechanism is tried and the standard
-   download remains the final fallback (F025-FR-040).
+   download remains the final fallback, showing `Se ha iniciado la descarga de la copia de seguridad con N partida(s).` instead of the confirmed export message because the browser's
+   download dialog cannot report save or cancel (F025-FR-040, F025-FR-011).
 10. **Given** the delivered file, **When** it is inspected, **Then** it has the envelope
    `format`, `schemaVersion`, `exportedAt` and `runs`, contains every persisted run and contains
    no static campaign or scenario definitions (F025-FR-008).
@@ -224,7 +227,9 @@ import with a screen reader, and inspect the layout at 320 CSS px.
 - Exporting with an empty store: valid empty backup file and a message reporting zero runs.
 - Cancelling the save dialog or share sheet: export ends silently; no fallback starts and no
   success or error message is shown.
-- Browser without a native save dialog or file sharing: the standard download is used.
+- Browser without a native save dialog or file sharing: the standard download is used and the
+  view shows `Se ha iniciado la descarga de la copia de seguridad con N partida(s).` without
+  claiming that the file was saved or updating the last-backup date.
 - Save dialog or share sheet fails to open for a non-cancellation reason: the next available
   mechanism is tried.
 - Mobile device without installed cloud apps: the share sheet still offers the targets provided
@@ -267,9 +272,13 @@ import with a screen reader, and inspect the layout at 320 CSS px.
   the suggested filename and JSON type; a native share sheet when file sharing is supported; a
   standard browser download with the filename. The backup view SHALL remain open and local data
   SHALL NOT change.
-- **F025-FR-011**: WHEN the file has been saved, shared or downloaded, THE SYSTEM SHALL show
+- **F025-FR-011**: WHEN the file has been saved through the native save dialog or shared
+  through the native share sheet, THE SYSTEM SHALL show
   `Se ha exportado una copia de seguridad con N partida(s).`, where N is the number of exported
-  runs.
+  runs. WHEN the export falls back to the standard browser download, whose save or cancel
+  outcome cannot be confirmed, THE SYSTEM SHALL instead show
+  `Se ha iniciado la descarga de la copia de seguridad con N partida(s).` and SHALL NOT show the
+  confirmed export message.
 - **F025-FR-012**: IF a delivery mechanism fails for a reason other than player cancellation
   and no fallback succeeds, THEN THE SYSTEM SHALL show
   `No se ha podido exportar la copia de seguridad.` and SHALL NOT report success.
@@ -431,7 +440,10 @@ import with a screen reader, and inspect the layout at 320 CSS px.
 - Share targets such as Google Drive or OneDrive are provided by the operating system and the
   apps installed on the device; the application does not integrate those providers directly.
 - When the standard download fallback is used, the browser manages the download location and
-  the application cannot detect whether a backup file exists (D-11).
+  the application cannot detect whether the player saved or cancelled the browser's download
+  dialog or whether a backup file exists (D-11, D-188). The fallback therefore shows the
+  download-started message and never claims a confirmed export or updates the last-backup
+  date.
 - The preview is advisory: the merge is recomputed at confirmation against the latest local
   state, so the final counts may differ from the preview if another tab changed local runs in
   between.
@@ -491,4 +503,17 @@ import with a screen reader, and inspect the layout at 320 CSS px.
 | D-115 | Spec 025 owns the player-facing export/import view and flow; spec 004 retains the backup behavioral contract and references this spec. |
 | D-116 | Export opens the native save dialog with the suggested filename and JSON type when available, letting the player choose path and name; cancelling aborts without fallback or feedback. |
 | D-117 | When the save dialog is unavailable and file sharing is supported, export opens the native share sheet with the JSON file (Drive, OneDrive, local files, etc.); cancelling aborts without fallback or feedback, and otherwise the download fallback remains. |
+| D-188 | Because the standard download fallback cannot observe whether the browser's folder explorer saved or cancelled the file, it shows `Se ha iniciado la descarga de la copia de seguridad con N partida(s).` instead of the confirmed export message; the last-backup date updates only for a native save-dialog write or share-sheet completion. |
 | D-11 | No runtime detection of backup existence is performed. |
+
+### Feature 038 amendment (2026-12-21)
+
+The backup view gains a non-interactive `Protección de los datos` status block with the
+browser-reported storage-protection state (granted, best effort or unavailable) and the last
+successful backup date (`nunca` or `YYYY-MM-DD`). The last-backup date updates exactly when
+the confirmed export success feedback of F025-FR-011 is shown, including zero-run exports, and
+never on cancel, delivery failure, metadata write failure, import or the standard download
+fallback whose save or cancel outcome cannot be confirmed (D-188). The block adds no new entry
+point, banner, reminder or confirmation change and keeps the existing view behavior, focus,
+trail and mobile contracts. See `specs/038-data-loss-prevention/spec.md` (F038-FR-001–F038-FR-005,
+F038-FR-011; D-184, D-186, D-187, D-188).
