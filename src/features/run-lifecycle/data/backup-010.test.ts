@@ -55,6 +55,7 @@ function run010(): CampaignRun {
   run.removedCards = [{ type: 'ALLY', name: 'Rictor' }];
   run.trustEstablished = true;
   run.maryDefeated = false;
+  run.players[0].heroeRec = 3;
   return run;
 }
 
@@ -68,7 +69,42 @@ describe('campaign 010 backup preservation and validation', () => {
     const imported = importBackup([], encoded, ['001', '010']);
     expect(imported.outcome.result).toEqual({ imported: 1, ignored: 0, discarded: 0 });
     expect(imported.runs).toEqual([run]);
+    expect(imported.runs[0]?.players[0]?.heroeRec).toBe(3);
     expect(JSON.parse(exportBackup(imported.runs)).runs).toEqual([run]);
+  });
+
+  it('discards a run with invalid heroeRec while importing valid runs', () => {
+    for (const invalidHeroeRec of [
+      0,
+      -1,
+      1.5,
+      '3',
+      Number.NaN,
+      Number.POSITIVE_INFINITY,
+      null,
+    ]) {
+      const invalid = structuredClone(run010());
+      invalid.players[0].heroeRec = invalidHeroeRec as never;
+      expect(isValidRun(invalid)).toBe(false);
+    }
+
+    const valid = run010();
+    const invalid = structuredClone(run010());
+    invalid.runId = '010-SMPP-LEADERSHIP-002';
+    invalid.players[0].heroeRec = 0;
+
+    const result = importBackup([], encodeBackup([valid, invalid], EXPORTED_AT), ['001', '010']);
+
+    expect(result.outcome.result).toEqual({ imported: 1, ignored: 0, discarded: 1 });
+    expect(result.runs).toEqual([valid]);
+    expect(result.runs[0]?.players[0]?.heroeRec).toBe(3);
+
+    const local = run010();
+    local.players[0].heroeRec = 5;
+    const untouched = importBackup([local], encodeBackup([invalid], EXPORTED_AT), ['001', '010']);
+    expect(untouched.outcome.result).toEqual({ imported: 0, ignored: 0, discarded: 1 });
+    expect(untouched.runs).toEqual([local]);
+    expect(untouched.runs[0]?.players[0]?.heroeRec).toBe(5);
   });
 
   it('discards an invalid villain mode or a duplicate villain', () => {
@@ -154,6 +190,8 @@ describe('campaign 010 backup preservation and validation', () => {
     expect(duplicated.removedCards).toEqual(source.removedCards);
     expect(duplicated.trustEstablished).toBe(true);
     expect(duplicated.maryDefeated).toBe(false);
+    expect(duplicated.players[0].heroeRec).toBe(3);
+    expect(duplicated.players[0]).not.toBe(source.players[0]);
     expect(duplicated.scenarios).toEqual(source.scenarios);
   });
 });

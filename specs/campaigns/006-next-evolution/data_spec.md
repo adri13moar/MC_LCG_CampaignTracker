@@ -26,6 +26,7 @@ All technical keys, code variables, and schema types are defined in **English**,
 - `savedMorlocks` is limited to 1–4; 0 saved Morlocks is recorded as a failed scenario. This is a developer decision (2026-12-11) interpreting the rulebook's "number of Morlock allies still in play"; it is intentional and not a transcription error.
 - Player side schemes are trackers only; achieving them does not grant modeled benefits.
 - When a player side scheme is not achieved and the scenario reverts, the scheme is locked (removed from the campaign). On retry, the same scheme must be reused.
+- Expert healing follows the campaign rulebook Expert Campaign Only setup instructions for Scenarios 2–5 (`A la Fuga`, `Juggernaut`, `Mister Siniestro`, `Dyscordia`): each player may place one acceleration token on the main scheme (Scenarios 2 and 4) or receive 1 facedown encounter card (Scenarios 3 and 5) to heal their identity to its full hit point value. Heal usage is recorded per scenario in the optional additive `healedPlayers` field (D-166, D-170, D-173).
 
 ### Common contract deviations
 
@@ -47,7 +48,7 @@ Players (1 to 4), inheriting player configuration (including HP tracking, requir
 
 ```typescript
 // Imports common definitions from base campaign schema
-import { CommonCampaignState, CommonPlayerData, ScenarioStatus } from '../data_spec';
+import { CommonCampaignState, CommonPlayerData, ScenarioEntry, ScenarioStatus } from '../data_spec';
 
 export type Marauder =
   | "ARCLIGHT"    // Arco Voltaico
@@ -73,9 +74,15 @@ export interface PlayerSideSchemeProgress {
   isLocked: boolean;             // True when scheme was not achieved and scenario reverted (removed from campaign)
 }
 
+// Scenario Progress (extends common ScenarioEntry)
+export interface NextEvolutionScenarioEntry extends ScenarioEntry {
+  healedPlayers?: number[]; // Optional; missing reads as []. Player numbers (1-4) that used Expert healing during this scenario's setup. Valid unique values; reads filter to active players (1..playerCount); stored per scenario including scenario5; never rewritten on read.
+}
+
 export interface NextEvolutionCampaignState extends CommonCampaignState {
   campaignName: "NEXT Evolution";
   players: CommonPlayerData[];
+  scenarios: Record<string, NextEvolutionScenarioEntry>;
 
   // Global Counters & Trackers
   defeatedMarauders: Marauder[];             // 3 Marauders defeated in Scenario 1 (Morlock Siege). Empty at creation; must contain exactly 3 unique values before Scenario 1 can be marked SUCCESSFUL.
@@ -105,6 +112,7 @@ export interface NextEvolutionCampaignState extends CommonCampaignState {
 > - `savedMorlocks` is `number | null`: null when not assigned, 1-4 when Scenario 1 is SUCCESSFUL. Read-only once Scenario 1 is `SUCCESSFUL` or the campaign is terminal.
 > - `playerSideSchemes` is a fixed tuple of 6 elements, not a growable array.
 > - `PlayerSideSchemeProgress` does NOT contain Spanish text fields. Display labels (scheme name, encounter card, environment) are derived from `schemeKey` in the UI layer via a lookup map.
+> - `scenarios[key].healedPlayers` is an optional additive per-scenario array of unique integer player numbers (1-4), missing reads as `[]`, reads filter to active players (1..`playerCount`), and it is never rewritten on read. The field requires no persisted-shape, IndexedDB schema or backup format version bump (D-170).
 
 ### Field Specifications & User Interface (UI) Mapping
 
@@ -168,6 +176,37 @@ Fixed tuple of 6 rows, initialized automatically at run creation. Display labels
 | 3 | `MISSION_PREP` | "Preparativos para la misión" | Disruptor | "Preparados para la misión" |
 | 4 | `PRACTICE_MANEUVERS` | Practicar maniobras | Lady Mente Maestra | Maniobras practicadas |
 | 5 | `PREPARE_DEFENSES` | Preparar las defensas | Bajo presión | Defensas preparadas |
+
+#### Scenario Expert Healing Record
+
+| Technical Key | Type | Description | UI Label (ES) | UI Component |
+|---|---|---|---|---|
+| `scenarios[key].healedPlayers` | Array\<Integer\> | Internal persisted record (not directly edited). Player numbers (1–4) that already used Expert healing during this scenario's setup; valid unique integer values, missing reads as `[]`, reads filter to active players (1..`playerCount`) and never rewrite the stored array; stored per scenario including `scenario5`. Drives `Curar` availability. | — | Internal persisted record (not directly edited) |
+
+#### Expert Healing Flow (`Curar`)
+
+In Expert runs the shared `Curar` control (feature 034, D-166) renders on each player card as a shared panel `[data-role="expert-heal-panel"]` with a button `[data-action="heal"]`; the panel/button selectors and their token-based styles are owned by feature 034. Normal runs render no Expert heal UI; terminal runs keep the button visible but disabled and read-only. Eligibility and confirmation behavior follow the campaign functional requirements (FR-15–FR-20) and the Expert Healing Policy section below.
+
+The shared native confirmation dialog shows the scenario-specific explanation (the acceleration token or facedown encounter card is applied on the tabletop):
+
+- Scenarios 2 (`A la Fuga`) and 4 (`Mister Siniestro`): `Coloca 1 ficha de aceleración en el esquema principal para curar al héroe hasta sus puntos de vida impresos.`
+- Scenarios 3 (`Juggernaut`) and 5 (`Dyscordia`): `Recibe 1 carta de encuentro boca abajo para curar al héroe hasta sus puntos de vida impresos.`
+
+Dialog actions are `Cancelar`, `Curar` and `Cerrar`. After a successful save the same dialog shows the scenario-specific result (`{printed}` is replaced by the hero's numeric printed HP):
+
+- Scenarios 2 and 4: `Ficha de aceleración colocada: puntos de vida restaurados a {printed}.`
+- Scenarios 3 and 5: `Carta de encuentro boca abajo: puntos de vida restaurados a {printed}.`
+
+Domain refusals show their mapped Spanish message:
+
+- `La curación Experta solo está disponible en Experto.`
+- `La partida no es editable.`
+- `Supera el escenario 1 antes de curar.`
+- `No hay un escenario en curso para curar.`
+- `Jugador desconocido.`
+- `No se encontró el héroe en el catálogo.`
+- `El héroe ya tiene sus puntos de vida completos.`
+- `Este jugador ya ha usado la curación en este escenario.`
 
 ## 4. Rules and Constraints
 

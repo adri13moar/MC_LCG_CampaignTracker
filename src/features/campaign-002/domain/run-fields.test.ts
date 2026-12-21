@@ -15,6 +15,7 @@ import {
   readEvasionCounters,
   readGalacticArtifacts,
   readHeadhunterDefeated,
+  readHealedPlayers,
   readPowerGemControl,
   readPurchasedMarketCards,
 } from './run-fields';
@@ -33,10 +34,12 @@ describe('campaign 002 additive run fields', () => {
     expect(readHeadhunterDefeated(scenario)).toBe(false);
     expect(readEvasionCounters(scenario)).toBeNull();
     expect(readEliminatedPlayers(scenario, 4)).toEqual([]);
+    expect(readHealedPlayers(scenario, 4)).toEqual([]);
 
     expect(player).toEqual({});
     expect(run).toEqual({});
     expect(scenario).toEqual({});
+    expect('healedPlayers' in scenario).toBe(false);
   });
 
   it('keeps complete campaign 002 player, run and scenario values', () => {
@@ -55,6 +58,7 @@ describe('campaign 002 additive run fields', () => {
     expect(readHeadhunterDefeated({ headhunterDefeated: true })).toBe(true);
     expect(readEvasionCounters({ evasionCounters: 2 })).toBe(2);
     expect(readEliminatedPlayers({ eliminatedPlayers: [2, 4] }, 4)).toEqual([2, 4]);
+    expect(readHealedPlayers({ healedPlayers: [1, 3] }, 4)).toEqual([1, 3]);
   });
 
   it('returns fresh arrays so callers cannot mutate stored data', () => {
@@ -65,17 +69,22 @@ describe('campaign 002 additive run fields', () => {
       cardsInCollection: ['card-1'],
       galacticArtifacts: ['artifact-1'],
     };
-    const scenario: Campaign002ScenarioFields = { eliminatedPlayers: [2] };
+    const scenario: Campaign002ScenarioFields = {
+      eliminatedPlayers: [2],
+      healedPlayers: [2],
+    };
 
     readPurchasedMarketCards(player).push({ cardId: 'injected' });
     readCardsInCollection(run).push('injected');
     readGalacticArtifacts(run).push('injected');
     readEliminatedPlayers(scenario, 4).push(1);
+    readHealedPlayers(scenario, 4).push(1);
 
     expect(player.purchasedMarketCards).toEqual([{ cardId: 'market-card-1' }]);
     expect(run.cardsInCollection).toEqual(['card-1']);
     expect(run.galacticArtifacts).toEqual(['artifact-1']);
     expect(scenario.eliminatedPlayers).toEqual([2]);
+    expect(scenario.healedPlayers).toEqual([2]);
   });
 
   it('keeps power gem control only while that hero is still playing', () => {
@@ -102,6 +111,18 @@ describe('campaign 002 additive run fields', () => {
     expect(readEliminatedPlayers({ eliminatedPlayers: [1, 2, 3, 4] }, 4)).toEqual([1, 2, 3, 4]);
   });
 
+  it('drops invalid and duplicated healed player numbers while keeping order', () => {
+    expect(readHealedPlayers({ healedPlayers: [2, 2, 1, 5, 0, 1.5] }, 4)).toEqual([2, 1]);
+    expect(
+      readHealedPlayers(
+        { healedPlayers: [Number.NaN, 3, Number.POSITIVE_INFINITY, -1, 4] },
+        4,
+      ),
+    ).toEqual([3, 4]);
+    expect(readHealedPlayers({ healedPlayers: [1, 2, 3, 4] }, 4)).toEqual([1, 2, 3, 4]);
+    expect(readHealedPlayers({ healedPlayers: [1, 2, 3, 4] }, 2)).toEqual([1, 2]);
+  });
+
   it('stores campaign 002 values additively on shared run, player and scenario records', () => {
     const run = makeValidRun({
       campaignId: '002',
@@ -124,6 +145,7 @@ describe('campaign 002 additive run fields', () => {
     scenario.headhunterDefeated = true;
     scenario.evasionCounters = 1;
     scenario.eliminatedPlayers = [2];
+    scenario.healedPlayers = [2];
 
     expect(readCardsInCollection(run)).toEqual(['card-1', 'card-2']);
     expect(readGalacticArtifacts(run)).toEqual(['artifact-1']);
@@ -133,5 +155,6 @@ describe('campaign 002 additive run fields', () => {
     expect(readHeadhunterDefeated(scenario)).toBe(true);
     expect(readEvasionCounters(scenario)).toBe(1);
     expect(readEliminatedPlayers(scenario, 4)).toEqual([2]);
+    expect(readHealedPlayers(scenario, 4)).toEqual([2]);
   });
 });

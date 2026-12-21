@@ -169,7 +169,7 @@ For each active player (from 1 to 4), the following fields are added to their pl
 
 | Technical Key | Type | Description | UI Label (ES) | UI Component |
 |---|---|---|---|---|
-| `obligations` | Array\<Enum\> (max 4) | NORMAL: always an empty array `[]` (field present but not used/shown). EXPERT: players may add before each scenario (except the first). Empty array `[]` if none. Max 4 per player across the entire campaign. Multiple players can share the same obligation type, but a single player cannot have duplicate types. | Obligaciones | Read-only list (max 4 rows) + always-visible `Curar` button (opens confirmation dialog and shows the added obligation); disabled unless the run is `IN_PROGRESS`, Scenario 1 is `SUCCESSFUL`, a Scenario 2+ scenario is `CURRENT`, `currentHp` is below printed HP and an unassigned obligation remains; when all 4 assigned, button stays visible disabled with text: "Todas las obligaciones han sido añadidas al mazo del jugador" |
+| `obligations` | Array\<Enum\> (max 4) | NORMAL: always an empty array `[]` (field present but not used/shown). EXPERT: players may add before each scenario (except the first). Empty array `[]` if none. Max 4 per player across the entire campaign. Multiple players can share the same obligation type, but a single player cannot have duplicate types. | Obligaciones | Read-only list (max 4 rows); the shared `Curar` button (feature 034) sits in the shared `[data-role="expert-heal-panel"]` outside the obligation panel (opens confirmation dialog and shows the added obligation); disabled unless the run is `IN_PROGRESS`, Scenario 1 is `SUCCESSFUL`, a Scenario 2+ scenario is `CURRENT`, `currentHp` is below printed HP and an unassigned obligation remains; when all 4 assigned, button stays visible disabled with text: "Todas las obligaciones han sido añadidas al mazo del jugador" |
 | `techUpgrade` | Enum (optional) | Tech Upgrade card assigned after Scenario 1 is SUCCESSFUL. Undefined if Scenario 1 has not been completed. | Mejora de Tecnología | Dropdown (disabled until Scenario 1 is SUCCESSFUL) |
 | `basicUpgrade` | Object (optional) | Basic/Improved Upgrade card assigned after Scenario 2 is SUCCESSFUL. Undefined if Scenario 2 has not been completed — UI shows placeholder "No disponible". When present, contains `type` (BasicUpgradeType) and `tier` (BasicUpgradeTier, initial: `"BASIC"`). | Mejora básica / Nivel de Mejora | Dropdown (type) + Toggle (tier); disabled until Scenario 2 is SUCCESSFUL |
 | `rescuedAlly` | Array\<Enum\> (max 4, optional) | Allies rescued in Scenario 3 (Taskmaster). A player can rescue up to 4 allies. No ally may be repeated across players. Empty array `[]` if no allies rescued. Selected per player inside the Scenario 3 success modal while Scenario 3 is `CURRENT`; not shown in the run until assigned; after success a read-only summary lists assigned allies. If a duplicate is detected across players in the draft, a warning is shown. | Aliado rescatado | Per-player checkbox groups inside the Scenario 3 success modal (max 4 each, globally unique) + read-only summary after success |
@@ -230,6 +230,13 @@ For each active player (from 1 to 4), the following fields are added to their pl
 | `notes` | String (optional) | Notas de campaña (max 2000 chars) | Textarea |
 
 #### 7. Obligation Healing Flow (`Curar`)
+
+The `Curar` panel/button (`[data-role="expert-heal-panel"]` / `[data-action="heal"]`), generic
+confirmation/result dialog and persistence lifecycle are shared by feature 034
+(`src/features/campaign-run-detail/ui/expert-heal-control.ts` and `heal-dialog.ts`). Campaign
+001's eligibility, obligation random selection, HP restoration and Spanish copy are implemented
+by its registered Expert heal policy (`src/features/campaign-001/ui/expert-heal-policy.ts`,
+D-166–D-168). The requirement on `obligations` remains:
 
 In Expert runs each player card always shows a `Curar` button next to the read-only
 obligation list. The button is disabled until Scenario 1 is `SUCCESSFUL`, a scenario from

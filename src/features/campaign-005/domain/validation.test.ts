@@ -32,6 +32,7 @@ function completeRun(): Run005 {
   run.futurePastVictoryDisplay = { nimrodInVictoryDisplay: true };
   run.jubileeState = { scenario2InPlay: true, scenario3Removed: true };
   run.capturedAllies = { scenario2CapturedAllies: ['RICTOR'], scenario3RemovedAllies: 'Aliado' };
+  run.scenarios.scenario2.healedPlayers = [1];
   return run;
 }
 
@@ -127,6 +128,51 @@ describe('campaign 005 import validation', () => {
     const note = completeRun();
     note.capturedAllies = { scenario3RemovedAllies: 42 as never };
     expect(isValidCampaign005Fields(note)).toBe(false);
+  });
+
+  it('accepts valid unique healedPlayers lists on every scenario entry', () => {
+    for (const healedPlayers of [[], [1], [1, 2, 3, 4], [2, 4]]) {
+      for (const key of [
+        'scenario1',
+        'scenario2',
+        'scenario3',
+        'scenario4',
+        'scenario5',
+      ] as const) {
+        const run = completeRun();
+        run.scenarios[key].healedPlayers = healedPlayers;
+        expect(isValidCampaign005Fields(run)).toBe(true);
+      }
+    }
+  });
+
+  it('rejects invalid or duplicated healedPlayers lists on every scenario entry', () => {
+    for (const healedPlayers of [
+      '1',
+      42,
+      {},
+      null,
+      [0],
+      [5],
+      [1.5],
+      ['1'],
+      [Number.NaN],
+      [Number.POSITIVE_INFINITY],
+      [1, 1],
+      [1, 2, 2],
+    ]) {
+      for (const key of [
+        'scenario1',
+        'scenario2',
+        'scenario3',
+        'scenario4',
+        'scenario5',
+      ] as const) {
+        const run = completeRun();
+        run.scenarios[key].healedPlayers = healedPlayers;
+        expect(isValidCampaign005Fields(run)).toBe(false);
+      }
+    }
   });
 
   it('tolerates unknown extra fields', () => {

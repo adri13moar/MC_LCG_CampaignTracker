@@ -275,6 +275,7 @@
 [data-role="player-entry"] [data-role^="tech-upgrade"],
 [data-role="player-entry"] [data-role^="basic-upgrade"],
 [data-role="player-entry"] [data-role="rescued-ally"],
+[data-role="player-entry"] [data-role="expert-heal-panel"],
 [data-role="player-entry"] [data-role="obligation-panel"] {
   display: flex;
   flex: 1 1 180px;
@@ -482,6 +483,7 @@
   [data-role="player-entry"] [data-role^="tech-upgrade"],
   [data-role="player-entry"] [data-role^="basic-upgrade"],
   [data-role="player-entry"] [data-role="rescued-ally"],
+  [data-role="player-entry"] [data-role="expert-heal-panel"],
   [data-role="player-entry"] [data-role="obligation-panel"],
   [data-role="scenario-data"] label {
     flex: 1 1 100%;

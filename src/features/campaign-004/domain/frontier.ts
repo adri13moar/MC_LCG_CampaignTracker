@@ -57,6 +57,7 @@ function clearScenario004Data(
   if (scenarioKey === 'scenario3') entry.wakingNightmareCount = 0;
   if (scenarioKey === 'scenario4') entry.lastOnesStanding = [];
   if (scenarioKey === 'scenario5') delete entry.finalReputationScore;
+  entry.healedPlayers = [];
   if (clearEndingHp) delete entry.endingHp;
 }
 

@@ -1,4 +1,5 @@
 import type { CampaignRun } from '../../run-lifecycle/domain/campaign-run';
+import { resetCampaign003HealedPlayers } from './expert-heal';
 import { resetCampaign003Flags } from './flags';
 import { CAMPAIGN_003_SCENARIO_KEYS } from './scenarios';
 
@@ -43,6 +44,7 @@ export function reopenCampaign003Scenario(
     const status = next.scenarios[laterKey]?.status;
     if (status === 'CURRENT' || status === 'FAILED') {
       resetCampaign003Flags(next, laterKey);
+      resetCampaign003HealedPlayers(next, laterKey);
       next.scenarios[laterKey].status = 'PENDING';
     }
   }
@@ -69,6 +71,7 @@ export function revertCampaign003Scenario(
     const status = next.scenarios[currentKey]?.status;
     if (status === undefined || status === 'PENDING') continue;
     resetCampaign003Flags(next, currentKey);
+    resetCampaign003HealedPlayers(next, currentKey);
     next.scenarios[currentKey].status = 'PENDING';
   }
   next.scenarios[key].status = 'CURRENT';

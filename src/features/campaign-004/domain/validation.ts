@@ -34,8 +34,18 @@ function hasValidCalculator(value: unknown): boolean {
   );
 }
 
+function hasValidHealedPlayers(value: unknown): boolean {
+  if (value === undefined) return true;
+  if (!Array.isArray(value)) return false;
+  if (!value.every((entry) => Number.isInteger(entry) && entry >= 1 && entry <= 4)) {
+    return false;
+  }
+  return new Set(value).size === value.length;
+}
+
 function hasValidScenarioAssets(key: string, scenario: Record<string, unknown>): boolean {
   if (!hasValidCalculator(scenario.reputationCalculator)) return false;
+  if (!hasValidHealedPlayers(scenario.healedPlayers)) return false;
   if (key === 'scenario3' && scenario.wakingNightmareCount !== undefined) {
     if (!isNonNegativeInteger(scenario.wakingNightmareCount)) return false;
   }

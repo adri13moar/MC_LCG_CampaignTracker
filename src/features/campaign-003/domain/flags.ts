@@ -23,6 +23,7 @@ export interface Campaign003ScenarioFields {
   isInfinityGauntlet1BCompleted?: boolean;
   hasNornStoneBeenAdded?: boolean;
   hasOdinBeenAdded?: boolean;
+  healedPlayers?: number[];
 }
 
 export interface Campaign003FlagDefinition {

@@ -24,7 +24,10 @@ and end-of-campaign ally bookkeeping. It reuses the persistence, lifecycle, retr
 read-mode contracts of Specs 004 and 005, cites campaign 001 as the single source of rules, and
 does not generalize those rules to other campaigns. Feature 033 replaces the original manual
 `Aleatorio` obligation picker with the `Curar` random-obligation healing flow; the obligation
-requirements below reflect that amendment.
+requirements below reflect that amendment. Feature 034 extracts the shared `Curar` panel/button,
+generic dialog and persistence lifecycle into the shared campaign-run-detail feature while
+campaign 001's eligibility, random obligation selection, printed-HP restoration and Spanish
+copy remain its registered policy (D-165–D-168, D-173).
 
 ## 2. Needs
 

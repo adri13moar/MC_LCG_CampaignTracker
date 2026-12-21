@@ -21,6 +21,15 @@ export interface Campaign008RunFields {
   revealedEvidenceScenarios1To4?: Record<string, string | null>;
 }
 
+export interface Campaign008PlayerFields {
+  heroeRec?: number;
+}
+
+export function readHeroeRec(player: Campaign008PlayerFields): number | undefined {
+  const value = player.heroeRec;
+  return typeof value === 'number' && Number.isInteger(value) && value > 0 ? value : undefined;
+}
+
 const EVIDENCE_IDS = new Set(EVIDENCE_CARDS.map((card) => card.id));
 
 export const THUNDERBOLT_SET = new Set(THUNDERBOLT_KEYS);

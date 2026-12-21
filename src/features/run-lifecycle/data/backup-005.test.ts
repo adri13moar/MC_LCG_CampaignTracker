@@ -14,7 +14,7 @@ function run005(): CampaignRun {
     campaignId: '005',
     scenarios: {
       scenario1: { status: 'SUCCESSFUL' },
-      scenario2: { status: 'CURRENT' },
+      scenario2: { status: 'CURRENT', healedPlayers: [1] },
       scenario3: { status: 'PENDING' },
       scenario4: { status: 'PENDING' },
       scenario5: { status: 'PENDING' },
@@ -42,6 +42,7 @@ describe('campaign 005 backup preservation and validation', () => {
     const imported = importBackup([], encoded, ['001', '005']);
     expect(imported.outcome.result).toEqual({ imported: 1, ignored: 0, discarded: 0 });
     expect(imported.runs).toEqual([run]);
+    expect(imported.runs[0].scenarios.scenario2.healedPlayers).toEqual([1]);
     expect(JSON.parse(exportBackup(imported.runs)).runs).toEqual([run]);
   });
 
@@ -55,6 +56,48 @@ describe('campaign 005 backup preservation and validation', () => {
 
     expect(result.outcome.result).toEqual({ imported: 1, ignored: 0, discarded: 1 });
     expect(result.runs).toEqual([valid]);
+  });
+
+  it('discards a run with invalid or duplicated healedPlayers while keeping valid runs', () => {
+    for (const healedPlayers of [
+      '1',
+      42,
+      null,
+      [0],
+      [5],
+      [1.5],
+      ['1'],
+      [Number.NaN],
+      [Number.POSITIVE_INFINITY],
+      [1, 1],
+      [1, 2, 2],
+    ]) {
+      const invalid = run005();
+      invalid.scenarios.scenario2.healedPlayers = healedPlayers;
+      expect(isValidRun(invalid)).toBe(false);
+    }
+
+    const valid = run005();
+    const invalid = run005();
+    invalid.runId = '005-SMPP-LEADERSHIP-002';
+    invalid.scenarios.scenario2.healedPlayers = [1, 1];
+
+    const result = importBackup([], encodeBackup([valid, invalid], EXPORTED_AT), ['005']);
+
+    expect(result.outcome.result).toEqual({ imported: 1, ignored: 0, discarded: 1 });
+    expect(result.runs).toEqual([valid]);
+  });
+
+  it('ignores an imported duplicate run id and preserves the local healedPlayers', () => {
+    const local = run005();
+    const incoming = run005();
+    incoming.scenarios.scenario2.healedPlayers = [2];
+
+    const imported = importBackup([local], encodeBackup([incoming], EXPORTED_AT), ['005']);
+
+    expect(imported.outcome.result).toEqual({ imported: 0, ignored: 1, discarded: 0 });
+    expect(imported.runs).toHaveLength(1);
+    expect(imported.runs[0].scenarios.scenario2.healedPlayers).toEqual([1]);
   });
 
   it('preserves unknown extra fields and discards unknown campaigns', () => {
@@ -80,5 +123,6 @@ describe('campaign 005 backup preservation and validation', () => {
     expect(duplicated.players[0].role).toBe('BRAWLER');
     expect(duplicated.players[0].roleUpgradesUsed).toEqual({ 1: [176] });
     expect(duplicated.scenarios).toEqual(source.scenarios);
+    expect(duplicated.scenarios.scenario2.healedPlayers).toEqual([1]);
   });
 });

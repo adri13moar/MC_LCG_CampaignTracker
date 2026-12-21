@@ -3,7 +3,7 @@ import { describe, expect, it } from 'vitest';
 import type { CampaignRun } from '../../run-lifecycle/domain/campaign-run';
 import { makeValidNormalPlayer, makeValidRun } from '../../run-lifecycle/domain/test-fixtures';
 import { setGuessedMole, setAdaptoidUpgrade, setSurvivingThunderbolts, scenarioSuccessBlocked } from './scenario-fields';
-import { copySecretsFromPrevious, setSecret } from './secrets';
+import { copySecretsFromPrevious, secretMaximum, setSecret } from './secrets';
 import { reopenCampaign008Scenario, revertCampaign008Scenario } from './reversion';
 
 function run008(overrides: Parameters<typeof makeValidRun>[0] = {}): CampaignRun {
@@ -71,8 +71,8 @@ describe('campaign 008 fields, secrets and reversion', () => {
   it('clamps secrets and copies the previous row on a full revert', () => {
     const run = run008();
     const clamped = setSecret(run, 4, 'medicalDirector', 9);
-    expect(clamped.remainingSecrets?.[4]?.medicalDirector).toBe(3);
-    expect(setSecret({ ...run, campaignDifficulty: 'EXPERT' }, 4, 'medicalDirector', 9).remainingSecrets?.[4]?.medicalDirector).toBe(2);
+    expect(clamped.remainingSecrets?.[4]?.medicalDirector).toBe(4);
+    expect(setSecret({ ...run, campaignDifficulty: 'EXPERT' }, 4, 'medicalDirector', 9).remainingSecrets?.[4]?.medicalDirector).toBe(3);
     expect(setSecret(run, 4, 'medicalDirector', -1).remainingSecrets?.[4]?.medicalDirector).toBe(0);
 
     const next = structuredClone(run);
@@ -82,6 +82,26 @@ describe('campaign 008 fields, secrets and reversion', () => {
     const first = structuredClone(run);
     copySecretsFromPrevious(first, 1);
     expect(first.remainingSecrets?.[1]).toEqual({ medicalDirector: 2, surveillanceDirector: 2, operationsDirector: 2 });
+  });
+
+  it('extends the secret maximum to 4 in Normal and 3 in Expert', () => {
+    const normal = run008();
+    const expert = { ...normal, campaignDifficulty: 'EXPERT' as const };
+
+    expect(secretMaximum(normal)).toBe(4);
+    expect(secretMaximum(expert)).toBe(3);
+
+    const normalAtMax = structuredClone(normal);
+    normalAtMax.remainingSecrets![2]!.surveillanceDirector = 3;
+    expect(
+      setSecret(normalAtMax, 2, 'surveillanceDirector', 4).remainingSecrets?.[2]?.surveillanceDirector,
+    ).toBe(4);
+
+    const expertAtMax = structuredClone(expert);
+    expertAtMax.remainingSecrets![2]!.operationsDirector = 3;
+    expect(
+      setSecret(expertAtMax, 2, 'operationsDirector', 4).remainingSecrets?.[2]?.operationsDirector,
+    ).toBe(3);
   });
 
   it('clears evidence and preserves fields on reopen, resets on full revert', () => {

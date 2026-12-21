@@ -60,8 +60,9 @@ recorded before implementation.
 
 - `src/features/campaign-001/domain/obligations.ts` and `obligations.test.ts` — heal
   eligibility, random unassigned obligation selection and result reasons.
-- `src/features/campaign-001/ui/heal-dialog.ts` and `heal-dialog.test.ts` — native
-  confirmation/result dialog, focus restoration, cancel/Escape and error states.
+- `src/features/campaign-run-detail/ui/heal-dialog.ts` and `heal-dialog.test.ts` — native
+  confirmation/result dialog, focus restoration, cancel/Escape and error states (moved to the
+  shared run-detail UI by feature 034).
 - `src/features/campaign-001/ui/decision-controls.ts` — always-visible `Curar` wiring,
   absence of `Aleatorio`/popup, limit message, handlers and result callback.
 - `src/features/campaign-001/ui/campaign-001-ui.test.ts` — integration tests for button

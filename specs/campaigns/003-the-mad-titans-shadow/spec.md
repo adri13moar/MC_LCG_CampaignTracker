@@ -53,6 +53,17 @@ Players (1 to 4), the group playing the Campaign Run, and the system that enforc
 - FR-7: WHEN a scenario's status changes from `SUCCESSFUL` back to `CURRENT`, THEN THE SYSTEM SHALL unlock that scenario's boolean narrative fields for editing while preserving their current values.
 - FR-8: THE SYSTEM SHALL treat all campaign log boolean narrative fields as independent — no toggle of one field SHALL affect another field.
 
+#### Expert Healing (Feature 034)
+
+Source: `.sources/data/campaigns/003-the-mad-titans-shadow/rulebook_en.pdf`, Expert Campaign Only setup instructions for Scenarios 2–5: Scenario 2 (`Defender la Torre`), "Each player may place one acceleration token on one of the main schemes to heal their identity to its full hit point value."; Scenarios 3–5 (`Thanos`, `Hela`, `Loki`), "Each player may place one acceleration token on the main scheme to heal their identity to its full hit point value." The persisted usage marker is `scenarios[key].healedPlayers`; developer decisions D-166, D-170 and D-173 apply.
+
+- FR-9: WHEN `campaignDifficulty` is `EXPERT`, THEN THE SYSTEM SHALL render the shared `Curar` button (feature 034) on each Expert player card. `NORMAL` runs SHALL render no Expert heal UI; terminal runs (`COMPLETED`, `ABANDONED`, `LOST`) SHALL keep the button visible but disabled and read-only (feature 034, D-166).
+- FR-10: THE SYSTEM SHALL enable `Curar` only while `campaignDifficulty` is `EXPERT`, the run `status` is `IN_PROGRESS`, `scenario1` is `SUCCESSFUL`, one of `scenario2`–`scenario5` is `CURRENT`, the player exists, the hero catalog entry exists with numeric printed HP, the player's `currentHp` is numeric and below printed HP, and the player number is not already in the active scenario's `healedPlayers` list (D-173).
+- FR-11: WHEN an enabled `Curar` button is clicked, THEN THE SYSTEM SHALL open the shared native confirmation dialog with the campaign's Spanish explanation (see the Expert Healing Flow section in `data_spec.md`) without writes or randomness. Cancelling, pressing Escape or the native cancel event SHALL change nothing (feature 034, D-166).
+- FR-12: WHEN `Curar` is confirmed, THEN THE SYSTEM SHALL re-read the latest run, repeat eligibility, append the player number to the active scenario's `healedPlayers`, restore the player's `currentHp` to printed HP, persist the run in one write, and show the result only after the save succeeds. On save failure the existing save-error handling SHALL run with no success result; on domain refusal the shared dialog SHALL show the mapped Spanish message (D-166, D-173).
+- FR-13: Each Expert heal SHALL restore the player's `currentHp` to the hero's printed HP in full, SHALL be allowed at most once per player per scenario setup (recorded in that scenario's `healedPlayers`), and SHALL NOT use random selection; the policy SHALL never call the injected random port. The heal's cost is the tabletop acceleration token described in the dialog copy (one on one of the main schemes in scenario 2; one on the main scheme in scenarios 3–5) and is not otherwise persisted (D-170).
+- FR-14: `scenarios[key].healedPlayers` SHALL be an optional additive field on every campaign 003 scenario entry (including `scenario5`), defaulting to `[]` when missing and never rewritten on read. The field SHALL require no persisted-shape, IndexedDB schema or backup format version bump; existing runs remain readable and backup/import round-trips the field (D-170).
+
 ## 4. Rules and Constraints
 
 ### Non-Functional Requirements
@@ -65,27 +76,32 @@ Players (1 to 4), the group playing the Campaign Run, and the system that enforc
 - An empty campaign log: all boolean narrative fields remain `false`; the system SHALL show them unchecked and editable when their scenario is `CURRENT` or `SUCCESSFUL` (per FR-4/FR-5).
 - Campaign reversion after `COMPLETED`: per the common `data_spec.md` reversion rules, the last scenario becomes `CURRENT` again. Scenario 5 (Loki) has no narrative fields, so only the shared status selector is affected there. Narrative fields of scenarios that are `SUCCESSFUL` remain editable and keep their current values (per FR-4 and the 003 editability override of the common read-only `SUCCESSFUL` rule). Unlocking a scenario does not unlock prior/later scenarios.
 - Scenario status changed from `SUCCESSFUL` to `CURRENT`: narrative fields of that scenario remain editable and keep their values (per FR-7).
-- Scenario status `FAILED` (retryable): narrative checkboxes are locked and their current values are preserved; on retry (`FAILED` → `CURRENT`) they unlock and keep those values (per FR-5).
+- Scenario status `FAILED` (retryable): narrative checkboxes are locked and their current values are preserved; on retry (`FAILED` → `CURRENT`) they unlock and keep those values (per FR-5). The scenario's `healedPlayers` record is likewise preserved on retry.
 - Last-scenario reversal after `COMPLETED`: changing the last scenario's status directly does not auto-revert the campaign `status`; the user must manually set it back to `IN_PROGRESS` (which sets the last scenario to `CURRENT` per the common rule). Since scenario 5 has no narrative fields, this reversal has no checkbox fallout.
 - No campaign-defeat rule: a `FAILED` scenario, including scenario 5, is retried via `FAILED` → `CURRENT` in both difficulties. The campaign `status` never becomes `LOST`.
+- Expert healing (`Curar`, FR-9–FR-14): In Expert, each player may place one acceleration token on the main scheme (one of the main schemes in scenario 2) once per scenario setup to restore their hero's `currentHp` to printed HP; the use is recorded in that scenario's `healedPlayers`. Normal runs hide the heal UI; terminal runs keep `Curar` visible but disabled and read-only. Resetting a scenario to `PENDING` clears `healedPlayers`; reopening `SUCCESSFUL` to `CURRENT` preserves it. Healing never uses randomness and persists no other fields.
+- Scenario 5 (Loki) Expert healing: Although scenario 5 has no narrative checkboxes, an eligible player in Expert can use `Curar` while scenario 5 is `CURRENT`; the use is recorded in `scenarios["scenario5"].healedPlayers`.
+- Imported invalid `healedPlayers`: a 003 run whose `healedPlayers` is not an array of unique integer player numbers 1–4 fails campaign 003 import validation and is discarded; valid runs still import and local data is untouched.
 
 ### Out of Scope
 
 - Visual styling and aesthetics (defined in `visual_spec.md`).
 - Scenario 5 (Loki) has no campaign log narrative checkboxes; no narrative fields are modelled for it.
 - Campaign defeat (`LOST`) and any campaign-level win/loss condition: this campaign defines none, so `LOST` is unreachable.
+- Persisting or modelling the physical tabletop acceleration token cost; only per-player usage in `healedPlayers` and player `currentHp` are tracked (D-170).
 
 ## 5. Closure
 
 ### Completion Criteria
 
-- All FRs (FR-1 to FR-8) have passing unit tests.
+- All FRs (FR-1 to FR-14) have passing unit tests.
 - The 4 scenarios with narrative checkboxes (`scenario1`–`scenario4`) render their checkboxes gated by scenario status per FR-4/FR-5.
 - Scenario 5 (Loki) renders with no narrative checkboxes.
 - Empty-log edge case and reversion edge cases verified (see Edge Cases).
 - A failed scenario, including scenario 5, is retryable in both difficulties and no `LOST` transition occurs.
 - `scenario1`…`scenario5` and `scenarios["scenario1"]`…`scenarios["scenario5"]` resolve to the same entries, and a run round-trips through export/import with a single stored copy per scenario.
 - A run whose narrative flags were never toggled keeps them absent on disk and renders them unchecked; toggling stores an explicit boolean and reading never writes defaults back.
+- Expert healing eligibility, shared `Curar` confirmation/result lifecycle, once-per-player-per-scenario limit, tabletop acceleration-token cost copy, `healedPlayers` persistence (including scenario 5), reversion/duplication/backup/import handling, and mapped Spanish copy verified (feature 034, D-166, D-170, D-173).
 
 ### Open Questions
 

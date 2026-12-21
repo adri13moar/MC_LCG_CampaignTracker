@@ -129,8 +129,6 @@ const CAMPAIGN_001_EXTENSION: CampaignDetailExtension = {
     const handlers = {
       apply,
       notify: context.notify,
-      random: context.random,
-      getCurrentRun: context.getCurrentRun,
     };
     return {
       dispose() {},

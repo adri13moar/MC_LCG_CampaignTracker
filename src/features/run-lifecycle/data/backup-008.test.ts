@@ -29,6 +29,7 @@ function run008(): CampaignRun {
     3: { medicalDirector: 0, surveillanceDirector: 1, operationsDirector: 1 },
     4: { medicalDirector: 2, surveillanceDirector: 2, operationsDirector: 2 },
   };
+  run.players[0].heroeRec = 3;
   return run;
 }
 
@@ -42,6 +43,8 @@ describe('campaign 008 backup preservation and validation', () => {
     const imported = importBackup([], encoded, ['001', '008']);
     expect(imported.outcome.result).toEqual({ imported: 1, ignored: 0, discarded: 0 });
     expect(imported.runs).toEqual([run]);
+    expect(imported.runs[0]?.players[0]?.heroeRec).toBe(3);
+    expect(imported.runs[0]?.remainingSecrets).toEqual(run.remainingSecrets);
     expect(JSON.parse(exportBackup(imported.runs)).runs).toEqual([run]);
   });
 
@@ -76,6 +79,11 @@ describe('campaign 008 backup preservation and validation', () => {
     expect(duplicated.runId).toBe('008-SMPP-LEADERSHIP-002');
     expect(duplicated.moleTruth).toEqual(source.moleTruth);
     expect(duplicated.scenarios).toEqual(source.scenarios);
+    expect(duplicated.players[0]?.heroeRec).toBe(source.players[0]?.heroeRec);
+    expect(duplicated.players[0]?.heroeRec).toBe(3);
+    expect(duplicated.remainingSecrets).toEqual(source.remainingSecrets);
+    expect(duplicated.players[0]).not.toBe(source.players[0]);
+    expect(duplicated.remainingSecrets).not.toBe(source.remainingSecrets);
   });
 
   it('rejects duplicate evidence, invalid scenario fields and invalid guessedMole', () => {
@@ -104,14 +112,59 @@ describe('campaign 008 backup preservation and validation', () => {
     expect(isValidRun(assigned)).toBe(false);
   });
 
-  it('rejects a secret above the difficulty maximum', () => {
-    const normal = structuredClone(run008());
-    normal.remainingSecrets![1]!.medicalDirector = 4;
-    expect(isValidRun(normal)).toBe(false);
+  it('rejects a secret above the difficulty maximum and accepts the extended caps', () => {
+    const normalMax = structuredClone(run008());
+    normalMax.runId = '008-SMPP-LEADERSHIP-001';
+    normalMax.remainingSecrets![1]!.medicalDirector = 4;
+    expect(isValidRun(normalMax)).toBe(true);
 
-    const expert = structuredClone(run008());
-    expert.campaignDifficulty = 'EXPERT';
-    expert.remainingSecrets![1]!.medicalDirector = 3;
-    expect(isValidRun(expert)).toBe(false);
+    const normalAbove = structuredClone(run008());
+    normalAbove.runId = '008-SMPP-LEADERSHIP-002';
+    normalAbove.remainingSecrets![1]!.medicalDirector = 5;
+    expect(isValidRun(normalAbove)).toBe(false);
+
+    const expertMax = structuredClone(run008());
+    expertMax.runId = '008-SMPP-LEADERSHIP-003';
+    expertMax.campaignDifficulty = 'EXPERT';
+    expertMax.remainingSecrets![1]!.medicalDirector = 3;
+    expect(isValidRun(expertMax)).toBe(true);
+
+    const expertAbove = structuredClone(run008());
+    expertAbove.runId = '008-SMPP-LEADERSHIP-004';
+    expertAbove.campaignDifficulty = 'EXPERT';
+    expertAbove.remainingSecrets![1]!.medicalDirector = 4;
+    expect(isValidRun(expertAbove)).toBe(false);
+
+    const imported = importBackup(
+      [],
+      encodeBackup([normalMax, normalAbove, expertMax, expertAbove], EXPORTED_AT),
+      ['008'],
+    );
+    expect(imported.outcome.result).toEqual({ imported: 2, ignored: 0, discarded: 2 });
+    expect(imported.runs).toEqual([normalMax, expertMax]);
+  });
+
+  it('rejects and discards a run whose player heroeRec is not a positive integer', () => {
+    const valid = run008();
+    for (const value of [
+      0,
+      -1,
+      1.5,
+      Number.NaN,
+      Number.POSITIVE_INFINITY,
+      '3',
+      null,
+    ]) {
+      const invalid = structuredClone(run008());
+      (invalid.players[0] as unknown as Record<string, unknown>).heroeRec = value;
+      expect(isValidRun(invalid)).toBe(false);
+    }
+
+    const invalid = structuredClone(run008());
+    invalid.runId = '008-SMPP-LEADERSHIP-003';
+    (invalid.players[0] as unknown as Record<string, unknown>).heroeRec = 0;
+    const imported = importBackup([], encodeBackup([valid, invalid], EXPORTED_AT), ['008']);
+    expect(imported.outcome.result).toEqual({ imported: 1, ignored: 0, discarded: 1 });
+    expect(imported.runs).toEqual([valid]);
   });
 });
