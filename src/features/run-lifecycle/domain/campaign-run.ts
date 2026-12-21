@@ -37,6 +37,8 @@ export interface PlayerData
 export interface ScenarioEntry {
   status: ScenarioStatus;
   endingHp?: Record<number, number>;
+  /** Per-scenario aspect snapshot captured on Expert successes. */
+  endingAspects?: Record<number, HeroAspect[]>;
   [key: string]: unknown;
 }
 

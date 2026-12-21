@@ -2,6 +2,7 @@ import { isValidCampaignRunFields } from '../../campaign-registry/domain/campaig
 import type { CampaignRun } from './campaign-run';
 import { CAMPAIGN_STATUSES, SCENARIO_STATUSES } from './campaign-run';
 import { areAspectsValidForHero } from './hero-aspect-policy';
+import { ASPECT_IDS } from './aspect-catalog';
 import { convertLegacyRunAspects } from './legacy-aspect-migration';
 
 export const BACKUP_FORMAT = 'marvel-champions-campaign-backup';
@@ -53,8 +54,25 @@ function isPlayer(value: unknown): boolean {
   );
 }
 
+const ENDING_ASPECT_PLAYER_NUMBERS = ['1', '2', '3', '4'] as const;
+
+function isEndingAspects(value: unknown): boolean {
+  if (!isRecord(value)) return false;
+
+  return Object.entries(value).every(
+    ([playerNumber, aspects]) =>
+      isOneOf(ENDING_ASPECT_PLAYER_NUMBERS, playerNumber) &&
+      Array.isArray(aspects) &&
+      aspects.every((aspect) => isOneOf(ASPECT_IDS, aspect)),
+  );
+}
+
 function isScenarioEntry(value: unknown): boolean {
-  return isRecord(value) && isOneOf(SCENARIO_STATUSES, value.status);
+  return (
+    isRecord(value) &&
+    isOneOf(SCENARIO_STATUSES, value.status) &&
+    (value.endingAspects === undefined || isEndingAspects(value.endingAspects))
+  );
 }
 
 function isScenarios(value: unknown): boolean {

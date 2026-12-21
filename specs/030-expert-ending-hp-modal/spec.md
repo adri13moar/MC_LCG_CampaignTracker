@@ -33,8 +33,14 @@ The objective is to make the Expert HP recording match the scenario success flow
   `SUCCESSFUL` scenario was reverted to `CURRENT`, otherwise from the carried HP (the previous
   scenario's ending HP, or printed HP when none exists). Confirming records the ending HP and the
   scenario result in one persistence operation and carries the ending HP into the next scenario.
-- The scenario card shows each player's ending HP after success in Expert only, using the
-  existing compact `HP al final: J1 10, J2 9` format.
+- The scenario card shows each player's ending HP after success in Expert only, in ascending
+  player-number order and only when stored ending HP exists. The plain compact
+  `HP al final: J1 10, J2 9` text originally specified here is superseded by feature 037
+  (`specs/037-expert-ending-hp-chip/spec.md`, D-181–D-183), which renders one aspect-coloured
+  chip per player showing `{heroeName}: {hp}` inside `[data-role="ending-hp"]`, coloured from the
+  per-scenario `endingAspects` snapshot while the existing `HP al final` accessible name stays on
+  the container. The Expert-only scope, ascending player-number order and absence semantics of
+  this feature are preserved.
 - Campaign 010 keeps its own scenario grid and its existing inline Expert HP behavior; its
   inherited `endingHp` field remains unused.
 
@@ -134,15 +140,20 @@ next scenario's `currentHp`.
 ending HP in Expert.
 
 **Independent Test**: Render Expert runs with 1–4 players and successful scenarios whose stored
-`endingHp` has several players; verify the scenario row shows the compact ending HP text in player
-order and hides it in Normal and for non-successful scenarios.
+`endingHp` has several players; verify the scenario row shows one ending HP chip per player in
+player order (the feature 037 chips that supersede the former compact `HP al final: J1 10, J2 9`
+text, see `specs/037-expert-ending-hp-chip/spec.md`, D-181–D-183) and hides them in Normal and for
+non-successful scenarios.
 
 **Acceptance scenarios**:
 
 1. **Given** an Expert run of campaigns 001–008 with a `SUCCESSFUL` scenario whose `endingHp`
    contains entries for players 1 and 2, **When** the scenario row renders, **Then**
-   `[data-role="ending-hp"]` shows `HP al final: J1 {hp1}, J2 {hp2}` with entries in ascending
-   player-number order.
+   `[data-role="ending-hp"]` renders one `[data-role="ending-hp-chip"]` per player showing
+   `{heroeName}: {hp}` in ascending player-number order with the `HP al final` accessible name —
+   the plain `HP al final: J1 {hp1}, J2 {hp2}` text originally specified here is superseded by
+   the feature 037 chips (`specs/037-expert-ending-hp-chip/spec.md`, D-181–D-183), which keep the
+   Expert-only scope, ascending player-number order and absence semantics.
 2. **Given** the same Expert run, **When** a scenario is `CURRENT`, `PENDING` or `FAILED` and has
    no stored `endingHp`, **Then** no `[data-role="ending-hp"]` is rendered for it.
 3. **Given** a Normal run with a `SUCCESSFUL` scenario, **When** the row renders, **Then** no
@@ -217,10 +228,14 @@ and unchanged data shapes.
 ### Scenario card and compatibility
 
 - **F030-FR-011**: FOR an Expert `SUCCESSFUL` scenario of campaigns 001–008 with stored
-  `endingHp`, THE SYSTEM SHALL render `[data-role="ending-hp"]` inside the scenario row with the
-  compact Spanish text `HP al final: J1 {hp1}, J2 {hp2}` listing each player's ending HP in
-  ascending player-number order; it SHALL NOT render for Normal runs or scenarios without stored
-  ending HP.
+  `endingHp`, THE SYSTEM SHALL render `[data-role="ending-hp"]` inside the scenario row with one
+  element per player's ending HP in ascending player-number order, and it SHALL NOT render for
+  Normal runs or scenarios without stored ending HP. The plain compact
+  `HP al final: J1 {hp1}, J2 {hp2}` text originally specified here is superseded by feature 037
+  (`specs/037-expert-ending-hp-chip/spec.md`, D-181–D-183): each element is now an
+  `[data-role="ending-hp-chip"]` showing `{heroeName}: {hp}` with aspect colour from the
+  `endingAspects` snapshot, while the container keeps the `HP al final` accessible name and the
+  Expert-only, ascending player-number order and absence semantics of this requirement.
 - **F030-FR-012**: THE SYSTEM SHALL keep campaign 010 unchanged: Expert player-panel HP editing,
   its own scenario grid, `scenario-completed` checkbox, no success modal, and no `endingHp` capture.
 - **F030-FR-013**: THE SYSTEM SHALL preserve persisted data compatibility: no IndexedDB schema
@@ -303,7 +318,13 @@ and unchanged data shapes.
   001–008, prefilled from preserved `endingHp` or carried HP, clamped 0..printed HP, confirmed in
   the same single write as the scenario result (2026-12-17).
 - **D-152**: Scenario cards keep the compact `HP al final: J1 10, J2 9` text in ascending player
-  number order, Expert only, fed by the stored modal values (2026-12-17).
+  number order, Expert only, fed by the stored modal values (2026-12-17). **Superseded by feature
+  037** (`specs/037-expert-ending-hp-chip/spec.md`, D-181–D-183, 2026-12-21): the plain text is
+  replaced by one aspect-coloured `[data-role="ending-hp-chip"]` per player showing
+  `{heroeName}: {hp}` inside `[data-role="ending-hp"]`, coloured from the per-scenario
+  `endingAspects` snapshot; the Expert-only scope, ascending player-number order, stored-modal
+  values and absence semantics remain as decided here, and the container keeps the `HP al final`
+  accessible name.
 - **D-153**: Campaign 010 keeps its existing inline Expert HP behavior, scenario grid and no
   success modal; an explicit extension capability avoids campaign-id branching in shared code
   (2026-12-17).

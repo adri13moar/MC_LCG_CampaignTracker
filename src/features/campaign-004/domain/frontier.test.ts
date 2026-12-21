@@ -34,12 +34,14 @@ function run004(): CampaignRun {
         status: 'SUCCESSFUL',
         reputationCalculator: calculator(1),
         endingHp: { 1: 10 },
+        endingAspects: { 1: ['LEADERSHIP'] },
         healedPlayers: [1],
       },
       scenario2: {
         status: 'SUCCESSFUL',
         reputationCalculator: calculator(8),
         endingHp: { 1: 9 },
+        endingAspects: { 1: ['LEADERSHIP'] },
         healedPlayers: [1],
       },
       scenario3: {
@@ -48,6 +50,7 @@ function run004(): CampaignRun {
         communityServiceCard: '1',
         wakingNightmareCount: 4,
         endingHp: { 1: 8 },
+        endingAspects: { 1: ['LEADERSHIP'] },
         healedPlayers: [1],
       },
       scenario4: {
@@ -56,6 +59,7 @@ function run004(): CampaignRun {
         communityServiceCard: '2',
         lastOnesStanding: ['Electro'],
         endingHp: { 1: 7 },
+        endingAspects: { 1: ['JUSTICE'] },
         healedPlayers: [1],
       },
       scenario5: { status: 'PENDING' },
@@ -83,15 +87,18 @@ describe('campaign 004 reset frontier', () => {
     expect(result.run.scenarios.scenario3.reputationCalculator).toEqual(calculator(0));
     expect(result.run.scenarios.scenario3.wakingNightmareCount).toBe(0);
     expect(result.run.scenarios.scenario3.endingHp).toBeUndefined();
+    expect(result.run.scenarios.scenario3.endingAspects).toBeUndefined();
     expect(result.run.scenarios.scenario3).not.toHaveProperty('communityServiceCard');
     expect(result.run.scenarios.scenario4.status).toBe('PENDING');
     expect(result.run.scenarios.scenario4.lastOnesStanding).toEqual([]);
     expect(result.run.scenarios.scenario4.endingHp).toBeUndefined();
+    expect(result.run.scenarios.scenario4.endingAspects).toBeUndefined();
     expect(result.run.scenarios.scenario4.reputationCalculator).toEqual(calculator(0));
     expect(result.run.scenarios.scenario3.healedPlayers).toEqual([]);
     expect(result.run.scenarios.scenario4.healedPlayers).toEqual([]);
     expect(result.run.scenarios.scenario1).toEqual(run.scenarios.scenario1);
     expect(result.run.scenarios.scenario2).toEqual(run.scenarios.scenario2);
+    expect(result.run.scenarios.scenario2.endingAspects).toEqual({ 1: ['LEADERSHIP'] });
     expect(result.run.scenarios.scenario2.healedPlayers).toEqual([1]);
     expect(deriveReputationTrack(result.run)).toBe(9);
     expect(result.events.map((event) => event.level)).toEqual([13, 17]);
@@ -139,6 +146,8 @@ describe('campaign 004 reset frontier', () => {
           status: 'SUCCESSFUL',
           healedPlayers: [1],
           finalReputationScore: 12,
+          endingHp: { 1: 8 },
+          endingAspects: { 1: ['LEADERSHIP'] },
         },
       },
     });
@@ -152,6 +161,8 @@ describe('campaign 004 reset frontier', () => {
     expect(reopened.scenarios.scenario5.status).toBe('CURRENT');
     expect(reopened.scenarios.scenario5.healedPlayers).toEqual([1]);
     expect(reopened.scenarios.scenario5.finalReputationScore).toBe(12);
+    expect(reopened.scenarios.scenario5.endingHp).toEqual({ 1: 8 });
+    expect(reopened.scenarios.scenario5.endingAspects).toEqual({ 1: ['LEADERSHIP'] });
     expect(run).toEqual(before);
   });
 
@@ -240,6 +251,25 @@ describe('campaign 004 start and retry', () => {
       expect(retriedFinal.run.scenarios.scenario5).not.toHaveProperty('finalReputationScore');
       expect(retriedFinal.run.scenarios.scenario5.healedPlayers).toEqual([]);
     }
+  });
+
+  it('preserves ending HP snapshots when retrying a failed scenario', () => {
+    const run = run004();
+    run.scenarios.scenario3 = {
+      status: 'FAILED',
+      reputationCalculator: calculator(8),
+      endingHp: { 1: 6 },
+      endingAspects: { 1: ['LEADERSHIP'] },
+      healedPlayers: [1],
+    };
+
+    const result = retryCampaign004Scenario(run, 'scenario3');
+
+    expect(result.ok).toBe(true);
+    if (!result.ok) return;
+    expect(result.run.scenarios.scenario3.status).toBe('CURRENT');
+    expect(result.run.scenarios.scenario3.endingHp).toEqual({ 1: 6 });
+    expect(result.run.scenarios.scenario3.endingAspects).toEqual({ 1: ['LEADERSHIP'] });
   });
 
   it.each(['scenario2', 'scenario3', 'scenario4', 'scenario5'] as const)(

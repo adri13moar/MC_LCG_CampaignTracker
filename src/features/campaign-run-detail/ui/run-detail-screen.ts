@@ -38,6 +38,7 @@ import type {
 } from './campaign-detail-registry';
 import { openScenarioSuccessDialog } from './scenario-success-dialog';
 import { appendExpertHealControl } from './expert-heal-control';
+import { createEndingHpChips } from './ending-hp-chip';
 
 export interface RunDetailDeps {
   runId: string;
@@ -339,15 +340,7 @@ export function createRunDetailScreen(deps: RunDetailDeps): RunDetailScreen {
       );
 
       if (run.campaignDifficulty === 'EXPERT' && entry.status === 'SUCCESSFUL' && entry.endingHp) {
-        const endingHp = createField(
-          'ending-hp',
-          `HP al final: ${Object.entries(entry.endingHp)
-            .sort(([a], [b]) => Number(a) - Number(b))
-            .map(([playerNumber, hp]) => `J${playerNumber} ${hp}`)
-            .join(', ')}`,
-        );
-        endingHp.dataset.role = 'ending-hp';
-        row.append(endingHp);
+        row.append(createEndingHpChips(run, entry.endingHp, entry.endingAspects));
       }
 
       if (!readOnly && entry.status === 'CURRENT') {

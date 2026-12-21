@@ -16,9 +16,25 @@ function progressed(): CampaignRun {
     playerCount: 2,
     players: [player(1), player(2)],
     scenarios: {
-      scenario1: { status: 'SUCCESSFUL', earnedUnits: 3, headhunterDefeated: true },
-      scenario2: { status: 'SUCCESSFUL', earnedUnits: 2 },
-      scenario3: { status: 'SUCCESSFUL', earnedUnits: 1 },
+      scenario1: {
+        status: 'SUCCESSFUL',
+        earnedUnits: 3,
+        headhunterDefeated: true,
+        endingHp: { 1: 8, 2: 9 },
+        endingAspects: { 1: ['LEADERSHIP'], 2: ['LEADERSHIP'] },
+      },
+      scenario2: {
+        status: 'SUCCESSFUL',
+        earnedUnits: 2,
+        endingHp: { 1: 7, 2: 8 },
+        endingAspects: { 1: ['LEADERSHIP'], 2: ['LEADERSHIP'] },
+      },
+      scenario3: {
+        status: 'SUCCESSFUL',
+        earnedUnits: 1,
+        endingHp: { 1: 6, 2: 7 },
+        endingAspects: { 1: ['LEADERSHIP'], 2: ['LEADERSHIP'] },
+      },
       scenario4: {
         status: 'CURRENT',
         earnedUnits: 4,
@@ -26,6 +42,7 @@ function progressed(): CampaignRun {
         evasionCounters: 2,
         eliminatedPlayers: [],
         endingHp: { 1: 5, 2: 6 },
+        endingAspects: { 1: ['LEADERSHIP'], 2: ['LEADERSHIP'] },
       },
       scenario5: { status: 'PENDING' },
     },
@@ -48,12 +65,18 @@ describe('campaign 002 scenario reversion', () => {
 
     expect(result.run.scenarios.scenario3.status).toBe('CURRENT');
     expect(result.run.scenarios.scenario3.earnedUnits).toBe(1);
+    expect(result.run.scenarios.scenario3.endingHp).toEqual({ 1: 6, 2: 7 });
+    expect(result.run.scenarios.scenario3.endingAspects).toEqual({
+      1: ['LEADERSHIP'],
+      2: ['LEADERSHIP'],
+    });
     expect(result.run.scenarios.scenario4.status).toBe('PENDING');
     expect(result.run.scenarios.scenario4.earnedUnits).toBe(0);
     expect(result.run.scenarios.scenario4.headhunterDefeated).toBe(false);
     expect(result.run.scenarios.scenario4.evasionCounters).toBeNull();
     expect(result.run.scenarios.scenario4.eliminatedPlayers).toEqual([]);
     expect(result.run.scenarios.scenario4.endingHp).toBeUndefined();
+    expect(result.run.scenarios.scenario4.endingAspects).toBeUndefined();
     expect(result.run.hasPowerGemControl).toBeNull();
     expect(result.run.scenarios.scenario5.status).toBe('PENDING');
     expect(currentCount(result.run)).toBe(1);
@@ -89,11 +112,15 @@ describe('campaign 002 scenario reversion', () => {
     expect(result.run.scenarios.scenario1.earnedUnits).toBe(0);
     expect(result.run.scenarios.scenario1.headhunterDefeated).toBe(false);
     expect(result.run.scenarios.scenario1.endingHp).toBeUndefined();
+    expect(result.run.scenarios.scenario1.endingAspects).toBeUndefined();
     expect(result.run.scenarios.scenario2.status).toBe('PENDING');
     expect(result.run.scenarios.scenario2.earnedUnits).toBe(0);
+    expect(result.run.scenarios.scenario2.endingAspects).toBeUndefined();
     expect(result.run.scenarios.scenario3.status).toBe('PENDING');
+    expect(result.run.scenarios.scenario3.endingAspects).toBeUndefined();
     expect(result.run.scenarios.scenario4.status).toBe('PENDING');
     expect(result.run.scenarios.scenario4.evasionCounters).toBeNull();
+    expect(result.run.scenarios.scenario4.endingAspects).toBeUndefined();
     expect(result.run.scenarios.scenario5.status).toBe('PENDING');
     expect(result.run.scenarios.scenario5.earnedUnits).toBeUndefined();
     expect(result.run.hasPowerGemControl).toBeNull();
@@ -192,8 +219,14 @@ describe('campaign 002 scenario reversion', () => {
     expect(result.run.scenarios.scenario1.status).toBe('SUCCESSFUL');
     expect(result.run.scenarios.scenario1.earnedUnits).toBe(3);
     expect(result.run.scenarios.scenario1.headhunterDefeated).toBe(true);
+    expect(result.run.scenarios.scenario1.endingHp).toEqual({ 1: 8, 2: 9 });
+    expect(result.run.scenarios.scenario1.endingAspects).toEqual({
+      1: ['LEADERSHIP'],
+      2: ['LEADERSHIP'],
+    });
     expect(result.run.scenarios.scenario2.status).toBe('CURRENT');
     expect(result.run.scenarios.scenario2.earnedUnits).toBe(0);
+    expect(result.run.scenarios.scenario2.endingAspects).toBeUndefined();
   });
 
   it('exempts the automatic reset from the units guard', () => {

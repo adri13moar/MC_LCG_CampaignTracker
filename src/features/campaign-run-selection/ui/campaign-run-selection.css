@@ -323,7 +323,8 @@ select[data-role="sort-field"] {
   font-size: var(--text-sm);
 }
 
-[data-role="aspect-chip"] {
+[data-role="aspect-chip"],
+[data-role="ending-hp-chip"] {
   display: inline-flex;
   align-items: center;
   min-height: 24px;
@@ -337,14 +338,21 @@ select[data-role="sort-field"] {
   text-shadow: 0 1px 1px rgba(0, 0, 0, 0.45);
 }
 
-[data-role="aspect-chip"][data-value="LEADERSHIP"] { background-color: var(--aspect-leadership); }
-[data-role="aspect-chip"][data-value="AGGRESSION"] { background-color: var(--aspect-aggression); }
-[data-role="aspect-chip"][data-value="PROTECTION"] { background-color: var(--aspect-protection); }
-[data-role="aspect-chip"][data-value="JUSTICE"] { background-color: var(--aspect-justice); }
-[data-role="aspect-chip"][data-value="POOL"] { background-color: var(--aspect-pool); }
-[data-role="aspect-chip"][data-value="MULTIASPECT"] { background-color: var(--aspect-multiaspect); }
+[data-role="aspect-chip"][data-value="LEADERSHIP"],
+[data-role="ending-hp-chip"][data-value="LEADERSHIP"] { background-color: var(--aspect-leadership); }
+[data-role="aspect-chip"][data-value="AGGRESSION"],
+[data-role="ending-hp-chip"][data-value="AGGRESSION"] { background-color: var(--aspect-aggression); }
+[data-role="aspect-chip"][data-value="PROTECTION"],
+[data-role="ending-hp-chip"][data-value="PROTECTION"] { background-color: var(--aspect-protection); }
+[data-role="aspect-chip"][data-value="JUSTICE"],
+[data-role="ending-hp-chip"][data-value="JUSTICE"] { background-color: var(--aspect-justice); }
+[data-role="aspect-chip"][data-value="POOL"],
+[data-role="ending-hp-chip"][data-value="POOL"] { background-color: var(--aspect-pool); }
+[data-role="aspect-chip"][data-value="MULTIASPECT"],
+[data-role="ending-hp-chip"][data-value="MULTIASPECT"] { background-color: var(--aspect-multiaspect); }
 
-[data-role="aspect-chip"][data-split] {
+[data-role="aspect-chip"][data-split],
+[data-role="ending-hp-chip"][data-split] {
   background-image: linear-gradient(
     135deg,
     var(--aspect-chip-primary, var(--aspect-leadership)) 50%,

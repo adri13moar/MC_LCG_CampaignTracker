@@ -37,6 +37,24 @@ const heroLookup = (heroeId: string): HeroCatalogEntry | undefined => {
       heroeSpecificAlly: [],
     };
   }
+  if (heroeId === 'SPWO') {
+    return {
+      heroeId: 'SPWO',
+      heroeName: 'Spiderwoman',
+      heroeAlterEgo: 'Jessica Drew',
+      heroePrintedHp: 11,
+      heroeSpecificAlly: [],
+    };
+  }
+  if (heroeId === 'ADWA') {
+    return {
+      heroeId: 'ADWA',
+      heroeName: 'Adam Warlock',
+      heroeAlterEgo: 'Adam Warlock',
+      heroePrintedHp: 11,
+      heroeSpecificAlly: [],
+    };
+  }
   return undefined;
 };
 
@@ -147,7 +165,11 @@ describe('recordCampaignScenarioResult', () => {
 
     expect(result.ok).toBe(true);
     if (!result.ok) return;
-    expect(result.run.scenarios.scenario1).toEqual({ status: 'SUCCESSFUL', endingHp: { 1: 10 } });
+    expect(result.run.scenarios.scenario1).toEqual({
+      status: 'SUCCESSFUL',
+      endingHp: { 1: 10 },
+      endingAspects: { 1: ['LEADERSHIP'] },
+    });
     expect(result.run.scenarios.scenario2.status).toBe('CURRENT');
     expect(result.run.players[0].currentHp).toBe(10);
   });
@@ -158,7 +180,11 @@ describe('recordCampaignScenarioResult', () => {
     expect(result.ok).toBe(true);
     if (!result.ok) return;
     expect(result.run.players[0].currentHp).toBe(10);
-    expect(result.run.scenarios.scenario1).toEqual({ status: 'SUCCESSFUL', endingHp: { 1: 10 } });
+    expect(result.run.scenarios.scenario1).toEqual({
+      status: 'SUCCESSFUL',
+      endingHp: { 1: 10 },
+      endingAspects: { 1: ['LEADERSHIP'] },
+    });
   });
 
   it('rejects invalid or missing Expert HP', () => {
@@ -184,6 +210,148 @@ describe('recordCampaignScenarioResult', () => {
     expect(result.ok).toBe(true);
     if (!result.ok) return;
     expect(result.run.scenarios.scenario1).not.toHaveProperty('endingHp');
+  });
+
+  it('stores ending aspect snapshots for single, dual ordered and empty aspect players', () => {
+    const run = makeValidRun({
+      campaignDifficulty: 'EXPERT',
+      scenarioDifficulty: 'EXPERT',
+      playerCount: 4,
+      players: [
+        {
+          playerNumber: 1,
+          ...makeValidExpertPlayer({
+            heroeId: 'SMPP',
+            heroeName: 'Spider-Man',
+            aspects: ['JUSTICE'],
+            currentHp: 8,
+          }),
+        },
+        {
+          playerNumber: 2,
+          ...makeValidExpertPlayer({
+            heroeId: 'SPWO',
+            heroeName: 'Spiderwoman',
+            aspects: ['JUSTICE', 'LEADERSHIP'],
+            currentHp: 9,
+          }),
+        },
+        {
+          playerNumber: 3,
+          ...makeValidExpertPlayer({
+            heroeId: 'ADWA',
+            heroeName: 'Adam Warlock',
+            aspects: [],
+            currentHp: 7,
+          }),
+        },
+        {
+          playerNumber: 4,
+          ...makeValidExpertPlayer({
+            heroeId: 'HULK',
+            heroeName: 'Hulk',
+            aspects: ['AGGRESSION'],
+            currentHp: 15,
+          }),
+        },
+      ],
+      scenarios: {
+        scenario1: { status: 'CURRENT' },
+        scenario2: { status: 'PENDING' },
+      },
+    });
+
+    const result = recordCampaignScenarioResult(run, 'scenario1', 'SUCCESSFUL', TODAY, heroLookup);
+
+    expect(result.ok).toBe(true);
+    if (!result.ok) return;
+    expect(result.run.scenarios.scenario1).toEqual({
+      status: 'SUCCESSFUL',
+      endingHp: { 1: 8, 2: 9, 3: 7, 4: 15 },
+      endingAspects: {
+        1: ['JUSTICE'],
+        2: ['LEADERSHIP', 'JUSTICE'],
+        3: [],
+        4: ['AGGRESSION'],
+      },
+    });
+    const snapshot = (result.run.scenarios.scenario1 as { endingAspects?: Record<number, HeroAspect[]> })
+      .endingAspects;
+    expect(snapshot).toBeDefined();
+    result.run.players.forEach((player) => {
+      expect(snapshot?.[player.playerNumber]).not.toBe(player.aspects);
+    });
+    expect(result.run.players[1].aspects).toEqual(['JUSTICE', 'LEADERSHIP']);
+    expect(run.scenarios.scenario1).toEqual({ status: 'CURRENT' });
+  });
+
+  it('keeps earlier endingAspects historical after later aspect edits and captures a new snapshot', () => {
+    const run = makeValidRun({
+      campaignDifficulty: 'EXPERT',
+      scenarioDifficulty: 'EXPERT',
+      players: [
+        {
+          playerNumber: 1,
+          ...makeValidExpertPlayer({ aspects: ['LEADERSHIP'], currentHp: 9 }),
+        },
+      ],
+      scenarios: {
+        scenario1: { status: 'CURRENT' },
+        scenario2: { status: 'PENDING' },
+        scenario3: { status: 'PENDING' },
+      },
+    });
+
+    const first = recordCampaignScenarioResult(run, 'scenario1', 'SUCCESSFUL', TODAY, heroLookup);
+    expect(first.ok).toBe(true);
+    if (!first.ok) return;
+
+    const edited = setPlayerAspects(first.run, 1, ['JUSTICE']);
+    expect(edited.ok).toBe(true);
+    if (!edited.ok) return;
+    expect(edited.run.scenarios.scenario1).toEqual({
+      status: 'SUCCESSFUL',
+      endingHp: { 1: 9 },
+      endingAspects: { 1: ['LEADERSHIP'] },
+    });
+
+    const second = recordCampaignScenarioResult(edited.run, 'scenario2', 'SUCCESSFUL', TODAY, heroLookup);
+    expect(second.ok).toBe(true);
+    if (!second.ok) return;
+    expect(second.run.scenarios.scenario1).toEqual({
+      status: 'SUCCESSFUL',
+      endingHp: { 1: 9 },
+      endingAspects: { 1: ['LEADERSHIP'] },
+    });
+    expect(second.run.scenarios.scenario2).toEqual({
+      status: 'SUCCESSFUL',
+      endingHp: { 1: 9 },
+      endingAspects: { 1: ['JUSTICE'] },
+    });
+  });
+
+  it('deletes stored endingHp and endingAspects when a Normal scenario succeeds', () => {
+    const run = makeValidRun({
+      campaignDifficulty: 'NORMAL',
+      scenarioDifficulty: 'NORMAL',
+      players: [{ playerNumber: 1, ...makeValidNormalPlayer({ aspects: ['LEADERSHIP'] }) }],
+      scenarios: {
+        scenario1: {
+          status: 'CURRENT',
+          endingHp: { 1: 4 },
+          endingAspects: { 1: ['LEADERSHIP'] },
+        },
+        scenario2: { status: 'PENDING' },
+      },
+    });
+
+    const result = recordCampaignScenarioResult(run, 'scenario1', 'SUCCESSFUL', TODAY, heroLookup);
+
+    expect(result.ok).toBe(true);
+    if (!result.ok) return;
+    expect(result.run.scenarios.scenario1).toEqual({ status: 'SUCCESSFUL' });
+    expect(result.run.scenarios.scenario1).not.toHaveProperty('endingHp');
+    expect(result.run.scenarios.scenario1).not.toHaveProperty('endingAspects');
   });
 
   it('sets LOST when the final Expert scenario fails', () => {
@@ -229,7 +397,11 @@ describe('prepareScenarioSuccessDraft', () => {
       scenarioDifficulty: 'EXPERT',
       players: [{ playerNumber: 1, ...makeValidExpertPlayer({ currentHp: 9 }) }],
       scenarios: {
-        scenario1: { status: 'CURRENT', endingHp: { 1: 4 } },
+        scenario1: {
+          status: 'CURRENT',
+          endingHp: { 1: 4 },
+          endingAspects: { 1: ['JUSTICE'] },
+        },
         scenario2: { status: 'PENDING' },
       },
     });
@@ -239,6 +411,11 @@ describe('prepareScenarioSuccessDraft', () => {
     expect(result.ok).toBe(true);
     if (!result.ok) return;
     expect(result.run.players[0].currentHp).toBe(4);
+    expect(result.run.scenarios.scenario1).toEqual({
+      status: 'CURRENT',
+      endingHp: { 1: 4 },
+      endingAspects: { 1: ['JUSTICE'] },
+    });
     expect(run.players[0].currentHp).toBe(9);
   });
 
@@ -397,6 +574,7 @@ describe('Expert ending HP modal capture flow', () => {
     expect(result.run.scenarios.scenario1).toEqual({
       status: 'SUCCESSFUL',
       endingHp: { 1: 4, 2: 15 },
+      endingAspects: { 1: ['LEADERSHIP'], 2: ['LEADERSHIP'] },
     });
     expect(result.run.scenarios.scenario2.status).toBe('CURRENT');
     expect(result.run.players.map((player) => player.currentHp)).toEqual([4, 15]);
@@ -411,7 +589,11 @@ describe('Expert ending HP modal capture flow', () => {
 
     expect(result.ok).toBe(true);
     if (!result.ok) return;
-    expect(result.run.scenarios.scenario1).toEqual({ status: 'SUCCESSFUL', endingHp: { 1: 7 } });
+    expect(result.run.scenarios.scenario1).toEqual({
+      status: 'SUCCESSFUL',
+      endingHp: { 1: 7 },
+      endingAspects: { 1: ['LEADERSHIP'] },
+    });
     expect(result.run.scenarios.scenario2.status).toBe('CURRENT');
     expect(result.run.players[0].currentHp).toBe(7);
     expect(run.scenarios.scenario1).toEqual({ status: 'CURRENT' });

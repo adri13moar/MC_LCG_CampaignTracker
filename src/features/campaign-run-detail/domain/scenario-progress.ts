@@ -221,8 +221,14 @@ function recordResult(
     const captured = captureExpertHp(cloned, lookup);
     if ('error' in captured) return failure(captured.error);
     entry.endingHp = captured.endingHp;
+    const endingAspects: Record<number, HeroAspect[]> = {};
+    for (const player of cloned.players) {
+      endingAspects[player.playerNumber] = orderAspects(player.aspects);
+    }
+    entry.endingAspects = endingAspects;
   } else {
     delete entry.endingHp;
+    delete entry.endingAspects;
   }
 
   entry.status = 'SUCCESSFUL';

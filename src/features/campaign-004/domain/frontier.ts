@@ -58,7 +58,10 @@ function clearScenario004Data(
   if (scenarioKey === 'scenario4') entry.lastOnesStanding = [];
   if (scenarioKey === 'scenario5') delete entry.finalReputationScore;
   entry.healedPlayers = [];
-  if (clearEndingHp) delete entry.endingHp;
+  if (clearEndingHp) {
+    delete entry.endingHp;
+    delete entry.endingAspects;
+  }
 }
 
 export function resetLastSuccessfulScenario(run: CampaignRun): Campaign004FrontierResult {

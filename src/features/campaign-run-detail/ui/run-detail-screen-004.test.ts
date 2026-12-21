@@ -516,6 +516,7 @@ describe('campaign 004 players, labels, notes and synchronization', () => {
     expect(stored?.players[0].currentHp).toBeNull();
     expect(stored?.scenarios.scenario1.endingHp).toBeUndefined();
     expect(element.querySelector('[data-role="ending-hp"]')).toBeNull();
+    expect(element.querySelector('[data-role="ending-hp-chip"]')).toBeNull();
   });
 
   it('rejects fractional or missing Expert HP without replacing the stored value', async () => {

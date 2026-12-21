@@ -989,7 +989,15 @@ describe('run detail screen', () => {
       expertElement,
       '[data-role="scenario-row"][data-scenario="scenario1"]',
     );
-    expect(required(row, '[data-role="ending-hp"]').textContent).toBe('HP al final: J1 10, J2 7');
+    const container = required(row, '[data-role="ending-hp"]');
+    expect(container.dataset.field).toBe('ending-hp');
+    expect(container.getAttribute('aria-label')).toBe('HP al final');
+    expect(row.textContent).not.toContain('HP al final:');
+    const chips = Array.from(
+      container.querySelectorAll<HTMLElement>('[data-role="ending-hp-chip"]'),
+    );
+    expect(chips.map((chip) => chip.dataset.player)).toEqual(['1', '2']);
+    expect(chips.map((chip) => chip.textContent)).toEqual(['Spider-Man: 10', 'Hulk: 7']);
 
     expertElement.remove();
     mounted = null;
@@ -1001,6 +1009,118 @@ describe('run detail screen', () => {
     await normalScreen.load();
 
     expect(normalElement.querySelector('[data-role="ending-hp"]')).toBeNull();
+    expect(normalElement.querySelector('[data-role="ending-hp-chip"]')).toBeNull();
+  });
+
+  it('renders stored ending aspect snapshots on Expert successful ending HP chips', async () => {
+    const expert = expertTwoPlayerRun();
+    expert.players[0].aspects = ['LEADERSHIP'];
+    expert.players[1].aspects = ['LEADERSHIP'];
+    expert.scenarios = {
+      scenario1: {
+        status: 'SUCCESSFUL',
+        endingHp: { 2: 7, 1: 10 },
+        endingAspects: { 1: ['JUSTICE'], 2: ['LEADERSHIP', 'JUSTICE'] },
+      },
+      scenario2: { status: 'CURRENT' },
+      scenario3: { status: 'PENDING' },
+      scenario4: { status: 'PENDING' },
+      scenario5: { status: 'PENDING' },
+    };
+    const screen = createRunDetailScreen(createDeps(expert));
+    const element = mount(screen);
+    await screen.load();
+
+    const row = required(element, '[data-role="scenario-row"][data-scenario="scenario1"]');
+    expect(row.textContent).not.toContain('HP al final:');
+    const endingHp = required(row, '[data-role="ending-hp"]');
+    expect(endingHp.dataset.field).toBe('ending-hp');
+    expect(endingHp.getAttribute('aria-label')).toBe('HP al final');
+    const chips = Array.from(
+      endingHp.querySelectorAll<HTMLElement>('[data-role="ending-hp-chip"]'),
+    );
+    expect(chips.map((chip) => chip.dataset.player)).toEqual(['1', '2']);
+    expect(chips.map((chip) => chip.textContent)).toEqual(['Spider-Man: 10', 'Hulk: 7']);
+
+    expect(chips[0].dataset.value).toBe('JUSTICE');
+    expect(chips[0].hasAttribute('data-split')).toBe(false);
+    expect(chips[0].style.getPropertyValue('--aspect-chip-primary').trim()).toBe('');
+
+    expect(chips[1].dataset.split).toBe('LEADERSHIP,JUSTICE');
+    expect(chips[1].hasAttribute('data-value')).toBe(false);
+    expect(chips[1].style.getPropertyValue('--aspect-chip-primary').trim()).toBe(
+      'var(--aspect-leadership)',
+    );
+    expect(chips[1].style.getPropertyValue('--aspect-chip-secondary').trim()).toBe(
+      'var(--aspect-justice)',
+    );
+  });
+
+  it('renders legacy Expert ending HP chips with current player aspects and no repository write', async () => {
+    const expert = expertTwoPlayerRun();
+    expert.players[0].aspects = ['PROTECTION'];
+    expert.players[1].aspects = ['AGGRESSION'];
+    expert.scenarios = {
+      scenario1: { status: 'SUCCESSFUL', endingHp: { 2: 7, 1: 10 } },
+      scenario2: { status: 'CURRENT' },
+      scenario3: { status: 'PENDING' },
+      scenario4: { status: 'PENDING' },
+      scenario5: { status: 'PENDING' },
+    };
+    const before = structuredClone(expert);
+    const repository = new InMemoryRunRepository([structuredClone(expert)]);
+    const put = vi.spyOn(repository, 'put');
+    const screen = createRunDetailScreen(createDeps(expert, {}, repository));
+    const element = mount(screen);
+    await screen.load();
+
+    const row = required(element, '[data-role="scenario-row"][data-scenario="scenario1"]');
+    expect(row.textContent).not.toContain('HP al final:');
+    const endingHp = required(row, '[data-role="ending-hp"]');
+    const chips = Array.from(
+      endingHp.querySelectorAll<HTMLElement>('[data-role="ending-hp-chip"]'),
+    );
+    expect(chips.map((chip) => chip.dataset.player)).toEqual(['1', '2']);
+    expect(chips.map((chip) => chip.textContent)).toEqual(['Spider-Man: 10', 'Hulk: 7']);
+    expect(chips[0].dataset.value).toBe('PROTECTION');
+    expect(chips[1].dataset.value).toBe('AGGRESSION');
+    expect(put).not.toHaveBeenCalled();
+    expect(await repository.get(RUN_ID)).toEqual(before);
+  });
+
+  it('renders no ending HP container for non-successful Expert scenarios with stored ending data', async () => {
+    const expert = expertTwoPlayerRun();
+    expert.scenarios = {
+      scenario1: {
+        status: 'CURRENT',
+        endingHp: { 1: 9 },
+        endingAspects: { 1: ['JUSTICE'] },
+      },
+      scenario2: {
+        status: 'PENDING',
+        endingHp: { 1: 8 },
+        endingAspects: { 1: ['JUSTICE'] },
+      },
+      scenario3: {
+        status: 'FAILED',
+        endingHp: { 1: 7 },
+        endingAspects: { 1: ['JUSTICE'] },
+      },
+      scenario4: { status: 'PENDING' },
+      scenario5: { status: 'PENDING' },
+    };
+    const screen = createRunDetailScreen(createDeps(expert));
+    const element = mount(screen);
+    await screen.load();
+
+    for (const scenario of ['scenario1', 'scenario2', 'scenario3']) {
+      const row = required(
+        element,
+        `[data-role="scenario-row"][data-scenario="${scenario}"]`,
+      );
+      expect(row.querySelector('[data-role="ending-hp"]')).toBeNull();
+      expect(row.querySelector('[data-role="ending-hp-chip"]')).toBeNull();
+    }
   });
 
   it('keeps stored Expert HP and result unchanged when saving the modal fails', async () => {
