@@ -533,8 +533,21 @@ describe('campaign 003 run detail', () => {
       expect(stored?.scenarios.scenario1.status).toBe('SUCCESSFUL');
       expect(stored?.scenarios.scenario1.endingHp).toEqual({ 1: 10 });
     });
-    const endingHp = required(element, '[data-role="scenario-row"][data-scenario="scenario1"] [data-role="ending-hp"]');
-    expect(endingHp.textContent).toContain('HP al final: J1 10');
+    const row = required(
+      element,
+      '[data-role="scenario-row"][data-scenario="scenario1"]',
+    );
+    expect(row.textContent).not.toContain('HP al final:');
+    const endingHp = required(row, '[data-role="ending-hp"]');
+    expect(endingHp.dataset.field).toBe('ending-hp');
+    expect(endingHp.getAttribute('aria-label')).toBe('HP al final');
+    const chip = required(
+      endingHp,
+      '[data-role="ending-hp-chip"][data-player="1"]',
+    );
+    expect(chip.textContent).toBe('Spider-Man: 10');
+    expect(chip.dataset.value).toBe('LEADERSHIP');
+    expect(chip.hasAttribute('data-split')).toBe(false);
   });
 
   it('renders carried HP as read-only non-input text in a completed Expert run', async () => {

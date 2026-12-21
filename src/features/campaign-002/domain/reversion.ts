@@ -11,6 +11,7 @@ function resetScenario(run: CampaignRun, key: string): void {
   if (entry === undefined) return;
 
   delete entry.endingHp;
+  delete entry.endingAspects;
   entry.headhunterDefeated = false;
   entry.healedPlayers = [];
 

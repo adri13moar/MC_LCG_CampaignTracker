@@ -356,6 +356,7 @@ describe('campaign 002 run detail', () => {
             playerName: 'Jugador 1',
             heroeName: 'Spider-Man',
             currentHp: 10,
+            aspects: ['LEADERSHIP'],
           }),
         },
         {
@@ -364,6 +365,7 @@ describe('campaign 002 run detail', () => {
             playerName: 'Jugador 2',
             heroeName: 'Iron Man',
             currentHp: 9,
+            aspects: ['JUSTICE'],
           }),
         },
       ],
@@ -405,7 +407,20 @@ describe('campaign 002 run detail', () => {
       expect(summary.textContent).toContain('Cazador de cabezas derrotado: No');
       expect(summary.textContent).toContain('Jugadores eliminados: Iron Man');
       expect(summary.querySelector('input, select, textarea, button')).toBeNull();
-      expect(required(row, '[data-role="ending-hp"]').textContent).toBe('HP al final: J1 10, J2 9');
+      const endingHp = required(row, '[data-role="ending-hp"]');
+      expect(endingHp.dataset.field).toBe('ending-hp');
+      expect(endingHp.getAttribute('aria-label')).toBe('HP al final');
+      expect(row.textContent).not.toContain('HP al final:');
+      const chips = Array.from(
+        endingHp.querySelectorAll<HTMLElement>('[data-role="ending-hp-chip"]'),
+      );
+      expect(chips.map((chip) => chip.dataset.player)).toEqual(['1', '2']);
+      expect(chips.map((chip) => chip.textContent)).toEqual([
+        'Spider-Man: 10',
+        'Iron Man: 9',
+      ]);
+      expect(chips[0].dataset.value).toBe('LEADERSHIP');
+      expect(chips[1].dataset.value).toBe('JUSTICE');
     });
   });
 

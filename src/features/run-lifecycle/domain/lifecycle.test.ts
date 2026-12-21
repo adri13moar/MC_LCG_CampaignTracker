@@ -227,8 +227,17 @@ describe('lifecycle domain', () => {
         },
       ],
       scenarios: {
-        scenario1: { status: 'SUCCESSFUL', endingHp: { 1: 8 }, custom: { note: 'kept' } },
-        scenario2: { status: 'SUCCESSFUL', endingHp: { 1: 7 } },
+        scenario1: {
+          status: 'SUCCESSFUL',
+          endingHp: { 1: 8 },
+          endingAspects: { 1: ['LEADERSHIP'] },
+          custom: { note: 'kept' },
+        },
+        scenario2: {
+          status: 'SUCCESSFUL',
+          endingHp: { 1: 7 },
+          endingAspects: { 1: ['JUSTICE'] },
+        },
       },
     });
     const repository = new InMemoryRunRepository([source]);
@@ -244,6 +253,15 @@ describe('lifecycle domain', () => {
     expect(duplicated.campaignId).toBe(source.campaignId);
     expect(duplicated.players).toEqual(source.players);
     expect(duplicated.scenarios).toEqual(source.scenarios);
+
+    const sourceSnapshot = (
+      source.scenarios.scenario1 as { endingAspects?: Record<number, string[]> }
+    ).endingAspects;
+    const duplicatedSnapshot = (
+      duplicated.scenarios.scenario1 as { endingAspects?: Record<number, string[]> }
+    ).endingAspects;
+    expect(duplicatedSnapshot).toEqual({ 1: ['LEADERSHIP'] });
+    expect(duplicatedSnapshot?.[1]).not.toBe(sourceSnapshot?.[1]);
 
     duplicated.scenarios.scenario1.custom = { note: 'changed' };
     duplicated.players[0].playerName = 'Luis';
@@ -346,12 +364,25 @@ describe('lifecycle domain', () => {
     await expect(repository.getAll()).resolves.toHaveLength(3);
   });
 
-  it('abandonRun sets ABANDONED, endDate today, and resets non-successful scenarios to PENDING without endingHp', async () => {
+  it('abandonRun sets ABANDONED, endDate today, and resets non-successful scenarios to PENDING without endingHp or endingAspects', async () => {
     const run = makeValidRun({
       scenarios: {
-        scenario1: { status: 'SUCCESSFUL', endingHp: { 1: 9 } },
-        scenario2: { status: 'CURRENT', endingHp: { 1: 7 }, custom: 'value' },
-        scenario3: { status: 'FAILED', endingHp: { 1: 3 } },
+        scenario1: {
+          status: 'SUCCESSFUL',
+          endingHp: { 1: 9 },
+          endingAspects: { 1: ['LEADERSHIP'] },
+        },
+        scenario2: {
+          status: 'CURRENT',
+          endingHp: { 1: 7 },
+          endingAspects: { 1: ['JUSTICE'] },
+          custom: 'value',
+        },
+        scenario3: {
+          status: 'FAILED',
+          endingHp: { 1: 3 },
+          endingAspects: { 1: ['AGGRESSION'] },
+        },
       },
     });
     const repository = new InMemoryRunRepository([run]);
@@ -360,11 +391,17 @@ describe('lifecycle domain', () => {
 
     expect(abandoned.status).toBe('ABANDONED');
     expect(abandoned.endDate).toBe(TODAY);
-    expect(abandoned.scenarios.scenario1).toEqual({ status: 'SUCCESSFUL', endingHp: { 1: 9 } });
+    expect(abandoned.scenarios.scenario1).toEqual({
+      status: 'SUCCESSFUL',
+      endingHp: { 1: 9 },
+      endingAspects: { 1: ['LEADERSHIP'] },
+    });
     expect(abandoned.scenarios.scenario2.status).toBe('PENDING');
     expect(abandoned.scenarios.scenario2.endingHp).toBeUndefined();
+    expect(abandoned.scenarios.scenario2.endingAspects).toBeUndefined();
     expect(abandoned.scenarios.scenario3.status).toBe('PENDING');
     expect(abandoned.scenarios.scenario3.endingHp).toBeUndefined();
+    expect(abandoned.scenarios.scenario3.endingAspects).toBeUndefined();
     await expect(repository.get(run.runId)).resolves.toEqual(abandoned);
   });
 

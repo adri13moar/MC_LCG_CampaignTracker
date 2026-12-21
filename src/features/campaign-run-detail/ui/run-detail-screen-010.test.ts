@@ -250,6 +250,8 @@ describe('campaign 010 run detail', () => {
 
     const hp = required(element, '[data-role="current-hp"]');
     expect(hp).toBeInstanceOf(HTMLInputElement);
+    expect(element.querySelector('[data-role="ending-hp"]')).toBeNull();
+    expect(element.querySelector('[data-role="ending-hp-chip"]')).toBeNull();
     const input = hp as HTMLInputElement;
     expect(input.type).toBe('number');
     expect(input.disabled).toBe(false);

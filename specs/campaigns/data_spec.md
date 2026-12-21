@@ -37,6 +37,7 @@ type HeroAspect = "LEADERSHIP" | "JUSTICE" | "AGGRESSION" | "PROTECTION" | "POOL
 interface ScenarioEntry {
   status: ScenarioStatus;
   endingHp?: Record<number, number>; // playerNumber → HP. Only in EXPERT. Captured when scenario becomes SUCCESSFUL.
+  endingAspects?: Record<number, HeroAspect[]>; // playerNumber → ordered aspect snapshot. Only in EXPERT. Captured with endingHp when a scenario becomes SUCCESSFUL.
   // Campaign-specific fields are added by extending this interface per campaign.
 }
 
@@ -184,7 +185,7 @@ The aspect identifiers, Spanish and English names and display order are read fro
 | `startDate` | Date | Start date of the playthrough (format: YYYY-MM-DD). Cannot be a future date. | `Fecha de inicio` | Date Picker |
 | `endDate` | Date | End date of the playthrough (format: YYYY-MM-DD). Automatically assigned to the current day when the status changes to `COMPLETED`, `ABANDONED` or `LOST`. Optional until then. Editable after assignment (only >= startDate). | `Fecha de finalización` | Date Picker |
 | `status` | Enum | Current status of the playthrough. Values: `IN_PROGRESS`, `COMPLETED`, `ABANDONED`, `LOST`. See the valid transition rules. | `Estado actual de la partida` | Badge / Status Selector |
-| `scenarios` | Map | Map of the campaign's scenarios. Keys defined per campaign. Each entry contains `status` (SUCCESSFUL, CURRENT, PENDING, FAILED) and `endingHp` (Expert only). See the progression rules. | (internal) | (internal — UI derived from the scenario statuses and data) |
+| `scenarios` | Map | Map of the campaign's scenarios. Keys defined per campaign. Each entry contains `status` (SUCCESSFUL, CURRENT, PENDING, FAILED) and `endingHp`/`endingAspects` (Expert only). See the progression rules. | (internal) | (internal — UI derived from the scenario statuses and data) |
 
 ### 2. Player Data (Per Player)
 
@@ -223,9 +224,9 @@ If `campaignDifficulty` is `"NORMAL"`, `currentHp` is `null` and the field is no
 
 ### Ending HP Capture
 
-When a scenario transitions to `"SUCCESSFUL"` and `campaignDifficulty === "EXPERT"`, the system automatically captures `endingHp` for each player by copying the current value of `currentHp`. This value is stored in `scenarios[key].endingHp[playerNumber]`. For active campaigns 001–008 (feature 030, D-151), the values come from the scenario success modal's `HP al final` fieldset and are persisted with the `SUCCESSFUL` result in one write; campaign 010 does not use `endingHp` (D-153).
+When a scenario transitions to `"SUCCESSFUL"` and `campaignDifficulty === "EXPERT"`, the system automatically captures `endingHp` and `endingAspects` for each player. `endingHp[playerNumber]` stores the current `currentHp` value and `endingAspects[playerNumber]` stores a copy of the player's current `aspects` in aspect-catalog order (including `[]` for Adam Warlock). These values are stored in `scenarios[key]`. For active campaigns 001–008 (feature 030, D-151), the HP values come from the scenario success modal's `HP al final` fieldset and are persisted with the `SUCCESSFUL` result in one write together with the aspect snapshot (feature 037, D-182); campaign 010 does not use `endingHp` or `endingAspects` (D-153).
 
-When a scenario transitions to `"SUCCESSFUL"` and `campaignDifficulty === "NORMAL"`, `endingHp` is not captured (remains `undefined`).
+When a scenario transitions to `"SUCCESSFUL"` and `campaignDifficulty === "NORMAL"`, neither `endingHp` nor `endingAspects` is captured; any stored values are deleted.
 
 ### Current HP Initialization
 
@@ -254,8 +255,14 @@ missing and require no internal schema or backup envelope version bump (D-169–
 - **Hero panel:** For Expert runs of active campaigns 001–008, `currentHp` is the read-only carried value displayed as `Vida actual`/`HP actual` with no numeric input; `HP impreso` stays read-only from the hero catalog (D-150).
 - **Success modal:** The shared scenario success modal renders a `HP al final` fieldset with one numeric input per player, prefilled from the scenario's preserved `endingHp` when present or from carried `currentHp` (falling back to printed HP). On confirm, inputs are validated and clamped to 0..printed HP: empty or non-integer input shows `Los puntos de vida no son válidos.`, and an unknown hero shows `No se encontró el héroe en el catálogo.`, both inside the modal without saving (D-151).
 - **Persistence and carry:** Confirming a valid Expert modal stores `scenarios[key].endingHp[playerNumber]` and the `SUCCESSFUL` result in one write, and initializes the next scenario's `currentHp` from the captured ending HP (D-151).
-- **Scenario card:** Expert `SUCCESSFUL` scenario cards render `HP al final: J1 10, J2 9`, one entry per player in ascending player-number order; Normal runs and scenarios without stored `endingHp` render no ending HP line (D-152).
+- **Scenario card:** Expert `SUCCESSFUL` scenario cards rendered `HP al final: J1 10, J2 9`, one entry per player in ascending player-number order; Normal runs and scenarios without stored `endingHp` rendered no ending HP line (D-152). The text format is superseded by feature 037 per-player aspect-coloured chips while the Expert-only, ascending-order and absence semantics remain (see the feature 037 amendment below, D-181).
 - **Campaign 010 and compatibility:** Campaign 010 keeps its existing inline Expert HP input, scenario grid and `scenario-completed` checkbox, and does not use `endingHp` (D-153). Persisted data shapes, IndexedDB schema and backup format are unchanged; existing reversion, retry, campaign 001 obligation restoration and post-success behavior keep their semantics (D-154).
+
+### Feature 037 Amendment — Expert Ending HP Chips (D-181–D-183)
+
+- **Scenario card:** For Expert `SUCCESSFUL` scenarios of active campaigns 001–008 with stored `endingHp`, the scenario row renders `[data-role="ending-hp"]` (preserving `data-field="ending-hp"` and the accessible name `HP al final`) containing one `[data-role="ending-hp-chip"]` per stored ending HP entry in ascending player-number order. Each chip shows `{heroeName}: {hp}` using the matching run player's hero name, or `J{playerNumber}: {hp}` when no player matches; the former visible `HP al final:` text prefix is removed (D-181).
+- **Aspect colour:** Each chip uses the shared aspect chip hooks and tokens: a single aspect sets `data-value` to that aspect and its `--aspect-*` background; an empty aspect list sets `data-value="MULTIASPECT"` with the purple `--aspect-multiaspect`; two aspects set `data-split="{first},{second}"` with inline `--aspect-chip-primary`/`--aspect-chip-secondary` and the diagonal split gradient. The chip's aspects come from the scenario's stored `endingAspects[playerNumber]` when that key exists (including `[]`), otherwise from the matching run player's current `aspects` for legacy rows, with no persistence or load writes (D-182, D-183).
+- **Snapshot lifecycle:** `endingAspects` is captured with `endingHp` in the same Expert success write from the committed run's ordered player `aspects`; later aspect edits do not modify it. It is preserved on `SUCCESSFUL` → `CURRENT`, retry and duplication, and cleared wherever `endingHp` is cleared (campaign 001/002/004 `PENDING` resets and abandonment of non-`SUCCESSFUL` entries). Normal runs, non-successful scenarios and campaign 010 render no ending HP chips (D-182).
 
 ### Catalog Data Preservation
 
@@ -345,11 +352,11 @@ The `scenarios` map tracks the progression of scenarios within a campaign run. E
 
 ### Scenario Status Reversion
 
-If a scenario status changes from `"SUCCESSFUL"` back to `"PENDING"`, all campaign-specific data fields dependent on that scenario revert to their default values. `endingHp` is cleared.
+If a scenario status changes from `"SUCCESSFUL"` back to `"PENDING"`, all campaign-specific data fields dependent on that scenario revert to their default values. `endingHp` and `endingAspects` are cleared.
 
-If a scenario status changes from `"SUCCESSFUL"` back to `"CURRENT"`, campaign-specific data fields are **not** reset. The fields are simply unlocked for editing. `endingHp` is preserved.
+If a scenario status changes from `"SUCCESSFUL"` back to `"CURRENT"`, campaign-specific data fields are **not** reset. The fields are simply unlocked for editing. `endingHp` and `endingAspects` are preserved.
 
-If a scenario status changes from `"CURRENT"` back to `"PENDING"` (e.g., manual abandonment), all campaign-specific data fields dependent on that scenario revert to their default values and the fields are locked. `endingHp` is cleared.
+If a scenario status changes from `"CURRENT"` back to `"PENDING"` (e.g., manual abandonment), all campaign-specific data fields dependent on that scenario revert to their default values and the fields are locked. `endingHp` and `endingAspects` are cleared.
 
 **Scenario retry (`FAILED` → `CURRENT`):** If a scenario status changes from `"FAILED"` back to `"CURRENT"`, its campaign-specific data fields are **not** reset — they are unlocked and the failed attempt's entered data is preserved while the scenario is replayed (the field editability row for `FAILED` above is lifted once the retry reopens the scenario). When the retry is replayed and a new result is recorded — the scenario transitions from `"CURRENT"` to `"SUCCESSFUL"` (or to `"FAILED"` again) — the new attempt supersedes the failed one: campaign-specific retry rules discard the previous attempt's data at that point (e.g., `004-sinister-motives` "Scenario Retry (FAILED → SUCCESSFUL)"). While the retry is `CURRENT`, the `SUCCESSFUL` → `CURRENT` unlock semantics above also apply to any reversion within it.
 
@@ -390,7 +397,7 @@ Campaign-specific scenario data fields have different editability states dependi
 | `PENDING` | Read-only (locked) | Visual indicator (not yet reached) |
 | `FAILED` | Read-only (locked; reopens on retry via `FAILED` → `CURRENT`) | Entered data from failed attempt |
 
-`endingHp` follows the same editability rules: editable while `CURRENT`, read-only when `SUCCESSFUL` or `FAILED`, cleared when `PENDING`.
+`endingHp` and `endingAspects` follow the same editability rules: editable while `CURRENT`, read-only when `SUCCESSFUL` or `FAILED`, cleared when `PENDING`.
 
 - When a scenario transitions from `"SUCCESSFUL"` to `"CURRENT"`, fields are unlocked and existing data is preserved for editing.
 - When a scenario transitions from `"CURRENT"` to `"PENDING"`, fields are locked and data is reset to defaults.
@@ -444,7 +451,7 @@ The hero sheet is computed in real-time from the campaign run data. No separate 
 ```
 
 - `format`: Fixed literal `"marvel-champions-campaign-backup"`. Import validates it before doing anything.
-- `schemaVersion`: Positive integer. `2` is the current version. Valid version `1` backups are converted on import to the version `2` shape (legacy `aspect` → `aspects`; see "Schema Versioning Rules"). Import rejects files whose `schemaVersion` is unsupported (higher than the application supports) without modifying local data (FR-026).
+- `schemaVersion`: Positive integer. `2` is the current version. Valid version `1` backups are converted on import to the version `2` shape (legacy `aspect` → `aspects`; see "Schema Versioning Rules"). Import rejects files whose `schemaVersion` is unsupported (higher than the application supports) without modifying local data (FR-026). Feature 037 (D-182) adds the optional additive scenario field `endingAspects`; valid version `2` backups without it remain accepted.
 - `exportedAt`: ISO 8601 UTC timestamp of the export.
 - `runs`: Array of Campaign Run serializations (below). May be empty.
 
@@ -487,7 +494,7 @@ Field mapping:
 - `status`: `IN_PROGRESS`, `COMPLETED`, `ABANDONED`, or `LOST`.
 - `startDate` / `endDate`: ISO 8601 `YYYY-MM-DD`; `endDate` is `null` while the run is `IN_PROGRESS`.
 - `players`: Array matching `CommonPlayerData` with `aspects` (feature 032), and `currentHp` `null` in NORMAL and a non-negative integer in EXPERT.
-- `scenarios`: Map of scenario keys defined per campaign (as in `CommonCampaignState.scenarios`), each entry containing its campaign-specific fields (common `status`/`endingHp` plus the campaign extensions).
+- `scenarios`: Map of scenario keys defined per campaign (as in `CommonCampaignState.scenarios`), each entry containing its campaign-specific fields (common `status`/`endingHp`/optional `endingAspects` plus the campaign extensions).
 - `notes`: Optional free-form text, at most 2000 characters. Omitted or `undefined` when never recorded; preserved by duplication and export/import (D-22).
 
 > Note: `heroeAlterEgo`/`heroePrintedHp` are NOT included (they are read live from the catalog; see "Catalog Data Preservation").
@@ -497,5 +504,6 @@ Field mapping:
 - Backward compatibility is preserved through `schemaVersion` bumps, never by ad-hoc field changes within a version.
 - A file with an unsupported (newer) `schemaVersion` is rejected in full, without modifying local data, and the user is informed (FR-026).
 - Version `2` (feature 032) replaces each player's `aspect` with `aspects` (see `CommonPlayerData`). On import, a valid version `1` backup is converted to the version `2` shape using D-160: a standard hero converts its legacy single `aspect` to `[aspect]`, Spiderwoman keeps `[aspect]` as her legacy single-aspect record, and Adam Warlock (`ADWA`) drops the obsolete aspect to `[]`. Invalid version `1` runs are still discarded per run with a reported count (FR-030); valid runs are still imported.
+- Version `2` also accepts the optional scenario field `endingAspects` added by feature 037 (D-182) as an additive, backward-compatible field: backups without it remain valid, import validates it when present as a record keyed by player numbers `1`–`4` whose values are arrays of valid aspect identifiers, and discards a run with a malformed snapshot under the existing per-run discard rule. The IndexedDB storage version remains `4`; no migration or load write is required.
 - Files with the current `schemaVersion` but invalid structure: per-run discard with a reported count (FR-030); valid runs are still imported.
 - This format is the versioned surface for export/import; the internal storage schema may evolve independently through versioned IndexedDB upgrade transactions.

@@ -1,7 +1,7 @@
 import { describe, expect, it } from 'vitest';
 
 import type { HeroAspect } from '../domain/campaign-run';
-import { createAspectChip } from './aspect-chip';
+import { applyAspectChipColors, createAspectChip } from './aspect-chip';
 
 describe('createAspectChip', () => {
   it('renders a single aspect chip with its raw value and Spanish label', () => {
@@ -50,5 +50,44 @@ describe('createAspectChip', () => {
     expect(chip.dataset.value).toBe('MYSTIC');
     expect(chip.hasAttribute('data-split')).toBe(false);
     expect(chip.textContent).toBe('MYSTIC');
+  });
+});
+
+describe('applyAspectChipColors', () => {
+  it('sets data-value and no split or inline variables for a single aspect', () => {
+    const element = document.createElement('span');
+
+    applyAspectChipColors(element, ['LEADERSHIP']);
+
+    expect(element.dataset.value).toBe('LEADERSHIP');
+    expect(element.hasAttribute('data-split')).toBe(false);
+    expect(element.style.getPropertyValue('--aspect-chip-primary')).toBe('');
+    expect(element.style.getPropertyValue('--aspect-chip-secondary')).toBe('');
+  });
+
+  it('sets data-split and both lowercase inline variables for two aspects', () => {
+    const element = document.createElement('span');
+
+    applyAspectChipColors(element, ['JUSTICE', 'LEADERSHIP']);
+
+    expect(element.dataset.split).toBe('JUSTICE,LEADERSHIP');
+    expect(element.hasAttribute('data-value')).toBe(false);
+    expect(element.style.getPropertyValue('--aspect-chip-primary').trim()).toBe(
+      'var(--aspect-justice)',
+    );
+    expect(element.style.getPropertyValue('--aspect-chip-secondary').trim()).toBe(
+      'var(--aspect-leadership)',
+    );
+  });
+
+  it('sets the MULTIASPECT value and no split for an empty aspect list', () => {
+    const element = document.createElement('span');
+
+    applyAspectChipColors(element, []);
+
+    expect(element.dataset.value).toBe('MULTIASPECT');
+    expect(element.hasAttribute('data-split')).toBe(false);
+    expect(element.style.getPropertyValue('--aspect-chip-primary')).toBe('');
+    expect(element.style.getPropertyValue('--aspect-chip-secondary')).toBe('');
   });
 });

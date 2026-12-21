@@ -183,6 +183,41 @@ describe('campaign 001 scenario reversion', () => {
     expect(scenarioInvariantHolds(result.run)).toBe(true);
   });
 
+  it('preserves endingAspects when a SUCCESSFUL scenario is reopened as CURRENT', () => {
+    const run = completeRun({ scenario3: 'SUCCESSFUL', scenario4: 'CURRENT' });
+    run.scenarios.scenario3.endingHp = { 1: 8 };
+    run.scenarios.scenario3.endingAspects = { 1: ['LEADERSHIP'] };
+
+    const result = revertScenario(run, 'scenario3', 'CURRENT');
+    expect(result.ok).toBe(true);
+    if (!result.ok) return;
+
+    expect(result.run.scenarios.scenario3).toEqual({
+      status: 'CURRENT',
+      rescuedAlliesCount: 2,
+      endingHp: { 1: 8 },
+      endingAspects: { 1: ['LEADERSHIP'] },
+    });
+  });
+
+  it('clears endingAspects together with endingHp on a generic reset to PENDING', () => {
+    const run = completeRun();
+    run.scenarios.scenario1.endingHp = { 1: 10 };
+    run.scenarios.scenario1.endingAspects = { 1: ['LEADERSHIP'] };
+    run.scenarios.scenario2.endingHp = { 1: 9 };
+    run.scenarios.scenario2.endingAspects = { 1: ['LEADERSHIP'] };
+
+    const result = revertScenario(run, 'scenario1', 'PENDING');
+    expect(result.ok).toBe(true);
+    if (!result.ok) return;
+
+    for (const key of SCENARIO_KEYS) {
+      expect(result.run.scenarios[key]).not.toHaveProperty('endingHp');
+      expect(result.run.scenarios[key]).not.toHaveProperty('endingAspects');
+    }
+    expect(run.scenarios.scenario1.endingAspects).toEqual({ 1: ['LEADERSHIP'] });
+  });
+
   it('preserves campaign 001 per-player data when a terminal run is reopened', async () => {
     const run = {
       ...completeRun(),

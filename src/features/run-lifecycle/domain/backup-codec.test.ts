@@ -9,6 +9,7 @@ import {
   isValidRun,
 } from './backup-codec';
 import { exportBackup, importBackup, mergeRuns } from './backup';
+import { CURRENT_STORAGE_VERSION } from '../data/indexeddb-migrations';
 import { EXPORTED_AT, KNOWN_CAMPAIGN_IDS, cloneDeep, makeValidRun } from './test-fixtures';
 
 function makeAspectPlayer(overrides: Record<string, unknown> = {}): Record<string, unknown> {
@@ -56,6 +57,135 @@ function makeLegacyRun(overrides: Record<string, unknown> = {}): Record<string, 
 describe('backup-codec', () => {
   it('uses backup schema version 2', () => {
     expect(CURRENT_SCHEMA_VERSION).toBe(2);
+  });
+
+  it('keeps the IndexedDB storage version at 4', () => {
+    expect(CURRENT_STORAGE_VERSION).toBe(4);
+  });
+
+  it('round-trips endingAspects snapshots in a v2 backup', () => {
+    const run = makeV2Run({
+      campaignDifficulty: 'EXPERT',
+      scenarioDifficulty: 'EXPERT',
+      players: [makeAspectPlayer({ currentHp: 10 })],
+      scenarios: {
+        scenario1: {
+          status: 'SUCCESSFUL',
+          endingHp: { 1: 10 },
+          endingAspects: { 1: ['LEADERSHIP'] },
+        },
+        scenario2: { status: 'CURRENT' },
+      },
+    });
+
+    const decoded = decodeBackup(encodeBackup([run], EXPORTED_AT));
+
+    expect(decoded.ok).toBe(true);
+    if (!decoded.ok) return;
+    expect(decoded.envelope.schemaVersion).toBe(2);
+    expect(isValidRun(decoded.envelope.runs[0])).toBe(true);
+    expect(decoded.envelope.runs[0]).toEqual(run);
+  });
+
+  it('accepts a version 2 backup whose successful scenario omits endingAspects', () => {
+    const run = makeV2Run({
+      campaignDifficulty: 'EXPERT',
+      scenarioDifficulty: 'EXPERT',
+      players: [makeAspectPlayer({ currentHp: 10 })],
+      scenarios: {
+        scenario1: { status: 'SUCCESSFUL', endingHp: { 1: 10 } },
+        scenario2: { status: 'CURRENT' },
+      },
+    });
+    const text = JSON.stringify({
+      format: BACKUP_FORMAT,
+      schemaVersion: 2,
+      exportedAt: EXPORTED_AT,
+      runs: [run],
+    });
+
+    const decoded = decodeBackup(text);
+
+    expect(decoded.ok).toBe(true);
+    if (!decoded.ok) return;
+    expect(decoded.envelope.schemaVersion).toBe(2);
+    expect(isValidRun(decoded.envelope.runs[0])).toBe(true);
+    expect(decoded.envelope.runs[0]).toEqual(run);
+  });
+
+  it('isValidRun accepts valid endingAspects snapshots when present', () => {
+    const base = makeV2Run();
+    const withScenario = (endingAspects: unknown) =>
+      isValidRun({
+        ...base,
+        scenarios: { scenario1: { status: 'SUCCESSFUL', endingAspects } },
+      });
+
+    expect(withScenario(undefined)).toBe(true);
+    expect(withScenario({ 1: ['LEADERSHIP'] })).toBe(true);
+    expect(withScenario({ 2: ['LEADERSHIP', 'JUSTICE'] })).toBe(true);
+    expect(withScenario({ 3: [] })).toBe(true);
+    expect(withScenario({ 1: ['LEADERSHIP'], 2: [], 3: ['JUSTICE'], 4: ['AGGRESSION'] })).toBe(true);
+  });
+
+  it('isValidRun rejects malformed endingAspects snapshots', () => {
+    const base = makeV2Run();
+    const withScenario = (endingAspects: unknown) =>
+      isValidRun({
+        ...base,
+        scenarios: { scenario1: { status: 'SUCCESSFUL', endingAspects } },
+      });
+
+    expect(withScenario(null)).toBe(false);
+    expect(withScenario('LEADERSHIP')).toBe(false);
+    expect(withScenario(['LEADERSHIP'])).toBe(false);
+    expect(withScenario({ 1: 'LEADERSHIP' })).toBe(false);
+    expect(withScenario({ 1: null })).toBe(false);
+    expect(withScenario({ 1: ['UNKNOWN'] })).toBe(false);
+    expect(withScenario({ 1: [123] })).toBe(false);
+    expect(withScenario({ 1: ['LEADERSHIP', 'UNKNOWN'] })).toBe(false);
+    expect(withScenario({ 0: ['LEADERSHIP'] })).toBe(false);
+    expect(withScenario({ 5: ['LEADERSHIP'] })).toBe(false);
+    expect(withScenario({ foo: ['LEADERSHIP'] })).toBe(false);
+  });
+
+  it('importBackup discards only a run with malformed endingAspects', () => {
+    const local = makeV2Run({ runId: '001-SMPP-LEADERSHIP-001' });
+    const valid = makeV2Run({
+      runId: '001-SMPP-LEADERSHIP-002',
+      campaignDifficulty: 'EXPERT',
+      scenarioDifficulty: 'EXPERT',
+      players: [makeAspectPlayer({ currentHp: 10 })],
+      scenarios: {
+        scenario1: {
+          status: 'SUCCESSFUL',
+          endingHp: { 1: 10 },
+          endingAspects: { 1: ['LEADERSHIP'] },
+        },
+      },
+    });
+    const malformed = makeV2Run({
+      runId: '001-SMPP-LEADERSHIP-003',
+      scenarios: {
+        scenario1: {
+          status: 'SUCCESSFUL',
+          endingAspects: { 1: ['UNKNOWN'] },
+        },
+      },
+    });
+    const text = JSON.stringify({
+      format: BACKUP_FORMAT,
+      schemaVersion: 2,
+      exportedAt: EXPORTED_AT,
+      runs: [valid, malformed],
+    });
+
+    const imported = importBackup([local], text, KNOWN_CAMPAIGN_IDS);
+
+    expect(imported.outcome.error).toBeUndefined();
+    expect(imported.outcome.result).toEqual({ imported: 1, ignored: 0, discarded: 1 });
+    expect(imported.runs).toHaveLength(2);
+    expect(imported.runs[1]).toEqual(valid);
   });
 
   it('encodes backup envelope with format, schema version 2, exportedAt and runs only', () => {
