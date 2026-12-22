@@ -53,6 +53,23 @@ Players (1 to 4), the group playing the Campaign Run, and the system that enforc
 - FR-7: WHEN a scenario's status changes from `SUCCESSFUL` back to `CURRENT`, THEN THE SYSTEM SHALL unlock that scenario's boolean narrative fields for editing while preserving their current values.
 - FR-8: THE SYSTEM SHALL treat all campaign log boolean narrative fields as independent — no toggle of one field SHALL affect another field.
 
+#### Scenario Rewards (rulebook Victory instructions)
+
+Source: `.sources/data/campaigns/003-the-mad-titans-shadow/rulebook_en.pdf`, "Campaign Instructions" for Scenarios 1–5. Victory instructions are applied in order only when the players win; a lost scenario may be reset and retried with no penalty. Expert campaigns record each identity's remaining hit points after every win (capped at base hit points) and exclude a defeated player from the Victory steps. The table lists what each successful scenario grants and where the app records it.
+
+| Scenario | On success (Victory instructions) | App tracking |
+|---|---|---|
+| 1 — Ebony Maw | If Secure the Landing Pad was defeated, add Cosmo to the campaign pool. If Attack on Knowhere 1B was completed, add Security Breach to the campaign pool. Expert: record remaining hit points. | `scenario1.hasCosmoBeenAdded`; `scenario1.hasSecurityBreachBeenAdded`. |
+| 2 — Tower Defense | If Save the Shawarma Place was defeated, add Shawarma to the campaign pool. If Black Swan is NOT in the victory display, add her to the campaign pool. If Avengers Tower has the Damaged trait, record it in the campaign log. Expert: record remaining hit points. | `scenario2.hasShawarmaBeenAdded`; `scenario2.hasBlackSwanBeenAdded`; `scenario2.isAvengersTowerDamaged`. |
+| 3 — Thanos | If Defensive Protocols is NOT in the victory display, add System Shock to the campaign pool (the app label uses its Spanish name, "Calambrazo"). If The Infinity Stones 1B was completed, record it. Expert: record remaining hit points. | `scenario3.hasZapBeenAdded`; `scenario3.isInfinityGauntlet1BCompleted`. |
+| 4 — Hela | If Find the Norn Stones was defeated, add Norn Stone to the campaign pool. If Retrieve Odin's Armor is in the victory display, add Odin to the campaign pool. Expert: record remaining hit points. | `scenario4.hasNornStoneBeenAdded`; `scenario4.hasOdinBeenAdded`. |
+| 5 — Loki | Loki is defeated and the players win the campaign; the conclusion is read outside the app. | Campaign `status` becomes `COMPLETED`. The rulebook's Expert rule that losing this scenario loses the campaign is a documented deviation: the app keeps the scenario retryable and never sets `LOST` (see Clarifications, 2026-12-10). |
+
+Consequences of recorded wins applied at later setups:
+
+- Avengers Tower recorded as Damaged: at Scenario 3 setup, deal 3 damage to each identity.
+- The Infinity Stones 1B recorded as completed: at Scenarios 4 and 5 setup, each player discards the top half of their deck.
+
 #### Expert Healing (Feature 034)
 
 Source: `.sources/data/campaigns/003-the-mad-titans-shadow/rulebook_en.pdf`, Expert Campaign Only setup instructions for Scenarios 2–5: Scenario 2 (`Defender la Torre`), "Each player may place one acceleration token on one of the main schemes to heal their identity to its full hit point value."; Scenarios 3–5 (`Thanos`, `Hela`, `Loki`), "Each player may place one acceleration token on the main scheme to heal their identity to its full hit point value." The persisted usage marker is `scenarios[key].healedPlayers`; developer decisions D-166, D-170 and D-173 apply.

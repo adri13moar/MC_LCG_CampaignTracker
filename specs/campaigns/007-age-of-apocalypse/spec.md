@@ -55,6 +55,28 @@ Players (1 to 4), the group playing the Campaign Run, and the system that enforc
 - FR-9: WHEN an Overseer is defeated, THEN THE SYSTEM SHALL record it in the `overseers` map independently of side mission results.
 - FR-10: WHEN the user manually edits `assignedScenario` to correct an error, THEN THE SYSTEM SHALL allow the change only while the mission's assigned scenario is `CURRENT` and only if it preserves the 1:1 scenario–mission relationship (no duplicate assignments to a scenario) and keeps "Protect the Professor" on Scenario 5.
 
+#### Scenario Rewards (rulebook Victory instructions)
+
+Source: `.sources/data/campaigns/007-age-of-apocalypse/rulebook_en.pdf`, "Campaign Instructions" for Scenarios 1–5. Victory instructions are applied in order only when the players win; a lost scenario may be reset and retried with no penalty. After every win the campaign log is updated by striking out the mission side scheme that started the game in play and then following the "Defeated" or "Not Defeated" column for it in the campaign log; a defeated OVERSEER minion is struck from the log and becomes unavailable. Expert campaigns record each identity's remaining hit points (capped at base hit points) and exclude a defeated player from the Victory steps. The table lists what each successful scenario grants and where the app records it.
+
+| Scenario | On success (Victory instructions) | App tracking |
+|---|---|---|
+| 1 — Unus | Strike the MISSION side scheme. Apply the mission's Defeated or Not Defeated instructions. Strike the defeated OVERSEER. Expert: record remaining hit points. | `missions[].isDefeated` / `isNotDefeated` (FR-5); `overseers` (FR-9). |
+| 2 — Four Horsemen | Same as Scenario 1. | Same as Scenario 1. |
+| 3 — Apocalypse | Same as Scenario 1. Apocalypse only wins the game when defeated with the "No Longer Worthy" attachment; a PRELATE minion's defeat does not remove its OVERSEER version. | Same as Scenario 1. |
+| 4 — Dark Beast | Same as Scenario 1. | Same as Scenario 1. |
+| 5 — En Sabah Nur | If the Protect the Professor MISSION side scheme was defeated, the players saved Professor X and win the campaign; otherwise they lost. | FR-6, FR-7 and FR-8: the mission result gates the scenario status and the campaign outcome (`COMPLETED` / `LOST`). |
+
+Mission rewards recorded in the campaign log (applied from the scenario in which the mission result is recorded for the rest of the campaign):
+
+| Mission | If defeated | If not defeated |
+|---|---|---|
+| Liberate the Seattle Core | Each player may shuffle 1 copy of Desperate Measures into their deck at the start of each game (does not count against minimum deck size). | Remove each copy of Desperate Measures from the campaign. |
+| Evacuate Survivors | Remove each copy of Panicked Refugees. Each player chooses an upgrade from any aspect to include in their deck. | Each player must shuffle a copy of Panicked Refugees into their deck at the start of each game. |
+| Sabotage the Sea Wall | Remove the North American Sea Wall side scheme. Each player chooses a support from any aspect to include in their deck. | Shuffle the North American Sea Wall into the encounter deck during setup. |
+| Find Lost Mutants | Each player chooses a campaign ally to include in their deck. | Remove each campaign ally from the campaign. |
+| Protect the Professor | The players saved Professor X and win the campaign. | The players failed to save Professor X and lose the campaign. |
+
 #### Expert Healing (Feature 034)
 
 Source: `.sources/data/campaigns/007-age-of-apocalypse/rulebook_en.pdf`, Expert Campaign Only setup instructions for Scenarios 2–5 (`Cuatro Jinetes`, `Apocalipsis`, `Bestia Oscura`, `En Sabah Nur`): "Each player may place 3 threat on the MISSION side scheme to heal their identity to its full hit point value." The persisted usage marker is `scenarios[key].healedPlayers`; developer decisions D-166, D-170 and D-173 apply.
@@ -91,7 +113,7 @@ Source: `.sources/data/campaigns/007-age-of-apocalypse/rulebook_en.pdf`, Expert 
 
 ### Out of Scope
 
-- Side missions are trackers only; defeating them does not grant modeled benefits.
+- Modeling the card-level effects of mission rewards (extra cards in decks, removed encounter sets); the mission result is tracked and its campaign-log instructions are documented in "Scenario Rewards".
 - Mission assignments persist across sessions (not volatile).
 - Persisting or modelling the physical tabletop threat cost of Expert healing (3 threat placed on the MISSION side scheme); only per-player usage in `healedPlayers` and player `currentHp` are tracked (D-170).
 - Visual styling and aesthetics (defined in `visual_spec.md`).

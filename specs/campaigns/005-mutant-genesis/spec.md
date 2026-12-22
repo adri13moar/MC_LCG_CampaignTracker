@@ -52,6 +52,23 @@ Players (1 to 4), the group playing the Campaign Run, and the system that enforc
 - FR-13: WHEN a role upgrade is used in a scenario, THEN THE SYSTEM SHALL persist it per scenario (not cumulative) and retire it at the end of that scenario.
 - FR-14: WHEN a backup is imported, THEN THE SYSTEM SHALL validate that each player's `role` exists in `campaignRoles.json` and reject invalid roles.
 
+#### Scenario Rewards (rulebook Victory instructions)
+
+Source: `.sources/data/campaigns/005-mutant-genesis/rulebook_en.pdf`, "Campaign Instructions" for Scenarios 1–5. The rulebook applies a scenario's Victory instructions, in order, only when the players win; a lost scenario may be reset and retried with no penalty. In an Expert campaign, a player defeated during a scenario the team goes on to win does not participate in that scenario's Victory steps. The table lists what each successful scenario grants and where the app records it; entries marked *informational* are tabletop bookkeeping with no persisted field.
+
+| Scenario | On success (Victory instructions) | App tracking |
+|---|---|---|
+| 1 — Sabretooth | If the Frightened Police (171A) side scheme was defeated, record it in the campaign log (this enables 1 random role upgrade per player in Scenario 2). Remove from the campaign each Future Past card in the victory display; add each Future Past card found in the encounter deck, discard pile, and in play to the campaign log. Remove each role upgrade that began the game in play. Expert: record each identity's remaining hit points. | `scenarioDefeats.scaredPoliceDefeated`; `futurePastVictoryDisplay` cards move to `futurePastEncounterDeck`; `roleUpgradesUsed`; Expert HP through the common HP tracking. |
+| 2 — Project Wideawake | If the Enemy of My Enemy (172A) side scheme was defeated, record it (enables Scenario 3 role upgrades). Future Past and role-upgrade removal as in Scenario 1. If Jubilee (88B) is in play, record it. Record the name of each CAPTIVE ally that entered play. Expert: record remaining hit points. | `scenarioDefeats.enemyOfMyEnemyDefeated`; `jubileeState.scenario2InPlay`; `capturedAllies.scenario2CapturedAllies`; Future Past and role upgrade fields as in Scenario 1. |
+| 3 — Master Mold | If the Find the Prisoners (173A) side scheme was defeated, record it (enables Scenario 4 role upgrades). Future Past and role-upgrade removal as in Scenario 1. If Jubilee is in play, record it; otherwise remove her from the campaign log. Record each ally that ended the game under Find the Prisoners or Rescue Captives; those allies cannot be used for the rest of the campaign. Expert: record remaining hit points. | `scenarioDefeats.locatePrisonersDefeated`; `jubileeState.scenario3InPlay` / `jubileeState.scenario3Removed`; `capturedAllies.scenario3RemovedAllies`. |
+| 4 — Mansion Attack | If the Surprise Attack (174A) side scheme was defeated, record it (enables Scenario 5 role upgrades). Future Past and role-upgrade removal as in Scenario 1. Jubilee as in Scenario 3. Expert: record remaining hit points. | `scenarioDefeats.surpriseAttackDefeated`; `jubileeState.scenario4InPlay` / `jubileeState.scenario4Removed`. |
+| 5 — Magneto | Magneto is defeated and the players win the campaign; the conclusion is read outside the app. Expert: if the players lose, Magneto rules the world and the players lose the campaign. | Campaign `status` becomes `COMPLETED`; an Expert loss becomes `LOST` (FR-12). The `magnetoFortressDefeated` checkbox is informational only. |
+
+Campaign-level rewards granted outside the Victory steps:
+
+- **Roles (Scenario 1 setup):** each player chooses a unique role and takes 1 random upgrade from that role's set of 5 into play. From Scenario 2 on, the random upgrade is taken only when the previous scenario's campaign-specific side scheme was recorded as defeated. Upgrades are removed at the end of the game whether used or not ("use it or lose it").
+- **Role-building (every scenario setup):** each player may add up to 1 event and/or 1 upgrade of their role's associated aspects to their deck for that scenario.
+
 #### Expert Healing (Feature 034)
 
 Source: `.sources/data/campaigns/005-mutant-genesis/rulebook_en.pdf`, Expert Campaign Only setup instructions for Scenarios 2–5 (`Proyecto Despertar`, `Molde Maestro`, `Ataque a la Mansión`, `Magneto`): "Each player may place 1 acceleration token on the main scheme to heal their identity to its full hit point value." The persisted usage marker is `scenarios[key].healedPlayers`; developer decisions D-166, D-170 and D-173 apply.
@@ -82,7 +99,7 @@ Source: `.sources/data/campaigns/005-mutant-genesis/rulebook_en.pdf`, Expert Cam
 
 ### Out of Scope
 
-- Rules for scenario titles/rewards beyond the `scenarioDefeats` boolean flags.
+- Tabletop-only narrative consequences with no persisted field (for example, deck contents gained through role-building); the recorded rewards are specified in "Scenario Rewards".
 - Campaign-specific modular set selection mechanics.
 - Visual styling and aesthetics (defined in `visual_spec.md`).
 

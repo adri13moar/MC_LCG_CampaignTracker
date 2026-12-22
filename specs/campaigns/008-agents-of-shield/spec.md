@@ -128,6 +128,22 @@ only in Expert campaign difficulty) is inherited from
 - FR-24: IF all 9 suspicions of a single director grid are eliminated, THEN THE SYSTEM SHALL notify the user of that director's inconsistency (Spanish).
 - FR-25: IF all 27 suspicions across the 3 grids are eliminated, THEN THE SYSTEM SHALL notify the user of complete inconsistency (Spanish).
 
+#### Scenario Rewards (rulebook Victory instructions)
+
+Source: `.sources/data/campaigns/008-agents-of-shield/rulebook_en.pdf`, Victory instructions for Scenarios 1–5. Victory instructions are applied only when the players win; a lost scenario may be reset and retried with no penalty. Evidence cards are not added to any deck: they give the players information about the mole and carry Setup abilities that later scenarios' setup instructions resolve. Expert campaigns record each identity's remaining hit points (capped at base hit points) and exclude a defeated player from the Victory steps. The table lists what each successful scenario grants and where the app records it.
+
+| Scenario | On success (Victory instructions) | App tracking |
+|---|---|---|
+| 1 — Black Widow | Record the total number of minions and side schemes in play. Record the number of secret counters on each Board Member. If at least one Board Member environment in play has no secret counters, gain 1 evidence card from the S.H.I.E.L.D. envelope and cross out each means/motive/opportunity combination that includes its icon. Expert: record remaining hit points. | `remainingSecrets` per Board Member; `revealedEvidenceScenarios1To4[1]`; deduction grids (FR-3–FR-7, FR-21). |
+| 2 — Batroc | Record the number of Rescued Captive allies in play. Board Member secret counters and conditional evidence as in Scenario 1. Expert: record remaining hit points. | `rescuedCaptives`; secret and evidence fields as in Scenario 1. |
+| 3 — M.O.D.O.K. | Mark each Adaptoid environment in play. Board Member secret counters and conditional evidence as in Scenario 1. Expert: record remaining hit points. | `adaptoidUpgrades`; secret and evidence fields as in Scenario 1. |
+| 4 — Thunderbolts / Citizen V | If any Thunderbolt minions are in play, record each of their names. Board Member secret counters and conditional evidence as in Scenario 1. Expert: record remaining hit points. | `survivingThunderbolts`; secret and evidence fields as in Scenario 1. |
+| 5 — Baron Zemo | Zemo is defeated, the mole is exposed, the heroes are exonerated and the players win the campaign. Expert: if the players lose, the heroes are arrested and the players lose the campaign. | Campaign `status` becomes `COMPLETED`; an Expert Scenario 5 `FAILED` becomes `LOST` (FR-26). `assignedEvidence` can hold 0–2 cards (FR-8, FR-15). |
+
+Additional recording rule: for each scenario in which at least one Board Member environment had no secret counters, gain one evidence card from the S.H.I.E.L.D. envelope.
+
+Consequence of recorded wins applied at Scenario 5 setup: the recorded surviving Thunderbolts are shuffled into the encounter deck.
+
 #### Expert Healing (Feature 034)
 
 Source: `.sources/data/campaigns/008-agents-of-shield/rulebook_en.pdf`, Expert Campaign Only setup instructions for Scenarios 2–5: "Each player may place one secret counter on a Board Member environment to heal damage from their identity equal to their REC." The persisted fields are the optional per-player `heroeRec` (REC asked once per player/run) and the selected Board Member's `remainingSecrets` entry for the active scenario row (scenarios 2–4; scenario 5 has no persisted row). Developer decisions D-166, D-171, D-172 and D-173 apply. Exact Spanish copy is specified in `data_spec.md`.

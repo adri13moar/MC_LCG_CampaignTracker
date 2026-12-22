@@ -56,6 +56,26 @@ Players (1 to 4), the group playing the Campaign Run, and the system that enforc
 - FR-13: WHEN playing on Expert difficulty and Scenario 5 (Stryfe) is defeated by the villains, THEN THE SYSTEM SHALL transition campaign status to `LOST`.
 - FR-14: WHEN a backup is imported, THEN THE SYSTEM SHALL validate that `defeatedMarauders` contains exactly 3 unique values, that `marauderScenario2` is not in `defeatedMarauders`, that `savedMorlocks` is `null` or in 1–4, that each side scheme's `chosenScenario` is `null` or in 1–5, that `isAchieved` implies an assigned `chosenScenario`, that Hope Summers damage values are in 0–3, and that each scenario's `healedPlayers` (when present) is an array of unique integer player numbers 1–4.
 
+#### Scenario Rewards (rulebook Victory instructions)
+
+Source: `.sources/data/campaigns/006-next-evolution/rulebook_en.pdf`, "Campaign Instructions" for Scenarios 1–5. Victory instructions are applied in order only when the players win; a lost scenario may be reset and retried with no penalty. Expert campaigns record each identity's remaining hit points (capped at base hit points) and exclude a defeated player from the Victory steps. The table lists what each successful scenario grants and where the app records it.
+
+| Scenario | On success (Victory instructions) | App tracking |
+|---|---|---|
+| 1 — Morlock Siege | Record the title of each routed villain under "Marauders Defeated". Record the number of Morlock allies still in play under "Morlocks Saved". If a campaign environment card is in play, mark it as Earned. Expert: record remaining hit points. | `defeatedMarauders` (3 unique selections); `savedMorlocks` (the app accepts 1–4 only: 0 saved Morlocks is recorded as a `FAILED` scenario instead, per the 2026-12-11 developer decision); campaign environment Earned flags. |
+| 2 — On the Run | Mark each campaign environment in play as Earned. Expert: record remaining hit points. | Campaign environment Earned flags. |
+| 3 — Juggernaut | Record the amount of damage on Hope Summers. Mark each campaign environment in play as Earned. Expert: record remaining hit points. | `hopeSummersDamageScenario3`; campaign environment Earned flags. |
+| 4 — Mister Sinister | Record the amount of damage on Hope Summers. Mark each campaign environment in play as Earned. Expert: record remaining hit points. | `hopeSummersDamageScenario4`; campaign environment Earned flags. |
+| 5 — Stryfe | Stryfe is defeated and the players win the campaign; the conclusion is read outside the app. Expert: if the players lose, the campaign is lost. | Campaign `status` becomes `COMPLETED`; an Expert loss becomes `LOST` (FR-13). |
+
+Player side scheme rewards (every scenario):
+
+- Defeating the chosen player side scheme before winning earns its environment card for the current and all future scenarios.
+- If the chosen side scheme was not defeated when the scenario is won, that card is removed from the campaign and cannot be chosen again.
+- When replaying a scenario after a loss, the players must choose the same player side scheme and defeat it to earn its reward, even if it was defeated in the lost game.
+
+Consequences of recorded wins applied at later setups: Marauders Defeated are removed from the game at Scenario 2 setup; each saved Morlock lets a player search their deck for one card at Scenario 2 setup; Earned environments are gathered into play at Scenarios 3–5 setup; Hope Summers damage carries to the next scenario (Scenarios 4 and 5 setup).
+
 #### Expert Healing (Feature 034)
 
 Source: `.sources/data/campaigns/006-next-evolution/rulebook_en.pdf`, Expert Campaign Only setup instructions for Scenarios 2–5: Scenario 2 (`A la Fuga`) and Scenario 4 (`Mister Siniestro`), "Each player may place one acceleration token on the main scheme to heal their identity to its full hit point value."; Scenario 3 (`Juggernaut`) and Scenario 5 (`Dyscordia`), "Each player may deal themself 1 facedown encounter card to heal their identity to its full hit point value." The persisted usage marker is `scenarios[key].healedPlayers`; developer decisions D-166, D-170 and D-173 apply.
@@ -90,7 +110,7 @@ Source: `.sources/data/campaigns/006-next-evolution/rulebook_en.pdf`, Expert Cam
 
 ### Out of Scope
 
-- Player side schemes are trackers only; achieving them does not grant modeled benefits.
+- Applying the earned environment cards' in-game benefits; the environments are tracked as earned or unearned only.
 - No rules link `savedMorlocks` with other campaign markers.
 - Persisting or modelling the physical tabletop costs of Expert healing (the acceleration token on the main scheme or the facedown encounter card); only per-player usage in `healedPlayers` and player `currentHp` are tracked (D-170).
 - Visual styling and aesthetics (defined in `visual_spec.md`).

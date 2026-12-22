@@ -443,3 +443,7 @@ is not restated normatively here.
 - **D-26**: Apply Expert obligation HP restoration before ending-HP capture for the active scenario.
 - **D-27**: Implement the full C001-FR-34 reversion cascade, including forced reversion of later completed scenarios.
 - **D-28**: Render legacy runs with placeholders and display defaults, without backfilling stored data.
+
+### Feature 039 amendment (2026-12-21)
+
+Feature 039 (`specs/039-scenario-rewards/spec.md`) moves the campaign 001 Scenario 1 TECHNOLOGY and Scenario 2 basic ALTERATION upgrade choices into the success modal reward step (F039-FR-025–027, D-191): no new player-panel draft opens on success, recorded upgrades render read-only in the panel, and legacy open drafts stay resolvable.

@@ -109,6 +109,20 @@ Players (1 to 4), the group playing the Campaign Run, and the system that enforc
 - FR-34: THE SYSTEM SHALL provide an optional single numeric input for scenario 5 that records the FINAL reputation track position — the cumulative total reached on the track (scenarios 1–4 contributions), capped at 25. WHEN scenario 5 transitions from `CURRENT` to `SUCCESSFUL` and a value is present, THEN THE SYSTEM SHALL lock the field. The value is a campaign-log record of the campaign outcome; it does NOT contribute to the reputation track (no double counting).
 - FR-35: The `finalReputationScore` field SHALL be optional and editable only while scenario 5 is `CURRENT`. If left empty, nothing is persisted. Values are clamped to 0–25.
 
+#### Scenario Rewards (rulebook Victory instructions)
+
+Source: `.sources/data/campaigns/004-sinister-motives/rulebook_en.pdf`, Victory instructions for Scenarios 1–5. Victory instructions apply only when the players win; a lost scenario may be reset and retried with no penalty. After every win the group calculates its reputation from the Conditions section and marks that many nodes on the reputation track; Expert campaigns record each identity's remaining hit points (capped at base hit points) and exclude a defeated player from the Victory steps. The campaign log names these records "Community Service — Victory for Scenarios #1-4", "Waking Nightmare — Victory for Scenario #3", "Last Ones Standing — Victory for Scenario #4" and "Final Reputation Score — Victory for Scenario #5".
+
+| Scenario | On success (Victory instructions) | App tracking |
+|---|---|---|
+| 1 — Sandman | Calculate the group's total reputation from the Conditions, then mark that number of nodes. If a Campaign - Community Service side scheme is in the victory display, record its title. Expert: record remaining hit points. | `reputationCalculator` of scenario 1 (FR-4–FR-11); community service selection (FR-12–FR-16). |
+| 2 — Venom | Same as Scenario 1. | Same as Scenario 1. |
+| 3 — Mysterio | Same as Scenario 1, plus: count the total number of Illusion cards in all player decks and record that number in the Waking Nightmare section. After the scenario ends, remove all encounter cards from the deck, hand and discard pile. | `wakingNightmareCount` (FR-32); the removal is tabletop cleanup. |
+| 4 — Sinister Six | Same as Scenario 1, plus: in the Last Ones Standing section, record the name of each villain in play. | `lastOnesStanding` (FR-17–FR-19). |
+| 5 — Venom Goblin | The players win the campaign. Optional: calculate the group's reputation from the Conditions and record the number of marked nodes as the Final Reputation Score. Expert: if the players lose, the campaign is lost. | Campaign `status` becomes `COMPLETED`; `finalReputationScore` (FR-34–FR-35); an Expert loss becomes `LOST` (FR-3b). |
+
+Reputation Conditions counted at every victory: +X for victory points in the victory display (X = total victory points), +1 no minions in play, +1 no side schemes in play, +1 no threat on the main scheme, +1 fewer than 1 acceleration token in play, +1 no defeated identities.
+
 #### Expert Healing (Feature 034)
 
 Source: `.sources/data/campaigns/004-sinister-motives/rulebook_en.pdf`, Expert Campaign Only setup instructions for Scenarios 2–5 (`Veneno`, `Mysterio`, `Los Seis Siniestros`, `Duende Veneno`): each player may deal themself N facedown encounter cards from the encounter deck to set their hit point dial to their identity's printed hit point value, where N = 1 in Scenario 2, 2 in Scenarios 3 and 4, and 3 in Scenario 5. Each scenario records heal usage in `scenarios[key].healedPlayers`; developer decisions D-166, D-170 and D-173 apply.

@@ -173,6 +173,25 @@ Players (1 to 4), the group playing the Campaign Run, and the system that enforc
 - C001-FR-47: WHEN `hydraPrisonDefeated` is `true`, THEN THE SYSTEM SHALL disable and clear `alliesRemovedFromCampaign` to an empty array `[]`, showing the existing warning if values were present; previously stored legacy strings are preserved for editing/removal while the prison is undefeated and displayed unchanged in read-only summaries.
 - C001-FR-48: WHEN a removed ally entry's ally name matches a rescued ally present in any player's `rescuedAlly` array (including legacy rescued-ally key entries), THEN THE SYSTEM SHALL display a warning indicating that the ally has been removed from the campaign for the remainder.
 
+#### Scenario Rewards (rulebook Victory instructions)
+
+Source: `.sources/data/campaigns/001-the-rise-of-red-skull/rulebook_es.pdf`, "Instrucciones para la campaña" for Scenarios 1–5 (the English rulebook is image-only, so the Spanish text is the only machine-readable source and could not be cross-checked against the English PDF). Victory instructions are applied in order only when the players win; a lost scenario may be reset and retried with no penalty. Every card added to a player's deck by a victory instruction must be written on the campaign sheet. Expert campaigns record each Superhero's remaining Health (capped at basic Health) together with the cards added, and exclude a defeated player from the Victory instructions. The table lists what each successful scenario grants and where the app records it.
+
+| Scenario | On success (Victory instructions) | App tracking |
+|---|---|---|
+| 1 — Crossbones | Each player chooses one TECHNOLOGY upgrade from the "Hydra Campaign" set and adds it to their deck. Record the name of every EXPERIMENTAL accessory that entered play. Expert: record remaining Health and the added cards. | Tech upgrade draft (`techUpgrade`, C001-FR-08–C001-FR-10); `experimentalWeaponsAdded` (C001-FR-36). |
+| 2 — Absorbing Man | Record the number of Acceleration counters on the main scheme. Each player may choose one "basic" ALTERATION upgrade, attach it to their Superhero card and add it to their deck. Expert: record remaining Health and the added cards. | `delayCountersOnMainScheme`; basic upgrade draft (`basicUpgrade`, C001-FR-14–C001-FR-16). |
+| 3 — Taskmaster | Each player who rescued at least one Ally from the Overseer encounter set adds those Allies to their deck and records their names. Expert: record remaining Health and the added cards. | `rescuedAlliesCount`; `rescuedAlly` (C001-FR-19–C001-FR-23). |
+| 4 — Arnim Zola | Each player engaged with an enemy must record it. If the Hydra Prison side scheme is still in play, record every Ally name under it; those Allies cannot be included in any deck for the rest of the campaign. If it is not in play, any player who has adopted their Hero identity may replace their "basic" ALTERATION upgrade with its "superior" version. Expert: record remaining Health and the added cards. | `playersEngagedWithEnemy` (C001-FR-44); `hydraPrisonDefeated` and `alliesRemovedFromCampaign` (C001-FR-46–C001-FR-48); `basicUpgrade.tier` re-evaluation (C001-FR-17–C001-FR-18). |
+| 5 — Red Skull | Hydra is defeated and the players win the campaign; the conclusion is read outside the app. Expert: each player recorded as engaged with an enemy gives themself an encounter card at setup; if the players lose, they lose the campaign. | Campaign `status` becomes `COMPLETED`; the engagement notice is informational; an Expert loss becomes `LOST` (C001-FR-42). |
+
+Consequences of recorded wins applied at later setups:
+
+- The Acceleration counters recorded at Scenario 2 victory become X threat on the main scheme at Scenario 5 setup.
+- Allies removed after Arnim Zola cannot be included in any deck for the rest of the campaign.
+- In Expert, players recorded as engaged with an enemy at Scenario 4 victory receive an encounter card at Scenario 5 setup.
+- Feature 039 renders these reward instructions in the success modal reward step and in the read-only `SUCCESSFUL` row summary (`F039-FR-016–021`, D-189, D-190), and records the Scenario 1 TECHNOLOGY and Scenario 2 basic ALTERATION upgrade choices in that reward step (D-191 / `F039-FR-025–027`).
+
 ## 4. Rules and Constraints
 
 ### Non-Functional Requirements

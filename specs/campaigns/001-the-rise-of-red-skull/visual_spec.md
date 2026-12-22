@@ -418,6 +418,14 @@ palette through the existing token scopes. Centring comes from the shared base r
 dialog's existing `margin: auto` stays harmless. At 360 CSS px both dialogs remain inside the
 viewport and scroll internally when taller than their maximum height.
 
+**Two-Step Success Modal and Reward Summary (Feature 039):**
+Campaign 001 uses the two-step modal: step 1 `Registro del escenario` with footer `Cancelar`/`Continuar`,
+step 2 `Recompensas del escenario` with `Cancelar`/`Atrás`/`Superado`. Reward entries render as a
+read-only list (`[data-role="scenario-reward"]`) and, on the `SUCCESSFUL` row, as a plain-text block
+(`[data-role="scenario-rewards-summary"]`) styled like the existing scenario options summary. Upgrade
+choices inside the reward step are per-player selects; the player panel shows recorded upgrades
+read-only. All styles use existing design tokens.
+
 **Expert Heal Dialog (Feature 033; shared Feature 034):**
 Each Expert player card shows the read-only obligation list next to the shared feature 034
 `Curar` panel (`[data-role="expert-heal-panel"]`, button `[data-action="heal"]`), rendered

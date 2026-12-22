@@ -47,6 +47,10 @@ Players (1 to 4), the group playing the Campaign Run, and the system that enforc
 
 - [PENDING: EARS requirements to be extracted from campaign sheet — .sources/campaigns/102-synthezoid-smackdown/]
 
+#### Scenario Rewards (rulebook Victory instructions)
+
+Source: `.sources/data/campaigns/102-synthezoid-smackdown/rulebook_es.pdf` (the only rulebook shipped). The rulebook defines no campaign log, no per-scenario victory gains and no Expert campaign recording: it covers two preconstructed scenarios (Hulka on the registration side, La Visión on the resistance side) plus modular encounter sets, and its competitive match victory conditions grant no cards, allies, upgrades, resources or log entries. There are therefore no rewards between scenarios for the tracker to record; scenario status remains the only progression state.
+
 ## 4. Rules and Constraints
 
 ### Non-Functional Requirements
