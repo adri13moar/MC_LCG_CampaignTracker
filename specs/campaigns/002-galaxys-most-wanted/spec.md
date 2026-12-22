@@ -143,6 +143,20 @@ Source: `.sources/data/campaigns/002-galaxys-most-wanted/rulebook_en.pdf`, per-s
 - FR-29: Each Expert heal SHALL spend exactly 1 unit from the player's available units, SHALL be allowed at most once per player per scenario setup (recorded in that scenario's `healedPlayers`), and SHALL NOT use random selection; the policy SHALL never call the injected random port (D-169).
 - FR-30: `scenarios[key].healedPlayers` SHALL be an optional additive field on every campaign 002 scenario entry (including `scenario5`), defaulting to `[]` when missing and never rewritten on read. The field SHALL require no persisted-shape, IndexedDB schema or backup format version bump; existing runs remain readable and backup/import round-trips the field (D-169).
 
+#### Step-1 Instructions (scenario success modal)
+
+- FR-31: WHEN Scenarios 1–4 are `CURRENT`, THEN the modal SHALL render a `fieldset` (`data-role="earned-units-group"`) with the legend `Unidades conseguidas` and a helper paragraph (`data-role="scenario-instruction"`) with the scenario's exact unit formula from the Scenario Rewards table:
+  - Scenario 1: `Anota las unidades que gana cada jugador: 1 unidad, más el valor de victoria de las cartas de la zona de victoria (máximo 3), más 1 si no hay ningún Esbirro en juego y 1 si el Plan principal está en la etapa 1B («Invasión extraterrestre»).`
+  - Scenario 2: `Anota las unidades que gana cada jugador: 1 unidad, más el valor de victoria de las cartas de la zona de victoria (máximo 3), más 1 si no hay ningún Esbirro en juego, 1 si hay como mucho 1 carta en la Colección y 1 si no hay Amenaza sobre el Plan principal.`
+  - Scenario 3: `Anota las unidades que gana cada jugador: 1 unidad, más el valor de victoria de las cartas de la zona de victoria (máximo 3), más 1 si no hay ningún Esbirro en juego y 1 por cada 2 Planes secundarios de Artefactos galácticos en la zona de victoria.`
+  - Scenario 4: `Anota las unidades que gana cada jugador: 1 unidad, más el valor de victoria de las cartas de la zona de victoria (máximo 3), más 1 si no hay ningún Esbirro en juego, 1 si hay como mucho 1 contador de Evasión sobre la Nave de Nébula y 1 si el Plan principal está en la etapa 1B («El arte de la evasión»).`
+
+  The units input SHALL live inside the fieldset.
+- FR-32: WHEN Scenarios 1–4 are `CURRENT`, THEN the modal SHALL render a `fieldset` (`data-role="headhunter-group"`) with the legend `Cazador de cabezas badoon` and the helper text `Marca esta casilla si el «Cazador de cabezas badoon» está en la zona de victoria.`; the `headhunter-defeated` checkbox SHALL live inside it.
+- FR-33: WHEN Scenario 4 is `CURRENT`, THEN the modal SHALL render a `fieldset` (`data-role="evasion-counters-group"`) with the legend `Contadores de Evasión` and the helper text `Anota el número de contadores de Evasión que haya sobre la Nave de Nébula.`; the evasion input SHALL live inside it.
+- FR-34: WHEN `campaignDifficulty` is `EXPERT`, THEN the `Jugadores eliminados` fieldset SHALL contain the helper text `Marca los jugadores derrotados durante el escenario; en Experto no participan en las instrucciones de victoria.` after its legend.
+- FR-35: The helper texts SHALL derive only from the Scenario Rewards table and the rulebook's elimination rule, introducing no new rule (D-196). Expert ending HP uses the shared helper from feature 029 (D-193).
+
 Requirement IDs `FR-12b`, `FR-16a`, `FR-16b` and `FR-19a` are stable sub-requirement identifiers retained for traceability with feature 013; they are not numbering gaps.
 
 ## 4. Rules and Constraints
@@ -179,7 +193,7 @@ Requirement IDs `FR-12b`, `FR-16a`, `FR-16b` and `FR-19a` are stable sub-require
 
 ### Completion Criteria
 
-- All FRs have passing unit tests.
+- All FRs (FR-1 to FR-35) have passing unit tests.
 - Campaign-specific unit flow tested: earn → spend → reversion guard.
 - Only `earnedUnits` is editable in `SUCCESSFUL`/`FAILED`; `evasionCounters` and `eliminatedPlayers` lock with the scenario record.
 - Reopening (`SUCCESSFUL → CURRENT`) and destructive reversion (`SUCCESSFUL → PENDING`) both recompute totals, and any negative `availableUnits` recovers through market-card refunds.

@@ -538,3 +538,14 @@ Estilo: Badge pill con color semántico y icono ★
 | `--font-display` | `font-family: var(--font-display);` |
 | `--font-body` | `font-family: var(--font-body);` |
 | `--font-mono` | `font-family: var(--font-mono);` |
+
+---
+
+## Step-1 Scenario Instructions (D-196)
+
+The campaign 002 scenario success modal step 1 renders native `fieldset`/`legend` groups with a
+helper paragraph (`[data-role="scenario-instruction"]`) after each legend: `Unidades conseguidas`
+and `Cazador de cabezas badoon` (Scenarios 1–4), `Contadores de Evasión` (Scenario 4) and the
+existing `Jugadores eliminados` group (Expert). It reuses the shared `--text-secondary` /
+`--text-sm` instruction style and the `scenario-success-dialog.css` fieldset/legend rules; no new
+tokens or components are introduced.

@@ -420,7 +420,9 @@ describe('campaign 002 modal scenario option editors', () => {
       expect(earned.min).toBe('0');
       expect(earned.value).toBe('0');
       expect(earned.disabled).toBe(false);
-      expect(labelText(earned)).toContain('Unidades conseguidas');
+      expect(
+        earned.closest('fieldset')?.querySelector('legend')?.textContent,
+      ).toBe('Unidades conseguidas');
       expect(earned.getAttribute('aria-label') ?? '').toContain(scenarioNames[key]);
 
       const headhunter = required<HTMLInputElement>(
@@ -430,7 +432,9 @@ describe('campaign 002 modal scenario option editors', () => {
       expect(headhunter.type).toBe('checkbox');
       expect(headhunter.checked).toBe(false);
       expect(headhunter.disabled).toBe(false);
-      expect(labelText(headhunter)).toContain('¿Ha sido derrotado el Cazador de cabezas?');
+      expect(
+        headhunter.closest('fieldset')?.querySelector('legend')?.textContent,
+      ).toBe('Cazador de cabezas badoon');
       expect(headhunter.getAttribute('aria-label') ?? '').toContain(scenarioNames[key]);
 
       expect(harness.container.querySelector('[data-role="eliminated-players"]')).toBeNull();
@@ -446,7 +450,9 @@ describe('campaign 002 modal scenario option editors', () => {
     expect(evasion.max).toBe('3');
     expect(evasion.value).toBe('');
     expect(evasion.disabled).toBe(false);
-    expect(labelText(evasion)).toContain('Contadores de Evasión');
+    expect(
+      evasion.closest('fieldset')?.querySelector('legend')?.textContent,
+    ).toBe('Contadores de Evasión');
     expect(evasion.getAttribute('aria-label') ?? '').toContain('Nébula');
 
     for (const key of ['scenario1', 'scenario2', 'scenario3']) {
@@ -578,6 +584,81 @@ describe('campaign 002 modal scenario option editors', () => {
     expect(harness.applied).toHaveLength(0);
     expect(harness.draft.scenarios.scenario1.earnedUnits).toBe(3);
     expect(harness.save).not.toHaveBeenCalled();
+  });
+
+  it('renders the approved step-1 groups and instructions for scenarios 1 to 4', () => {
+    const unitTexts: Readonly<Record<string, string>> = {
+      scenario1:
+        'Anota las unidades que gana cada jugador: 1 unidad, más el valor de victoria de las cartas de la zona de victoria (máximo 3), más 1 si no hay ningún Esbirro en juego y 1 si el Plan principal está en la etapa 1B («Invasión extraterrestre»).',
+      scenario2:
+        'Anota las unidades que gana cada jugador: 1 unidad, más el valor de victoria de las cartas de la zona de victoria (máximo 3), más 1 si no hay ningún Esbirro en juego, 1 si hay como mucho 1 carta en la Colección y 1 si no hay Amenaza sobre el Plan principal.',
+      scenario3:
+        'Anota las unidades que gana cada jugador: 1 unidad, más el valor de victoria de las cartas de la zona de victoria (máximo 3), más 1 si no hay ningún Esbirro en juego y 1 por cada 2 Planes secundarios de Artefactos galácticos en la zona de victoria.',
+      scenario4:
+        'Anota las unidades que gana cada jugador: 1 unidad, más el valor de victoria de las cartas de la zona de victoria (máximo 3), más 1 si no hay ningún Esbirro en juego, 1 si hay como mucho 1 contador de Evasión sobre la Nave de Nébula y 1 si el Plan principal está en la etapa 1B («El arte de la evasión»).',
+    };
+
+    function group(
+      container: HTMLElement,
+      role: string,
+      legendText: string,
+      instructionText: string,
+    ): HTMLFieldSetElement {
+      const fieldset = required<HTMLFieldSetElement>(container, `fieldset[data-role="${role}"]`);
+      expect(fieldset.querySelector('legend')?.textContent).toBe(legendText);
+      const instruction = required<HTMLParagraphElement>(
+        fieldset,
+        'p[data-role="scenario-instruction"]',
+      );
+      expect(instruction.textContent).toBe(instructionText);
+      expect(instruction.previousElementSibling?.tagName).toBe('LEGEND');
+      return fieldset;
+    }
+
+    for (const [key, text] of Object.entries(unitTexts)) {
+      const harness = createOptionsHarness(run002({ scenarios: scenariosWith(key) }), key);
+      const units = group(harness.container, 'earned-units-group', 'Unidades conseguidas', text);
+      expect(units.querySelector('[data-role="earned-units"]')).not.toBeNull();
+
+      const headhunter = group(
+        harness.container,
+        'headhunter-group',
+        'Cazador de cabezas badoon',
+        'Marca esta casilla si el «Cazador de cabezas badoon» está en la zona de victoria.',
+      );
+      expect(headhunter.querySelector('[data-role="headhunter-defeated"]')).not.toBeNull();
+
+      const evasion = harness.container.querySelector('[data-role="evasion-counters-group"]');
+      if (key === 'scenario4') {
+        const evasionGroup = group(
+          harness.container,
+          'evasion-counters-group',
+          'Contadores de Evasión',
+          'Anota el número de contadores de Evasión que haya sobre la Nave de Nébula.',
+        );
+        expect(evasionGroup.querySelector('[data-role="evasion-counters"]')).not.toBeNull();
+      } else {
+        expect(evasion).toBeNull();
+      }
+    }
+
+    const expert = createOptionsHarness(
+      run002({
+        campaignDifficulty: 'EXPERT',
+        scenarioDifficulty: 'EXPERT',
+        scenarios: scenariosWith('scenario3'),
+      }),
+      'scenario3',
+    );
+    const eliminated = required<HTMLFieldSetElement>(
+      expert.container,
+      '[data-role="eliminated-players"]',
+    );
+    expect(
+      eliminated.querySelector('p[data-role="scenario-instruction"]')?.textContent,
+    ).toBe(
+      'Marca los jugadores derrotados durante el escenario; en Experto no participan en las instrucciones de victoria.',
+    );
   });
 });
 

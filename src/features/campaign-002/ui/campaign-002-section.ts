@@ -1,5 +1,6 @@
 import type { CampaignRun, PlayerData } from '../../run-lifecycle/domain/campaign-run';
 import type { ScenarioOptionsHandlers } from '../../campaign-run-detail/ui/campaign-detail-registry';
+import { scenarioFieldset, scenarioInstruction } from '../../campaign-run-detail/ui/scenario-option-groups';
 import { GALACTIC_ARTIFACTS, MARKET_CARDS } from '../data/catalogs';
 import { campaign002ScenarioName, isCampaign002ScenarioKey } from '../domain/scenarios';
 import {
@@ -46,6 +47,18 @@ import {
   removeMarketCard,
   setEarnedUnits,
 } from '../domain/units';
+
+/** Step-1 copy: unit formula per scenario (D-196, FR-31). */
+const UNIT_INSTRUCTIONS: Readonly<Record<string, string>> = {
+  scenario1:
+    'Anota las unidades que gana cada jugador: 1 unidad, más el valor de victoria de las cartas de la zona de victoria (máximo 3), más 1 si no hay ningún Esbirro en juego y 1 si el Plan principal está en la etapa 1B («Invasión extraterrestre»).',
+  scenario2:
+    'Anota las unidades que gana cada jugador: 1 unidad, más el valor de victoria de las cartas de la zona de victoria (máximo 3), más 1 si no hay ningún Esbirro en juego, 1 si hay como mucho 1 carta en la Colección y 1 si no hay Amenaza sobre el Plan principal.',
+  scenario3:
+    'Anota las unidades que gana cada jugador: 1 unidad, más el valor de victoria de las cartas de la zona de victoria (máximo 3), más 1 si no hay ningún Esbirro en juego y 1 por cada 2 Planes secundarios de Artefactos galácticos en la zona de victoria.',
+  scenario4:
+    'Anota las unidades que gana cada jugador: 1 unidad, más el valor de victoria de las cartas de la zona de victoria (máximo 3), más 1 si no hay ningún Esbirro en juego, 1 si hay como mucho 1 contador de Evasión sobre la Nave de Nébula y 1 si el Plan principal está en la etapa 1B («El arte de la evasión»).',
+};
 
 export interface Campaign002SectionDeps {
   /** Persists the next run. Returns false when the shared save policy failed. */
@@ -439,8 +452,9 @@ export function createCampaign002Section(deps: Campaign002SectionDeps): Campaign
     const editable = run.status === 'IN_PROGRESS' && entry.status === 'CURRENT';
     const scenarioName = campaign002ScenarioName(key) ?? key;
 
-    const unitsLabel = document.createElement('label');
-    unitsLabel.append('Unidades conseguidas');
+    const unitsGroup = scenarioFieldset('earned-units-group', 'Unidades conseguidas');
+    const unitsText = UNIT_INSTRUCTIONS[key];
+    if (unitsText !== undefined) unitsGroup.append(scenarioInstruction(unitsText));
     const units = document.createElement('input');
     units.type = 'number';
     units.min = '0';
@@ -454,11 +468,15 @@ export function createCampaign002Section(deps: Campaign002SectionDeps): Campaign
     units.addEventListener('change', () => {
       applyOptionMutation(setEarnedUnits(run, key, Number(units.value)), handlers);
     });
-    unitsLabel.append(units);
-    container.append(unitsLabel);
+    unitsGroup.append(units);
+    container.append(unitsGroup);
 
-    const headhunterLabel = document.createElement('label');
-    headhunterLabel.append('¿Ha sido derrotado el Cazador de cabezas?');
+    const headhunterGroup = scenarioFieldset('headhunter-group', 'Cazador de cabezas badoon');
+    headhunterGroup.append(
+      scenarioInstruction(
+        'Marca esta casilla si el «Cazador de cabezas badoon» está en la zona de victoria.',
+      ),
+    );
     const headhunter = document.createElement('input');
     headhunter.type = 'checkbox';
     headhunter.dataset.role = 'headhunter-defeated';
@@ -471,12 +489,16 @@ export function createCampaign002Section(deps: Campaign002SectionDeps): Campaign
     headhunter.addEventListener('change', () => {
       applyOptionMutation(setHeadhunterDefeated(run, key, headhunter.checked), handlers);
     });
-    headhunterLabel.append(headhunter);
-    container.append(headhunterLabel);
+    headhunterGroup.append(headhunter);
+    container.append(headhunterGroup);
 
     if (key === 'scenario4') {
-      const evasionLabel = document.createElement('label');
-      evasionLabel.append('Contadores de Evasión');
+      const evasionGroup = scenarioFieldset('evasion-counters-group', 'Contadores de Evasión');
+      evasionGroup.append(
+        scenarioInstruction(
+          'Anota el número de contadores de Evasión que haya sobre la Nave de Nébula.',
+        ),
+      );
       const evasion = document.createElement('input');
       evasion.type = 'number';
       evasion.min = '0';
@@ -492,8 +514,8 @@ export function createCampaign002Section(deps: Campaign002SectionDeps): Campaign
       evasion.addEventListener('change', () => {
         applyOptionMutation(setEvasionCounters(run, Number(evasion.value)), handlers);
       });
-      evasionLabel.append(evasion);
-      container.append(evasionLabel);
+      evasionGroup.append(evasion);
+      container.append(evasionGroup);
     }
 
     if (run.campaignDifficulty === 'EXPERT') {
@@ -502,6 +524,11 @@ export function createCampaign002Section(deps: Campaign002SectionDeps): Campaign
       const legend = document.createElement('legend');
       legend.textContent = 'Jugadores eliminados';
       fieldset.append(legend);
+      fieldset.append(
+        scenarioInstruction(
+          'Marca los jugadores derrotados durante el escenario; en Experto no participan en las instrucciones de victoria.',
+        ),
+      );
       const eliminated = readEliminatedPlayers(entry, run.playerCount);
       for (const player of run.players) {
         const label = document.createElement('label');

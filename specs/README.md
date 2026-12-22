@@ -116,3 +116,4 @@ This directory contains two specification trees with different purposes. Some nu
 - [`decisions-2026-12-22-scenario-step-instructions.md`](./decisions-2026-12-22-scenario-step-instructions.md) — decision D-193 for campaign 001, headings and helper texts for the scenario success modal step 1.
 - [`decisions-2026-12-22-campaign-003-step-instructions.md`](./decisions-2026-12-22-campaign-003-step-instructions.md) — decision D-194 for campaign 003, step-1 victory-condition helper text in the campaign log fieldset.
 - [`decisions-2026-12-22-campaign-004-step-instructions.md`](./decisions-2026-12-22-campaign-004-step-instructions.md) — decision D-195 for campaign 004, step-1 grouped instructions and rulebook Spanish labels.
+- [`decisions-2026-12-22-campaign-002-step-instructions.md`](./decisions-2026-12-22-campaign-002-step-instructions.md) — decision D-196 for campaign 002, step-1 grouped instructions for units, Headhunter, evasion and eliminated players.
