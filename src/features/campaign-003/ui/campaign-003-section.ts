@@ -11,6 +11,7 @@ import {
   revertCampaign003Scenario,
 } from '../domain/reversion';
 import type { Campaign003ReversionError } from '../domain/reversion';
+import { scenarioInstruction } from '../../campaign-run-detail/ui/scenario-option-groups';
 
 export interface Campaign003SectionDeps {
   /** Persists the next run. Returns false when the shared save policy failed. */
@@ -50,6 +51,18 @@ const REOPEN_CONFIRMATION =
   '¿Reabrir el escenario? Los escenarios posteriores en curso se reiniciarán.';
 const REVERT_CONFIRMATION =
   '¿Revertir el escenario a pendiente? Se borrarán sus datos y los de los escenarios posteriores.';
+
+/** Step-1 copy: victory condition of each campaign-log checkbox (D-194, FR-15–FR-19). */
+const STEP_INSTRUCTIONS: Readonly<Record<string, string>> = {
+  scenario1:
+    'Marca «Cosmo añadido a la reserva» si se derrotó el plan secundario «Asegurar la plataforma de aterrizaje». Marca «Violación de seguridad añadida a la reserva» si se completó la etapa 1B de «Ataque a Sapiencial».',
+  scenario2:
+    'Marca «Shawarma añadido a la reserva» si se derrotó el plan secundario «Salvar el local de shawarmas»; «Cisne Negro añadido a la reserva», si «Cisne Negro» no está en la zona de victoria; y «Torre de los Vengadores dañada», si la Torre tiene el rasgo Dañado.',
+  scenario3:
+    'Marca «Calambrazo añadido a la reserva» si «Protocolos de defensa» no está en la zona de victoria. Marca «Las Gemas del Infinito 1B completado» si se completó la etapa 1B de «Las Gemas del Infinito».',
+  scenario4:
+    'Marca «Piedra de las nornas añadida a la reserva» si se derrotó el plan secundario «En busca de las piedras de las nornas». Marca «Odín añadido a la reserva» si «Recuperar la armadura de Odín» está en la zona de victoria.',
+};
 
 function action(name: string, label: string): HTMLButtonElement {
   const button = document.createElement('button');
@@ -113,6 +126,8 @@ export function createCampaign003Section(deps: Campaign003SectionDeps): Campaign
     const legend = document.createElement('legend');
     legend.textContent = 'Registro de campaña';
     fieldset.append(legend);
+    const instruction = STEP_INSTRUCTIONS[key];
+    if (instruction !== undefined) fieldset.append(scenarioInstruction(instruction));
 
     const editable = run.status === 'IN_PROGRESS' && entry?.status === 'CURRENT';
     for (const flag of flags) {

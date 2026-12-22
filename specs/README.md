@@ -114,3 +114,4 @@ This directory contains two specification trees with different purposes. Some nu
 - [`decisions-2026-12-21-scenario-rewards.md`](./decisions-2026-12-21-scenario-rewards.md) — decisions D-189…D-191 for feature 039, the two-step success modal, reward summaries and the campaign 001 upgrade choices moved into the reward step.
 - [`decisions-2026-12-22-scenario-rewards-copy.md`](./decisions-2026-12-22-scenario-rewards-copy.md) — decision D-192 for feature 039, limiting the campaign 001 reward copy to real decisions and manual tabletop steps.
 - [`decisions-2026-12-22-scenario-step-instructions.md`](./decisions-2026-12-22-scenario-step-instructions.md) — decision D-193 for campaign 001, headings and helper texts for the scenario success modal step 1.
+- [`decisions-2026-12-22-campaign-003-step-instructions.md`](./decisions-2026-12-22-campaign-003-step-instructions.md) — decision D-194 for campaign 003, step-1 victory-condition helper text in the campaign log fieldset.

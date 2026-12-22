@@ -386,3 +386,10 @@ Static row, no interaction: gem colours defined in the Design Tokens
 | `--text-on-primary` | `color: var(--text-on-primary);` |
 | `--icon-color` | `background-color: var(--icon-color);` |
 | `--font-display` | `font-family: var(--font-display);` |
+
+## Step-1 Scenario Instructions (D-194)
+
+The campaign 003 scenario success modal step 1 renders a helper paragraph
+(`[data-role="scenario-instruction"]`) inside the existing `campaign-003-flags` fieldset, after its
+legend, using the shared `--text-secondary` / `--text-sm` style from
+`scenario-success-dialog.css`. No new tokens or components are introduced.

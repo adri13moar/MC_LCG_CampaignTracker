@@ -81,6 +81,14 @@ Source: `.sources/data/campaigns/003-the-mad-titans-shadow/rulebook_en.pdf`, Exp
 - FR-13: Each Expert heal SHALL restore the player's `currentHp` to the hero's printed HP in full, SHALL be allowed at most once per player per scenario setup (recorded in that scenario's `healedPlayers`), and SHALL NOT use random selection; the policy SHALL never call the injected random port. The heal's cost is the tabletop acceleration token described in the dialog copy (one on one of the main schemes in scenario 2; one on the main scheme in scenarios 3–5) and is not otherwise persisted (D-170).
 - FR-14: `scenarios[key].healedPlayers` SHALL be an optional additive field on every campaign 003 scenario entry (including `scenario5`), defaulting to `[]` when missing and never rewritten on read. The field SHALL require no persisted-shape, IndexedDB schema or backup format version bump; existing runs remain readable and backup/import round-trips the field (D-170).
 
+#### Step-1 Instructions (scenario success modal)
+
+- FR-15: WHEN Scenario 1 is `CURRENT`, THEN the scenario success modal SHALL render, inside the campaign-log fieldset and after its legend, a helper paragraph (`data-role="scenario-instruction"`) with the exact text "Marca «Cosmo añadido a la reserva» si se derrotó el plan secundario «Asegurar la plataforma de aterrizaje». Marca «Violación de seguridad añadida a la reserva» si se completó la etapa 1B de «Ataque a Sapiencial».".
+- FR-16: WHEN Scenario 2 is `CURRENT`, THEN the modal SHALL render the exact helper text "Marca «Shawarma añadido a la reserva» si se derrotó el plan secundario «Salvar el local de shawarmas»; «Cisne Negro añadido a la reserva», si «Cisne Negro» no está en la zona de victoria; y «Torre de los Vengadores dañada», si la Torre tiene el rasgo Dañado.".
+- FR-17: WHEN Scenario 3 is `CURRENT`, THEN the modal SHALL render the exact helper text "Marca «Calambrazo añadido a la reserva» si «Protocolos de defensa» no está en la zona de victoria. Marca «Las Gemas del Infinito 1B completado» si se completó la etapa 1B de «Las Gemas del Infinito».".
+- FR-18: WHEN Scenario 4 is `CURRENT`, THEN the modal SHALL render the exact helper text "Marca «Piedra de las nornas añadida a la reserva» si se derrotó el plan secundario «En busca de las piedras de las nornas». Marca «Odín añadido a la reserva» si «Recuperar la armadura de Odín» está en la zona de victoria.".
+- FR-19: FOR Scenario 5 and any scenario without campaign-log flags, the modal SHALL render no step-1 instruction; the Expert ending-HP helper is the shared one from feature 029 (D-193). The Spanish card names used in FR-15–FR-18 come from `.sources/data/campaigns/003-the-mad-titans-shadow/rulebook_es.pdf` and the copy SHALL NOT introduce a rule beyond the "Scenario Rewards" table (D-194).
+
 ## 4. Rules and Constraints
 
 ### Non-Functional Requirements
@@ -111,7 +119,7 @@ Source: `.sources/data/campaigns/003-the-mad-titans-shadow/rulebook_en.pdf`, Exp
 
 ### Completion Criteria
 
-- All FRs (FR-1 to FR-14) have passing unit tests.
+- All FRs (FR-1 to FR-19) have passing unit tests.
 - The 4 scenarios with narrative checkboxes (`scenario1`–`scenario4`) render their checkboxes gated by scenario status per FR-4/FR-5.
 - Scenario 5 (Loki) renders with no narrative checkboxes.
 - Empty-log edge case and reversion edge cases verified (see Edge Cases).

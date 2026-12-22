@@ -339,4 +339,31 @@ describe('campaign 003 scenario row controls', () => {
       expect(row.querySelector('[data-action="revert-scenario"]')).toBeNull();
     }
   });
+
+  it('renders the approved step-1 instruction per scenario inside the campaign log fieldset', () => {
+    const expected: Readonly<Record<string, string>> = {
+      scenario1:
+        'Marca «Cosmo añadido a la reserva» si se derrotó el plan secundario «Asegurar la plataforma de aterrizaje». Marca «Violación de seguridad añadida a la reserva» si se completó la etapa 1B de «Ataque a Sapiencial».',
+      scenario2:
+        'Marca «Shawarma añadido a la reserva» si se derrotó el plan secundario «Salvar el local de shawarmas»; «Cisne Negro añadido a la reserva», si «Cisne Negro» no está en la zona de victoria; y «Torre de los Vengadores dañada», si la Torre tiene el rasgo Dañado.',
+      scenario3:
+        'Marca «Calambrazo añadido a la reserva» si «Protocolos de defensa» no está en la zona de victoria. Marca «Las Gemas del Infinito 1B completado» si se completó la etapa 1B de «Las Gemas del Infinito».',
+      scenario4:
+        'Marca «Piedra de las nornas añadida a la reserva» si se derrotó el plan secundario «En busca de las piedras de las nornas». Marca «Odín añadido a la reserva» si «Recuperar la armadura de Odín» está en la zona de victoria.',
+    };
+    const { section } = setup();
+    for (const [key, text] of Object.entries(expected)) {
+      const harness = createOptionsHarness(section, run003(), key);
+      const fieldset = required(harness.container, '[data-role="campaign-003-flags"]');
+      const instruction = required<HTMLParagraphElement>(
+        fieldset,
+        'p[data-role="scenario-instruction"]',
+      );
+      expect(instruction.textContent).toBe(text);
+      expect(instruction.previousElementSibling?.tagName).toBe('LEGEND');
+    }
+
+    const scenario5 = createOptionsHarness(section, run003(), 'scenario5');
+    expect(scenario5.container.querySelector('[data-role="scenario-instruction"]')).toBeNull();
+  });
 });
