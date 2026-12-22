@@ -2,8 +2,9 @@ import { afterEach, describe, expect, it } from 'vitest';
 
 import type { CampaignRun, PlayerData, ScenarioEntry, ScenarioStatus } from '../../run-lifecycle/domain/campaign-run';
 import { makeValidRun } from '../../run-lifecycle/domain/test-fixtures';
-import { appendScenarioOptions, appendScenarioSummary } from './decision-controls';
+import { appendPlayerControls, appendScenarioOptions, appendScenarioSummary } from './decision-controls';
 import type { DecisionHandlers } from './decision-controls';
+import { openDraft } from '../domain/upgrades';
 import type { HeroSignatureAllyEntry, HeroSignatureAllyLookup } from '../domain/signature-ally';
 
 afterEach(() => {
@@ -90,13 +91,48 @@ function createOptionsHarness(
   };
 }
 
-function changeInput(input: HTMLInputElement, value: boolean | string): void {
+function changeInput(input: HTMLInputElement | HTMLSelectElement, value: boolean | string): void {
   if (typeof value === 'boolean') {
+    if (!(input instanceof HTMLInputElement)) {
+      throw new Error('Expected an HTMLInputElement for boolean values');
+    }
     input.checked = value;
   } else {
     input.value = value;
   }
   input.dispatchEvent(new Event('change', { bubbles: true }));
+}
+
+function createPlayerHarness(run: CampaignRun, playerNumber: number): Harness {
+  const container = document.createElement('div');
+  let current = run;
+  const applied: CampaignRun[] = [];
+  const notifications: string[] = [];
+  const handlers: DecisionHandlers = {
+    apply(next: CampaignRun) {
+      applied.push(next);
+      current = next;
+      render();
+    },
+    notify(message: string) {
+      notifications.push(message);
+    },
+  };
+  function render(): void {
+    container.replaceChildren();
+    const player = current.players.find((candidate) => candidate.playerNumber === playerNumber);
+    if (player === undefined) throw new Error(`Expected player ${playerNumber}`);
+    appendPlayerControls(container, current, player, false, handlers);
+  }
+  render();
+  return {
+    container,
+    applied,
+    notifications,
+    get draft() {
+      return current;
+    },
+  };
 }
 
 describe('campaign 001 scenario option editors', () => {
@@ -304,5 +340,74 @@ describe('campaign 001 scenario option editors', () => {
     const scenario5 = document.createElement('div');
     appendScenarioSummary(scenario5, { ...run, scenarios: scenariosWith('scenario5') }, 'scenario5');
     expect(scenario5.childNodes).toHaveLength(0);
+  });
+});
+
+describe('campaign 001 player panel upgrade controls', () => {
+  it('shows recorded upgrades read-only and renders no select when no draft is open', () => {
+    const run = makeValidRun({
+      playerCount: 2,
+      players: [
+        player(1, 'SMPP', 'Spider-Man', {
+          techUpgrade: 'LASER_CANNON',
+          basicUpgrade: { type: 'ATTACK', tier: 'BASIC' },
+        }),
+        player(2, 'SMPP', 'Hulk'),
+      ],
+    });
+
+    const harness = createPlayerHarness(run, 1);
+
+    expect(required(harness.container, '[data-field="tech-upgrade"]').textContent).toBe('Cañón láser');
+    expect(required(harness.container, '[data-field="basic-upgrade"]').textContent).toContain(
+      'Mejora básica de Ataque',
+    );
+    expect(harness.container.querySelector('[data-role="tech-upgrade-select"]')).toBeNull();
+    expect(harness.container.querySelector('[data-role="basic-upgrade-select"]')).toBeNull();
+    expect(harness.container.querySelector('select')).toBeNull();
+  });
+
+  it('keeps the select for a legacy open TECHNOLOGY draft and resolves it', () => {
+    const run = openDraft(
+      makeValidRun({
+        playerCount: 1,
+        players: [player(1, 'SMPP', 'Spider-Man')],
+      }),
+      'TECH',
+    );
+
+    const harness = createPlayerHarness(run, 1);
+    const select = required<HTMLSelectElement>(harness.container, '[data-role="tech-upgrade-select"]');
+    expect(select.disabled).toBe(false);
+    expect(harness.container.querySelector('[data-role="basic-upgrade-select"]')).toBeNull();
+
+    changeInput(select, 'LASER_CANNON');
+
+    expect(harness.applied).toHaveLength(1);
+    expect(harness.draft.players[0].techUpgrade).toBe('LASER_CANNON');
+    expect(harness.draft.drafts?.techUpgrade?.finalized).toBe(true);
+    expect(harness.notifications).toHaveLength(0);
+  });
+
+  it('keeps the select for a legacy open BASIC draft and resolves it', () => {
+    const run = openDraft(
+      makeValidRun({
+        playerCount: 1,
+        players: [player(1, 'SMPP', 'Spider-Man')],
+      }),
+      'BASIC',
+    );
+
+    const harness = createPlayerHarness(run, 1);
+    const select = required<HTMLSelectElement>(harness.container, '[data-role="basic-upgrade-select"]');
+    expect(select.disabled).toBe(false);
+    expect(harness.container.querySelector('[data-role="tech-upgrade-select"]')).toBeNull();
+
+    changeInput(select, 'ATTACK');
+
+    expect(harness.applied).toHaveLength(1);
+    expect(harness.draft.players[0].basicUpgrade).toEqual({ type: 'ATTACK', tier: 'BASIC' });
+    expect(harness.draft.drafts?.basicUpgrade?.finalized).toBe(true);
+    expect(harness.notifications).toHaveLength(0);
   });
 });

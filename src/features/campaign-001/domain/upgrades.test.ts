@@ -1,13 +1,19 @@
 import { describe, expect, it } from 'vitest';
 
 import type { CampaignRun } from '../../run-lifecycle/domain/campaign-run';
-import { makeValidExpertPlayer, makeValidRun } from '../../run-lifecycle/domain/test-fixtures';
+import {
+  makeValidExpertPlayer,
+  makeValidNormalPlayer,
+  makeValidRun,
+} from '../../run-lifecycle/domain/test-fixtures';
 import {
   currentDraftPlayer,
   openDraft,
   openDraftAfterSuccess,
   reevaluateBasicUpgradeTier,
+  rewardUpgradeEligiblePlayers,
   selectDraftOption,
+  selectRewardUpgrade,
   skipDraftOption,
 } from './upgrades';
 
@@ -189,5 +195,91 @@ describe('campaign 001 basic upgrade tier', () => {
     const run = runWithPlayers(1);
 
     expect(reevaluateBasicUpgradeTier(run)).toBe(run);
+  });
+});
+
+describe('campaign 001 reward upgrade selection', () => {
+  it('assigns a unique TECHNOLOGY upgrade to one player without touching the rest of the run', () => {
+    const run = runWithPlayers(2);
+
+    const next = selectRewardUpgrade(run, 'TECH', 1, 'LASER_CANNON');
+
+    expect(next.players[0].techUpgrade).toBe('LASER_CANNON');
+    expect(next.players[1].techUpgrade).toBeUndefined();
+    expect(next.players[1]).toEqual(run.players[1]);
+    expect(next.drafts).toEqual(run.drafts);
+    expect(run.players[0].techUpgrade).toBeUndefined();
+  });
+
+  it('assigns a unique BASIC upgrade to one player with tier BASIC', () => {
+    const run = runWithPlayers(2);
+
+    const next = selectRewardUpgrade(run, 'BASIC', 2, 'ATTACK');
+
+    expect(next.players[1].basicUpgrade).toEqual({ type: 'ATTACK', tier: 'BASIC' });
+    expect(next.players[0].basicUpgrade).toBeUndefined();
+    expect(run.players[1].basicUpgrade).toBeUndefined();
+  });
+
+  it('clears the selected field when the value is undefined', () => {
+    const assigned = selectRewardUpgrade(
+      selectRewardUpgrade(runWithPlayers(1), 'TECH', 1, 'LASER_CANNON'),
+      'BASIC',
+      1,
+      'ATTACK',
+    );
+
+    const clearedTech = selectRewardUpgrade(assigned, 'TECH', 1, undefined);
+    expect(clearedTech.players[0].techUpgrade).toBeUndefined();
+    expect(clearedTech.players[0].basicUpgrade).toEqual({ type: 'ATTACK', tier: 'BASIC' });
+
+    const clearedBasic = selectRewardUpgrade(assigned, 'BASIC', 1, undefined);
+    expect(clearedBasic.players[0].basicUpgrade).toBeUndefined();
+    expect(clearedBasic.players[0].techUpgrade).toBe('LASER_CANNON');
+  });
+
+  it('leaves the run unchanged when another player already holds the option', () => {
+    const tech = selectRewardUpgrade(runWithPlayers(2), 'TECH', 1, 'LASER_CANNON');
+    expect(selectRewardUpgrade(tech, 'TECH', 2, 'LASER_CANNON')).toEqual(tech);
+
+    const basic = selectRewardUpgrade(runWithPlayers(2), 'BASIC', 1, 'ATTACK');
+    expect(selectRewardUpgrade(basic, 'BASIC', 2, 'ATTACK')).toEqual(basic);
+  });
+
+  it('leaves the run unchanged for an unknown player', () => {
+    const run = runWithPlayers(2);
+
+    expect(selectRewardUpgrade(run, 'TECH', 9, 'LASER_CANNON')).toEqual(run);
+    expect(selectRewardUpgrade(run, 'BASIC', 9, 'ATTACK')).toEqual(run);
+  });
+});
+
+describe('campaign 001 reward upgrade eligibility', () => {
+  it('returns every player in a Normal run', () => {
+    const run = makeValidRun({
+      campaignDifficulty: 'NORMAL',
+      scenarioDifficulty: 'NORMAL',
+      playerCount: 3,
+      players: [1, 2, 3].map((playerNumber) => ({
+        playerNumber,
+        ...makeValidNormalPlayer({ playerName: `Player ${playerNumber}` }),
+      })),
+    });
+
+    expect(rewardUpgradeEligiblePlayers(run)).toEqual([1, 2, 3]);
+  });
+
+  it('excludes only zero-HP players in an Expert run', () => {
+    const run = runWithPlayers(3, { campaignDifficulty: 'EXPERT', scenarioDifficulty: 'EXPERT' });
+    const mixed = {
+      ...run,
+      players: run.players.map((player) => {
+        if (player.playerNumber === 2) return { ...player, currentHp: 0 };
+        if (player.playerNumber === 3) return { ...player, currentHp: null };
+        return player;
+      }),
+    } as CampaignRun;
+
+    expect(rewardUpgradeEligiblePlayers(mixed)).toEqual([1, 3]);
   });
 });

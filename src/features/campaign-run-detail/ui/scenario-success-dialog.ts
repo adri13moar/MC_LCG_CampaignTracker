@@ -14,6 +14,11 @@ export interface ScenarioSuccessDialogDeps {
     draft: CampaignRun,
     handlers: ScenarioOptionsHandlers,
   ): void;
+  renderRewards?(
+    container: HTMLElement,
+    draft: CampaignRun,
+    handlers: ScenarioOptionsHandlers,
+  ): void;
   isSuccessBlocked?(draft: CampaignRun): string | undefined;
   validate?(draft: CampaignRun): string | undefined;
   endingHp?: {
@@ -28,6 +33,8 @@ export interface ScenarioSuccessDialogHandle {
 }
 
 const TITLE_ID = 'scenario-success-dialog-title';
+const INPUTS_STEP_HEADING = 'Registro del escenario';
+const REWARDS_STEP_HEADING = 'Recompensas del escenario';
 
 interface FocusSnapshot {
   tagName: string;
@@ -76,6 +83,9 @@ export function openScenarioSuccessDialog(
   let draft = deps.run;
   let closed = false;
   let confirming = false;
+  const twoStep = deps.renderRewards !== undefined;
+  let step: 'inputs' | 'rewards' = 'inputs';
+  let canGoBack = false;
 
   const endingHpDep = deps.endingHp;
   const endingHpRaw: Record<number, string> = {};
@@ -100,7 +110,21 @@ export function openScenarioSuccessDialog(
 
   const body = document.createElement('div');
   body.dataset.role = 'scenario-success-options';
-  dialog.append(body);
+  const stepContainer = document.createElement('div');
+  stepContainer.dataset.role = 'scenario-success-step';
+  const stepHeading = document.createElement('h3');
+  stepHeading.dataset.role = 'scenario-success-step-heading';
+  const rewardsBody = document.createElement('div');
+  rewardsBody.dataset.role = 'scenario-success-rewards';
+
+  if (twoStep) {
+    stepContainer.dataset.step = 'inputs';
+    stepHeading.textContent = INPUTS_STEP_HEADING;
+    stepContainer.append(stepHeading, body);
+    dialog.append(stepContainer);
+  } else {
+    dialog.append(body);
+  }
 
   const messageContainer = document.createElement('div');
   messageContainer.dataset.role = 'scenario-success-message';
@@ -116,7 +140,14 @@ export function openScenarioSuccessDialog(
   confirmButton.type = 'button';
   confirmButton.dataset.action = 'confirm-success';
   confirmButton.textContent = 'Superado';
-  actions.append(cancelButton, confirmButton);
+  const nextButton = document.createElement('button');
+  nextButton.type = 'button';
+  nextButton.dataset.action = 'next-step';
+  nextButton.textContent = 'Continuar';
+  const previousButton = document.createElement('button');
+  previousButton.type = 'button';
+  previousButton.dataset.action = 'previous-step';
+  previousButton.textContent = 'Atrás';
   dialog.append(actions);
 
   function showMessage(message: string): void {
@@ -132,13 +163,19 @@ export function openScenarioSuccessDialog(
     return deps.isSuccessBlocked?.(draft);
   }
 
+  function activeGateButton(): HTMLButtonElement {
+    if (!twoStep) return confirmButton;
+    return step === 'inputs' ? nextButton : confirmButton;
+  }
+
   function refreshBlocked(): void {
     const blocked = externalBlock();
-    confirmButton.disabled = confirming || blocked !== undefined;
+    const gate = activeGateButton();
+    gate.disabled = confirming || blocked !== undefined;
     if (blocked === undefined) {
-      confirmButton.removeAttribute('title');
+      gate.removeAttribute('title');
     } else {
-      confirmButton.title = blocked;
+      gate.title = blocked;
     }
     showMessage(blocked ?? '');
   }
@@ -146,7 +183,11 @@ export function openScenarioSuccessDialog(
   const handlers: ScenarioOptionsHandlers = {
     apply(nextRun: CampaignRun): void {
       draft = nextRun;
-      renderBody(false);
+      if (twoStep && step === 'rewards') {
+        renderRewardsStep(false);
+      } else {
+        renderBody(false);
+      }
     },
     notify(message: string): void {
       showMessage(message);
@@ -183,11 +224,29 @@ export function openScenarioSuccessDialog(
     container.append(fieldset);
   }
 
-  function renderBody(focusInitial: boolean): void {
-    const snapshot = focusInitial ? null : captureFocus(body);
+  function renderFooter(): void {
+    actions.replaceChildren(cancelButton);
+    if (!twoStep) {
+      actions.append(confirmButton);
+      return;
+    }
+    if (step === 'inputs') {
+      actions.append(nextButton);
+      return;
+    }
+    if (canGoBack) actions.append(previousButton);
+    actions.append(confirmButton);
+  }
+
+  function populateBody(): void {
     body.replaceChildren();
     renderEndingHpFields(body);
     deps.renderOptions(body, draft, handlers);
+  }
+
+  function renderBody(focusInitial: boolean): void {
+    const snapshot = focusInitial ? null : captureFocus(body);
+    populateBody();
     refreshBlocked();
     if (focusInitial) {
       const initial = findInitialControl(body) ?? cancelButton;
@@ -195,6 +254,62 @@ export function openScenarioSuccessDialog(
     } else {
       restoreFocus(body, snapshot);
     }
+  }
+
+  function renderRewardsStep(focusInitial: boolean): void {
+    const renderRewards = deps.renderRewards;
+    if (renderRewards === undefined) return;
+    const snapshot = focusInitial ? null : captureFocus(rewardsBody);
+    rewardsBody.replaceChildren();
+    renderRewards(rewardsBody, draft, handlers);
+    refreshBlocked();
+    if (focusInitial) {
+      const initial = findInitialControl(rewardsBody) ?? cancelButton;
+      initial.focus();
+    } else {
+      restoreFocus(rewardsBody, snapshot);
+    }
+  }
+
+  function updateStepDom(): void {
+    if (step === 'inputs') {
+      stepContainer.dataset.step = 'inputs';
+      stepHeading.textContent = INPUTS_STEP_HEADING;
+      if (body.parentElement !== stepContainer) {
+        stepContainer.replaceChildren(stepHeading, body);
+      }
+    } else {
+      stepContainer.dataset.step = 'rewards';
+      stepHeading.textContent = REWARDS_STEP_HEADING;
+      if (rewardsBody.parentElement !== stepContainer) {
+        stepContainer.replaceChildren(stepHeading, rewardsBody);
+      }
+    }
+    renderFooter();
+  }
+
+  function renderActiveStep(focusInitial: boolean): void {
+    updateStepDom();
+    if (step === 'inputs') {
+      renderBody(focusInitial);
+    } else {
+      renderRewardsStep(focusInitial);
+    }
+  }
+
+  function resolveEndingHp(): boolean {
+    if (endingHpDep === undefined) return true;
+    const resolution = resolveEndingHpInputs(
+      draft,
+      endingHpRaw,
+      endingHpDep.lookup ?? getHeroByHeroeId,
+    );
+    if (!resolution.ok) {
+      showMessage(endingHpDep.errorMessage(resolution.error));
+      return false;
+    }
+    draft = resolution.run;
+    return true;
   }
 
   function restoreOpenerFocus(): void {
@@ -232,20 +347,31 @@ export function openScenarioSuccessDialog(
       close();
     }
   });
+  previousButton.addEventListener('click', () => {
+    if (confirming || closed) return;
+    step = 'inputs';
+    renderActiveStep(true);
+  });
+  nextButton.addEventListener('click', () => {
+    if (confirming || closed) return;
+    if (!resolveEndingHp()) return;
+    const blocked = externalBlock();
+    if (blocked !== undefined) {
+      refreshBlocked();
+      return;
+    }
+    const validation = deps.validate?.(draft);
+    if (validation !== undefined) {
+      showMessage(validation);
+      return;
+    }
+    step = 'rewards';
+    canGoBack = true;
+    renderActiveStep(true);
+  });
   confirmButton.addEventListener('click', () => {
     if (confirming || closed) return;
-    if (endingHpDep !== undefined) {
-      const resolution = resolveEndingHpInputs(
-        draft,
-        endingHpRaw,
-        endingHpDep.lookup ?? getHeroByHeroeId,
-      );
-      if (!resolution.ok) {
-        showMessage(endingHpDep.errorMessage(resolution.error));
-        return;
-      }
-      draft = resolution.run;
-    }
+    if (!resolveEndingHp()) return;
     const blocked = externalBlock();
     if (blocked !== undefined) {
       refreshBlocked();
@@ -273,7 +399,23 @@ export function openScenarioSuccessDialog(
   });
 
   openThemedDialog(dialog, deps.run.campaignId);
-  renderBody(true);
+  if (twoStep) {
+    populateBody();
+    if (findInitialControl(body) === null) {
+      step = 'rewards';
+      canGoBack = false;
+      renderActiveStep(true);
+    } else {
+      step = 'inputs';
+      updateStepDom();
+      refreshBlocked();
+      const initial = findInitialControl(body) ?? cancelButton;
+      initial.focus();
+    }
+  } else {
+    renderFooter();
+    renderBody(true);
+  }
 
   return { close };
 }

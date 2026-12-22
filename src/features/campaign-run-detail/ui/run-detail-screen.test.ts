@@ -87,6 +87,50 @@ function normalRun(): CampaignRun {
   });
 }
 
+function normalRun002(): CampaignRun {
+  return makeValidRun({
+    runId: '002-HERMANDAD-001',
+    campaignId: '002',
+    players: [makeNormalPlayer(1, DEFAULT_HERO, ['LEADERSHIP'])],
+    scenarios: {
+      scenario1: { status: 'CURRENT' },
+      scenario2: { status: 'PENDING' },
+      scenario3: { status: 'PENDING' },
+      scenario4: { status: 'PENDING' },
+      scenario5: { status: 'PENDING' },
+    },
+  });
+}
+
+function rewardSummaryRun001(): CampaignRun {
+  return makeValidRun({
+    runId: RUN_ID,
+    players: [makeNormalPlayer(1, DEFAULT_HERO, ['LEADERSHIP'])],
+    scenarios: {
+      scenario1: { status: 'SUCCESSFUL' },
+      scenario2: { status: 'CURRENT' },
+      scenario3: { status: 'PENDING' },
+      scenario4: { status: 'PENDING' },
+      scenario5: { status: 'PENDING' },
+    },
+  });
+}
+
+function rewardSummaryRun002(): CampaignRun {
+  return makeValidRun({
+    runId: '002-HERMANDAD-001',
+    campaignId: '002',
+    players: [makeNormalPlayer(1, DEFAULT_HERO, ['LEADERSHIP'])],
+    scenarios: {
+      scenario1: { status: 'SUCCESSFUL' },
+      scenario2: { status: 'CURRENT' },
+      scenario3: { status: 'PENDING' },
+      scenario4: { status: 'PENDING' },
+      scenario5: { status: 'PENDING' },
+    },
+  });
+}
+
 function adamWarlockRun(): CampaignRun {
   return makeValidRun({
     runId: ADAM_RUN_ID,
@@ -442,6 +486,110 @@ describe('run detail screen', () => {
     await screen.load();
 
     expect(element.querySelector('[data-action="succeed"][data-scenario="scenario2"]')).toBeNull();
+  });
+
+  it('opens the campaign 001 success dialog on step 1 and advances to rewards without persisting', async () => {
+    const run = normalRun();
+    const repository = new InMemoryRunRepository([structuredClone(run)]);
+    const put = vi.spyOn(repository, 'put');
+    const screen = createRunDetailScreen(createDeps(run, {}, repository));
+    const element = mount(screen);
+    await screen.load();
+
+    const dialog = openSuccessDialog(element, 'scenario1');
+    expect(required(dialog, '[data-role="scenario-success-step-heading"]').textContent).toBe(
+      'Registro del escenario',
+    );
+    expect(dialog.querySelector('[data-role="scenario-success-rewards"]')).toBeNull();
+    const next = required(dialog, '[data-action="next-step"]') as HTMLButtonElement;
+    expect(next.textContent).toBe('Continuar');
+    expect(put).not.toHaveBeenCalled();
+
+    next.click();
+
+    expect(required(dialog, '[data-role="scenario-success-step-heading"]').textContent).toBe(
+      'Recompensas del escenario',
+    );
+    const rewards = required(dialog, '[data-role="scenario-success-rewards"]');
+    const entries = rewards.querySelectorAll('[data-role="scenario-reward"]');
+    expect(entries.length).toBeGreaterThan(0);
+    expect(put).not.toHaveBeenCalled();
+
+    cancelSuccessDialog();
+    expect(document.querySelector('[data-role="scenario-success-dialog"]')).toBeNull();
+    expect(put).not.toHaveBeenCalled();
+    expect(await repository.get(run.runId)).toEqual(run);
+  });
+
+  it('keeps the campaign 002 success dialog single-step without a reward region', async () => {
+    const run = normalRun002();
+    const repository = new InMemoryRunRepository([structuredClone(run)]);
+    const put = vi.spyOn(repository, 'put');
+    const screen = createRunDetailScreen(createDeps(run, {}, repository));
+    const element = mount(screen);
+    await screen.load();
+
+    const dialog = openSuccessDialog(element, 'scenario1');
+    expect(dialog.querySelector('[data-action="confirm-success"]')).not.toBeNull();
+    expect(dialog.querySelector('[data-action="next-step"]')).toBeNull();
+    expect(dialog.querySelector('[data-role="scenario-success-rewards"]')).toBeNull();
+    expect(dialog.querySelector('[data-role="scenario-reward"]')).toBeNull();
+    expect(put).not.toHaveBeenCalled();
+  });
+
+  it('renders a read-only reward summary only on a successful campaign 001 scenario row', async () => {
+    const run = rewardSummaryRun001();
+    const screen = createRunDetailScreen(createDeps(run));
+    const element = mount(screen);
+    await screen.load();
+
+    const successfulRow = required(
+      element,
+      '[data-role="scenario-row"][data-scenario="scenario1"]',
+    );
+    expect(successfulRow.dataset.status).toBe('SUCCESSFUL');
+    const rewardSummary = required(
+      successfulRow,
+      '[data-role="scenario-rewards-summary"]',
+    );
+    const rewardEntries = rewardSummary.querySelectorAll(
+      '[data-role="scenario-reward-summary"]',
+    );
+    expect(rewardEntries.length).toBeGreaterThan(0);
+    expect(
+      rewardSummary.querySelector('input, select, textarea, button'),
+    ).toBeNull();
+
+    const currentRow = required(
+      element,
+      '[data-role="scenario-row"][data-scenario="scenario2"]',
+    );
+    expect(currentRow.dataset.status).toBe('CURRENT');
+    expect(currentRow.querySelector('[data-role="scenario-rewards-summary"]')).toBeNull();
+    expect(currentRow.querySelector('[data-role="scenario-reward-summary"]')).toBeNull();
+
+    const pendingRow = required(
+      element,
+      '[data-role="scenario-row"][data-scenario="scenario3"]',
+    );
+    expect(pendingRow.dataset.status).toBe('PENDING');
+    expect(pendingRow.querySelector('[data-role="scenario-rewards-summary"]')).toBeNull();
+    expect(pendingRow.querySelector('[data-role="scenario-reward-summary"]')).toBeNull();
+  });
+
+  it('renders no reward summary on a successful campaign 002 scenario row', async () => {
+    const run = rewardSummaryRun002();
+    const screen = createRunDetailScreen(createDeps(run));
+    const element = mount(screen);
+    await screen.load();
+
+    const successfulRow = required(
+      element,
+      '[data-role="scenario-row"][data-scenario="scenario1"]',
+    );
+    expect(successfulRow.dataset.status).toBe('SUCCESSFUL');
+    expect(successfulRow.querySelector('[data-role="scenario-rewards-summary"]')).toBeNull();
+    expect(successfulRow.querySelector('[data-role="scenario-reward-summary"]')).toBeNull();
   });
 
   it('sets LOST when the final Expert scenario fails', async () => {

@@ -134,6 +134,66 @@ export function skipDraftOption(run: CampaignRun, kind: DraftKind, playerNumber:
   return { ok: true, run: finalizeDraft(run, kind, draft) };
 }
 
+export function rewardUpgradeEligiblePlayers(run: CampaignRun): number[] {
+  if (run.campaignDifficulty !== 'EXPERT') {
+    return run.players.map((player) => player.playerNumber);
+  }
+  return run.players
+    .filter((player) => player.currentHp !== 0)
+    .map((player) => player.playerNumber);
+}
+
+function rewardUpgradeValue(player: PlayerData, kind: DraftKind): string | undefined {
+  return kind === 'TECH' ? player.techUpgrade : player.basicUpgrade?.type;
+}
+
+function clearRewardUpgrade(player: PlayerData, kind: DraftKind): PlayerData {
+  const next: PlayerData = { ...player };
+  if (kind === 'TECH') {
+    delete next.techUpgrade;
+  } else {
+    delete next.basicUpgrade;
+  }
+  return next;
+}
+
+export function selectRewardUpgrade(
+  run: CampaignRun,
+  kind: DraftKind,
+  playerNumber: number,
+  value: string | undefined,
+): CampaignRun {
+  const player = run.players.find((candidate) => candidate.playerNumber === playerNumber);
+  if (player === undefined) return run;
+
+  if (value !== undefined) {
+    if (!optionsFor(kind).includes(value)) return run;
+    const takenByOther = run.players.some(
+      (candidate) =>
+        candidate.playerNumber !== playerNumber &&
+        rewardUpgradeValue(candidate, kind) === value,
+    );
+    if (takenByOther) return run;
+  }
+
+  const updated =
+    value === undefined
+      ? clearRewardUpgrade(player, kind)
+      : kind === 'TECH'
+        ? { ...player, techUpgrade: value as RedSkullTechUpgrade }
+        : {
+            ...player,
+            basicUpgrade: { type: value as RedSkullBasicUpgradeType, tier: 'BASIC' as const },
+          };
+
+  return {
+    ...run,
+    players: run.players.map((candidate) =>
+      candidate.playerNumber === playerNumber ? updated : candidate,
+    ),
+  };
+}
+
 export function reevaluateBasicUpgradeTier(run: CampaignRun): CampaignRun {
   if (TERMINAL_STATUSES.includes(run.status as (typeof TERMINAL_STATUSES)[number])) return run;
 

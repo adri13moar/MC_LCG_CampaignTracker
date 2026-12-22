@@ -14,9 +14,18 @@ export function openSuccessDialog(root: ParentNode, scenarioKey: string): HTMLDi
 }
 
 export function confirmSuccessDialog(): void {
-  const confirm = requireSuccessDialog().querySelector<HTMLButtonElement>(
-    '[data-action="confirm-success"]',
-  );
+  const dialog = requireSuccessDialog();
+  const next = dialog.querySelector<HTMLButtonElement>('[data-action="next-step"]');
+  if (next !== null) {
+    next.click();
+    const confirmAfterNext = requireSuccessDialog().querySelector<HTMLButtonElement>(
+      '[data-action="confirm-success"]',
+    );
+    if (confirmAfterNext === null) return;
+    confirmAfterNext.click();
+    return;
+  }
+  const confirm = dialog.querySelector<HTMLButtonElement>('[data-action="confirm-success"]');
   if (confirm === null) throw new Error('Expected the confirm success button');
   confirm.click();
 }
