@@ -182,3 +182,16 @@ has actually run.
   run `@reviewer` over the final diff and address blocking findings.
 - [x] T045 `[V]` Record a short manual browser check note for the dialog (open/cancel/Escape/
   confirm/summary/revert at 360 px and desktop, keyboard focus) and confirm 010 unchanged.
+
+## Amendment 2026-12-22 — Step-1 instructions (D-193, C001-FR-49–54)
+
+- [x] T046 `[R]` Add failing tests for the campaign 001 step-1 headings and helper texts in
+  `decision-controls.test.ts`, the `ending-hp-instruction` helper in
+  `scenario-success-dialog.test.ts`, and the Scenario 1 integration assertion in
+  `campaign-001-ui.test.ts`.
+- [x] T047 `[G]` Render `fieldset`/`legend` groups and `[data-role="scenario-instruction"]` helper
+  paragraphs for Scenarios 1–4, the Expert `[data-role="ending-hp-instruction"]` line, and
+  token-only styles in `scenario-success-dialog.css`; omit the removed-allies group when no ally
+  option exists.
+- [x] T048 `[V]` Run `npm run test:ci` (189 files / 2990 tests), `npm run build`, `npm run lint`
+  and `npm run verify:docs`.

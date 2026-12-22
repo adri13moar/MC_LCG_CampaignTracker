@@ -17,6 +17,19 @@ function required<T extends HTMLElement = HTMLElement>(root: ParentNode, selecto
   return element;
 }
 
+function directLegendText(fieldset: HTMLFieldSetElement): string | undefined {
+  const legend = Array.from(fieldset.children).find((child) => child.tagName === 'LEGEND');
+  return legend?.textContent ?? undefined;
+}
+
+function fieldsetByLegend(root: ParentNode, legendText: string): HTMLFieldSetElement {
+  const match = Array.from(root.querySelectorAll<HTMLFieldSetElement>('fieldset')).find(
+    (candidate) => directLegendText(candidate) === legendText,
+  );
+  if (match === undefined) throw new Error(`Expected fieldset with legend "${legendText}"`);
+  return match;
+}
+
 function scenariosWith(
   current: string,
   overrides: Partial<Record<string, Partial<ScenarioEntry>>> = {},
@@ -289,6 +302,23 @@ describe('campaign 001 scenario option editors', () => {
     expect(harness.draft.scenarios.scenario4.alliesRemovedFromCampaign).toEqual([]);
   });
 
+  it('omits the removed-allies group when no hero offers a signature ally and none is stored', () => {
+    const run = makeValidRun({
+      playerCount: 1,
+      players: [player(1, 'SMPP', 'Spider-Man')],
+      scenarios: scenariosWith('scenario4'),
+    });
+
+    const harness = createOptionsHarness(
+      run,
+      'scenario4',
+      lookupFrom({ SMPP: { heroeName: 'Spider-Man', heroeSpecificAlly: [] } }),
+    );
+
+    expect(harness.container.querySelector('[data-role="removed-allies-group"]')).toBeNull();
+    expect(harness.container.querySelectorAll('[data-role="removed-ally"]')).toHaveLength(0);
+  });
+
   it('clears and disables removals when the Hydra prison is defeated, warning when values were present', () => {
     const run = makeValidRun({
       playerCount: 1,
@@ -340,6 +370,151 @@ describe('campaign 001 scenario option editors', () => {
     const scenario5 = document.createElement('div');
     appendScenarioSummary(scenario5, { ...run, scenarios: scenariosWith('scenario5') }, 'scenario5');
     expect(scenario5.childNodes).toHaveLength(0);
+  });
+
+  it('renders the Scenario 1 legend and exact instruction above the weapon checkboxes', () => {
+    const run = makeValidRun({
+      scenarios: scenariosWith('scenario1'),
+    });
+
+    const harness = createOptionsHarness(run, 'scenario1');
+    const fieldset = fieldsetByLegend(harness.container, 'Armas experimentales');
+    const instruction = required<HTMLParagraphElement>(
+      fieldset,
+      'p[data-role="scenario-instruction"]',
+    );
+    expect(instruction.tagName).toBe('P');
+    expect(instruction.textContent).toBe(
+      'Marca cada accesorio de Armas experimentales que haya entrado en juego durante el escenario.',
+    );
+    const checkboxes = fieldset.querySelectorAll<HTMLInputElement>('[data-role="weapon-checkbox"]');
+    expect(checkboxes).toHaveLength(4);
+    const firstCheckbox = required<HTMLInputElement>(
+      fieldset,
+      '[data-role="weapon-checkbox"]',
+    );
+    expect(
+      instruction.compareDocumentPosition(firstCheckbox) & Node.DOCUMENT_POSITION_FOLLOWING,
+    ).toBeTruthy();
+  });
+
+  it('renders the Scenario 2 legend and exact delay-counter instruction', () => {
+    const run = makeValidRun({
+      scenarios: scenariosWith('scenario2'),
+    });
+
+    const harness = createOptionsHarness(run, 'scenario2');
+    const fieldset = fieldsetByLegend(harness.container, 'Contadores de retraso');
+    const instruction = required<HTMLParagraphElement>(
+      fieldset,
+      'p[data-role="scenario-instruction"]',
+    );
+    expect(instruction.tagName).toBe('P');
+    expect(instruction.textContent).toBe(
+      'Indica cuántos contadores de retraso quedan en el plan principal al ganar el escenario.',
+    );
+    expect(fieldset.querySelector('[data-role="delay-counter"]')).toBeInstanceOf(HTMLInputElement);
+  });
+
+  it('renders the Scenario 3 instruction and per-player fieldsets with J-number hero legends', () => {
+    const run = makeValidRun({
+      playerCount: 2,
+      players: [player(1, 'SMPP', 'Spider-Man'), player(2, 'HULK', 'Hulk')],
+      scenarios: scenariosWith('scenario3'),
+    });
+
+    const harness = createOptionsHarness(run, 'scenario3');
+    const instruction = required<HTMLParagraphElement>(
+      harness.container,
+      'p[data-role="scenario-instruction"]',
+    );
+    expect(instruction.tagName).toBe('P');
+    expect(instruction.textContent).toBe(
+      'Marca los aliados del conjunto de encuentro del Supervisor que rescató cada jugador. El total debe coincidir con la lista.',
+    );
+    expect(instruction.closest('fieldset')).not.toBeNull();
+
+    const firstGroup = required<HTMLFieldSetElement>(
+      harness.container,
+      '[data-role="rescued-ally"][data-player="1"]',
+    );
+    expect(firstGroup.tagName).toBe('FIELDSET');
+    expect(directLegendText(firstGroup)).toBe('J1 — Spider-Man');
+    expect(
+      firstGroup.querySelector('[data-role="rescued-ally-checkbox"][data-ally="ELEKTRA"]'),
+    ).not.toBeNull();
+
+    const secondGroup = required<HTMLFieldSetElement>(
+      harness.container,
+      '[data-role="rescued-ally"][data-player="2"]',
+    );
+    expect(secondGroup.tagName).toBe('FIELDSET');
+    expect(directLegendText(secondGroup)).toBe('J2 — Hulk');
+    expect(secondGroup.querySelectorAll('[data-role="rescued-ally-checkbox"]').length).toBeGreaterThan(0);
+
+    expect(
+      harness.container.querySelector('[data-role="rescued-allies-count"]'),
+    ).toBeInstanceOf(HTMLInputElement);
+  });
+
+  it('renders Scenario 4 fieldset legends and exact instructions around the existing controls', () => {
+    const lookup = lookupFrom({
+      SMPP: { heroeName: 'Spider-Man', heroeSpecificAlly: ['Elektra'] },
+      HULK: { heroeName: 'Hulk', heroeSpecificAlly: [] },
+    });
+    const run = makeValidRun({
+      playerCount: 2,
+      players: [player(1, 'SMPP', 'Spider-Man'), player(2, 'HULK', 'Hulk')],
+      scenarios: scenariosWith('scenario4'),
+    });
+
+    const harness = createOptionsHarness(run, 'scenario4', lookup);
+    const groups = [
+      {
+        legend: 'Cárcel de Hydra derrotada',
+        instruction:
+          'Marca esta casilla si el plan secundario Cárcel de Hydra no está en juego al ganar. Solo entonces los jugadores en modo Héroe podrán sustituir su mejora básica por la superior.',
+        control: '[data-role="hydra-prison-defeated"]',
+      },
+      {
+        legend: 'Jugadores que acabaron en modo Héroe',
+        instruction:
+          'Marca los jugadores que acabaron el escenario con su identidad de Héroe activa.',
+        control: '[data-role="hero-mode"]',
+      },
+      {
+        legend: 'Jugadores enfrentados a un esbirro',
+        instruction:
+          'Marca cada jugador que estuviera enfrentado a un enemigo al ganar. En Experto, recibirá una carta de encuentro en la preparación del escenario 5.',
+        control: '[data-role="engaged-enemy"]',
+      },
+      {
+        legend: 'Aliados eliminados de la campaña',
+        instruction:
+          'Marca los aliados que quedaron bajo la Cárcel de Hydra. No podrán incluirse en ningún mazo durante el resto de la campaña.',
+        control: '[data-role="removed-ally"]',
+      },
+    ];
+
+    for (const group of groups) {
+      const fieldset = fieldsetByLegend(harness.container, group.legend);
+      const instruction = required<HTMLParagraphElement>(
+        fieldset,
+        'p[data-role="scenario-instruction"]',
+      );
+      expect(instruction.tagName).toBe('P');
+      expect(instruction.textContent).toBe(group.instruction);
+      const control = required(fieldset, group.control);
+      expect(
+        instruction.compareDocumentPosition(control) & Node.DOCUMENT_POSITION_FOLLOWING,
+      ).toBeTruthy();
+    }
+
+    expect(
+      fieldsetByLegend(harness.container, 'Aliados eliminados de la campaña').querySelector(
+        '[data-role="removed-ally"][data-ally="Spider-Man - Elektra"]',
+      ),
+    ).not.toBeNull();
   });
 });
 

@@ -27,6 +27,7 @@ import type { HeroSignatureAllyLookup } from '../domain/signature-ally';
 import { currentDraftPlayer, skipDraftOption, selectDraftOption } from '../domain/upgrades';
 import { revertScenario } from '../domain/reversion';
 import type { RedSkullRescuedAlly } from '../domain/run-fields';
+import { scenarioFieldset, scenarioInstruction } from '../../campaign-run-detail/ui/scenario-option-groups';
 
 export interface DecisionHandlers {
   apply(next: CampaignRun): void | Promise<boolean>;
@@ -102,6 +103,14 @@ function notice(role: string, text: string): HTMLElement {
   const element = section(role);
   element.textContent = text;
   return element;
+}
+
+function instruction(text: string): HTMLElement {
+  return scenarioInstruction(text);
+}
+
+function fieldsetGroup(role: string, legendText: string): HTMLFieldSetElement {
+  return scenarioFieldset(role, legendText);
 }
 
 function checkbox(role: string, value: string, checked: boolean, disabled: boolean): HTMLInputElement {
@@ -208,6 +217,10 @@ function appendWeaponOptions(
   handlers: DecisionHandlers,
 ): void {
   const data = readScenarioData(run.scenarios[scenarioKey]);
+  const group = fieldsetGroup('experimental-weapons-group', 'Armas experimentales');
+  group.append(
+    instruction('Marca cada accesorio de Armas experimentales que haya entrado en juego durante el escenario.'),
+  );
   for (const weapon of EXPERIMENTAL_WEAPONS) {
     const input = checkbox('weapon-checkbox', weapon.key, data.experimentalWeaponsAdded.includes(weapon.key), false);
     input.setAttribute('aria-label', weapon.spanishName);
@@ -219,8 +232,9 @@ function appendWeaponOptions(
     });
     const label = document.createElement('label');
     label.append(input, document.createTextNode(weapon.spanishName));
-    container.append(label);
+    group.append(label);
   }
+  container.append(group);
 }
 
 function appendDelayCounterOption(
@@ -230,8 +244,10 @@ function appendDelayCounterOption(
   handlers: DecisionHandlers,
 ): void {
   const data = readScenarioData(run.scenarios[scenarioKey]);
-  const label = document.createElement('label');
-  label.textContent = 'Contadores de retraso';
+  const group = fieldsetGroup('delay-counter-group', 'Contadores de retraso');
+  group.append(
+    instruction('Indica cuántos contadores de retraso quedan en el plan principal al ganar el escenario.'),
+  );
   const input = document.createElement('input');
   input.type = 'number';
   input.min = '0';
@@ -241,8 +257,8 @@ function appendDelayCounterOption(
   input.addEventListener('change', () => {
     commit(updateScenarioData(run, scenarioKey, { delayCountersOnMainScheme: Number(input.value) }), handlers);
   });
-  label.append(input);
-  container.append(label);
+  group.append(input);
+  container.append(group);
 }
 
 function appendRescuedAllyOptions(
@@ -253,8 +269,12 @@ function appendRescuedAllyOptions(
 ): void {
   const data = readScenarioData(run.scenarios[scenarioKey]);
 
-  const countLabel = document.createElement('label');
-  countLabel.textContent = 'Aliados rescatados';
+  const countGroup = fieldsetGroup('rescued-allies-count-group', 'Aliados rescatados');
+  countGroup.append(
+    instruction(
+      'Marca los aliados del conjunto de encuentro del Supervisor que rescató cada jugador. El total debe coincidir con la lista.',
+    ),
+  );
   const count = document.createElement('input');
   count.type = 'number';
   count.min = '0';
@@ -264,11 +284,11 @@ function appendRescuedAllyOptions(
   count.addEventListener('change', () => {
     commit(updateScenarioData(run, scenarioKey, { rescuedAlliesCount: Number(count.value) }), handlers);
   });
-  countLabel.append(count);
-  container.append(countLabel);
+  countGroup.append(count);
+  container.append(countGroup);
 
   for (const player of run.players) {
-    const group = section('rescued-ally');
+    const group = fieldsetGroup('rescued-ally', `J${player.playerNumber} — ${player.heroeName}`);
     group.dataset.player = String(player.playerNumber);
     const held = player.rescuedAlly ?? [];
     for (const ally of RESCUED_ALLIES) {
@@ -310,6 +330,18 @@ function appendPlayerGroup(
   values: number[],
   handlers: DecisionHandlers,
 ): void {
+  const heroMode = role === 'hero-mode';
+  const group = fieldsetGroup(
+    heroMode ? 'hero-mode-group' : 'engaged-enemy-group',
+    heroMode ? 'Jugadores que acabaron en modo Héroe' : 'Jugadores enfrentados a un esbirro',
+  );
+  group.append(
+    instruction(
+      heroMode
+        ? 'Marca los jugadores que acabaron el escenario con su identidad de Héroe activa.'
+        : 'Marca cada jugador que estuviera enfrentado a un enemigo al ganar. En Experto, recibirá una carta de encuentro en la preparación del escenario 5.',
+    ),
+  );
   for (const player of run.players) {
     const input = checkbox(role, String(player.playerNumber), values.includes(player.playerNumber), false);
     input.dataset.player = String(player.playerNumber);
@@ -318,14 +350,14 @@ function appendPlayerGroup(
       const next = input.checked
         ? [...values, player.playerNumber]
         : values.filter((candidate) => candidate !== player.playerNumber);
-      const patch =
-        role === 'hero-mode' ? { playersEndedInHeroMode: next } : { playersEngagedWithEnemy: next };
+      const patch = heroMode ? { playersEndedInHeroMode: next } : { playersEngagedWithEnemy: next };
       commit(updateScenarioData(run, scenarioKey, patch), handlers);
     });
     const label = document.createElement('label');
     label.append(input, document.createTextNode(player.heroeName));
-    container.append(label);
+    group.append(label);
   }
+  container.append(group);
 }
 
 function appendScenario4Notices(container: HTMLElement, run: CampaignRun): void {
@@ -347,8 +379,14 @@ function appendScenario4Options(
 ): void {
   const data = readScenarioData(run.scenarios[scenarioKey]);
 
-  const prisonLabel = document.createElement('label');
+  const prisonGroup = fieldsetGroup('hydra-prison-group', 'Cárcel de Hydra derrotada');
+  prisonGroup.append(
+    instruction(
+      'Marca esta casilla si el plan secundario Cárcel de Hydra no está en juego al ganar. Solo entonces los jugadores en modo Héroe podrán sustituir su mejora básica por la superior.',
+    ),
+  );
   const prison = checkbox('hydra-prison-defeated', '', data.hydraPrisonDefeated, false);
+  prison.setAttribute('aria-label', 'Cárcel de Hydra derrotada');
   prison.addEventListener('change', () => {
     const hadRemovals = data.alliesRemovedFromCampaign.length > 0;
     const result = updateScenarioData(run, scenarioKey, { hydraPrisonDefeated: prison.checked });
@@ -357,34 +395,43 @@ function appendScenario4Options(
       handlers.notify(PRISON_CLEARED_MESSAGE);
     }
   });
-  prisonLabel.append(prison, document.createTextNode('Cárcel de Hydra derrotada'));
-  container.append(prisonLabel);
+  prisonGroup.append(prison);
+  container.append(prisonGroup);
 
   appendPlayerGroup(container, run, scenarioKey, 'hero-mode', data.playersEndedInHeroMode, handlers);
   appendPlayerGroup(container, run, scenarioKey, 'engaged-enemy', data.playersEngagedWithEnemy, handlers);
 
+  const removedGroup = fieldsetGroup('removed-allies-group', 'Aliados eliminados de la campaña');
+  removedGroup.append(
+    instruction(
+      'Marca los aliados que quedaron bajo la Cárcel de Hydra. No podrán incluirse en ningún mazo durante el resto de la campaña.',
+    ),
+  );
   const options = signatureAllyRemovalOptions(run, lookup);
   for (const stored of data.alliesRemovedFromCampaign) {
     if (!options.includes(stored)) options.push(stored);
   }
-  for (const option of options) {
-    const input = checkbox(
-      'removed-ally',
-      option,
-      data.alliesRemovedFromCampaign.includes(option),
-      data.hydraPrisonDefeated,
-    );
-    input.dataset.ally = option;
-    input.setAttribute('aria-label', option);
-    input.addEventListener('change', () => {
-      const next = input.checked
-        ? [...data.alliesRemovedFromCampaign, option]
-        : data.alliesRemovedFromCampaign.filter((candidate) => candidate !== option);
-      commit(updateScenarioData(run, scenarioKey, { alliesRemovedFromCampaign: next }), handlers);
-    });
-    const label = document.createElement('label');
-    label.append(input, document.createTextNode(option));
-    container.append(label);
+  if (options.length > 0) {
+    for (const option of options) {
+      const input = checkbox(
+        'removed-ally',
+        option,
+        data.alliesRemovedFromCampaign.includes(option),
+        data.hydraPrisonDefeated,
+      );
+      input.dataset.ally = option;
+      input.setAttribute('aria-label', option);
+      input.addEventListener('change', () => {
+        const next = input.checked
+          ? [...data.alliesRemovedFromCampaign, option]
+          : data.alliesRemovedFromCampaign.filter((candidate) => candidate !== option);
+        commit(updateScenarioData(run, scenarioKey, { alliesRemovedFromCampaign: next }), handlers);
+      });
+      const label = document.createElement('label');
+      label.append(input, document.createTextNode(option));
+      removedGroup.append(label);
+    }
+    container.append(removedGroup);
   }
 
   appendScenario4Notices(container, run);

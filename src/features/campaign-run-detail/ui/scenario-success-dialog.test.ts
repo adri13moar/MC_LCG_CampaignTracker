@@ -16,8 +16,8 @@ function baseRun(): CampaignRun {
   return makeValidRun({ runId: '001-SMPP-LEADERSHIP-001' });
 }
 
-function required(root: ParentNode, selector: string): HTMLElement {
-  const element = root.querySelector<HTMLElement>(selector);
+function required<T extends HTMLElement = HTMLElement>(root: ParentNode, selector: string): T {
+  const element = root.querySelector<T>(selector);
   if (element === null) throw new Error(`Expected element matching ${selector}`);
   return element;
 }
@@ -605,6 +605,45 @@ describe('scenario success dialog', () => {
     const dialog = requiredDialog();
     expect(dialog.querySelector('[data-role="ending-hp-fields"]')).toBeNull();
     expect(dialog.querySelector('[data-role="ending-hp-input"]')).toBeNull();
+  });
+
+  it('renders the ending HP instruction above the fields when the endingHp dependency is supplied', () => {
+    openScenarioSuccessDialog({
+      scenarioName: 'Calavera',
+      run: expertRun(),
+      opener: null,
+      renderOptions: () => {},
+      endingHp: endingHpDep,
+      confirm: vi.fn(() => Promise.resolve()),
+    });
+
+    const dialog = requiredDialog();
+    const fieldset = required(dialog, '[data-role="ending-hp-fields"]');
+    const instruction = required<HTMLParagraphElement>(
+      fieldset,
+      'p[data-role="ending-hp-instruction"]',
+    );
+    expect(instruction.tagName).toBe('P');
+    expect(instruction.textContent).toBe(
+      'En Experto, indica la salud restante de cada superhéroe al ganar.',
+    );
+    const firstInput = endingHpInput(fieldset, 1);
+    expect(
+      instruction.compareDocumentPosition(firstInput) & Node.DOCUMENT_POSITION_FOLLOWING,
+    ).toBeTruthy();
+  });
+
+  it('omits the ending HP instruction when the endingHp dependency is absent', () => {
+    openScenarioSuccessDialog({
+      scenarioName: 'Calavera',
+      run: expertRun(),
+      opener: null,
+      renderOptions: () => {},
+      confirm: vi.fn(() => Promise.resolve()),
+    });
+
+    const dialog = requiredDialog();
+    expect(dialog.querySelector('[data-role="ending-hp-instruction"]')).toBeNull();
   });
 
   // ACTIVE_CAMPAIGN_IDS is the shared theme registry's source of truth (001–008 plus 010);

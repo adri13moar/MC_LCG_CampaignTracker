@@ -16,6 +16,7 @@ import {
   appendScenarioRewards as appendCampaign001ScenarioRewards,
   appendScenarioRewardsSummary as appendCampaign001ScenarioRewardsSummary,
 } from '../../campaign-001/ui/scenario-rewards';
+import { getScenarioRewards } from '../../campaign-001/data/scenario-rewards';
 import { createCampaign002Section } from '../../campaign-002/ui/campaign-002-section';
 import { normalizeCampaign002Run } from '../../campaign-002/domain/run-fields';
 import { createCampaign003Section } from '../../campaign-003/ui/campaign-003-section';
@@ -87,6 +88,7 @@ export interface CampaignDetailSection {
     scenarioKey: string,
     handlers: ScenarioOptionsHandlers,
   ): void;
+  hasScenarioRewards?(run: CampaignRun, scenarioKey: string): boolean;
   appendScenarioRewardsSummary?(
     container: HTMLElement,
     run: CampaignRun,
@@ -162,6 +164,9 @@ const CAMPAIGN_001_EXTENSION: CampaignDetailExtension = {
       },
       appendScenarioRewards(container, run, scenarioKey, scenarioHandlers) {
         appendCampaign001ScenarioRewards(container, run, scenarioKey, scenarioHandlers);
+      },
+      hasScenarioRewards(run, scenarioKey) {
+        return getScenarioRewards(run, scenarioKey).length > 0;
       },
       appendScenarioRewardsSummary(container, run, scenarioKey) {
         appendCampaign001ScenarioRewardsSummary(container, run, scenarioKey);

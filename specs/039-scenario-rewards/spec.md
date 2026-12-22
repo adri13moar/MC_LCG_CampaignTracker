@@ -10,9 +10,11 @@
 
 This feature's requirements use the `F039-FR-xxx` namespace. It extends the shared success modal contract of `specs/029-scenario-success-modal/spec.md` and implements the campaign 001 reward step, including moving the Scenario 1 TECHNOLOGY and Scenario 2 basic ALTERATION upgrade choices from the player panel into the modal.
 
+**Amendment (2026-12-22, D-192)**: the reward step lists only the reward entries that require a player decision in the app or a manual tabletop step the app cannot perform. Bookkeeping that step 1 already records (experimental weapons, delay counters, rescued allies, engaged players, removed allies, Expert remaining Health) and rule outcomes the app applies automatically (defeated-player exclusion, superior-tier upgrade, Expert campaign loss) are no longer repeated as instructions. Scenarios whose catalogue becomes empty (3 and 4) therefore keep the single-step dialog.
+
 ## 1. Context and objective
 
-The campaign specifications now define the rulebook Victory instructions of every scenario under a "Scenario Rewards" section, but the success modal introduced by feature 029 only records the scenario inputs: it never shows the players what the victory grants, and some rewards (upgrades, rescued allies, removed allies) are recorded in separate places. This feature turns the shared success dialog into a two-step flow for campaigns that provide reward content: step 1 records the inputs, step 2 presents the reward instructions and lets the player choose each reward that is a choice, all in the same in-memory draft and the same single save. Campaign 001 is implemented first and is the only campaign whose reward content is part of this feature; the TECHNOLOGY and basic ALTERATION upgrade choices move from the player panel into step 2. Campaigns without reward content keep the existing single-step dialog until their own reward content is specified in a follow-up feature.
+The campaign specifications now define the rulebook Victory instructions of every scenario under a "Scenario Rewards" section, but the success modal introduced by feature 029 only records the scenario inputs: it never shows the players what the victory grants, and some rewards (upgrades, rescued allies, removed allies) are recorded in separate places. This feature turns the shared success dialog into a two-step flow for campaigns that provide reward content: step 1 records the inputs, step 2 presents only the reward entries that need a player decision or a manual tabletop step (D-192) and lets the player choose each reward that is a choice, all in the same in-memory draft and the same single save. Campaign 001 is implemented first and is the only campaign whose reward content is part of this feature; the TECHNOLOGY and basic ALTERATION upgrade choices move from the player panel into step 2. Campaigns without reward content keep the existing single-step dialog until their own reward content is specified in a follow-up feature.
 
 ## 2. Needs
 
@@ -27,7 +29,7 @@ The campaign specifications now define the rulebook Victory instructions of ever
 
 - US1 (P1): As a player recording a successful scenario, I want the popup to first collect the scenario inputs and then present the rewards, so that I record the whole victory step in one flow.
 - US2 (P1): As a campaign 001 player, I want to choose my TECHNOLOGY or basic ALTERATION upgrade inside the reward step, so that the choice is part of the same confirmation instead of a later panel draft.
-- US3 (P1): As a player, I want to see the reward instructions that apply to my run (Expert rules, Hydra Prison outcome, engaged players), so that I apply the correct victory instructions without guessing.
+- US3 (P1): As a player, I want to see only the reward entries that require a decision or a manual tabletop step (upgrade choices, Scenario 5 Expert encounter card), so that I am not asked to re-record what the app already stored (D-192).
 - US4 (P1): As a player reviewing a successful scenario, I want its rewards shown read-only in the row summary, so that I know what was granted without reopening the scenario.
 - US5 (P2): As a player who changed their mind, I want `Atrás`, `Cancelar` and Escape to behave predictably, so that no unconfirmed edit is persisted.
 - US6 (P2): As a keyboard or screen-reader user, I want each step announced and focused, so that the flow is usable without a mouse.
@@ -67,27 +69,28 @@ Campaign 001 Scenario 1 grants one TECHNOLOGY upgrade per player and Scenario 2 
 2. **Given** two players on the same step, **When** the first selects an upgrade, **Then** that upgrade is not selectable by the second player.
 3. **Given** a player who leaves the no-selection option, **When** `Superado` is confirmed, **Then** that player's upgrade field stays unassigned.
 4. **Given** campaign 001 Scenario 2 on step 2, **When** the player selects a basic ALTERATION upgrade and confirms, **Then** the panel shows it read-only with the BASIC tier.
-5. **Given** campaign 001 Scenario 4 succeeds with the Hydra Prison defeated, **When** a player ended in Hero mode, **Then** the existing superior-tier evaluation is displayed by the reward entry and applied by the existing rule.
+5. **Given** campaign 001 Scenario 4 succeeds with the Hydra Prison defeated, **When** a player ended in Hero mode, **Then** the existing superior-tier evaluation is applied by the existing rule and no superior-upgrade instruction is rendered in the reward step.
 6. **Given** a `SUCCESSFUL` Scenario 1 reverted to `CURRENT`, **When** the modal reopens, **Then** step 2 shows the stored upgrade selections.
 7. **Given** a run persisted before this feature with an open upgrade draft, **When** the run renders, **Then** the panel still lets the player resolve that legacy draft.
 
-### User Story 3 — Conditional reward instructions (Priority: P1)
+### User Story 3 — Reward entries limited to real decisions (Priority: P1)
 
-Step 2 shows only the reward entries that apply to the draft, with the Spanish instruction text for the scenario.
+Step 2 shows only the reward entries that require the player to decide something in the app (the Scenario 1 and Scenario 2 upgrade choices) or to perform a manual tabletop step the app cannot automate (the Scenario 5 Expert encounter card). Values already captured by the step 1 controls are not restated.
 
-**Why this priority**: The reward rules depend on difficulty and on recorded inputs; showing inapplicable instructions would mislead the player.
+**Why this priority**: The reward rules depend on difficulty and on recorded inputs; repeating instructions the app already applied or recorded misleads the player and clutters the flow.
 
 **Independent Test**: Render each campaign 001 scenario on Normal and Expert, toggle Hydra Prison and hero-mode players, and verify which reward entries appear.
 
 **Acceptance scenarios**:
 
-1. **Given** campaign 001 Scenarios 1–5 on step 2, **When** the step renders, **Then** it shows the reward instructions of that scenario listed in the campaign 001 "Scenario Rewards" table.
-2. **Given** a Normal run, **When** step 2 renders, **Then** the Expert-only entries (remaining Health and added cards) are absent.
-3. **Given** an Expert run, **When** step 2 renders, **Then** the Expert-only entries are present.
-4. **Given** Scenario 4 with the Hydra Prison defeated, **When** step 2 renders, **Then** the removed-allies entry is replaced by the superior-upgrade instruction.
-5. **Given** Scenario 4 with the Hydra Prison not defeated and recorded removals, **When** step 2 renders, **Then** the entry states that those allies cannot be used for the rest of the campaign.
+1. **Given** campaign 001 Scenario 1 or Scenario 2 on step 2, **When** the step renders, **Then** it shows the upgrade choice entry per active player and no bookkeeping instruction.
+2. **Given** campaign 001 Scenario 3 or Scenario 4, **When** the row `Superado` is activated, **Then** no reward entry exists for that scenario and the dialog keeps the single-step layout with `Cancelar` and `Superado`.
+3. **Given** a Normal run, **When** step 2 renders, **Then** no Expert-only entry appears.
+4. **Given** an Expert run, **When** step 2 renders, **Then** only the Scenario 5 engaged-player encounter-card entry is added, and no remaining-Health, added-cards or defeated-player instruction is rendered.
+5. **Given** an Expert run with a player at recorded ending HP `0`, **When** step 2 renders the upgrade choices, **Then** that player has no choice control.
 6. **Given** Scenario 5 in Expert with engaged players recorded, **When** step 2 renders, **Then** the entry lists them and states that they receive an encounter card at setup.
-7. **Given** Scenario 5, **When** step 2 renders, **Then** the entry states that the conclusion is read outside the app and that an Expert loss loses the campaign.
+7. **Given** Scenario 5, **When** step 2 renders, **Then** the entry states that the conclusion is read outside the app and no campaign-loss instruction is rendered.
+8. **Given** any campaign 001 scenario, **When** any reward entry renders, **Then** it does not ask the player to write down a value the app already stores (experimental weapons, delay counters, rescued allies, engaged players, removed allies or ending HP).
 
 ### User Story 4 — Read-only reward summary (Priority: P1)
 
@@ -127,13 +130,13 @@ A `SUCCESSFUL` scenario row shows the reward entries that applied, read-only, ne
 
 ### Campaign 001 reward content
 
-- F039-FR-016: FOR campaign 001 Scenario 1, THE SYSTEM SHALL render the TECHNOLOGY upgrade choice per active player, the experimental-accessory instruction, and the Expert instruction to record remaining Health and added cards.
-- F039-FR-017: FOR campaign 001 Scenario 2, THE SYSTEM SHALL render the Acceleration-counter instruction, the basic ALTERATION upgrade choice per active player, and the Expert instruction.
-- F039-FR-018: FOR campaign 001 Scenario 3, THE SYSTEM SHALL render the rescued-allies instruction with the allies assigned in step 1 per player, and the Expert instruction.
-- F039-FR-019: FOR campaign 001 Scenario 4, THE SYSTEM SHALL render the engaged-player instruction, the Hydra Prison instruction selected by `hydraPrisonDefeated`, and the Expert instruction.
-- F039-FR-020: FOR campaign 001 Scenario 5, THE SYSTEM SHALL render the campaign-victory instruction, the Expert engaged-player encounter-card instruction, and the Expert campaign-loss instruction.
-- F039-FR-021: WHERE the campaign difficulty is `EXPERT`, THE SYSTEM SHALL render the Expert-only reward entries; WHERE it is `NORMAL`, THE SYSTEM SHALL omit them.
-- F039-FR-022: WHEN the campaign difficulty is `EXPERT` and a player's recorded ending HP is `0`, THE SYSTEM SHALL exclude that player from every reward choice and SHALL state the exclusion in the reward entry.
+- F039-FR-016: FOR campaign 001 Scenario 1, THE SYSTEM SHALL render only the TECHNOLOGY upgrade choice per active player and SHALL NOT render the experimental-accessory or Expert Health instructions.
+- F039-FR-017: FOR campaign 001 Scenario 2, THE SYSTEM SHALL render only the basic ALTERATION upgrade choice per active player and SHALL NOT render the Acceleration-counter or Expert Health instructions.
+- F039-FR-018: FOR campaign 001 Scenario 3, THE SYSTEM SHALL render no reward entry, because the rescued allies are recorded in step 1; the modal SHALL keep the single-step layout.
+- F039-FR-019: FOR campaign 001 Scenario 4, THE SYSTEM SHALL render no reward entry, because engaged players, removed allies and the superior-tier upgrade are handled by the step 1 controls and the existing tier rule; the modal SHALL keep the single-step layout.
+- F039-FR-020: FOR campaign 001 Scenario 5, THE SYSTEM SHALL render the campaign-victory instruction and, WHERE the difficulty is `EXPERT`, the engaged-player encounter-card instruction; the Expert campaign-loss instruction SHALL NOT be rendered because the app applies it.
+- F039-FR-021: WHERE the campaign difficulty is `EXPERT`, THE SYSTEM SHALL add only the Expert reward entries that describe a manual tabletop step; WHERE it is `NORMAL`, THE SYSTEM SHALL omit them.
+- F039-FR-022: WHEN the campaign difficulty is `EXPERT` and a player's recorded ending HP is `0`, THE SYSTEM SHALL exclude that player from every reward choice.
 - F039-FR-023: WHEN a player selects an upgrade already selected by another player in the same step, THE SYSTEM SHALL prevent the duplicate selection.
 - F039-FR-024: WHEN a player leaves the no-selection option, THE SYSTEM SHALL keep that player's upgrade field unassigned on confirmation.
 - F039-FR-025: WHEN campaign 001 Scenario 1 or Scenario 2 becomes `SUCCESSFUL`, THE SYSTEM SHALL NOT open a new upgrade draft in the player panel.
@@ -145,7 +148,9 @@ A `SUCCESSFUL` scenario row shows the reward entries that applied, read-only, ne
 - F039-FR-031: THE SYSTEM SHALL keep campaigns 002–008 on their current dialog behavior until their own reward content is specified.
 - F039-FR-032: THE SYSTEM SHALL NOT add persisted reward fields, change the backup format or change the IndexedDB schema version.
 - F039-FR-033: WHILE the run is in a terminal status, THE SYSTEM SHALL render scenario and reward data read-only with no `Superado`, step or reversion control.
-- F039-FR-034: FOR campaign 001 Scenario 4 with the Hydra Prison defeated, THE SYSTEM SHALL state that only players recorded in `playersEndedInHeroMode` are eligible to replace their basic ALTERATION upgrade with its superior version.
+- F039-FR-034: FOR campaign 001 Scenario 4 with the Hydra Prison defeated, THE SYSTEM SHALL apply the superior-tier upgrade through the existing `basicUpgrade.tier` rule and SHALL NOT render a superior-upgrade instruction.
+- F039-FR-035: WHEN the campaign 001 reward catalogue renders no entry for a scenario, THE SYSTEM SHALL open that scenario's success dialog in the single-step layout and SHALL NOT render an empty reward step.
+- F039-FR-036: THE SYSTEM SHALL NOT render a reward entry that asks the player to record a value the step 1 controls already persist.
 
 ### Non-functional requirements
 
@@ -166,7 +171,7 @@ A `SUCCESSFUL` scenario row shows the reward entries that applied, read-only, ne
 - **SC-001**: Every FR has an automated test written before its production change.
 - **SC-002**: A campaign 001 success confirmation writes exactly one persisted run containing the step-1 inputs, the step-2 upgrade choices and the scenario result.
 - **SC-003**: No upgrade draft opens in the campaign 001 player panel after this feature, and legacy drafts still resolve.
-- **SC-004**: Reward entries for Scenarios 1–5 appear only when their conditions hold on both Normal and Expert runs.
+- **SC-004**: Reward entries appear only for Scenarios 1, 2 and 5, under the conditions of F039-FR-016–021, and no entry restates a value already recorded in step 1.
 - **SC-005**: The reward summary contains no editable control and disappears on reversion to `PENDING`.
 - **SC-006**: Campaigns 002–008 keep their existing modal tests green.
 - **SC-007**: `npm run build`, `npm run lint`, `npm run test:ci`, `npm run lint:lang`, `npm run lint:specs`, `npm run lint:tokens` and `npm run lint:data` pass.
@@ -177,7 +182,8 @@ A `SUCCESSFUL` scenario row shows the reward entries that applied, read-only, ne
 - The reward summary reuses the same entries as step 2, so there is one content model for modal and summary.
 - A step with no rendered content is omitted, following F039-FR-009 and F039-FR-010.
 - "Defeated player" is interpreted as a player whose recorded ending HP is `0` (F039-FR-022); the developer confirms this reading during spec approval. Normal runs record no HP, so the exclusion is only observable in Expert.
-- Hero mode is not a general reward condition: the rulebook only requires the Hero identity for the Scenario 4 superior-upgrade replacement, which is the existing `basicUpgrade.tier` rule (F039-FR-034).
+- Hero mode is not a general reward condition: the rulebook only requires the Hero identity for the Scenario 4 superior-upgrade replacement, which the existing `basicUpgrade.tier` rule applies automatically (F039-FR-034).
+- Reward copy is deliberately limited to decisions and manual tabletop steps (D-192); the campaign 001 "Scenario Rewards" table remains the rule source even where the app no longer renders an instruction.
 - Existing normalization preserves legacy stored upgrade drafts and removed-ally strings; no migration write happens on load.
 
 ## 8. Dependencies
@@ -204,3 +210,4 @@ A `SUCCESSFUL` scenario row shows the reward entries that applied, read-only, ne
 | D-189 | The success modal becomes a two-step flow: inputs first, rewards second, with one draft and one save (2026-12-21). |
 | D-190 | Reward instructions appear in the success modal and in the read-only summary of a `SUCCESSFUL` scenario (2026-12-21). |
 | D-191 | Campaign 001 TECHNOLOGY and basic ALTERATION upgrade choices move from the player panel into the reward step; the panel shows the result read-only (2026-12-21). |
+| D-192 | The reward step lists only real player decisions and manual tabletop steps; bookkeeping already recorded in step 1 and outcomes the app applies automatically are not restated, and scenarios with an empty catalogue keep the single-step dialog (2026-12-22). |

@@ -173,6 +173,15 @@ Players (1 to 4), the group playing the Campaign Run, and the system that enforc
 - C001-FR-47: WHEN `hydraPrisonDefeated` is `true`, THEN THE SYSTEM SHALL disable and clear `alliesRemovedFromCampaign` to an empty array `[]`, showing the existing warning if values were present; previously stored legacy strings are preserved for editing/removal while the prison is undefeated and displayed unchanged in read-only summaries.
 - C001-FR-48: WHEN a removed ally entry's ally name matches a rescued ally present in any player's `rescuedAlly` array (including legacy rescued-ally key entries), THEN THE SYSTEM SHALL display a warning indicating that the ally has been removed from the campaign for the remainder.
 
+#### Scenario Data Entry Instructions (step 1 copy)
+
+- C001-FR-49: WHEN Scenario 1 is `CURRENT`, THEN the scenario success modal SHALL render the group heading "Armas experimentales" with the helper text "Marca cada accesorio de Armas experimentales que haya entrado en juego durante el escenario." above its checkboxes.
+- C001-FR-50: WHEN Scenario 2 is `CURRENT`, THEN the scenario success modal SHALL render the helper text "Indica cuántos contadores de retraso quedan en el plan principal al ganar el escenario." next to the delay-counter control.
+- C001-FR-51: WHEN Scenario 3 is `CURRENT`, THEN the scenario success modal SHALL render the helper text "Marca los aliados del conjunto de encuentro del Supervisor que rescató cada jugador. El total debe coincidir con la lista." and SHALL label each per-player checkbox group with `J{playerNumber} — {heroeName}`.
+- C001-FR-52: WHEN Scenario 4 is `CURRENT`, THEN the scenario success modal SHALL render these headings and helper texts: "Cárcel de Hydra derrotada" with "Marca esta casilla si el plan secundario Cárcel de Hydra no está en juego al ganar. Solo entonces los jugadores en modo Héroe podrán sustituir su mejora básica por la superior."; "Jugadores que acabaron en modo Héroe" with "Marca los jugadores que acabaron el escenario con su identidad de Héroe activa."; "Jugadores enfrentados a un esbirro" with "Marca cada jugador que estuviera enfrentado a un enemigo al ganar. En Experto, recibirá una carta de encuentro en la preparación del escenario 5."; and "Aliados eliminados de la campaña" with "Marca los aliados que quedaron bajo la Cárcel de Hydra. No podrán incluirse en ningún mazo durante el resto de la campaña.".
+- C001-FR-53: WHEN the campaign difficulty is `EXPERT` and the success modal renders the ending-HP fields, THEN the modal SHALL render the helper text "En Experto, indica la salud restante de cada superhéroe al ganar." above those fields.
+- C001-FR-54: THE SYSTEM SHALL render every step-1 heading and helper text as static European Spanish copy derived from the rulebook instructions already captured by this spec, SHALL render each helper text inside an element with `data-role="scenario-instruction"` (ending-HP helper: `data-role="ending-hp-instruction"`), and SHALL NOT introduce a rule that the campaign does not define.
+
 #### Scenario Rewards (rulebook Victory instructions)
 
 Source: `.sources/data/campaigns/001-the-rise-of-red-skull/rulebook_es.pdf`, "Instrucciones para la campaña" for Scenarios 1–5 (the English rulebook is image-only, so the Spanish text is the only machine-readable source and could not be cross-checked against the English PDF). Victory instructions are applied in order only when the players win; a lost scenario may be reset and retried with no penalty. Every card added to a player's deck by a victory instruction must be written on the campaign sheet. Expert campaigns record each Superhero's remaining Health (capped at basic Health) together with the cards added, and exclude a defeated player from the Victory instructions. The table lists what each successful scenario grants and where the app records it.
@@ -190,7 +199,7 @@ Consequences of recorded wins applied at later setups:
 - The Acceleration counters recorded at Scenario 2 victory become X threat on the main scheme at Scenario 5 setup.
 - Allies removed after Arnim Zola cannot be included in any deck for the rest of the campaign.
 - In Expert, players recorded as engaged with an enemy at Scenario 4 victory receive an encounter card at Scenario 5 setup.
-- Feature 039 renders these reward instructions in the success modal reward step and in the read-only `SUCCESSFUL` row summary (`F039-FR-016–021`, D-189, D-190), and records the Scenario 1 TECHNOLOGY and Scenario 2 basic ALTERATION upgrade choices in that reward step (D-191 / `F039-FR-025–027`).
+- Feature 039 renders these reward instructions in the success modal reward step and in the read-only `SUCCESSFUL` row summary (`F039-FR-016–021`, D-189, D-190), and records the Scenario 1 TECHNOLOGY and Scenario 2 basic ALTERATION upgrade choices in that reward step (D-191 / `F039-FR-025–027`). Per D-192, the reward step only restates the decisions and manual tabletop steps: bookkeeping recorded in step 1 and outcomes the app applies automatically are not repeated, so Scenarios 3 and 4 keep the single-step dialog.
 
 ## 4. Rules and Constraints
 
@@ -233,7 +242,7 @@ Consequences of recorded wins applied at later setups:
 
 ### Completion Criteria
 
-- All FRs (C001-FR-01 through C001-FR-48) have passing unit tests.
+- All FRs (C001-FR-01 through C001-FR-54) have passing unit tests.
 - Tech upgrade draft flow works correctly with 1–4 players, including edge cases (player skips, all selected).
 - Basic upgrade draft flow works correctly with 1–4 players, including edge cases.
 - Rescued ally uniqueness validation works across all players (no duplicates).

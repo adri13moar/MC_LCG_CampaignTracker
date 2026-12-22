@@ -111,7 +111,7 @@ describe('campaign 001 scenario reward renderer', () => {
       scenarios: scenarios({ scenario1: { status: 'CURRENT' } }),
     });
     const expected = getScenarioRewards(run, 'scenario1');
-    expect(expected.length).toBeGreaterThanOrEqual(3);
+    expect(expected).toHaveLength(1);
 
     const harness = renderRewards(run, 'scenario1');
     const rendered = Array.from(
@@ -141,8 +141,50 @@ describe('campaign 001 scenario reward renderer', () => {
       harness.container.querySelectorAll<HTMLElement>('[data-role="scenario-reward"]'),
     ).map((element) => element.dataset.reward);
 
-    expect(ids).toEqual(['scenario1-tech-upgrade', 'scenario1-experimental-weapons']);
+    expect(ids).toEqual(['scenario1-tech-upgrade']);
     expect(harness.container.querySelector('[data-reward="scenario1-expert"]')).toBeNull();
+    expect(
+      harness.container.querySelector('[data-reward="scenario1-experimental-weapons"]'),
+    ).toBeNull();
+  });
+
+  it('renders no rewards for Scenario 3 or Scenario 4 on either difficulty', () => {
+    const players = [
+      player(1, 'Spider-Man', { currentHp: 10, rescuedAlly: ['ELEKTRA'] }),
+      player(2, 'Thor', { currentHp: 10, rescuedAlly: ['SHANG_CHI'] }),
+    ];
+    const scenarioOverrides = scenarios({
+      scenario3: { status: 'CURRENT', rescuedAlliesCount: 2 },
+      scenario4: {
+        status: 'CURRENT',
+        hydraPrisonDefeated: false,
+        alliesRemovedFromCampaign: ['Spider-Man - Elektra'],
+        playersEndedInHeroMode: [1],
+        playersEngagedWithEnemy: [2],
+      },
+    });
+    const runs = [
+      makeValidRun({
+        playerCount: 2,
+        players: players.map((entry) => ({ ...entry, currentHp: null })),
+        scenarios: scenarioOverrides,
+      }),
+      makeValidRun({
+        campaignDifficulty: 'EXPERT',
+        scenarioDifficulty: 'EXPERT',
+        playerCount: 2,
+        players,
+        scenarios: scenarioOverrides,
+      }),
+    ];
+
+    for (const run of runs) {
+      for (const scenarioKey of ['scenario3', 'scenario4']) {
+        const harness = renderRewards(run, scenarioKey);
+        expect(harness.container.childNodes).toHaveLength(0);
+        expect(harness.container.querySelector('[data-role="scenario-reward"]')).toBeNull();
+      }
+    }
   });
 
   it('renders nothing for an unknown scenario and never calls apply or notify', () => {
@@ -309,7 +351,7 @@ describe('campaign 001 scenario reward renderer', () => {
     expect(harness.notifications).toHaveLength(0);
   });
 
-  it('excludes an Expert zero-HP player from every reward select and names them', () => {
+  it('excludes an Expert zero-HP player from every reward select and renders no defeated-player entry', () => {
     const run = makeValidRun({
       campaignDifficulty: 'EXPERT',
       scenarioDifficulty: 'EXPERT',
@@ -325,8 +367,7 @@ describe('campaign 001 scenario reward renderer', () => {
       const harness = renderRewards(run, scenario.key);
       expect(selectFor(harness.container, scenario.rewardId, scenario.role, 1)).not.toBeNull();
       expect(selectFor(harness.container, scenario.rewardId, scenario.role, 2)).toBeNull();
-      const defeated = required(harness.container, '[data-reward="expert-defeated-players"]');
-      expect(defeated.textContent).toContain('Hulk');
+      expect(harness.container.querySelector('[data-reward="expert-defeated-players"]')).toBeNull();
     }
   });
 });
@@ -360,11 +401,7 @@ describe('campaign 001 scenario reward summary', () => {
       scenarios: scenarios({ scenario1: { status: 'SUCCESSFUL' } }),
     });
     const expected = getScenarioRewards(run, 'scenario1');
-    expect(expected.map((entry) => entry.id)).toEqual([
-      'scenario1-tech-upgrade',
-      'scenario1-experimental-weapons',
-      'scenario1-expert',
-    ]);
+    expect(expected.map((entry) => entry.id)).toEqual(['scenario1-tech-upgrade']);
 
     const container = renderRewardsSummary(run, 'scenario1');
     const rendered = summaryEntries(container);
@@ -417,7 +454,7 @@ describe('campaign 001 scenario reward summary', () => {
     expect(container.querySelector('input, select, textarea, button')).toBeNull();
   });
 
-  it('omits Expert-only entries on a Normal run and includes them on Expert', () => {
+  it('renders only the Scenario 1 upgrade summary entry on Normal and Expert', () => {
     const normal = makeValidRun({
       campaignDifficulty: 'NORMAL',
       scenarioDifficulty: 'NORMAL',
@@ -426,9 +463,9 @@ describe('campaign 001 scenario reward summary', () => {
     const normalContainer = renderRewardsSummary(normal, 'scenario1');
     expect(summaryEntries(normalContainer).map((element) => element.dataset.reward)).toEqual([
       'scenario1-tech-upgrade',
-      'scenario1-experimental-weapons',
     ]);
     expect(normalContainer.querySelector('[data-reward="scenario1-expert"]')).toBeNull();
+    expect(normalContainer.querySelector('[data-reward="scenario1-experimental-weapons"]')).toBeNull();
     expect(normalContainer.querySelector('[data-reward="expert-defeated-players"]')).toBeNull();
 
     const expert = makeValidRun({
@@ -437,14 +474,15 @@ describe('campaign 001 scenario reward summary', () => {
       players: [player(1, 'Spider-Man', { currentHp: 10 })],
       scenarios: scenarios({ scenario1: { status: 'SUCCESSFUL' } }),
     });
-    expect(
-      summaryEntries(renderRewardsSummary(expert, 'scenario1')).map(
-        (element) => element.dataset.reward,
-      ),
-    ).toEqual(['scenario1-tech-upgrade', 'scenario1-experimental-weapons', 'scenario1-expert']);
+    const expertContainer = renderRewardsSummary(expert, 'scenario1');
+    expect(summaryEntries(expertContainer).map((element) => element.dataset.reward)).toEqual([
+      'scenario1-tech-upgrade',
+    ]);
+    expect(expertContainer.querySelector('[data-reward="scenario1-expert"]')).toBeNull();
+    expect(expertContainer.querySelector('[data-reward="expert-defeated-players"]')).toBeNull();
   });
 
-  it('renders Scenario 5 Expert entries only on an Expert run', () => {
+  it('renders the Scenario 5 Expert encounter-card entry only on an Expert run', () => {
     const scenarioSet = () => scenarios({ scenario5: { status: 'SUCCESSFUL' } });
     const normal = makeValidRun({
       campaignDifficulty: 'NORMAL',
@@ -467,14 +505,10 @@ describe('campaign 001 scenario reward summary', () => {
       summaryEntries(renderRewardsSummary(expert, 'scenario5')).map(
         (element) => element.dataset.reward,
       ),
-    ).toEqual([
-      'scenario5-campaign-victory',
-      'scenario5-engaged-encounter-card',
-      'scenario5-expert-loss',
-    ]);
+    ).toEqual(['scenario5-campaign-victory', 'scenario5-engaged-encounter-card']);
   });
 
-  it('honors the Scenario 4 Hydra Prison branches in the summary', () => {
+  it('renders no Scenario 4 reward summary entries in either Hydra Prison outcome', () => {
     const alliesRemoved = ['Spider-Man - Elektra', 'Thor - Shang-Chi'];
     const base = {
       campaignDifficulty: 'NORMAL' as const,
@@ -495,14 +529,7 @@ describe('campaign 001 scenario reward summary', () => {
         },
       }),
     });
-    const notDefeatedContainer = renderRewardsSummary(notDefeated, 'scenario4');
-    expect(
-      summaryEntries(notDefeatedContainer).map((element) => element.dataset.reward),
-    ).toEqual(['scenario4-engaged-players', 'scenario4-allies-removed']);
-    expect(notDefeatedContainer.querySelector('[data-reward="scenario4-superior-upgrade"]')).toBeNull();
-    expect(
-      summaryEntry(notDefeatedContainer, 'scenario4-allies-removed').textContent,
-    ).toContain('resto de la campaña');
+    expect(summaryEntries(renderRewardsSummary(notDefeated, 'scenario4'))).toEqual([]);
 
     const defeated = makeValidRun({
       ...base,
@@ -516,17 +543,10 @@ describe('campaign 001 scenario reward summary', () => {
         },
       }),
     });
-    const defeatedContainer = renderRewardsSummary(defeated, 'scenario4');
-    expect(
-      summaryEntries(defeatedContainer).map((element) => element.dataset.reward),
-    ).toEqual(['scenario4-engaged-players', 'scenario4-superior-upgrade']);
-    expect(defeatedContainer.querySelector('[data-reward="scenario4-allies-removed"]')).toBeNull();
-    expect(
-      summaryEntry(defeatedContainer, 'scenario4-superior-upgrade').textContent,
-    ).toContain('Spider-Man');
+    expect(summaryEntries(renderRewardsSummary(defeated, 'scenario4'))).toEqual([]);
   });
 
-  it('includes the defeated-player entry only on Expert with a zero-HP player', () => {
+  it('omits a zero-HP Expert player and the defeated-player entry from the summary', () => {
     const expertDefeated = makeValidRun({
       campaignDifficulty: 'EXPERT',
       scenarioDifficulty: 'EXPERT',
@@ -537,12 +557,14 @@ describe('campaign 001 scenario reward summary', () => {
       ],
       scenarios: scenarios({ scenario1: { status: 'SUCCESSFUL' } }),
     });
-    const summary = summaryEntry(
-      renderRewardsSummary(expertDefeated, 'scenario1'),
-      'expert-defeated-players',
-    );
-    expect(summary.textContent).toContain('Spider-Man');
-    expect(summary.textContent).not.toContain('Hulk');
+    const expertContainer = renderRewardsSummary(expertDefeated, 'scenario1');
+    expect(summaryEntries(expertContainer).map((element) => element.dataset.reward)).toEqual([
+      'scenario1-tech-upgrade',
+    ]);
+    const techSummary = summaryEntry(expertContainer, 'scenario1-tech-upgrade');
+    expect(techSummary.textContent).not.toContain('J1 —');
+    expect(techSummary.textContent).toContain('J2 — Sin selección');
+    expect(expertContainer.querySelector('[data-reward="expert-defeated-players"]')).toBeNull();
 
     const expertHealthy = makeValidRun({
       campaignDifficulty: 'EXPERT',
@@ -573,7 +595,7 @@ describe('campaign 001 scenario reward summary', () => {
     ).toBeNull();
   });
 
-  it('renders summary entries for every scenario with no editable controls', () => {
+  it('renders summary entries matching the catalogue for every scenario with no editable controls', () => {
     const players = [
       player(1, 'Spider-Man', {
         currentHp: 10,
@@ -605,6 +627,11 @@ describe('campaign 001 scenario reward summary', () => {
 
     for (const scenarioKey of SCENARIO_KEYS) {
       const expected = getScenarioRewards(run, scenarioKey);
+      if (scenarioKey === 'scenario3' || scenarioKey === 'scenario4') {
+        expect(expected).toEqual([]);
+      } else {
+        expect(expected.length).toBeGreaterThan(0);
+      }
       const container = renderRewardsSummary(run, scenarioKey);
       const rendered = summaryEntries(container);
       expect(rendered.map((element) => element.dataset.reward)).toEqual(
@@ -619,7 +646,7 @@ describe('campaign 001 scenario reward summary', () => {
 
   it('renders nothing for an unknown scenario or a scenario with no entries', () => {
     const run = makeValidRun({ scenarios: scenarios() });
-    for (const scenarioKey of ['scenario-unknown', '']) {
+    for (const scenarioKey of ['scenario-unknown', '', 'scenario3', 'scenario4']) {
       const container = renderRewardsSummary(run, scenarioKey);
       expect(container.childNodes).toHaveLength(0);
       expect(container.querySelector('[data-role="scenario-reward-summary"]')).toBeNull();
@@ -634,10 +661,11 @@ describe('campaign 001 scenario reward summary', () => {
       players: [player(1, hostileName, { currentHp: 10 })],
       scenarios: scenarios({
         scenario4: { status: 'SUCCESSFUL', playersEngagedWithEnemy: [1] },
+        scenario5: { status: 'SUCCESSFUL' },
       }),
     });
 
-    const container = renderRewardsSummary(run, 'scenario4');
+    const container = renderRewardsSummary(run, 'scenario5');
     expect(container.textContent).toContain(hostileName);
     expect(container.querySelector('b')).toBeNull();
   });

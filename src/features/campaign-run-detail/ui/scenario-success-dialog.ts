@@ -202,6 +202,10 @@ export function openScenarioSuccessDialog(
     const legend = document.createElement('legend');
     legend.textContent = 'HP al final';
     fieldset.append(legend);
+    const endingHpInstruction = document.createElement('p');
+    endingHpInstruction.dataset.role = 'ending-hp-instruction';
+    endingHpInstruction.textContent = 'En Experto, indica la salud restante de cada superhéroe al ganar.';
+    fieldset.append(endingHpInstruction);
 
     for (const player of draft.players) {
       const hero = lookup(player.heroeId);

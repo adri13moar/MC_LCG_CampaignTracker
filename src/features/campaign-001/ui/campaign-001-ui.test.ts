@@ -890,6 +890,33 @@ describe('campaign 001 detail controls', () => {
     });
   });
 
+  it('shows the Scenario 1 experimental weapons legend and instruction in the success modal', async () => {
+    const run = expertRun('scenario1');
+    const { element } = await mountScreen(run);
+
+    const dialog = openSuccessDialog(element, 'scenario1');
+    const options = required(dialog, '[data-role="scenario-success-options"]');
+    const fieldset = Array.from(options.querySelectorAll<HTMLFieldSetElement>('fieldset')).find(
+      (candidate) => {
+        const legend = Array.from(candidate.children).find((child) => child.tagName === 'LEGEND');
+        return legend?.textContent === 'Armas experimentales';
+      },
+    );
+    if (fieldset === undefined) {
+      throw new Error('Expected fieldset with legend "Armas experimentales"');
+    }
+    const instruction = required<HTMLParagraphElement>(
+      fieldset,
+      'p[data-role="scenario-instruction"]',
+    );
+    expect(instruction.tagName).toBe('P');
+    expect(instruction.textContent).toBe(
+      'Marca cada accesorio de Armas experimentales que haya entrado en juego durante el escenario.',
+    );
+    expect(fieldset.querySelectorAll('[data-role="weapon-checkbox"]')).toHaveLength(4);
+    cancelSuccessDialog();
+  });
+
   it('reopens the Scenario 1 modal pre-filled and resets weapons on reverting to pending', async () => {
     const run = expertRun('scenario1');
     const { element, repository } = await mountScreen(run);

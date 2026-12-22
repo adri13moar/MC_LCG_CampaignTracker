@@ -50,52 +50,32 @@ function entryById(run: CampaignRun, scenarioKey: string, id: string) {
 }
 
 describe('campaign 001 scenario reward catalogue', () => {
-  it('returns the Scenario 1 base entries on Normal and omits the Expert entry', () => {
-    const entries = getScenarioRewards(makeNormalRun(), 'scenario1');
+  it('returns only the Scenario 1 technology upgrade choice on Normal and Expert', () => {
+    const normalEntries = getScenarioRewards(makeNormalRun(), 'scenario1');
 
-    expect(entries.map((entry) => entry.id)).toEqual([
-      'scenario1-tech-upgrade',
-      'scenario1-experimental-weapons',
-    ]);
-    expect(entries[0].choice).toBe('TECH_UPGRADE');
-    expect(entries[0].text).toMatch(/tecnolog/i);
-    expect(entries[1].choice).toBeUndefined();
-    expect(entries[1].text).toMatch(/experiment/i);
+    expect(normalEntries.map((entry) => entry.id)).toEqual(['scenario1-tech-upgrade']);
+    expect(normalEntries[0].choice).toBe('TECH_UPGRADE');
+    expect(normalEntries[0].text).toMatch(/tecnolog/i);
+
+    const expertEntries = getScenarioRewards(makeExpertRun(), 'scenario1');
+    expect(expertEntries.map((entry) => entry.id)).toEqual(['scenario1-tech-upgrade']);
+    expect(expertEntries[0].choice).toBe('TECH_UPGRADE');
+    expect(expertEntries[0].text).toMatch(/tecnolog/i);
   });
 
-  it('adds the Scenario 1 Expert entry for remaining Health and added cards', () => {
-    const entries = getScenarioRewards(makeExpertRun(), 'scenario1');
+  it('returns only the Scenario 2 basic upgrade choice on Normal and Expert', () => {
+    const normalEntries = getScenarioRewards(makeNormalRun(), 'scenario2');
+    expect(normalEntries.map((entry) => entry.id)).toEqual(['scenario2-basic-upgrade']);
+    expect(normalEntries[0].choice).toBe('BASIC_UPGRADE');
+    expect(normalEntries[0].text).toMatch(/b[aá]sica/i);
 
-    expect(entries.map((entry) => entry.id)).toEqual([
-      'scenario1-tech-upgrade',
-      'scenario1-experimental-weapons',
-      'scenario1-expert',
-    ]);
-    expect(entries[2].text).toMatch(/salud|vida/i);
-    expect(entries[2].text).toMatch(/carta/i);
+    const expertEntries = getScenarioRewards(makeExpertRun(), 'scenario2');
+    expect(expertEntries.map((entry) => entry.id)).toEqual(['scenario2-basic-upgrade']);
+    expect(expertEntries[0].choice).toBe('BASIC_UPGRADE');
+    expect(expertEntries[0].text).toMatch(/b[aá]sica/i);
   });
 
-  it('returns the Scenario 2 base entries on Normal and adds the Expert entry on Expert', () => {
-    const normal = getScenarioRewards(makeNormalRun(), 'scenario2');
-    expect(normal.map((entry) => entry.id)).toEqual([
-      'scenario2-delay-counters',
-      'scenario2-basic-upgrade',
-    ]);
-    expect(normal[0].text).toMatch(/retraso|aceleraci/i);
-    expect(normal[1].choice).toBe('BASIC_UPGRADE');
-    expect(normal[1].text).toMatch(/b[aá]sica/i);
-
-    const expert = getScenarioRewards(makeExpertRun(), 'scenario2');
-    expect(expert.map((entry) => entry.id)).toEqual([
-      'scenario2-delay-counters',
-      'scenario2-basic-upgrade',
-      'scenario2-expert',
-    ]);
-    expect(expert[2].text).toMatch(/salud|vida/i);
-    expect(expert[2].text).toMatch(/carta/i);
-  });
-
-  it('names the rescued allies assigned per player for Scenario 3 and gates its Expert entry', () => {
+  it('returns no entries for Scenario 3 on Normal or Expert', () => {
     const players = [
       player(1, 'Spider-Man', { rescuedAlly: ['ELEKTRA'] }),
       player(2, 'Thor', { rescuedAlly: ['SHANG_CHI'] }),
@@ -106,9 +86,7 @@ describe('campaign 001 scenario reward catalogue', () => {
       makeNormalRun({ playerCount: 2, players, scenarios: runScenarios }),
       'scenario3',
     );
-    expect(normal.map((entry) => entry.id)).toEqual(['scenario3-rescued-allies']);
-    expect(normal[0].text).toContain('Elektra');
-    expect(normal[0].text).toContain('Shang-Chi');
+    expect(normal).toEqual([]);
 
     const expert = getScenarioRewards(
       makeExpertRun({
@@ -118,98 +96,45 @@ describe('campaign 001 scenario reward catalogue', () => {
       }),
       'scenario3',
     );
-    expect(expert.map((entry) => entry.id)).toEqual(['scenario3-rescued-allies', 'scenario3-expert']);
-    expect(expert[0].text).toContain('Elektra');
-    expect(expert[0].text).toContain('Shang-Chi');
-    expect(expert[1].text).toMatch(/salud|vida/i);
-    expect(expert[1].text).toMatch(/carta/i);
+    expect(expert).toEqual([]);
   });
 
-  it('lists the removed allies for Scenario 4 when the Hydra Prison is not defeated', () => {
+  it('returns no entries for Scenario 4 on Normal or Expert in either Hydra Prison outcome', () => {
     const players = [player(1, 'Spider-Man'), player(2, 'Thor')];
-    const runScenarios = scenarios({
-      scenario4: {
-        status: 'CURRENT',
+    const branches = [
+      {
         hydraPrisonDefeated: false,
         alliesRemovedFromCampaign: ['Spider-Man - Elektra', 'Thor - Shang-Chi'],
-        playersEndedInHeroMode: [1],
-        playersEngagedWithEnemy: [2],
       },
-    });
+      { hydraPrisonDefeated: true, alliesRemovedFromCampaign: [] },
+    ];
 
-    const normal = getScenarioRewards(
-      makeNormalRun({ playerCount: 2, players, scenarios: runScenarios }),
-      'scenario4',
-    );
-    expect(normal.map((entry) => entry.id)).toEqual([
-      'scenario4-engaged-players',
-      'scenario4-allies-removed',
-    ]);
-    expect(normal[0].text).toMatch(/enemigo|esbirro/i);
-    expect(normal[1].text).toContain('Elektra');
-    expect(normal[1].text).toContain('Shang-Chi');
-    expect(normal[1].text).toMatch(/resto de la campaña/i);
-    expect(normal.some((entry) => entry.id === 'scenario4-superior-upgrade')).toBe(false);
+    for (const branch of branches) {
+      const runScenarios = scenarios({
+        scenario4: {
+          status: 'CURRENT',
+          playersEndedInHeroMode: [1],
+          playersEngagedWithEnemy: [2],
+          ...branch,
+        },
+      });
 
-    const expert = getScenarioRewards(
-      makeExpertRun({
-        playerCount: 2,
-        players: players.map((entry) => ({ ...entry, currentHp: 10 })),
-        scenarios: runScenarios,
-      }),
-      'scenario4',
-    );
-    expect(expert.map((entry) => entry.id)).toEqual([
-      'scenario4-engaged-players',
-      'scenario4-allies-removed',
-      'scenario4-expert',
-    ]);
-    expect(expert[2].text).toMatch(/salud|vida/i);
-    expect(expert[2].text).toMatch(/carta/i);
-  });
+      const normal = getScenarioRewards(
+        makeNormalRun({ playerCount: 2, players, scenarios: runScenarios }),
+        'scenario4',
+      );
+      expect(normal).toEqual([]);
 
-  it('names only hero-mode players in the Scenario 4 superior-upgrade entry when the Hydra Prison is defeated', () => {
-    const players = [player(1, 'Spider-Man'), player(2, 'Capitán América'), player(3, 'Thor')];
-    const runScenarios = scenarios({
-      scenario4: {
-        status: 'CURRENT',
-        hydraPrisonDefeated: true,
-        alliesRemovedFromCampaign: [],
-        playersEndedInHeroMode: [1, 3],
-        playersEngagedWithEnemy: [],
-      },
-    });
-
-    const normal = getScenarioRewards(
-      makeNormalRun({ playerCount: 3, players, scenarios: runScenarios }),
-      'scenario4',
-    );
-    expect(normal.map((entry) => entry.id)).toEqual([
-      'scenario4-engaged-players',
-      'scenario4-superior-upgrade',
-    ]);
-    expect(normal[1].text).toContain('Spider-Man');
-    expect(normal[1].text).toContain('Thor');
-    expect(normal[1].text).not.toContain('Capitán América');
-    expect(normal[1].text).toMatch(/superior/i);
-    expect(normal.some((entry) => entry.id === 'scenario4-allies-removed')).toBe(false);
-
-    const expert = getScenarioRewards(
-      makeExpertRun({
-        playerCount: 3,
-        players: players.map((entry) => ({ ...entry, currentHp: 10 })),
-        scenarios: runScenarios,
-      }),
-      'scenario4',
-    );
-    expect(expert.map((entry) => entry.id)).toEqual([
-      'scenario4-engaged-players',
-      'scenario4-superior-upgrade',
-      'scenario4-expert',
-    ]);
-    expect(expert[1].text).toContain('Spider-Man');
-    expect(expert[1].text).toContain('Thor');
-    expect(expert[1].text).not.toContain('Capitán América');
+      const expert = getScenarioRewards(
+        makeExpertRun({
+          playerCount: 2,
+          players: players.map((entry) => ({ ...entry, currentHp: 10 })),
+          scenarios: runScenarios,
+        }),
+        'scenario4',
+      );
+      expect(expert).toEqual([]);
+    }
   });
 
   it('returns only the campaign-victory entry for Scenario 5 on Normal', () => {
@@ -225,7 +150,7 @@ describe('campaign 001 scenario reward catalogue', () => {
     expect(entries[0].text).toMatch(/campaña/i);
   });
 
-  it('adds engaged-player, encounter-card and campaign-loss entries for Scenario 5 on Expert', () => {
+  it('adds only the engaged-player encounter-card entry for Scenario 5 on Expert', () => {
     const players = [player(1, 'Spider-Man', { currentHp: 10 }), player(2, 'Thor', { currentHp: 10 })];
     const run = makeExpertRun({
       playerCount: 2,
@@ -240,25 +165,22 @@ describe('campaign 001 scenario reward catalogue', () => {
     expect(entries.map((entry) => entry.id)).toEqual([
       'scenario5-campaign-victory',
       'scenario5-engaged-encounter-card',
-      'scenario5-expert-loss',
     ]);
+    expect(entries.some((entry) => entry.id === 'scenario5-expert-loss')).toBe(false);
 
     const engaged = entries[1];
     expect(engaged.text).toContain('Spider-Man');
     expect(engaged.text).not.toContain('Thor');
     expect(engaged.text).toMatch(/carta de encuentro/i);
-
-    const loss = entries[2];
-    expect(loss.text).toMatch(/pierde|pierden|derrota/i);
   });
 
-  it('adds a defeated-player entry naming a zero-HP player only on Expert runs', () => {
+  it('renders no defeated-player reward entry on Expert runs with a zero-HP player', () => {
     const zeroHpExpert = makeExpertRun({
       players: [player(1, 'Spider-Man', { currentHp: 0 })],
     });
-    const defeated = entryById(zeroHpExpert, 'scenario1', 'expert-defeated-players');
-    expect(defeated).toBeDefined();
-    expect(defeated?.text).toContain('Spider-Man');
+    for (const scenarioKey of ['scenario1', 'scenario2', 'scenario5']) {
+      expect(entryById(zeroHpExpert, scenarioKey, 'expert-defeated-players')).toBeUndefined();
+    }
 
     const positiveHpExpert = makeExpertRun({
       players: [player(1, 'Spider-Man', { currentHp: 5 })],
@@ -271,12 +193,53 @@ describe('campaign 001 scenario reward catalogue', () => {
     expect(entryById(zeroHpNormal, 'scenario1', 'expert-defeated-players')).toBeUndefined();
   });
 
+  it('does not restate bookkeeping already recorded in step 1 or automatic rule outcomes', () => {
+    const players = [
+      player(1, 'Spider-Man', { currentHp: 0, rescuedAlly: ['ELEKTRA'] }),
+      player(2, 'Thor', { currentHp: 10, rescuedAlly: ['SHANG_CHI'] }),
+    ];
+    const runScenarios = scenarios({
+      scenario4: {
+        status: 'CURRENT',
+        hydraPrisonDefeated: false,
+        alliesRemovedFromCampaign: ['Spider-Man - Elektra'],
+        playersEndedInHeroMode: [1],
+        playersEngagedWithEnemy: [1, 2],
+      },
+    });
+    const runs = [
+      makeNormalRun({
+        playerCount: 2,
+        players: players.map((entry) => ({ ...entry, currentHp: null })),
+        scenarios: runScenarios,
+      }),
+      makeExpertRun({ playerCount: 2, players, scenarios: runScenarios }),
+    ];
+
+    for (const run of runs) {
+      for (const scenarioKey of SCENARIO_KEYS) {
+        for (const entry of getScenarioRewards(run, scenarioKey)) {
+          expect(entry.text).not.toMatch(/anota/i);
+          expect(entry.text).not.toMatch(/salud restante/i);
+          expect(entry.text).not.toMatch(/contador(?:es)? de retraso/i);
+          expect(entry.text).not.toMatch(/accesorio/i);
+          expect(entry.text).not.toMatch(/aliad[oa]s? retirad[oa]s?/i);
+          expect(entry.text).not.toMatch(/pierden la campaña/i);
+          expect(entry.text).not.toMatch(/superior/i);
+          if (entry.id !== 'scenario5-engaged-encounter-card') {
+            expect(entry.text).not.toMatch(/enfrentad/i);
+          }
+        }
+      }
+    }
+  });
+
   it('returns no entries for an unknown scenario key', () => {
     expect(getScenarioRewards(makeNormalRun(), 'scenario-unknown')).toEqual([]);
     expect(getScenarioRewards(makeExpertRun(), '')).toEqual([]);
   });
 
-  it('returns unique entry ids and non-empty text for every scenario on both difficulties', () => {
+  it('returns unique entry ids and non-empty text for scenarios with reward entries on both difficulties', () => {
     const expertPlayers = [
       player(1, 'Spider-Man', { currentHp: 10, rescuedAlly: ['ELEKTRA'] }),
       player(2, 'Thor', { currentHp: 10 }),
@@ -300,6 +263,10 @@ describe('campaign 001 scenario reward catalogue', () => {
     for (const run of runs) {
       for (const scenarioKey of SCENARIO_KEYS) {
         const entries = getScenarioRewards(run, scenarioKey);
+        if (scenarioKey === 'scenario3' || scenarioKey === 'scenario4') {
+          expect(entries).toEqual([]);
+          continue;
+        }
         expect(entries.length).toBeGreaterThan(0);
 
         const ids = entries.map((entry) => entry.id);

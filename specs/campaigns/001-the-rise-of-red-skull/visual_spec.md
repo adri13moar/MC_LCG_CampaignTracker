@@ -426,6 +426,14 @@ read-only list (`[data-role="scenario-reward"]`) and, on the `SUCCESSFUL` row, a
 choices inside the reward step are per-player selects; the player panel shows recorded upgrades
 read-only. All styles use existing design tokens.
 
+**Step-1 instructions (D-193):**
+Every step-1 control group carries a visible heading and a short helper paragraph
+(`[data-role="scenario-instruction"]`, muted `--text-secondary` at `--text-sm`) that explains what the
+player must record; the Expert ending-HP fields carry `[data-role="ending-hp-instruction"]`. Groups
+use native `fieldset`/`legend` inside `[data-role="scenario-success-options"]`, styled by the existing
+dialog fieldset rule. The text is static Spanish copy from the campaign 001 rules and adds no new
+tokens or components.
+
 **Expert Heal Dialog (Feature 033; shared Feature 034):**
 Each Expert player card shows the read-only obligation list next to the shared feature 034
 `Curar` panel (`[data-role="expert-heal-panel"]`, button `[data-action="heal"]`), rendered

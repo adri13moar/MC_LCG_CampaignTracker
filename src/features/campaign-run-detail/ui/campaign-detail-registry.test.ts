@@ -122,6 +122,45 @@ describe('campaign detail extension sections', () => {
     section002.dispose();
   });
 
+  it('exposes per-scenario reward presence only for campaign 001', () => {
+    const run = makeValidRun({
+      runId: '001-DETAIL-REGISTRY-REWARDS',
+      players: [{ playerNumber: 1, ...makeValidNormalPlayer() }],
+      scenarios: {
+        scenario1: { status: 'CURRENT' },
+        scenario2: { status: 'PENDING' },
+        scenario3: { status: 'PENDING' },
+        scenario4: { status: 'PENDING' },
+        scenario5: { status: 'PENDING' },
+      },
+    });
+    const section001 = requireExtension('001').createSection(makeContext());
+    const hasScenarioRewards = (
+      section001 as {
+        hasScenarioRewards?: (run: CampaignRun, scenarioKey: string) => boolean;
+      }
+    ).hasScenarioRewards;
+    expect(typeof hasScenarioRewards).toBe('function');
+    expect(hasScenarioRewards?.(run, 'scenario1')).toBe(true);
+    expect(hasScenarioRewards?.(run, 'scenario2')).toBe(true);
+    expect(hasScenarioRewards?.(run, 'scenario5')).toBe(true);
+    expect(hasScenarioRewards?.(run, 'scenario3')).toBe(false);
+    expect(hasScenarioRewards?.(run, 'scenario4')).toBe(false);
+    section001.dispose();
+
+    for (const campaignId of ACTIVE_CAMPAIGN_IDS.filter((id) => id !== '001')) {
+      const section = requireExtension(campaignId).createSection(makeContext());
+      expect((section as { hasScenarioRewards?: unknown }).hasScenarioRewards).toBeUndefined();
+      section.dispose();
+    }
+
+    const unknownExtension = getCampaignDetailExtension('unknown');
+    expect(unknownExtension).toBeUndefined();
+    expect(
+      (unknownExtension as { hasScenarioRewards?: unknown } | undefined)?.hasScenarioRewards,
+    ).toBeUndefined();
+  });
+
   it.each(['001', '002', '003', '004', '005', '008'])(
     'exposes scenario modal option and summary hooks for campaign %s',
     (campaignId) => {

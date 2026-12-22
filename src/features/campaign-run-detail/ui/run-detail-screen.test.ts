@@ -212,6 +212,16 @@ function finalExpertRun(): CampaignRun {
   };
 }
 
+function runWithCurrentScenario(
+  scenarioKey: 'scenario1' | 'scenario2' | 'scenario3' | 'scenario4' | 'scenario5',
+): CampaignRun {
+  const run = normalRun();
+  for (const key of Object.keys(run.scenarios)) {
+    run.scenarios[key] = { status: key === scenarioKey ? 'CURRENT' : 'PENDING' };
+  }
+  return run;
+}
+
 function expertTwoPlayerRun(): CampaignRun {
   return makeValidRun({
     runId: RUN_ID,
@@ -519,6 +529,67 @@ describe('run detail screen', () => {
     expect(document.querySelector('[data-role="scenario-success-dialog"]')).toBeNull();
     expect(put).not.toHaveBeenCalled();
     expect(await repository.get(run.runId)).toEqual(run);
+  });
+
+  it('keeps the reward step with only the upgrade entry for campaign 001 Scenario 1 and Scenario 2', async () => {
+    const expectedRewards = {
+      scenario1: 'scenario1-tech-upgrade',
+      scenario2: 'scenario2-basic-upgrade',
+    } as const;
+
+    for (const scenarioKey of ['scenario1', 'scenario2'] as const) {
+      const run = runWithCurrentScenario(scenarioKey);
+      const screen = createRunDetailScreen(createDeps(run));
+      const element = mount(screen);
+      await screen.load();
+
+      const dialog = openSuccessDialog(element, scenarioKey);
+      expect(required(dialog, '[data-role="scenario-success-step-heading"]').textContent).toBe(
+        'Registro del escenario',
+      );
+      expect(dialog.querySelector('[data-role="scenario-success-rewards"]')).toBeNull();
+      const next = required(dialog, '[data-action="next-step"]') as HTMLButtonElement;
+      expect(next.textContent).toBe('Continuar');
+      next.click();
+
+      expect(required(dialog, '[data-role="scenario-success-step-heading"]').textContent).toBe(
+        'Recompensas del escenario',
+      );
+      const rewards = required(dialog, '[data-role="scenario-success-rewards"]');
+      const entries = rewards.querySelectorAll<HTMLElement>('[data-role="scenario-reward"]');
+      expect(Array.from(entries, (entry) => entry.dataset.reward)).toEqual([
+        expectedRewards[scenarioKey],
+      ]);
+      expect(dialog.querySelector('[data-action="confirm-success"]')).not.toBeNull();
+
+      cancelSuccessDialog();
+      expect(document.querySelector('[data-role="scenario-success-dialog"]')).toBeNull();
+      element.remove();
+      mounted = null;
+    }
+  });
+
+  it('keeps campaign 001 Scenario 3 and Scenario 4 success dialogs single-step', async () => {
+    for (const scenarioKey of ['scenario3', 'scenario4'] as const) {
+      const run = runWithCurrentScenario(scenarioKey);
+      const screen = createRunDetailScreen(createDeps(run));
+      const element = mount(screen);
+      await screen.load();
+
+      const dialog = openSuccessDialog(element, scenarioKey);
+      expect(dialog.querySelector('[data-role="scenario-success-step"]')).toBeNull();
+      expect(dialog.querySelector('[data-role="scenario-success-step-heading"]')).toBeNull();
+      expect(dialog.textContent).not.toContain('Recompensas del escenario');
+      expect(dialog.querySelector('[data-role="scenario-success-rewards"]')).toBeNull();
+      expect(dialog.querySelector('[data-action="next-step"]')).toBeNull();
+      expect(dialog.querySelector('[data-action="cancel-success"]')).not.toBeNull();
+      expect(dialog.querySelector('[data-action="confirm-success"]')).not.toBeNull();
+
+      cancelSuccessDialog();
+      expect(document.querySelector('[data-role="scenario-success-dialog"]')).toBeNull();
+      element.remove();
+      mounted = null;
+    }
   });
 
   it('keeps the campaign 002 success dialog single-step without a reward region', async () => {

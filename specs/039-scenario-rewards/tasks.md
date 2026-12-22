@@ -100,3 +100,27 @@ check.
 - [ ] T032 `[V]` Manual browser check at mobile and desktop widths recorded in the feature notes:
   two-step flow, `Atrás`, cancel, defeated exclusion, summary, reversion and a 002 single-step
   regression.
+
+## Block 7 — Amendment D-192: reward copy limited to decisions (F039-FR-016–022, 034–036)
+
+- [x] T033 `[R]` Update `src/features/campaign-001/data/scenario-rewards.test.ts`: Scenario 1 only
+  exposes `scenario1-tech-upgrade`, Scenario 2 only `scenario2-basic-upgrade`, Scenarios 3 and 4
+  return an empty list on Normal and Expert, Scenario 5 keeps `scenario5-campaign-victory` plus the
+  Expert-only `scenario5-engaged-encounter-card`, and no entry asks the player to record a value
+  already captured in step 1.
+- [x] T034 `[R]` Update `src/features/campaign-001/ui/scenario-rewards.test.ts` for the trimmed
+  catalogue: only the upgrade choice entries render controls and text, and no experimental-weapon,
+  delay-counter, rescued-ally, engaged-player, removed-ally, superior-upgrade or Expert Health line
+  appears. Confirmed `src/features/campaign-001/ui/campaign-001-ui.test.ts` has no assertions tied
+  to the removed entries, so it needed no change.
+- [x] T035 `[R]` Extend `src/features/campaign-run-detail/ui/campaign-detail-registry.test.ts` and
+  `run-detail-screen.test.ts`: the campaign 001 section reports `hasScenarioRewards` false for
+  Scenarios 3 and 4 and true for Scenarios 1, 2 and 5; the Scenarios 3 and 4 success dialog keeps
+  the single-step `Cancelar` / `Superado` layout with no reward step.
+- [x] T036 `[G]` Trim the campaign 001 reward catalogue in
+  `src/features/campaign-001/data/scenario-rewards.ts` to the D-192 entries and delete the unused
+  helpers.
+- [x] T037 `[G]` Add the optional `hasScenarioRewards` hook to `CampaignDetailSection`, implement it
+  in the campaign 001 extension and pass `renderRewards` from `run-detail-screen.ts` only when the
+  scenario has reward content.
+- [x] T038 `[V]` Run `npm run test:ci`, `npm run build`, `npm run lint` and `npm run verify:docs`.

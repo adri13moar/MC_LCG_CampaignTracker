@@ -50,14 +50,14 @@ delivery are kept, player-facing text is European Spanish and technical document
    editor and the read-only row summary separate. `run-detail-screen.ts` passes the first to the
    dialog and renders the second inside the existing `SUCCESSFUL` summary block as
    `[data-role="scenario-rewards-summary"]`.
-6. **Campaign 001 reward content** (`F039-FR-016–021, 030`): a static Spanish catalogue in
-   `src/features/campaign-001/data/scenario-rewards.ts` holds one entry per victory instruction
-   with `id`, applicability predicate, text builder and optional choice kind
-   (`TECH_UPGRADE` / `BASIC_UPGRADE`). Entries map one-to-one to the "Scenario Rewards" table of
-   `specs/campaigns/001-the-rise-of-red-skull/spec.md`; Expert entries are gated by
-   `campaignDifficulty === 'EXPERT'`, Scenario 4 entries by `hydraPrisonDefeated`, and dynamic text
-   reads engaged players, hero-mode players and removed allies from the run. No rule is added in
-   the UI module.
+6. **Campaign 001 reward content** (`F039-FR-016–021, 030, 035, 036`, D-192): a static Spanish
+   catalogue in `src/features/campaign-001/data/scenario-rewards.ts` holds only the entries that
+   need a player decision or a manual tabletop step: the Scenario 1 TECHNOLOGY choice, the
+   Scenario 2 basic ALTERATION choice, the Scenario 5 campaign conclusion and the Scenario 5 Expert
+   encounter-card notice. Each entry carries `id`, an applicability predicate, a text builder and an
+   optional choice kind (`TECH_UPGRADE` / `BASIC_UPGRADE`). Scenarios 3 and 4 have no entries, so
+   the section reports no reward content for them and the dialog stays single-step. No rule is added
+   in the UI module.
 7. **001 upgrade choices** (`F039-FR-016, 017, 022–027`): a pure helper in
    `src/features/campaign-001/domain/upgrades.ts` applies an optional, unique per-player selection to
    `techUpgrade` or `basicUpgrade` (BASIC tier) on the draft. The reward UI renders one select per

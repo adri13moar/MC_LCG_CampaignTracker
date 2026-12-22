@@ -431,7 +431,9 @@ export function createRunDetailScreen(deps: RunDetailDeps): RunDetailScreen {
         section?.appendScenarioOptions?.(container, draft, scenarioKey, handlers);
       },
       renderRewards:
-        section === undefined || appendRewards === undefined
+        section === undefined ||
+        appendRewards === undefined ||
+        section.hasScenarioRewards?.(prepared.run, scenarioKey) === false
           ? undefined
           : (container, draft, handlers) => {
               appendRewards.call(section, container, draft, scenarioKey, handlers);
