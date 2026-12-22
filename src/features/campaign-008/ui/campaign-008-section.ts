@@ -1,5 +1,6 @@
 import type { CampaignRun } from '../../run-lifecycle/domain/campaign-run';
 import type { ScenarioOptionsHandlers } from '../../campaign-run-detail/ui/campaign-detail-registry';
+import { scenarioFieldset, scenarioInstruction } from '../../campaign-run-detail/ui/scenario-option-groups';
 import {
   CAMPAIGN_008_SCENARIO_KEYS,
   THUNDERBOLTS,
@@ -338,28 +339,44 @@ export function createCampaign008Section(deps: Campaign008SectionDeps): Campaign
     const editable = run.status === 'IN_PROGRESS' && entry.status === 'CURRENT';
 
     if (key === 'scenario1') {
+      const group = scenarioFieldset('total-threat-group', 'Total de amenazas en juego');
+      group.append(
+        scenarioInstruction(
+          'Anota el número total de Esbirros y Planes secundarios que estén en juego.',
+        ),
+      );
       const input = document.createElement('input');
       input.type = 'number';
       input.min = '0';
       input.dataset.role = 'total-threat';
+      input.setAttribute('aria-label', 'Total de amenazas en juego');
       input.value = String(readTotalThreat(run));
       input.disabled = !editable;
       input.addEventListener('change', () => {
         applyOptionResult(setTotalThreat(run, Number(input.value)), handlers);
       });
-      container.append(labelWith('Total de amenazas en juego', input));
+      group.append(input);
+      container.append(group);
     }
 
     if (key === 'scenario2') {
+      const group = scenarioFieldset('rescued-captives-group', 'Cautivos rescatados');
+      group.append(
+        scenarioInstruction(
+          'Indica el número de Aliados «Cautivo rescatado» que estén en juego.',
+        ),
+      );
       const select = document.createElement('select');
       select.dataset.role = 'rescued-captives';
+      select.setAttribute('aria-label', 'Cautivos rescatados');
       for (const value of [0, 1, 2, 3, 4]) select.append(new Option(String(value), String(value)));
       select.value = String(readRescuedCaptives(run));
       select.disabled = !editable;
       select.addEventListener('change', () => {
         applyOptionResult(setRescuedCaptives(run, Number(select.value)), handlers);
       });
-      container.append(labelWith('Cautivos rescatados', select));
+      group.append(select);
+      container.append(group);
     }
 
     if (key === 'scenario3') {
@@ -369,6 +386,9 @@ export function createCampaign008Section(deps: Campaign008SectionDeps): Campaign
       const legend = document.createElement('legend');
       legend.textContent = 'Entornos de Adaptoides';
       fieldset.append(legend);
+      fieldset.append(
+        scenarioInstruction('Marca cada Entorno de Adaptoide que esté en juego.'),
+      );
       for (const upgrade of Object.keys(upgrades) as (keyof typeof upgrades)[]) {
         const input = document.createElement('input');
         input.type = 'checkbox';
@@ -391,6 +411,11 @@ export function createCampaign008Section(deps: Campaign008SectionDeps): Campaign
       const legend = document.createElement('legend');
       legend.textContent = 'Thunderbolts supervivientes';
       fieldset.append(legend);
+      fieldset.append(
+        scenarioInstruction(
+          'Marca cada Esbirro Thunderbolt que esté en juego; si ninguno sobrevivió, marca «Ninguno sobrevivió».',
+        ),
+      );
       for (const definition of THUNDERBOLTS) {
         const input = document.createElement('input');
         input.type = 'checkbox';
@@ -419,8 +444,15 @@ export function createCampaign008Section(deps: Campaign008SectionDeps): Campaign
     }
 
     if (key === 'scenario5') {
+      const guessGroup = scenarioFieldset('mole-guess-group', '¿Acertó el topo?');
+      guessGroup.append(
+        scenarioInstruction(
+          'Indica si tu acusación coincide con el topo real. Si eliges «Sí» y aún quedan varias sospechas posibles, se pedirá confirmación.',
+        ),
+      );
       const choose = document.createElement('select');
       choose.dataset.role = 'guessed-mole';
+      choose.setAttribute('aria-label', '¿Acertó el topo?');
       choose.append(new Option('Sin responder', ''));
       choose.append(new Option('Sí', 'true'));
       choose.append(new Option('No', 'false'));
@@ -437,8 +469,18 @@ export function createCampaign008Section(deps: Campaign008SectionDeps): Campaign
         }
         applyOptionResult(setGuessedMole(run, value), handlers);
       });
-      container.append(labelWith('¿Acertó el topo?', choose));
+      guessGroup.append(choose);
+      container.append(guessGroup);
 
+      const extraGroup = scenarioFieldset(
+        'extra-attempts-group',
+        '¿Se necesitó más de un intento?',
+      );
+      extraGroup.append(
+        scenarioInstruction(
+          'Marca esta casilla si necesitaste más de un intento para identificar al topo. Es un registro opcional.',
+        ),
+      );
       const extra = document.createElement('input');
       extra.type = 'checkbox';
       extra.dataset.role = 'needed-extra-attempts';
@@ -447,8 +489,15 @@ export function createCampaign008Section(deps: Campaign008SectionDeps): Campaign
       extra.addEventListener('change', () => {
         applyOptionResult(setNeededExtraAttempts(run, extra.checked), handlers);
       });
-      container.append(labelWith('¿Se necesitó más de un intento?', extra));
+      extraGroup.append(extra);
+      container.append(extraGroup);
 
+      const evidenceGroup = scenarioFieldset('evidence-group', 'Cartas de evidencia');
+      evidenceGroup.append(
+        scenarioInstruction(
+          'Cada carta aporta información sobre el topo. «Añadir carta de evidencia» reparte una carta al azar del sobre de S.H.I.E.L.D. (máximo 2).',
+        ),
+      );
       const assigned = readAssignedEvidence(run);
       if (assigned.length > 0) {
         const list = document.createElement('ul');
@@ -458,7 +507,7 @@ export function createCampaign008Section(deps: Campaign008SectionDeps): Campaign
           item.textContent = evidenceLabel(id);
           list.append(item);
         }
-        container.append(list);
+        evidenceGroup.append(list);
       }
 
       const allEarlierSuccessful = ['scenario1', 'scenario2', 'scenario3', 'scenario4'].every(
@@ -473,8 +522,9 @@ export function createCampaign008Section(deps: Campaign008SectionDeps): Campaign
         add.addEventListener('click', () => {
           applyOptionResult(addScenario5Evidence(run, deps.random), handlers);
         });
-        container.append(add);
+        evidenceGroup.append(add);
       }
+      container.append(evidenceGroup);
     }
   }
 

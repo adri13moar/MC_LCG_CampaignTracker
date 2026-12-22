@@ -275,7 +275,9 @@ describe('campaign 008 modal scenario option editors', () => {
     const harness = createOptionsHarness(section, run, 'scenario1');
 
     const input = required<HTMLInputElement>(harness.container, '[data-role="total-threat"]');
-    expect(input.closest('label')?.textContent).toContain('Total de amenazas en juego');
+    expect(input.closest('fieldset')?.querySelector('legend')?.textContent).toBe(
+      'Total de amenazas en juego',
+    );
     expect(input.value).toBe('2');
     expect(input.disabled).toBe(false);
 
@@ -305,7 +307,9 @@ describe('campaign 008 modal scenario option editors', () => {
     const harness = createOptionsHarness(section, run, 'scenario2');
 
     const select = required<HTMLSelectElement>(harness.container, '[data-role="rescued-captives"]');
-    expect(select.closest('label')?.textContent).toContain('Cautivos rescatados');
+    expect(select.closest('fieldset')?.querySelector('legend')?.textContent).toBe(
+      'Cautivos rescatados',
+    );
     expect([...select.options].map((option) => option.value)).toEqual(['0', '1', '2', '3', '4']);
     expect(select.value).toBe('2');
     expect(select.disabled).toBe(false);
@@ -489,7 +493,9 @@ describe('campaign 008 modal scenario option editors', () => {
     const harness = createOptionsHarness(section, run, 'scenario5');
 
     const guessed = required<HTMLSelectElement>(harness.container, '[data-role="guessed-mole"]');
-    expect(guessed.closest('label')?.textContent).toContain('¿Acertó el topo?');
+    expect(guessed.closest('fieldset')?.querySelector('legend')?.textContent).toBe(
+      '¿Acertó el topo?',
+    );
     expect([...guessed.options].map((option) => option.textContent)).toEqual([
       'Sin responder',
       'Sí',
@@ -503,7 +509,9 @@ describe('campaign 008 modal scenario option editors', () => {
       harness.container,
       '[data-role="needed-extra-attempts"]',
     );
-    expect(extra.closest('label')?.textContent).toContain('¿Se necesitó más de un intento?');
+    expect(extra.closest('fieldset')?.querySelector('legend')?.textContent).toBe(
+      '¿Se necesitó más de un intento?',
+    );
     expect(extra.checked).toBe(false);
     expect(extra.disabled).toBe(false);
 
@@ -799,6 +807,108 @@ describe('campaign 008 modal scenario option editors', () => {
       '[data-action="add-scenario5-evidence"]',
     );
     expect(add.disabled).toBe(true);
+  });
+
+  it('renders the approved step-1 groups and instructions', () => {
+    const { section } = setup();
+
+    function group(
+      container: HTMLElement,
+      role: string,
+      legendText: string,
+      instructionText: string,
+    ): HTMLFieldSetElement {
+      const fieldset = required<HTMLFieldSetElement>(container, `fieldset[data-role="${role}"]`);
+      expect(fieldset.querySelector('legend')?.textContent).toBe(legendText);
+      const instruction = required<HTMLParagraphElement>(
+        fieldset,
+        'p[data-role="scenario-instruction"]',
+      );
+      expect(instruction.textContent).toBe(instructionText);
+      expect(instruction.previousElementSibling?.tagName).toBe('LEGEND');
+      return fieldset;
+    }
+
+    const run = run008({
+      scenarios: {
+        scenario1: { status: 'CURRENT' },
+        scenario2: { status: 'CURRENT' },
+        scenario3: { status: 'CURRENT' },
+        scenario4: { status: 'CURRENT' },
+        scenario5: { status: 'PENDING' },
+      },
+    });
+
+    const first = createOptionsHarness(section, run, 'scenario1');
+    const threat = group(
+      first.container,
+      'total-threat-group',
+      'Total de amenazas en juego',
+      'Anota el número total de Esbirros y Planes secundarios que estén en juego.',
+    );
+    expect(threat.querySelector('[data-role="total-threat"]')).not.toBeNull();
+
+    const second = createOptionsHarness(section, run, 'scenario2');
+    const captives = group(
+      second.container,
+      'rescued-captives-group',
+      'Cautivos rescatados',
+      'Indica el número de Aliados «Cautivo rescatado» que estén en juego.',
+    );
+    expect(captives.querySelector('[data-role="rescued-captives"]')).not.toBeNull();
+
+    const third = createOptionsHarness(section, run, 'scenario3');
+    const adaptoid = required<HTMLFieldSetElement>(
+      third.container,
+      '[data-role="adaptoid-upgrades"]',
+    );
+    expect(adaptoid.querySelector('p[data-role="scenario-instruction"]')?.textContent).toBe(
+      'Marca cada Entorno de Adaptoide que esté en juego.',
+    );
+
+    const fourth = createOptionsHarness(section, run, 'scenario4');
+    const thunderbolts = required<HTMLFieldSetElement>(
+      fourth.container,
+      '[data-role="surviving-thunderbolts"]',
+    );
+    expect(thunderbolts.querySelector('p[data-role="scenario-instruction"]')?.textContent).toBe(
+      'Marca cada Esbirro Thunderbolt que esté en juego; si ninguno sobrevivió, marca «Ninguno sobrevivió».',
+    );
+
+    const fifthRun = run008({
+      scenarios: {
+        scenario1: { status: 'SUCCESSFUL' },
+        scenario2: { status: 'SUCCESSFUL' },
+        scenario3: { status: 'SUCCESSFUL' },
+        scenario4: { status: 'SUCCESSFUL' },
+        scenario5: { status: 'CURRENT' },
+      },
+    });
+    const fifth = createOptionsHarness(section, fifthRun, 'scenario5');
+    const guess = group(
+      fifth.container,
+      'mole-guess-group',
+      '¿Acertó el topo?',
+      'Indica si tu acusación coincide con el topo real. Si eliges «Sí» y aún quedan varias sospechas posibles, se pedirá confirmación.',
+    );
+    const guessSelect = required<HTMLSelectElement>(guess, '[data-role="guessed-mole"]');
+    expect(guessSelect.getAttribute('aria-label')).toBe('¿Acertó el topo?');
+
+    const extra = group(
+      fifth.container,
+      'extra-attempts-group',
+      '¿Se necesitó más de un intento?',
+      'Marca esta casilla si necesitaste más de un intento para identificar al topo. Es un registro opcional.',
+    );
+    expect(extra.querySelector('[data-role="needed-extra-attempts"]')).not.toBeNull();
+
+    const evidence = group(
+      fifth.container,
+      'evidence-group',
+      'Cartas de evidencia',
+      'Cada carta aporta información sobre el topo. «Añadir carta de evidencia» reparte una carta al azar del sobre de S.H.I.E.L.D. (máximo 2).',
+    );
+    expect(evidence.querySelector('[data-action="add-scenario5-evidence"]')).not.toBeNull();
   });
 });
 

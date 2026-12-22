@@ -155,6 +155,17 @@ Source: `.sources/data/campaigns/008-agents-of-shield/rulebook_en.pdf`, Expert C
 - FR-32: `remainingSecrets` SHALL use the extended range 0–3 in `EXPERT` and 0–4 in `NORMAL` (previously 0–2 and 0–3) to record the secret counter that flips a Board Member; existing 0–2/0–3 values remain valid, and Expert healing increments clamp to the new maximum (D-172). Scenario 5 SHALL have no `remainingSecrets` row; its Board Members take counters from scenario 4.
 - FR-33: Each player SHALL have an optional additive positive-integer `heroeRec` field. It SHALL be asked on the first `Curar` use for that player in the run and persisted for the remainder of the run; reading SHALL never rewrite it; it SHALL be unaffected by scenario reversion, preserved by duplication and round-tripped by backup export/import, and a non-integer or `<= 0` `heroeRec` SHALL fail campaign 008 import validation. No persisted-shape, IndexedDB schema or backup format version bump is required (D-171).
 
+#### Step-1 Instructions (scenario success modal)
+
+- FR-34: WHEN Scenario 1 is `CURRENT`, THEN the modal SHALL render a `fieldset` (`data-role="total-threat-group"`) with the legend `Total de amenazas en juego`, a helper paragraph (`data-role="scenario-instruction"`) reading `Anota el número total de Esbirros y Planes secundarios que estén en juego.`, and the `total-threat` input inside it.
+- FR-35: WHEN Scenario 2 is `CURRENT`, THEN the modal SHALL render a `fieldset` (`data-role="rescued-captives-group"`) with the legend `Cautivos rescatados`, the helper text `Indica el número de Aliados «Cautivo rescatado» que estén en juego.`, and the `rescued-captives` select inside it.
+- FR-36: WHEN Scenario 3 is `CURRENT`, THEN the existing `adaptoid-upgrades` fieldset SHALL contain, after its legend, the helper text `Marca cada Entorno de Adaptoide que esté en juego.`
+- FR-37: WHEN Scenario 4 is `CURRENT`, THEN the existing `surviving-thunderbolts` fieldset SHALL contain, after its legend, the helper text `Marca cada Esbirro Thunderbolt que esté en juego; si ninguno sobrevivió, marca «Ninguno sobrevivió».`
+- FR-38: WHEN Scenario 5 is `CURRENT`, THEN the modal SHALL render a `fieldset` (`data-role="mole-guess-group"`) with the legend `¿Acertó el topo?`, the helper text `Indica si tu acusación coincide con el topo real. Si eliges «Sí» y aún quedan varias sospechas posibles, se pedirá confirmación.`, and the `guessed-mole` select (with `aria-label` `¿Acertó el topo?`) inside it.
+- FR-39: WHEN Scenario 5 is `CURRENT`, THEN the modal SHALL render a `fieldset` (`data-role="extra-attempts-group"`) with the legend `¿Se necesitó más de un intento?`, the helper text `Marca esta casilla si necesitaste más de un intento para identificar al topo. Es un registro opcional.`, and the `needed-extra-attempts` checkbox inside it.
+- FR-40: WHEN Scenario 5 is `CURRENT`, THEN the modal SHALL render a `fieldset` (`data-role="evidence-group"`) with the legend `Cartas de evidencia`, the helper text `Cada carta aporta información sobre el topo. «Añadir carta de evidencia» reparte una carta al azar del sobre de S.H.I.E.L.D. (máximo 2).`, and the evidence list and add button inside it when present.
+- FR-41: The helper texts SHALL derive only from the Scenario Rewards table, introducing no new rule (D-198). Expert ending HP uses the shared helper from feature 029 (D-193).
+
 ## 4. Rules and Constraints
 
 ### Non-Functional Requirements
@@ -208,7 +219,7 @@ Source: `.sources/data/campaigns/008-agents-of-shield/rulebook_en.pdf`, Expert C
 
 ### Completion Criteria
 
-- All FRs (FR-1 through FR-33) have passing unit tests.
+- All FRs (FR-1 through FR-41) have passing unit tests.
 - Grid calculation logic is tested with various evidence accumulation combinations, including rows shared across director grids.
 - Scenario 5 validation (`guessedMole` required; 0-2 assigned cards accepted) is tested.
 - Evidence is not a gate for marking scenarios 1-4 successful (tested).

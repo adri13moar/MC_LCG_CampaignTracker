@@ -323,7 +323,9 @@ describe('campaign 008 run detail', () => {
     const dialog = openSuccessDialog(element, 'scenario1');
     expect(dialog.open).toBe(true);
     const input = required<HTMLInputElement>(dialog, '[data-role="total-threat"]');
-    expect(input.closest('label')?.textContent).toContain('Total de amenazas en juego');
+    expect(input.closest('fieldset')?.querySelector('legend')?.textContent).toBe(
+      'Total de amenazas en juego',
+    );
     expect(input.value).toBe('0');
     changeInput(input, '5');
     expect(putSpy).not.toHaveBeenCalled();

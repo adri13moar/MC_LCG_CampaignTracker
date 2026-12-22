@@ -279,3 +279,15 @@ None known.
 | `--text-primary` | `color: var(--text-primary);` |
 | `--text-muted` | `color: var(--text-muted);` |
 | `--font-display` | `font-family: var(--font-display);` |
+
+---
+
+## Step-1 Scenario Instructions (D-198)
+
+The campaign 008 scenario success modal step 1 renders native `fieldset`/`legend` groups with a
+helper paragraph (`[data-role="scenario-instruction"]`) after each legend: `Total de amenazas en juego`
+(Scenario 1), `Cautivos rescatados` (Scenario 2), `Entornos de Adaptoides` (Scenario 3),
+`Thunderbolts supervivientes` (Scenario 4), and the accusation groups `¿Acertó el topo?`,
+`¿Se necesitó más de un intento?` and `Cartas de evidencia` (Scenario 5). It reuses the shared
+`--text-secondary` / `--text-sm` instruction style and the `scenario-success-dialog.css`
+fieldset/legend rules; no new tokens or components are introduced.
