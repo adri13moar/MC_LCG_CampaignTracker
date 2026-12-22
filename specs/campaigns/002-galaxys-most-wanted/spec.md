@@ -114,6 +114,24 @@ Players (1 to 4), the group playing the Campaign Run, and the system that enforc
 
 - FR-24: `cardsInCollection` entries SHALL be trimmed of leading/trailing whitespace. Empty entries (after trimming) SHALL be rejected.
 
+#### Scenario Rewards (rulebook Victory instructions)
+
+Source: `.sources/data/campaigns/002-galaxys-most-wanted/rulebook_en.pdf`, Victory instructions for Scenarios 1–5. Victory instructions are followed only when the players win; a lost scenario may be reset and retried with no penalty. Units are recorded in each player's "Unspent Units" box and spent on Market cards. Expert campaigns record each identity's remaining hit points (capped at base hit points) and exclude a defeated player from the Victory steps. The table lists what each successful scenario grants and where the app records it.
+
+| Scenario | On success (Victory instructions) | App tracking |
+|---|---|---|
+| 1 — Drang (Brotherhood of Badoon) | Record 1 unit per player; up to 3 units per player equal to the victory values in the victory display; 1 unit if no minions are in play; 1 unit if the main scheme is on stage 1B (Terrestrial Invasion). Mark Headhunter defeated if he is in the victory display. Expert: record remaining hit points. | `earnedUnits` (the reference formula is 1 base unit plus victory values), `headhunterDefeated`. |
+| 2 — Collector (Infiltrate the Museum) | Units as in Scenario 1, plus 1 unit if The Collection holds 1 or fewer cards and 1 unit if the main scheme has no threat. Record the title of each player card left in The Collection. Mark Headhunter defeated. Expert: record remaining hit points. | `earnedUnits`, `cardsInCollection`, `headhunterDefeated`. |
+| 3 — Collector A1 (Escape the Museum) | Units as in Scenario 1, plus 1 unit per player for every 2 Galactic Artifacts side schemes in the victory display. Record the title of each Galactic Artifacts side scheme in the victory display. Mark Headhunter defeated. Expert: record remaining hit points. | `earnedUnits`, `galacticArtifacts`, `headhunterDefeated`. |
+| 4 — Nebula | Units as in Scenario 1, plus 1 unit if there are 1 or fewer evasion counters on Nebula's Ship and 1 unit if the main scheme is on stage 1B (The Art of Evasion). Mark Headhunter defeated. Record the Power Stone holder's identity and the evasion counter count. Expert: record remaining hit points. | `earnedUnits`, `headhunterDefeated`, `evasionCounters`; the Power Stone Control record is informational (not persisted). |
+| 5 — Ronan the Accuser | Ronan is defeated and the players win the campaign; the conclusion is read outside the app. No campaign-log entries are listed. | Campaign `status` becomes `COMPLETED`. |
+
+Consequences of recorded wins applied at later setups:
+
+- Cards recorded in The Collection at Scenario 2 victory are searched for and removed from the game at Scenario 3 setup.
+- Galactic Artifacts side schemes recorded at Scenario 3 victory are shuffled back into the encounter deck at Scenario 4 setup.
+- The identity recorded in Power Stone Control receives the "You Stand Accused!" treachery at Scenario 5 setup; the recorded evasion counters set Pincer Maneuver threat = 3 − evasion counters.
+
 #### Expert Healing (Feature 034)
 
 Source: `.sources/data/campaigns/002-galaxys-most-wanted/rulebook_en.pdf`, per-scenario Setup instructions for Scenarios 2–5 (`Infiltrados en el museo`, `Huida del museo`, `Nébula`, `Ronan el Acusador`): "Expert Campaign Only: Each player may subtract 1 unit from their respective 'Unspent Units' box in the campaign log to heal their identity to its printed hit point value." The persisted cost marker is `scenarios[key].healedPlayers`; developer decisions D-169 and D-173 apply.

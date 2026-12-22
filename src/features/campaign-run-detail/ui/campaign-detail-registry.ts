@@ -11,7 +11,11 @@ import {
   appendScenarioOptions,
   appendScenarioSummary,
 } from '../../campaign-001/ui/decision-controls';
-import { openDraftAfterSuccess, reevaluateBasicUpgradeTier } from '../../campaign-001/domain/upgrades';
+import { reevaluateBasicUpgradeTier } from '../../campaign-001/domain/upgrades';
+import {
+  appendScenarioRewards as appendCampaign001ScenarioRewards,
+  appendScenarioRewardsSummary as appendCampaign001ScenarioRewardsSummary,
+} from '../../campaign-001/ui/scenario-rewards';
 import { createCampaign002Section } from '../../campaign-002/ui/campaign-002-section';
 import { normalizeCampaign002Run } from '../../campaign-002/domain/run-fields';
 import { createCampaign003Section } from '../../campaign-003/ui/campaign-003-section';
@@ -77,6 +81,17 @@ export interface CampaignDetailSection {
     handlers: ScenarioOptionsHandlers,
   ): void;
   appendScenarioSummary?(container: HTMLElement, run: CampaignRun, scenarioKey: string): void;
+  appendScenarioRewards?(
+    container: HTMLElement,
+    run: CampaignRun,
+    scenarioKey: string,
+    handlers: ScenarioOptionsHandlers,
+  ): void;
+  appendScenarioRewardsSummary?(
+    container: HTMLElement,
+    run: CampaignRun,
+    scenarioKey: string,
+  ): void;
   validateScenarioSuccess?(run: CampaignRun, scenarioKey: string): string | undefined;
   isSuccessBlocked?(run: CampaignRun, scenarioKey: string): string | undefined;
   showMilestones?(events: readonly ReputationMilestoneEvent[]): void;
@@ -145,6 +160,12 @@ const CAMPAIGN_001_EXTENSION: CampaignDetailExtension = {
       appendScenarioSummary(container, run, scenarioKey) {
         appendScenarioSummary(container, run, scenarioKey);
       },
+      appendScenarioRewards(container, run, scenarioKey, scenarioHandlers) {
+        appendCampaign001ScenarioRewards(container, run, scenarioKey, scenarioHandlers);
+      },
+      appendScenarioRewardsSummary(container, run, scenarioKey) {
+        appendCampaign001ScenarioRewardsSummary(container, run, scenarioKey);
+      },
     };
   },
   async submitScenarioResult(run, scenarioKey, result, context) {
@@ -153,8 +174,7 @@ const CAMPAIGN_001_EXTENSION: CampaignDetailExtension = {
       context.reportProgressError(outcome.error);
       return;
     }
-    const next = openDraftAfterSuccess(outcome.run, scenarioKey);
-    await context.save(reevaluateBasicUpgradeTier(next));
+    await context.save(reevaluateBasicUpgradeTier(outcome.run));
   },
   expertHpEditing: 'success-dialog',
 };

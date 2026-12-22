@@ -395,6 +395,11 @@ export function createRunDetailScreen(deps: RunDetailDeps): RunDetailScreen {
         summary.dataset.role = 'scenario-options-summary';
         activeSection?.appendScenarioSummary?.(summary, run, scenario.key);
         if (summary.childNodes.length > 0) row.append(summary);
+
+        const rewards = document.createElement('div');
+        rewards.dataset.role = 'scenario-rewards-summary';
+        activeSection?.appendScenarioRewardsSummary?.(rewards, run, scenario.key);
+        if (rewards.childNodes.length > 0) row.append(rewards);
       }
 
       list.append(row);
@@ -417,6 +422,7 @@ export function createRunDetailScreen(deps: RunDetailDeps): RunDetailScreen {
     }
     const section = activeSection;
     const extension = getCampaignDetailExtension(run.campaignId);
+    const appendRewards = section?.appendScenarioRewards;
     openScenarioSuccessDialog({
       scenarioName,
       run: prepared.run,
@@ -424,6 +430,12 @@ export function createRunDetailScreen(deps: RunDetailDeps): RunDetailScreen {
       renderOptions: (container, draft, handlers) => {
         section?.appendScenarioOptions?.(container, draft, scenarioKey, handlers);
       },
+      renderRewards:
+        section === undefined || appendRewards === undefined
+          ? undefined
+          : (container, draft, handlers) => {
+              appendRewards.call(section, container, draft, scenarioKey, handlers);
+            },
       isSuccessBlocked: (draft) => section?.isSuccessBlocked?.(draft, scenarioKey),
       validate: (draft) => section?.validateScenarioSuccess?.(draft, scenarioKey),
       endingHp:

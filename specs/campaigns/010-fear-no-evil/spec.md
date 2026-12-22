@@ -71,6 +71,22 @@ Players (1 to 4), the group playing the Campaign Run, and the system that enforc
 - FR-12: WHEN the villain selection mode is `RANDOM`, THEN THE SYSTEM SHALL assign villains to `assignedVillain == null` scenarios randomly among the remaining free villains ("Sortear Villano"). Manual selection from the free pool remains available as an override.
 - FR-13: AFTER the villain selection mode is chosen at run creation, THEN THE SYSTEM SHALL keep it immutable for the duration of the run.
 
+#### Scenario Rewards (rulebook Victory instructions)
+
+Source: `.sources/data/campaigns/010-fear-no-evil/rulebook_en.pdf`, Victory instructions for the five scenarios (Protection Racket, The Raft Breakout, Art Museum Heist, The Getaway, Stop the Presses!) and the final Kingpin scenario. Victory instructions are applied in order only when the players win; the five scenarios share the same Victory bullets, and the villain of each is one of the chosen underling villains. Expert campaigns record each identity's remaining hit points after each game (capped at base hit points), set them at the next setup, may heal between scenarios by dealing a facedown encounter card to heal REC, and exclude a defeated player from the Victory steps. The table lists what each successful scenario grants and where the app records it.
+
+| Scenario | On success (Victory instructions) | App tracking |
+|---|---|---|
+| Protection Racket, The Raft Breakout, Art Museum Heist, The Getaway, Stop the Presses! (each one) | If Disturbed Psyche is in play with at least 2 threat, check "Trust Established?". If the Typhoid Mary/Bloody Mary ally is in the victory display, check "Mary Defeated?". Record the title of each unique ally and support removed from the game. Check the scenario's "Completed" box and go to Campaign Setup. Expert: record remaining hit points. | `trustEstablished`; `maryDefeated`; `removedCards`; `scenarios[key].isCompleted`; Expert HP through the common HP tracking (FR-10 covers the Expert failure message, D-88). |
+| Kingpin (final) | The players take down Kingpin and win the campaign. Standard: on a loss, replay the scenario. Expert: on a loss, flip one environment from its Completed side to its Failed side and replay; if there is none, the players lose the campaign. | `kingpin.isDefeated` (campaign becomes `COMPLETED`, FR-7); `attemptState` (FR-6, FR-8). |
+
+Campaign-wide rewards:
+
+- Typhoid Mary ally: if Disturbed Psyche has more threat than damage when the players win, they gain access to a Typhoid Mary/Bloody Mary ally for the rest of the campaign.
+- At the next scenario's setup, if "Trust Established?" is checked and "Mary Defeated?" is not, the Typhoid Mary campaign ally is put into play under any player's control (Campaign Rule 13, FR-9).
+- Winning a scenario earns a benefit for the rest of the campaign through that scenario's environment card: later games begin with each completed environment on its appropriate (Completed) side.
+- Allies and supports recorded as removed are searched for and removed from the game in every later game of the campaign.
+
 #### Expert Healing (Feature 034)
 
 Source: `.sources/data/campaigns/010-fear-no-evil/rulebook_en.pdf`, CAMPAIGN SETUP step 11 (before each game, any scenario): "Expert Campaign Only: Each player may deal themself one facedown encounter card to heal damage from their identity equal to its REC." Because the campaign is non-linear, there is no scenario gate and no per-scenario usage marker; the persisted per-player field is the optional additive `heroeRec` (D-166, D-171, D-173). Exact Spanish copy is specified in `data_spec.md`.

@@ -47,6 +47,10 @@ Players (1 to 4), the group playing the Campaign Run, and the system that enforc
 
 - [PENDING: EARS requirements to be extracted from campaign sheet — .sources/campaigns/009-civil-war/]
 
+#### Scenario Rewards (rulebook Victory instructions)
+
+Source: `.sources/data/campaigns/009-civil-war/rulebook_en.pdf`. The rulebook states that, unlike other expansions, "the Civil War expansion does not include five interconnected scenarios and a campaign mode. Instead, this expansion comes with four preconstructed scenarios plus everything you need to build your own custom scenarios." It defines no campaign log, no per-scenario victory gains and no Expert campaign recording, so there are no rewards between scenarios for the tracker to record; scenario status remains the only progression state.
+
 ## 4. Rules and Constraints
 
 ### Non-Functional Requirements

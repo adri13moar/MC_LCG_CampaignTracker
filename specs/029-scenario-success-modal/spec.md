@@ -597,3 +597,7 @@ write on load and preservation of legacy removal strings.
   `heroeSpecificAlly` entry (2026-12-17).
 
 Full rationale is recorded in `specs/decisions-2026-12-17-scenario-success-modal.md`.
+
+### Feature 039 amendment (2026-12-21)
+
+Feature 039 (`specs/039-scenario-rewards/spec.md`, D-189–D-191) makes the success dialog a two-step flow for campaigns that supply reward content: step 1 `Registro del escenario` with footer `Cancelar`/`Continuar`, then step 2 `Recompensas del escenario` with `Cancelar`/`Atrás`/`Superado`; it also adds read-only reward summary rendering on `SUCCESSFUL` rows (`data-role="scenario-rewards-summary"`). F029-FR-002/005/010/012/013 and the US4/US6 modal/summary behavior are extended only when a campaign supplies the new reward hook; campaigns without it keep the single-step dialog unchanged. Campaign 001's upgrade drafts move into the reward step (F039-FR-025–027).

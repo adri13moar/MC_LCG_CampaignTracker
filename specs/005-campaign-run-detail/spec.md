@@ -265,3 +265,7 @@ For Expert runs of campaigns 001–008, the hero-panel `HP actual` becomes a rea
 
 Aspect controls are hero-policy aware: standard heroes keep one `Aspecto` selector, Adam Warlock (`ADWA`) has no selector and shows the purple `Multiaspecto` tag, and Spiderwoman (`SPWO`) has two selectors (`Aspecto 1`, `Aspecto 2`) requiring two distinct aspects and each
 disabling the aspect currently chosen in the other selector. Aspect editing remains available between scenarios in all difficulties; terminal runs disable the controls. A duplicate or invalid edit reports `El aspecto no es válido.` and persists nothing. See `specs/032-hero-aspect-exceptions/spec.md` (F032-FR-008, F032-FR-009; D-157).
+
+### Feature 039 amendment (2026-12-21)
+
+Campaign 001 Scenario 1 and Scenario 2 upgrade choices are now made in the success modal reward step instead of a player-panel draft; the player panel shows recorded upgrades read-only, legacy open upgrade drafts remain resolvable, and the `SUCCESSFUL` row shows a read-only reward summary. See `specs/039-scenario-rewards/spec.md` (D-189–D-191, F039-FR-016–027).

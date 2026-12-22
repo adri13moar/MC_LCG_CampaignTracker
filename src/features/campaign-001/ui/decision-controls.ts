@@ -137,37 +137,37 @@ function appendUpgradeControl(
   container.append(field(fieldRole, label));
 
   const draft = isTech ? run.drafts?.techUpgrade : run.drafts?.basicUpgrade;
-  const options = isTech ? TECH_UPGRADES : BASIC_UPGRADES;
-  const select = document.createElement('select');
-  select.dataset.role = selectRole;
-  select.setAttribute('aria-label', isTech ? 'Mejora de Tecnología' : 'Mejora básica');
-  const placeholder = document.createElement('option');
-  placeholder.value = '';
-  placeholder.textContent = NO_SELECTION;
-  select.append(placeholder);
-  for (const option of options) {
-    const taken = draft
-      ? Object.values(draft.resolutions).some(
-          (resolution) => resolution.status === 'SELECTED' && resolution.value === option.key,
-        )
-      : false;
-    if (taken) continue;
-    const choice = document.createElement('option');
-    choice.value = option.key;
-    choice.textContent = isTech
-      ? option.spanishName
-      : BASIC_UPGRADES.find((candidate) => candidate.key === option.key)?.basicLabel ?? option.spanishName;
-    select.append(choice);
+  if (draft !== undefined) {
+    const options = isTech ? TECH_UPGRADES : BASIC_UPGRADES;
+    const select = document.createElement('select');
+    select.dataset.role = selectRole;
+    select.setAttribute('aria-label', isTech ? 'Mejora de Tecnología' : 'Mejora básica');
+    const placeholder = document.createElement('option');
+    placeholder.value = '';
+    placeholder.textContent = NO_SELECTION;
+    select.append(placeholder);
+    for (const option of options) {
+      const taken = Object.values(draft.resolutions).some(
+        (resolution) => resolution.status === 'SELECTED' && resolution.value === option.key,
+      );
+      if (taken) continue;
+      const choice = document.createElement('option');
+      choice.value = option.key;
+      choice.textContent = isTech
+        ? option.spanishName
+        : BASIC_UPGRADES.find((candidate) => candidate.key === option.key)?.basicLabel ?? option.spanishName;
+      select.append(choice);
+    }
+    select.disabled = readOnly || draft.finalized || currentDraftPlayer(run, kind) !== player.playerNumber;
+    select.addEventListener('change', () => {
+      const result =
+        select.value === ''
+          ? skipDraftOption(run, kind, player.playerNumber)
+          : selectDraftOption(run, kind, player.playerNumber, select.value);
+      commit(result, handlers);
+    });
+    container.append(select);
   }
-  select.disabled = readOnly || draft === undefined || draft.finalized || currentDraftPlayer(run, kind) !== player.playerNumber;
-  select.addEventListener('change', () => {
-    const result =
-      select.value === ''
-        ? skipDraftOption(run, kind, player.playerNumber)
-        : selectDraftOption(run, kind, player.playerNumber, select.value);
-    commit(result, handlers);
-  });
-  container.append(select);
   entry.append(container);
 }
 

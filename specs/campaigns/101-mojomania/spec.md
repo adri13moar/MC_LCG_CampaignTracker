@@ -43,6 +43,22 @@ Players (1 to 4), the group playing the Campaign Run, and the system that enforc
 
 - [PENDING: EARS requirements to be extracted from campaign sheet — .sources/campaigns/101-mojo-mania/ — blocked until the image-only PDF is OCR'd/transcribed]
 
+#### Scenario Rewards (rulebook Victory instructions)
+
+Source: `.sources/data/campaigns/101-mojomania/rulebook_es.pdf` (the rulebook in the repository has a text layer, so this section is no longer blocked; the English insert is image-only). Victory instructions are applied in order only when the players win; a lost scenario may be replayed with no penalty. After each scenario the players record their results on the campaign sheet. Expert campaigns record each Superhero's remaining Health after every win (capped at printed Health) and exclude a defeated player from the victory instructions (that player rejoins at the next setup by accepting a facedown encounter card).
+
+| Scenario | On success (Victory instructions) | Campaign sheet record |
+|---|---|---|
+| 1 — MaGog | If the Longshot ally is in play, note it. Mark the modular encounter set used. Each player may choose one Support or Upgrade they control costing 2 or less (3 or less if the champion has the ABUCHEOS face face-up) and write its name; it may start future scenarios in play in exchange for extra threat on the main scheme. No cards without a printed cost. Expert: record remaining Health. | Longshot in play; modular sets used; Support / Upgrade 1; remaining Health. |
+| 2 — Espiral | If the Longshot ally is in play, note it. Mark each modular encounter set used. Each player may choose one Support or Upgrade costing 2 or less (3 or less if there are fewer than 10 threat per player on the main scheme); it may start the next scenario in play in exchange for extra threat. No cards without a printed cost. Expert: record remaining Health. | Longshot in play; modular sets used; Support / Upgrade 2; remaining Health. |
+| 3 — Mojo | The players have won the campaign; no cards or records are granted. | Campaign `status` becomes `COMPLETED`. |
+
+Consequences of recorded wins applied at later setups:
+
+- Modular sets already marked cannot be chosen again in later scenarios.
+- Each noted Support or Upgrade may be taken from any player's deck and put into play by its player, adding threat to the main scheme equal to the total cost of the cards played this way.
+- Longshot is revealed if he was in play at the end of the previous scenario; otherwise his card is shuffled into the encounter deck.
+
 ## 4. Rules and Constraints
 
 ### Non-Functional Requirements

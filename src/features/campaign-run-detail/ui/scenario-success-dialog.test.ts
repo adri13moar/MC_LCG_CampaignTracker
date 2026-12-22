@@ -5,6 +5,7 @@ import { makeValidExpertPlayer, makeValidRun } from '../../run-lifecycle/domain/
 import { ACTIVE_CAMPAIGN_IDS } from '../../campaign-registry/domain/campaign-ids';
 import type { HeroCatalogEntry } from '../data/hero-catalog';
 import type { HeroLookup, ProgressError } from '../domain/scenario-progress';
+import type { ScenarioOptionsHandlers } from './campaign-detail-registry';
 import { openScenarioSuccessDialog } from './scenario-success-dialog';
 
 afterEach(() => {
@@ -114,6 +115,27 @@ function labelTextFor(input: HTMLInputElement): string {
     if (labelled !== null) return labelled.textContent ?? '';
   }
   return '';
+}
+
+function rewardMarkerRenderer(container: HTMLElement): void {
+  const marker = document.createElement('p');
+  marker.dataset.role = 'test-reward';
+  marker.textContent = 'Recompensa de prueba';
+  container.append(marker);
+}
+
+function rewardInputRenderer(
+  container: HTMLElement,
+  draft: CampaignRun,
+  handlers: ScenarioOptionsHandlers,
+): void {
+  const input = document.createElement('input');
+  input.dataset.role = 'test-reward';
+  input.value = draft.notes ?? '';
+  input.addEventListener('change', () => {
+    handlers.apply({ ...draft, notes: input.value });
+  });
+  container.append(input);
 }
 
 describe('scenario success dialog', () => {
@@ -620,5 +642,391 @@ describe('scenario success dialog', () => {
     expect(dialog.dataset.theme).toBe('neutral');
     expect(dialog.parentElement).toBe(document.body);
     handle.close();
+  });
+
+  // T001 — two-step open: heading, options body, ending HP fields, Cancelar/Continuar, no rewards.
+  it('opens in two-step mode on step 1 with the inputs heading, options, ending HP and Cancelar/Continuar', () => {
+    const renderRewards = vi.fn(rewardMarkerRenderer);
+    openScenarioSuccessDialog({
+      scenarioName: 'Calavera',
+      run: expertRun(),
+      opener: null,
+      renderOptions: (container: HTMLElement) => {
+        const input = document.createElement('input');
+        input.dataset.role = 'test-option';
+        container.append(input);
+      },
+      endingHp: endingHpDep,
+      renderRewards,
+      confirm: vi.fn(() => Promise.resolve()),
+    });
+
+    const dialog = requiredDialog();
+    const step = required(dialog, '[data-role="scenario-success-step"]');
+    expect(step.dataset.step).toBe('inputs');
+    expect(required(step, '[data-role="scenario-success-step-heading"]').textContent).toBe(
+      'Registro del escenario',
+    );
+
+    const optionsBody = required(dialog, '[data-role="scenario-success-options"]');
+    expect(required(optionsBody, '[data-role="test-option"]')).toBeTruthy();
+    expect(required(optionsBody, '[data-role="ending-hp-fields"]')).toBeTruthy();
+    expect(required(optionsBody, '[data-role="ending-hp-input"][data-player="1"]')).toBeTruthy();
+
+    expect(required(dialog, '[data-action="cancel-success"]').textContent).toBe('Cancelar');
+    expect(required(dialog, '[data-action="next-step"]').textContent).toBe('Continuar');
+    expect(dialog.querySelector('[data-action="confirm-success"]')).toBeNull();
+    expect(dialog.querySelector('[data-action="previous-step"]')).toBeNull();
+    expect(dialog.querySelector('[data-role="scenario-success-rewards"]')).toBeNull();
+    expect(dialog.querySelector('[data-role="test-reward"]')).toBeNull();
+    expect(renderRewards).not.toHaveBeenCalled();
+  });
+
+  // T002 — Continuar gating: invalid ending HP keeps step 1 with the existing Spanish message.
+  it('keeps step 1 and shows the invalid ending HP message when Continuar is pressed', () => {
+    const confirm = vi.fn(() => Promise.resolve());
+    const renderRewards = vi.fn(rewardMarkerRenderer);
+    openScenarioSuccessDialog({
+      scenarioName: 'Calavera',
+      run: expertRun(),
+      opener: null,
+      renderOptions: () => {},
+      endingHp: endingHpDep,
+      renderRewards,
+      confirm,
+    });
+
+    const dialog = requiredDialog();
+    setInputValue(endingHpInput(dialog, 1), '');
+    (required(dialog, '[data-action="next-step"]') as HTMLButtonElement).click();
+
+    expect(confirm).not.toHaveBeenCalled();
+    expect(renderRewards).not.toHaveBeenCalled();
+    expect(required(dialog, '[data-role="scenario-success-step"]').dataset.step).toBe('inputs');
+    expect(
+      required(dialog, '[data-role="scenario-success-message"] [data-role="success-blocked"]')
+        .textContent,
+    ).toBe('Los puntos de vida no son válidos.');
+    expect(dialog.querySelector('[data-role="scenario-success-rewards"]')).toBeNull();
+  });
+
+  // T002 — Continuar gating: external block keeps step 1 and disables Continuar with its title.
+  it('shows the external success block on step 1, disables Continuar and does not advance', () => {
+    const confirm = vi.fn(() => Promise.resolve());
+    const renderRewards = vi.fn(rewardMarkerRenderer);
+    openScenarioSuccessDialog({
+      scenarioName: 'Calavera',
+      run: baseRun(),
+      opener: null,
+      renderOptions: (container: HTMLElement) => {
+        const input = document.createElement('input');
+        input.dataset.role = 'test-option';
+        container.append(input);
+      },
+      isSuccessBlocked: () => 'Falta el rol.',
+      renderRewards,
+      confirm,
+    });
+
+    const dialog = requiredDialog();
+    expect(required(dialog, '[data-role="success-blocked"]').textContent).toBe('Falta el rol.');
+    const next = required(dialog, '[data-action="next-step"]') as HTMLButtonElement;
+    expect(next.disabled).toBe(true);
+    expect(next.title).toBe('Falta el rol.');
+
+    next.click();
+    expect(renderRewards).not.toHaveBeenCalled();
+    expect(confirm).not.toHaveBeenCalled();
+    expect(required(dialog, '[data-role="scenario-success-step"]').dataset.step).toBe('inputs');
+  });
+
+  // T002 — Continuar gating: campaign validate message keeps step 1 without advancing.
+  it('shows the campaign validation message on step 1 and does not advance', () => {
+    const confirm = vi.fn(() => Promise.resolve());
+    const renderRewards = vi.fn(rewardMarkerRenderer);
+    openScenarioSuccessDialog({
+      scenarioName: 'Calavera',
+      run: baseRun(),
+      opener: null,
+      renderOptions: (container: HTMLElement) => {
+        const input = document.createElement('input');
+        input.dataset.role = 'test-option';
+        container.append(input);
+      },
+      validate: () => 'Falta un dato.',
+      renderRewards,
+      confirm,
+    });
+
+    const dialog = requiredDialog();
+    (required(dialog, '[data-action="next-step"]') as HTMLButtonElement).click();
+
+    expect(
+      required(dialog, '[data-role="scenario-success-message"] [data-role="success-blocked"]')
+        .textContent,
+    ).toBe('Falta un dato.');
+    expect(required(dialog, '[data-role="scenario-success-step"]').dataset.step).toBe('inputs');
+    expect(renderRewards).not.toHaveBeenCalled();
+    expect(confirm).not.toHaveBeenCalled();
+  });
+
+  // T002 — valid Continuar advances to step 2 with heading, rewards region and Cancelar/Atrás/Superado.
+  it('advances to step 2 with the rewards heading, reward region and Cancelar/Atrás/Superado footer', () => {
+    const confirm = vi.fn(() => Promise.resolve());
+    const renderRewards = vi.fn(rewardMarkerRenderer);
+    openScenarioSuccessDialog({
+      scenarioName: 'Calavera',
+      run: baseRun(),
+      opener: null,
+      renderOptions: (container: HTMLElement) => {
+        const input = document.createElement('input');
+        input.dataset.role = 'test-option';
+        container.append(input);
+      },
+      renderRewards,
+      confirm,
+    });
+
+    const dialog = requiredDialog();
+    (required(dialog, '[data-action="next-step"]') as HTMLButtonElement).click();
+
+    const step = required(dialog, '[data-role="scenario-success-step"]');
+    expect(step.dataset.step).toBe('rewards');
+    expect(required(dialog, '[data-role="scenario-success-step-heading"]').textContent).toBe(
+      'Recompensas del escenario',
+    );
+    const rewardsBody = required(dialog, '[data-role="scenario-success-rewards"]');
+    expect(required(rewardsBody, '[data-role="test-reward"]')).toBeTruthy();
+    expect(renderRewards).toHaveBeenCalledOnce();
+
+    expect(required(dialog, '[data-action="cancel-success"]').textContent).toBe('Cancelar');
+    expect(required(dialog, '[data-action="previous-step"]').textContent).toBe('Atrás');
+    expect(required(dialog, '[data-action="confirm-success"]').textContent).toBe('Superado');
+    expect(dialog.querySelector('[data-action="next-step"]')).toBeNull();
+    expect(dialog.querySelector('[data-role="scenario-success-options"]')).toBeNull();
+    expect(confirm).not.toHaveBeenCalled();
+  });
+
+  // T003 — Atrás returns to step 1 preserving draft edits.
+  it('returns to step 1 from Atrás preserving option and ending HP edits', () => {
+    openScenarioSuccessDialog({
+      scenarioName: 'Calavera',
+      run: expertRun(),
+      opener: null,
+      renderOptions: (container, draft, handlers) => {
+        const input = document.createElement('input');
+        input.dataset.role = 'test-option';
+        input.value = draft.notes ?? '';
+        input.addEventListener('change', () => {
+          handlers.apply({ ...draft, notes: input.value });
+        });
+        container.append(input);
+      },
+      endingHp: endingHpDep,
+      renderRewards: rewardMarkerRenderer,
+      confirm: vi.fn(() => Promise.resolve()),
+    });
+
+    const dialog = requiredDialog();
+    const option = required(dialog, '[data-role="test-option"]') as HTMLInputElement;
+    option.value = 'edited';
+    option.dispatchEvent(new Event('change', { bubbles: true }));
+    setInputValue(endingHpInput(dialog, 1), '4');
+
+    (required(dialog, '[data-action="next-step"]') as HTMLButtonElement).click();
+    expect(required(dialog, '[data-role="scenario-success-step"]').dataset.step).toBe('rewards');
+
+    (required(dialog, '[data-action="previous-step"]') as HTMLButtonElement).click();
+
+    expect(required(dialog, '[data-role="scenario-success-step"]').dataset.step).toBe('inputs');
+    expect(required(dialog, '[data-role="scenario-success-step-heading"]').textContent).toBe(
+      'Registro del escenario',
+    );
+    expect((required(dialog, '[data-role="test-option"]') as HTMLInputElement).value).toBe(
+      'edited',
+    );
+    expect(endingHpInput(dialog, 1).value).toBe('4');
+  });
+
+  it('moves focus into the displayed step on Continuar and Atrás', () => {
+    openScenarioSuccessDialog({
+      scenarioName: 'Calavera',
+      run: baseRun(),
+      opener: null,
+      renderOptions: (container: HTMLElement) => {
+        const input = document.createElement('input');
+        input.dataset.role = 'test-option';
+        container.append(input);
+      },
+      renderRewards: (container: HTMLElement) => {
+        const input = document.createElement('input');
+        input.dataset.role = 'test-reward';
+        container.append(input);
+      },
+      confirm: vi.fn(() => Promise.resolve()),
+    });
+
+    const dialog = requiredDialog();
+    const option = required(dialog, '[data-role="test-option"]');
+    expect(document.activeElement).toBe(option);
+
+    (required(dialog, '[data-action="next-step"]') as HTMLButtonElement).click();
+    const reward = required(dialog, '[data-role="test-reward"]');
+    expect(document.activeElement).toBe(reward);
+
+    (required(dialog, '[data-action="previous-step"]') as HTMLButtonElement).click();
+    expect(document.activeElement).toBe(required(dialog, '[data-role="test-option"]'));
+  });
+
+  // T003 — Cancelar on step 2 and Escape on step 1 close the dialog without confirming.
+  it('closes from Cancelar on step 2 and Escape on step 1 without confirming', () => {
+    const confirm = vi.fn(() => Promise.resolve());
+    const open = (): void => {
+      openScenarioSuccessDialog({
+        scenarioName: 'Calavera',
+        run: baseRun(),
+        opener: null,
+        renderOptions: (container: HTMLElement) => {
+          const input = document.createElement('input');
+          input.dataset.role = 'test-option';
+          container.append(input);
+        },
+        renderRewards: rewardMarkerRenderer,
+        confirm,
+      });
+    };
+
+    open();
+    let dialog = requiredDialog();
+    (required(dialog, '[data-action="next-step"]') as HTMLButtonElement).click();
+    required(dialog, '[data-action="cancel-success"]').click();
+    expect(document.querySelector('[data-role="scenario-success-dialog"]')).toBeNull();
+    expect(confirm).not.toHaveBeenCalled();
+
+    open();
+    dialog = requiredDialog();
+    dialog.dispatchEvent(new KeyboardEvent('keydown', { key: 'Escape', bubbles: true }));
+    expect(document.querySelector('[data-role="scenario-success-dialog"]')).toBeNull();
+    expect(confirm).not.toHaveBeenCalled();
+  });
+
+  // T003 — without renderRewards, the single-step layout stays unchanged.
+  it('keeps the single-step layout when no reward renderer is supplied', () => {
+    openScenarioSuccessDialog({
+      scenarioName: 'Calavera',
+      run: baseRun(),
+      opener: null,
+      renderOptions: (container: HTMLElement) => {
+        const input = document.createElement('input');
+        input.dataset.role = 'test-option';
+        container.append(input);
+      },
+      confirm: vi.fn(() => Promise.resolve()),
+    });
+
+    const dialog = requiredDialog();
+    expect(dialog.querySelector('[data-role="scenario-success-step-heading"]')).toBeNull();
+    expect(dialog.querySelector('[data-role="scenario-success-step"]')).toBeNull();
+    expect(dialog.querySelector('[data-action="next-step"]')).toBeNull();
+    expect(dialog.querySelector('[data-action="previous-step"]')).toBeNull();
+    expect(
+      required(dialog, '[data-role="scenario-success-options"] [data-role="test-option"]'),
+    ).toBeTruthy();
+    expect(required(dialog, '[data-action="cancel-success"]').textContent).toBe('Cancelar');
+    expect(required(dialog, '[data-action="confirm-success"]').textContent).toBe('Superado');
+  });
+
+  // T003 — step 1 with no rendered control opens directly on step 2 without Atrás.
+  it('opens directly on step 2 without Atrás when step 1 renders no controls', () => {
+    const renderRewards = vi.fn(rewardMarkerRenderer);
+    openScenarioSuccessDialog({
+      scenarioName: 'Calavera',
+      run: baseRun(),
+      opener: null,
+      renderOptions: () => {},
+      renderRewards,
+      confirm: vi.fn(() => Promise.resolve()),
+    });
+
+    const dialog = requiredDialog();
+    const step = required(dialog, '[data-role="scenario-success-step"]');
+    expect(step.dataset.step).toBe('rewards');
+    expect(required(dialog, '[data-role="scenario-success-step-heading"]').textContent).toBe(
+      'Recompensas del escenario',
+    );
+    const rewardsBody = required(dialog, '[data-role="scenario-success-rewards"]');
+    expect(required(rewardsBody, '[data-role="test-reward"]')).toBeTruthy();
+    expect(renderRewards).toHaveBeenCalledOnce();
+    expect(dialog.querySelector('[data-action="previous-step"]')).toBeNull();
+    expect(dialog.querySelector('[data-action="next-step"]')).toBeNull();
+    expect(required(dialog, '[data-action="cancel-success"]').textContent).toBe('Cancelar');
+    expect(required(dialog, '[data-action="confirm-success"]').textContent).toBe('Superado');
+  });
+
+  // T004 — reward edits update only the draft; Superado confirms once with the reward edit.
+  it('applies reward edits to the draft without confirming and persists once on Superado', async () => {
+    const confirm = vi.fn(async (draft: CampaignRun) => {
+      void draft;
+    });
+    openScenarioSuccessDialog({
+      scenarioName: 'Calavera',
+      run: baseRun(),
+      opener: null,
+      renderOptions: (container: HTMLElement) => {
+        const input = document.createElement('input');
+        input.dataset.role = 'test-option';
+        container.append(input);
+      },
+      renderRewards: rewardInputRenderer,
+      confirm,
+    });
+
+    const dialog = requiredDialog();
+    (required(dialog, '[data-action="next-step"]') as HTMLButtonElement).click();
+
+    const rewardInput = required(dialog, '[data-role="test-reward"]') as HTMLInputElement;
+    rewardInput.value = 'reward-choice';
+    rewardInput.dispatchEvent(new Event('change', { bubbles: true }));
+
+    expect(confirm).not.toHaveBeenCalled();
+    const recreated = required(dialog, '[data-role="test-reward"]') as HTMLInputElement;
+    expect(recreated).not.toBe(rewardInput);
+    expect(recreated.value).toBe('reward-choice');
+    expect(required(dialog, '[data-role="scenario-success-step"]').dataset.step).toBe('rewards');
+
+    (required(dialog, '[data-action="confirm-success"]') as HTMLButtonElement).click();
+    await vi.waitFor(() => expect(confirm).toHaveBeenCalledOnce());
+    expect(confirm).toHaveBeenCalledWith(expect.objectContaining({ notes: 'reward-choice' }));
+    await vi.waitFor(() => {
+      expect(document.querySelector('[data-role="scenario-success-dialog"]')).toBeNull();
+    });
+  });
+
+  // T004 — a rejected confirm removes the dialog and does not report success.
+  it('removes the dialog and does not report success when confirm rejects', async () => {
+    const confirm = vi.fn(() => Promise.reject(new Error('save failed')));
+    openScenarioSuccessDialog({
+      scenarioName: 'Calavera',
+      run: baseRun(),
+      opener: null,
+      renderOptions: (container: HTMLElement) => {
+        const input = document.createElement('input');
+        input.dataset.role = 'test-option';
+        container.append(input);
+      },
+      renderRewards: rewardMarkerRenderer,
+      confirm,
+    });
+
+    const dialog = requiredDialog();
+    (required(dialog, '[data-action="next-step"]') as HTMLButtonElement).click();
+    (required(dialog, '[data-action="confirm-success"]') as HTMLButtonElement).click();
+
+    await vi.waitFor(() => expect(confirm).toHaveBeenCalledOnce());
+    await vi.waitFor(() => {
+      expect(document.querySelector('[data-role="scenario-success-dialog"]')).toBeNull();
+    });
+    expect(document.querySelector('[data-role="scenario-success-message"]')).toBeNull();
+    expect(document.querySelector('[data-role="success-blocked"]')).toBeNull();
   });
 });

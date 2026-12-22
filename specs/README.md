@@ -48,6 +48,7 @@ This directory contains two specification trees with different purposes. Some nu
 | `036-dialog-theme-centering/` | Native modal dialog centring (`dialog:modal` base rule) and campaign theme scoping for the scenario success, Expert heal and campaign 004 milestone dialogs through a shared `openThemedDialog` helper. |
 | `037-expert-ending-hp-chip/` | Expert scenario-card ending HP chips: per-player `{heroeName}: {hp}` chips coloured by the scenario's aspect snapshot, persisted `endingAspects` capture/reversion/backup rules; amends spec 030's ending HP text. |
 | `038-data-loss-prevention/` | Local-only data-loss prevention: automatic one-time persistent browser-storage request after run persistence, and a `Copia de seguridad` status block with storage-protection state and last successful backup date; amends specs 004 and 025. |
+| `039-scenario-rewards/` | Two-step scenario success modal (inputs then rewards) for campaigns that supply reward content, campaign 001 TECHNOLOGY/basic-ALTERATION upgrade choices in the reward step, and read-only reward summaries on `SUCCESSFUL` rows; amends specs 029, 005, 006 and the campaign 001 contracts. |
 
 **Typical artifacts:** `spec.md` (WHAT/WHY, acceptance criteria), `clarification.md` (QA review; historical/non-normative unless promoted by a decision or spec update), and, when planned, `plan.md`, `tasks.md`, and evidence/analysis artifacts.
 
@@ -110,3 +111,4 @@ This directory contains two specification trees with different purposes. Some nu
 - [`decisions-2026-12-21-dialog-theme-centering.md`](./decisions-2026-12-21-dialog-theme-centering.md) — decisions D-179…D-180 for feature 036, modal dialog centring at the base layer and the shared themed-dialog opening helper for the scenario success, heal and milestone dialogs.
 - [`decisions-2026-12-21-expert-ending-hp-chip.md`](./decisions-2026-12-21-expert-ending-hp-chip.md) — decisions D-181…D-183 for feature 037, Expert scenario-card ending HP chips, the persisted `endingAspects` snapshot lifecycle and the shared aspect chip colour hooks.
 - [`decisions-2026-12-21-data-loss-prevention.md`](./decisions-2026-12-21-data-loss-prevention.md) — decisions D-184…D-187 for feature 038, local-only scope, the automatic one-time persistent-storage request, the backup view status block and the version 5 metadata store.
+- [`decisions-2026-12-21-scenario-rewards.md`](./decisions-2026-12-21-scenario-rewards.md) — decisions D-189…D-191 for feature 039, the two-step success modal, reward summaries and the campaign 001 upgrade choices moved into the reward step.

@@ -102,6 +102,26 @@ describe('campaign detail extension sections', () => {
     section.dispose();
   });
 
+  it('exposes scenario rewards only for campaign 001', () => {
+    const section001 = requireExtension('001').createSection(makeContext());
+    expect(typeof section001.appendScenarioRewards).toBe('function');
+    section001.dispose();
+
+    const section002 = requireExtension('002').createSection(makeContext());
+    expect(typeof section002.appendScenarioRewards).toBe('undefined');
+    section002.dispose();
+  });
+
+  it('exposes the scenario rewards summary hook only for campaign 001', () => {
+    const section001 = requireExtension('001').createSection(makeContext());
+    expect(typeof section001.appendScenarioRewardsSummary).toBe('function');
+    section001.dispose();
+
+    const section002 = requireExtension('002').createSection(makeContext());
+    expect(typeof section002.appendScenarioRewardsSummary).toBe('undefined');
+    section002.dispose();
+  });
+
   it.each(['001', '002', '003', '004', '005', '008'])(
     'exposes scenario modal option and summary hooks for campaign %s',
     (campaignId) => {

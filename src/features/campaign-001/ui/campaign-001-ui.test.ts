@@ -15,6 +15,7 @@ import {
 } from '../../run-lifecycle/domain/test-fixtures';
 import { createRunDetailScreen } from '../../campaign-run-detail/ui/run-detail-screen';
 import type { RunDetailDeps } from '../../campaign-run-detail/ui/run-detail-screen';
+import { openDraft } from '../domain/upgrades';
 import {
   cancelSuccessDialog,
   confirmSuccessDialog,
@@ -157,6 +158,11 @@ function setCheckbox(input: HTMLInputElement, checked: boolean): void {
 function setInputValue(input: HTMLInputElement, value: string): void {
   input.value = value;
   input.dispatchEvent(new Event('change', { bubbles: true }));
+}
+
+function setSelectValue(select: HTMLSelectElement, value: string): void {
+  select.value = value;
+  select.dispatchEvent(new Event('change', { bubbles: true }));
 }
 
 afterEach(() => {
@@ -671,20 +677,154 @@ describe('campaign 001 detail controls', () => {
     cancelSuccessDialog();
   });
 
-  it('opens the tech draft after scenario 1 succeeds and persists the resolution', async () => {
-    const repository = new InMemoryRunRepository([expertRun('scenario1')]);
-    const { element, notify } = await mountScreen(expertRun('scenario1'), repository);
+  it('offers the tech upgrade in the scenario 1 reward step and persists it with the success', async () => {
+    const run = expertRun('scenario1');
+    const repository = new InMemoryRunRepository([run]);
+    const put = vi.spyOn(repository, 'put');
+    const { element, notify } = await mountScreen(run, repository);
 
-    openSuccessDialog(element, 'scenario1').querySelector<HTMLButtonElement>(
-      '[data-action="confirm-success"]',
-    )?.click();
-    await vi.waitFor(() => {
-      expect((required(element, '[data-role="tech-upgrade-select"]') as HTMLSelectElement).disabled).toBe(false);
-    });
-    const select = required(element, '[data-role="tech-upgrade-select"]') as HTMLSelectElement;
-    select.value = 'LASER_CANNON';
-    select.dispatchEvent(new Event('change', { bubbles: true }));
+    const dialog = openSuccessDialog(element, 'scenario1');
+    required<HTMLButtonElement>(dialog, '[data-action="next-step"]').click();
+
+    const step = required(dialog, '[data-role="scenario-success-step"]');
+    expect(step.dataset.step).toBe('rewards');
+    const reward = required(dialog, '[data-reward="scenario1-tech-upgrade"]');
+    const first = required<HTMLSelectElement>(
+      reward,
+      '[data-role="tech-upgrade-select"][data-player="1"]',
+    );
+    setSelectValue(first, 'LASER_CANNON');
     expect(notify).not.toHaveBeenCalled();
+    expect(put).not.toHaveBeenCalled();
+    expect((await repository.get(RUN_ID))?.players[0].techUpgrade).toBeUndefined();
+
+    const updatedReward = required(dialog, '[data-reward="scenario1-tech-upgrade"]');
+    const second = required<HTMLSelectElement>(
+      updatedReward,
+      '[data-role="tech-upgrade-select"][data-player="2"]',
+    );
+    setSelectValue(second, 'TACTICAL_SCANNER');
+    expect(put).not.toHaveBeenCalled();
+
+    required<HTMLButtonElement>(dialog, '[data-action="confirm-success"]').click();
+    await vi.waitFor(async () => {
+      const stored = await repository.get(RUN_ID);
+      expect(stored?.scenarios.scenario1.status).toBe('SUCCESSFUL');
+      expect(stored?.players[0].techUpgrade).toBe('LASER_CANNON');
+      expect(stored?.players[1].techUpgrade).toBe('TACTICAL_SCANNER');
+      expect(stored?.drafts?.techUpgrade).toBeUndefined();
+    });
+    expect(put).toHaveBeenCalledOnce();
+    expect(notify).not.toHaveBeenCalled();
+
+    await vi.waitFor(() => {
+      const firstCard = required(element, '[data-role="player-card"][data-player="1"]');
+      expect(required(firstCard, '[data-field="tech-upgrade"]').textContent).toBe('Cañón láser');
+      expect(firstCard.querySelector('[data-role="tech-upgrade-select"]')).toBeNull();
+      const secondCard = required(element, '[data-role="player-card"][data-player="2"]');
+      expect(required(secondCard, '[data-field="tech-upgrade"]').textContent).toBe('Escáner táctico');
+      expect(secondCard.querySelector('[data-role="tech-upgrade-select"]')).toBeNull();
+    });
+  });
+
+  it('offers the basic upgrade in the scenario 2 reward step and shows it read-only without opening a draft', async () => {
+    const run = expertRun('scenario2');
+    const repository = new InMemoryRunRepository([run]);
+    const { element, notify } = await mountScreen(run, repository);
+
+    const dialog = openSuccessDialog(element, 'scenario2');
+    required<HTMLButtonElement>(dialog, '[data-action="next-step"]').click();
+
+    const reward = required(dialog, '[data-reward="scenario2-basic-upgrade"]');
+    const first = required<HTMLSelectElement>(
+      reward,
+      '[data-role="basic-upgrade-select"][data-player="1"]',
+    );
+    setSelectValue(first, 'ATTACK');
+
+    const updatedReward = required(dialog, '[data-reward="scenario2-basic-upgrade"]');
+    const second = required<HTMLSelectElement>(
+      updatedReward,
+      '[data-role="basic-upgrade-select"][data-player="2"]',
+    );
+    setSelectValue(second, 'THWART');
+
+    required<HTMLButtonElement>(dialog, '[data-action="confirm-success"]').click();
+    await vi.waitFor(async () => {
+      const stored = await repository.get(RUN_ID);
+      expect(stored?.scenarios.scenario2.status).toBe('SUCCESSFUL');
+      expect(stored?.players[0].basicUpgrade).toEqual({ type: 'ATTACK', tier: 'BASIC' });
+      expect(stored?.players[1].basicUpgrade).toEqual({ type: 'THWART', tier: 'BASIC' });
+      expect(stored?.drafts?.basicUpgrade).toBeUndefined();
+    });
+    expect(notify).not.toHaveBeenCalled();
+
+    await vi.waitFor(() => {
+      const firstCard = required(element, '[data-role="player-card"][data-player="1"]');
+      expect(required(firstCard, '[data-field="basic-upgrade"]').textContent).toContain(
+        'Mejora básica de Ataque',
+      );
+      expect(firstCard.querySelector('[data-role="basic-upgrade-select"]')).toBeNull();
+      const secondCard = required(element, '[data-role="player-card"][data-player="2"]');
+      expect(required(secondCard, '[data-field="basic-upgrade"]').textContent).toContain(
+        'Mejora básica de Intervención',
+      );
+      expect(secondCard.querySelector('[data-role="basic-upgrade-select"]')).toBeNull();
+    });
+  });
+
+  it('keeps a skipped player unassigned when confirming the scenario 1 reward step', async () => {
+    const run = expertRun('scenario1');
+    const repository = new InMemoryRunRepository([run]);
+    const { element } = await mountScreen(run, repository);
+
+    const dialog = openSuccessDialog(element, 'scenario1');
+    required<HTMLButtonElement>(dialog, '[data-action="next-step"]').click();
+    const first = required<HTMLSelectElement>(
+      required(dialog, '[data-reward="scenario1-tech-upgrade"]'),
+      '[data-role="tech-upgrade-select"][data-player="1"]',
+    );
+    setSelectValue(first, 'LASER_CANNON');
+    required<HTMLButtonElement>(dialog, '[data-action="confirm-success"]').click();
+
+    await vi.waitFor(async () => {
+      const stored = await repository.get(RUN_ID);
+      expect(stored?.scenarios.scenario1.status).toBe('SUCCESSFUL');
+      expect(stored?.players[0].techUpgrade).toBe('LASER_CANNON');
+      expect(stored?.players[1].techUpgrade).toBeUndefined();
+    });
+  });
+
+  it('reports a persistence failure when confirming the reward step', async () => {
+    const run = expertRun('scenario1');
+    const repository = new FailingRepository([run]);
+    const { element, notify } = await mountScreen(run, repository);
+
+    const dialog = openSuccessDialog(element, 'scenario1');
+    required<HTMLButtonElement>(dialog, '[data-action="next-step"]').click();
+    required<HTMLButtonElement>(dialog, '[data-action="confirm-success"]').click();
+
+    await vi.waitFor(() => {
+      expect(notify).toHaveBeenCalledWith('No se pudo guardar el cambio. Inténtalo de nuevo.');
+    });
+    await vi.waitFor(() => {
+      expect(document.querySelector('[data-role="scenario-success-dialog"]')).toBeNull();
+    });
+    expect(element.dataset.state).toBe('error');
+    const stored = await repository.get(RUN_ID);
+    expect(stored?.scenarios.scenario1.status).toBe('CURRENT');
+    expect(stored?.players[0].techUpgrade).toBeUndefined();
+  });
+
+  it('keeps a legacy open upgrade draft resolvable in the player panel', async () => {
+    const run = openDraft(expertRun('scenario1'), 'TECH');
+    const repository = new InMemoryRunRepository([run]);
+    const { element, notify } = await mountScreen(run, repository);
+
+    const firstCard = required(element, '[data-role="player-card"][data-player="1"]');
+    const firstSelect = required<HTMLSelectElement>(firstCard, '[data-role="tech-upgrade-select"]');
+    expect(firstSelect.disabled).toBe(false);
+    setSelectValue(firstSelect, 'LASER_CANNON');
 
     await vi.waitFor(async () => {
       const stored = await repository.get(RUN_ID);
@@ -695,11 +835,10 @@ describe('campaign 001 detail controls', () => {
       expect(stored?.players[0].techUpgrade).toBeUndefined();
     });
 
-    const selects = element.querySelectorAll<HTMLSelectElement>('[data-role="tech-upgrade-select"]');
-    const second = selects[1];
-    expect(second.disabled).toBe(false);
-    second.value = 'TACTICAL_SCANNER';
-    second.dispatchEvent(new Event('change', { bubbles: true }));
+    const secondCard = required(element, '[data-role="player-card"][data-player="2"]');
+    const secondSelect = required<HTMLSelectElement>(secondCard, '[data-role="tech-upgrade-select"]');
+    expect(secondSelect.disabled).toBe(false);
+    setSelectValue(secondSelect, 'TACTICAL_SCANNER');
 
     await vi.waitFor(async () => {
       const stored = await repository.get(RUN_ID);
@@ -707,6 +846,7 @@ describe('campaign 001 detail controls', () => {
       expect(stored?.players[1].techUpgrade).toBe('TACTICAL_SCANNER');
       expect(stored?.drafts?.techUpgrade?.finalized).toBe(true);
     });
+    expect(notify).not.toHaveBeenCalled();
   });
 
   it('keeps Scenario 1 weapons out of the run until assigned and summarizes them after success', async () => {
@@ -939,6 +1079,13 @@ describe('campaign 001 detail controls', () => {
     const run = expertRun('scenario5', {
       status: 'COMPLETED' as const,
       endDate: TODAY,
+      players: [
+        expertPlayer(1, {
+          techUpgrade: 'LASER_CANNON',
+          basicUpgrade: { type: 'ATTACK', tier: 'BASIC' },
+        }),
+        expertPlayer(2),
+      ],
       scenarios: scenarioMap('scenario5', {
         scenario4: {
           status: 'SUCCESSFUL',
@@ -950,8 +1097,13 @@ describe('campaign 001 detail controls', () => {
     });
     const { element } = await mountScreen(run);
 
-    expect((required(element, '[data-role="tech-upgrade-select"]') as HTMLSelectElement).disabled).toBe(true);
     const firstPlayer = required(element, '[data-role="player-card"][data-player="1"]');
+    expect(required(firstPlayer, '[data-field="tech-upgrade"]').textContent).toBe('Cañón láser');
+    expect(required(firstPlayer, '[data-field="basic-upgrade"]').textContent).toContain(
+      'Mejora básica de Ataque',
+    );
+    expect(element.querySelector('[data-role="tech-upgrade-select"]')).toBeNull();
+    expect(element.querySelector('[data-role="basic-upgrade-select"]')).toBeNull();
     expect(
       required(firstPlayer, '[data-role="obligation-panel"]').querySelector('[data-action="heal"]'),
     ).toBeNull();
@@ -974,6 +1126,30 @@ describe('campaign 001 detail controls', () => {
     expect(summary.textContent).toContain('Cárcel de Hydra derrotada: Sí');
     expect(summary.textContent).toContain('Jugadores que acabaron en modo Héroe: Spider-Man');
     expect(summary.querySelector('input, select, textarea, button')).toBeNull();
+
+    mounted?.remove();
+    const legacyRun = openDraft(
+      expertRun('scenario5', {
+        status: 'COMPLETED' as const,
+        endDate: TODAY,
+        scenarios: scenarioMap('scenario5', {
+          scenario4: {
+            status: 'SUCCESSFUL',
+            hydraPrisonDefeated: true,
+            playersEndedInHeroMode: [1],
+            playersEngagedWithEnemy: [],
+          },
+        }),
+      }),
+      'TECH',
+    );
+    const legacyView = await mountScreen(legacyRun);
+    const legacyTechSelects = legacyView.element.querySelectorAll<HTMLSelectElement>(
+      '[data-role="tech-upgrade-select"]',
+    );
+    expect(legacyTechSelects.length).toBeGreaterThan(0);
+    expect(Array.from(legacyTechSelects).every((select) => select.disabled)).toBe(true);
+    expect(legacyView.element.querySelector('[data-role="basic-upgrade-select"]')).toBeNull();
   });
 
   it('keeps Curar visible and disabled for abandoned and lost Expert runs', async () => {
@@ -1042,5 +1218,210 @@ describe('campaign 001 detail controls', () => {
         '[data-role="scenario-options-summary"]',
       ),
     ).toBeNull();
+  });
+
+  it('reopens the Scenario 1 reward step pre-filled with the recorded tech upgrade after reverting to current', async () => {
+    const run = expertRun('scenario1');
+    const repository = new InMemoryRunRepository([run]);
+    const { element } = await mountScreen(run, repository);
+
+    const dialog = openSuccessDialog(element, 'scenario1');
+    required<HTMLButtonElement>(dialog, '[data-action="next-step"]').click();
+    const first = required<HTMLSelectElement>(
+      required(dialog, '[data-reward="scenario1-tech-upgrade"]'),
+      '[data-role="tech-upgrade-select"][data-player="1"]',
+    );
+    setSelectValue(first, 'LASER_CANNON');
+    required<HTMLButtonElement>(dialog, '[data-action="confirm-success"]').click();
+
+    await vi.waitFor(async () => {
+      const stored = await repository.get(RUN_ID);
+      expect(stored?.scenarios.scenario1.status).toBe('SUCCESSFUL');
+      expect(stored?.players[0].techUpgrade).toBe('LASER_CANNON');
+    });
+    await vi.waitFor(() => {
+      expect(
+        required(element, '[data-role="scenario-row"][data-scenario="scenario1"]').dataset.status,
+      ).toBe('SUCCESSFUL');
+    });
+
+    required(
+      element,
+      '[data-action="revert-scenario"][data-scenario="scenario1"][data-target="CURRENT"]',
+    ).click();
+    await vi.waitFor(async () => {
+      const stored = await repository.get(RUN_ID);
+      expect(stored?.scenarios.scenario1.status).toBe('CURRENT');
+      expect(stored?.players[0].techUpgrade).toBe('LASER_CANNON');
+    });
+    await vi.waitFor(() => {
+      const row = required(element, '[data-role="scenario-row"][data-scenario="scenario1"]');
+      expect(row.dataset.status).toBe('CURRENT');
+      expect(row.querySelector('[data-role="scenario-rewards-summary"]')).toBeNull();
+    });
+
+    const reopened = openSuccessDialog(element, 'scenario1');
+    required<HTMLButtonElement>(reopened, '[data-action="next-step"]').click();
+    expect(required(reopened, '[data-role="scenario-success-step"]').dataset.step).toBe('rewards');
+    const prefilled = required<HTMLSelectElement>(
+      required(reopened, '[data-reward="scenario1-tech-upgrade"]'),
+      '[data-role="tech-upgrade-select"][data-player="1"]',
+    );
+    expect(prefilled.value).toBe('LASER_CANNON');
+    const second = required<HTMLSelectElement>(
+      required(reopened, '[data-reward="scenario1-tech-upgrade"]'),
+      '[data-role="tech-upgrade-select"][data-player="2"]',
+    );
+    expect(second.value).toBe('');
+    expect(Array.from(second.options).map((option) => option.value)).not.toContain('LASER_CANNON');
+    cancelSuccessDialog();
+  });
+
+  it('reopens the Scenario 2 reward step pre-filled with the recorded basic upgrade after reverting to current', async () => {
+    const run = expertRun('scenario2');
+    const repository = new InMemoryRunRepository([run]);
+    const { element } = await mountScreen(run, repository);
+
+    const dialog = openSuccessDialog(element, 'scenario2');
+    required<HTMLButtonElement>(dialog, '[data-action="next-step"]').click();
+    const first = required<HTMLSelectElement>(
+      required(dialog, '[data-reward="scenario2-basic-upgrade"]'),
+      '[data-role="basic-upgrade-select"][data-player="1"]',
+    );
+    setSelectValue(first, 'ATTACK');
+    required<HTMLButtonElement>(dialog, '[data-action="confirm-success"]').click();
+
+    await vi.waitFor(async () => {
+      const stored = await repository.get(RUN_ID);
+      expect(stored?.scenarios.scenario2.status).toBe('SUCCESSFUL');
+      expect(stored?.players[0].basicUpgrade).toEqual({ type: 'ATTACK', tier: 'BASIC' });
+    });
+    await vi.waitFor(() => {
+      expect(
+        required(element, '[data-role="scenario-row"][data-scenario="scenario2"]').dataset.status,
+      ).toBe('SUCCESSFUL');
+    });
+
+    required(
+      element,
+      '[data-action="revert-scenario"][data-scenario="scenario2"][data-target="CURRENT"]',
+    ).click();
+    await vi.waitFor(async () => {
+      const stored = await repository.get(RUN_ID);
+      expect(stored?.scenarios.scenario2.status).toBe('CURRENT');
+      expect(stored?.players[0].basicUpgrade).toEqual({ type: 'ATTACK', tier: 'BASIC' });
+    });
+
+    const reopened = openSuccessDialog(element, 'scenario2');
+    required<HTMLButtonElement>(reopened, '[data-action="next-step"]').click();
+    expect(required(reopened, '[data-role="scenario-success-step"]').dataset.step).toBe('rewards');
+    const prefilled = required<HTMLSelectElement>(
+      required(reopened, '[data-reward="scenario2-basic-upgrade"]'),
+      '[data-role="basic-upgrade-select"][data-player="1"]',
+    );
+    expect(prefilled.value).toBe('ATTACK');
+    cancelSuccessDialog();
+  });
+
+  it('resets Scenario 1 tech upgrades and hides the reward summary after reverting to pending', async () => {
+    const run = expertRun('scenario1');
+    const repository = new InMemoryRunRepository([run]);
+    const { element } = await mountScreen(run, repository);
+
+    const dialog = openSuccessDialog(element, 'scenario1');
+    required<HTMLButtonElement>(dialog, '[data-action="next-step"]').click();
+    const first = required<HTMLSelectElement>(
+      required(dialog, '[data-reward="scenario1-tech-upgrade"]'),
+      '[data-role="tech-upgrade-select"][data-player="1"]',
+    );
+    setSelectValue(first, 'LASER_CANNON');
+    required<HTMLButtonElement>(dialog, '[data-action="confirm-success"]').click();
+
+    await vi.waitFor(async () => {
+      const stored = await repository.get(RUN_ID);
+      expect(stored?.scenarios.scenario1.status).toBe('SUCCESSFUL');
+      expect(stored?.players[0].techUpgrade).toBe('LASER_CANNON');
+    });
+    await vi.waitFor(() => {
+      expect(
+        required(element, '[data-role="scenario-row"][data-scenario="scenario1"]').dataset.status,
+      ).toBe('SUCCESSFUL');
+    });
+
+    required(
+      element,
+      '[data-action="revert-scenario"][data-scenario="scenario1"][data-target="PENDING"]',
+    ).click();
+    await vi.waitFor(async () => {
+      const stored = await repository.get(RUN_ID);
+      expect(stored?.scenarios.scenario1.status).toBe('CURRENT');
+      expect(stored?.players[0].techUpgrade).toBeUndefined();
+      expect(stored?.players[1].techUpgrade).toBeUndefined();
+    });
+    await vi.waitFor(() => {
+      const row = required(element, '[data-role="scenario-row"][data-scenario="scenario1"]');
+      expect(row.dataset.status).toBe('CURRENT');
+      expect(row.querySelector('[data-role="scenario-rewards-summary"]')).toBeNull();
+    });
+
+    const reopened = openSuccessDialog(element, 'scenario1');
+    required<HTMLButtonElement>(reopened, '[data-action="next-step"]').click();
+    const reset = required<HTMLSelectElement>(
+      required(reopened, '[data-reward="scenario1-tech-upgrade"]'),
+      '[data-role="tech-upgrade-select"][data-player="1"]',
+    );
+    expect(reset.value).toBe('');
+    cancelSuccessDialog();
+  });
+
+  it('resets Scenario 2 basic upgrades and hides the reward summary after reverting to pending', async () => {
+    const run = expertRun('scenario2');
+    const repository = new InMemoryRunRepository([run]);
+    const { element } = await mountScreen(run, repository);
+
+    const dialog = openSuccessDialog(element, 'scenario2');
+    required<HTMLButtonElement>(dialog, '[data-action="next-step"]').click();
+    const first = required<HTMLSelectElement>(
+      required(dialog, '[data-reward="scenario2-basic-upgrade"]'),
+      '[data-role="basic-upgrade-select"][data-player="1"]',
+    );
+    setSelectValue(first, 'ATTACK');
+    required<HTMLButtonElement>(dialog, '[data-action="confirm-success"]').click();
+
+    await vi.waitFor(async () => {
+      const stored = await repository.get(RUN_ID);
+      expect(stored?.scenarios.scenario2.status).toBe('SUCCESSFUL');
+      expect(stored?.players[0].basicUpgrade).toEqual({ type: 'ATTACK', tier: 'BASIC' });
+    });
+    await vi.waitFor(() => {
+      expect(
+        required(element, '[data-role="scenario-row"][data-scenario="scenario2"]').dataset.status,
+      ).toBe('SUCCESSFUL');
+    });
+
+    required(
+      element,
+      '[data-action="revert-scenario"][data-scenario="scenario2"][data-target="PENDING"]',
+    ).click();
+    await vi.waitFor(async () => {
+      const stored = await repository.get(RUN_ID);
+      expect(stored?.scenarios.scenario2.status).toBe('CURRENT');
+      expect(stored?.players[0].basicUpgrade).toBeUndefined();
+      expect(stored?.players[1].basicUpgrade).toBeUndefined();
+    });
+    await vi.waitFor(() => {
+      const row = required(element, '[data-role="scenario-row"][data-scenario="scenario2"]');
+      expect(row.dataset.status).toBe('CURRENT');
+      expect(row.querySelector('[data-role="scenario-rewards-summary"]')).toBeNull();
+    });
+
+    const reopened = openSuccessDialog(element, 'scenario2');
+    required<HTMLButtonElement>(reopened, '[data-action="next-step"]').click();
+    const reset = required<HTMLSelectElement>(
+      required(reopened, '[data-reward="scenario2-basic-upgrade"]'),
+      '[data-role="basic-upgrade-select"][data-player="1"]',
+    );
+    expect(reset.value).toBe('');
+    cancelSuccessDialog();
   });
 });
