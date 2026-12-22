@@ -23,7 +23,7 @@ All technical keys, code variables, and schema types are defined in **English**,
 - Reputation track is a vertical scale from 1 to 25. Positive rewards (Advantage) appear on the left side; negative penalties (Handicap) appear on the right side. As reputation improves, the player draws more enemy attention. Osborn Tech is a right-side Handicap (random selection).
 - Community Service cards are used in scenarios 1–4. Each scenario may use one unique card (optional — players may not have passed the side scheme).
 - "Last Ones Standing": villains in play at Scenario 4 victory are recorded and inherited to Scenario 5 (Sinister Assault minions with matching names are shuffled in).
-- "Waking Nightmare": Scenario 3 victory records the total number of Illusion cards in all player decks; Scenario 4 setup places that amount of threat on the "Light at the End" side scheme.
+- "Waking Nightmare" (`Pesadilla viviente`): Scenario 3 victory records the total number of Illusion cards in all player decks; Scenario 4 setup places that amount of threat on the `La luz al final del túnel` side scheme.
 - Scenario 5 records an optional **Final Reputation Score** (the final cumulative track position, capped at 25). It is a campaign-log record of the outcome; it does not contribute back to the track.
 - The reputation track is **automatically computed** — it is not directly editable by the user. It is recalculated only when a scenario transitions `CURRENT` → `SUCCESSFUL` (on `SUCCESSFUL` → `CURRENT` reversion it is NOT recalculated; see "Scenario Data Reversion"), never while a scenario remains `SUCCESSFUL`.
 - Scenario data follows the common editability rules in `specs/campaigns/data_spec.md`: editable when `CURRENT`, locked when `SUCCESSFUL`, `PENDING`, or `FAILED`.
@@ -115,7 +115,7 @@ export interface Scenario2Data extends ScenarioEntry {
 export interface Scenario3Data extends ScenarioEntry {
   communityServiceCard?: CommunityServiceCard; // Optional. Unique across scenarios 1-4.
   reputationCalculator: ScenarioReputationCalculator;
-  wakingNightmareCount: number;           // Integer >= 0. Total number of Illusion cards in all player decks, recorded at scenario 3 victory ("Waking Nightmare"). Default: 0. Consumed in scenario 4 setup (threat on the "Light at the End" side scheme). No difficulty modifiers.
+  wakingNightmareCount: number;           // Integer >= 0. Total number of Illusion cards in all player decks, recorded at scenario 3 victory ("Waking Nightmare"). Default: 0. Consumed in scenario 4 setup (threat on the `La luz al final del túnel` side scheme). No difficulty modifiers.
   healedPlayers?: number[];               // Optional; missing reads as []. Player numbers (1-4) that used Expert healing during this scenario's setup. Valid unique values; reads filter to active players (1..playerCount); stored per scenario; never rewritten on read.
 }
 
@@ -227,14 +227,14 @@ Reactive calculator per scenario (1–4). Scenario 5 has NO calculator; it offer
 | `scenarioN.reputationCalculator.under18AccelerationTokens` | false | "Hay menos de 1 ficha de Aceleración en juego" |
 | `scenarioN.reputationCalculator.noHeroDefeated` | false | Ningún Superhéroe ha sido derrotado |
 
-#### Scenario 3: Waking Nightmare ("Pesadilla Despierta") → Scenario 4
+#### Scenario 3: Waking Nightmare ("Pesadilla viviente") → Scenario 4
 
-At Scenario 3 victory the player records the total number of Illusion cards in all player decks. Scenario 4 setup displays the derived threat on "Light at the End".
+At Scenario 3 victory the player records the total number of Illusion cards in all player decks. Scenario 4 setup displays the derived threat on `La luz al final del túnel`.
 
 | Technical Key | Type | Description | UI Label (ES) | UI Component |
 |---|---|---|---|---|
-| `scenario3.wakingNightmareCount` | Integer >= 0 | Total number of Illusion cards in all player decks ("Waking Nightmare"). Default: 0. No difficulty modifiers (removed). Consumed in Scenario 4 setup. Editable only when `CURRENT`. NOT reset on `SUCCESSFUL` → `CURRENT` reversion, nor when reopened via `FAILED` → `CURRENT` before a retry (per common reversion rules — the failed attempt's data is preserved while replaying); discarded (reset to 0) on a full revert to `PENDING` or when a `FAILED` attempt is retried and a new result is recorded (see `Scenario Retry (FAILED → SUCCESSFUL)`). | Pesadilla despierta | Number Input with +/- buttons (integer only, min 0) |
-| `scenario4.lightAtTheEndThreat` | Integer (derived) | Read-only threat placed on the "Light at the End" side scheme at Scenario 4 setup = `wakingNightmareCount`. Only shown when Scenario 3 is `SUCCESSFUL` AND scenario 4 is `CURRENT` (per FR-33). Otherwise shows `—`. Derived at runtime; not persisted (absent from the `Scenario4Data` interface by design). | Amenaza en "Light at the End" | Read-only Numeric Display |
+| `scenario3.wakingNightmareCount` | Integer >= 0 | Total number of Illusion cards in all player decks ("Waking Nightmare"). Default: 0. No difficulty modifiers (removed). Consumed in Scenario 4 setup. Editable only when `CURRENT`. NOT reset on `SUCCESSFUL` → `CURRENT` reversion, nor when reopened via `FAILED` → `CURRENT` before a retry (per common reversion rules — the failed attempt's data is preserved while replaying); discarded (reset to 0) on a full revert to `PENDING` or when a `FAILED` attempt is retried and a new result is recorded (see `Scenario Retry (FAILED → SUCCESSFUL)`). | Pesadilla viviente | Number Input with +/- buttons (integer only, min 0) |
+| `scenario4.lightAtTheEndThreat` | Integer (derived) | Read-only threat placed on the `La luz al final del túnel` side scheme at Scenario 4 setup = `wakingNightmareCount`. Only shown when Scenario 3 is `SUCCESSFUL` AND scenario 4 is `CURRENT` (per FR-33). Otherwise shows `—`. Derived at runtime; not persisted (absent from the `Scenario4Data` interface by design). | `Amenaza en «La luz al final del túnel»` | Read-only Numeric Display |
 
 #### Scenario 4: Last Ones Standing
 

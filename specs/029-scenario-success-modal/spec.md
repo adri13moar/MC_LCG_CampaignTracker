@@ -310,7 +310,7 @@ of inline option controls; then verify campaign-level sections still edit their 
 4. **Given** campaign 004, **When** the modal opens, **Then** Scenarios 1–4 contain victory
    points, the five reputation-condition checkboxes, the community-service card select and
    `Aleatorio`, Scenario 3 also the waking-nightmare count/steppers, Scenario 4 also the
-   last-ones-standing villains with `Amenaza en "Light at the End"` information, and Scenario 5
+   last-ones-standing villains with `Amenaza en «La luz al final del túnel»` information, and Scenario 5
    the final-reputation-score field and inherited villains; the `Reiniciar escenario` and
    `Empezar` frontier actions remain row actions outside the modal; confirmation still applies
    the reputation transition and shows reputation milestone dialogs; section-level reputation
@@ -415,7 +415,7 @@ write on load and preservation of legacy removal strings.
   escenario`/`Empezar`.
 - **F029-FR-015**: THE SYSTEM SHALL preserve existing non-editable informational row output:
   the 001 Expert Scenario 5 engagement notice and the 002 Scenario 5 pincer-threat summary stay
-  in the row; derived values coupled to modal option groups (004 `Amenaza en "Light at the End"`
+  in the row; derived values coupled to modal option groups (004 `Amenaza en «La luz al final del túnel»`
   and inherited villains) render in the modal and/or summary.
 
 ### Campaign 001 changes

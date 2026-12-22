@@ -26,6 +26,7 @@ import {
   catalogCardBySetNumber,
 } from '../data/catalogs';
 import { campaign004ErrorMessage } from './campaign-004-messages';
+import { scenarioFieldset, scenarioInstruction } from '../../campaign-run-detail/ui/scenario-option-groups';
 
 export interface Campaign004UiDeps {
   apply(
@@ -98,6 +99,8 @@ function appendCalculatorOptions(
   handlers: ScenarioOptionsHandlers,
 ): void {
   const calculator = readReputationCalculator(scenarioEntry(run, key));
+  const group = scenarioFieldset('reputation-calculator-group', 'Reputación del escenario');
+  group.append(scenarioInstruction('Anota los Puntos de Victoria de la zona de victoria y marca cada condición que se cumpla para calcular la reputación del grupo.'));
   const victoryLabel = document.createElement('label');
   victoryLabel.textContent = 'Puntos de Victoria en la zona de victoria';
   const victory = document.createElement('input');
@@ -112,7 +115,7 @@ function appendCalculatorOptions(
     applyMutation(setVictoryPoints(run, key, Number(victory.value)), handlers);
   });
   victoryLabel.append(victory);
-  container.append(victoryLabel);
+  group.append(victoryLabel);
 
   for (const [condition, labelText] of Object.entries(CONDITION_LABELS) as [ReputationConditionKey, string][]) {
     const label = document.createElement('label');
@@ -127,9 +130,10 @@ function appendCalculatorOptions(
       applyMutation(setReputationCondition(run, key, condition, checkbox.checked), handlers);
     });
     label.append(checkbox, document.createTextNode(labelText));
-    container.append(label);
+    group.append(label);
   }
-  container.append(field('scenario-reputation-total', `Total de reputación: ${calculateScenarioReputation(scenarioEntry(run, key))}`));
+  group.append(field('scenario-reputation-total', `Total de reputación: ${calculateScenarioReputation(scenarioEntry(run, key))}`));
+  container.append(group);
 }
 
 function appendCommunityServiceOptions(
@@ -141,6 +145,8 @@ function appendCommunityServiceOptions(
   random: (() => number) | undefined,
 ): void {
   const available = availableCommunityServiceCards(run, key);
+  const group = scenarioFieldset('community-service-group', 'Servicios comunitarios');
+  group.append(scenarioInstruction('Elige en la lista el Plan secundario del conjunto «Campaña – Servicios comunitarios» que esté en la zona de victoria. La lista solo muestra los que no se hayan elegido en otros escenarios.'));
   const label = document.createElement('label');
   label.textContent = 'Carta de Servicio Comunitario';
   const select = document.createElement('select');
@@ -166,7 +172,7 @@ function appendCommunityServiceOptions(
     );
   });
   label.append(select);
-  container.append(label);
+  group.append(label);
 
   const randomButton = action('community-random', 'Aleatorio');
   randomButton.dataset.scenario = key;
@@ -174,7 +180,8 @@ function appendCommunityServiceOptions(
   randomButton.addEventListener('click', () => {
     applyMutation(selectRandomCommunityServiceCard(run, key, random), handlers);
   });
-  container.append(randomButton);
+  group.append(randomButton);
+  container.append(group);
 }
 
 function appendNightmareOptions(
@@ -185,20 +192,19 @@ function appendNightmareOptions(
 ): void {
   const stored = scenarioEntry(run, 'scenario3').wakingNightmareCount;
   const count = typeof stored === 'number' ? stored : 0;
-  const label = document.createElement('label');
-  label.textContent = 'Pesadilla despierta';
+  const group = scenarioFieldset('waking-nightmare-group', 'Pesadilla viviente');
+  group.append(scenarioInstruction('Cuenta el total de cartas de Ilusión que haya en los mazos de los jugadores y anota esa cifra.'));
   const input = document.createElement('input');
   input.type = 'number';
   input.min = '0';
   input.step = '1';
   input.dataset.role = 'waking-nightmare';
   input.value = String(count);
+  input.setAttribute('aria-label', 'Pesadilla viviente');
   input.disabled = !editable;
   input.addEventListener('change', () => {
     applyMutation(setWakingNightmareCount(run, Number(input.value)), handlers);
   });
-  label.append(input);
-  container.append(label);
 
   const decrement = action('nightmare-decrement', '−');
   decrement.disabled = !editable || count === 0;
@@ -210,7 +216,8 @@ function appendNightmareOptions(
   increment.addEventListener('click', () => {
     applyMutation(setWakingNightmareCount(run, count + 1), handlers);
   });
-  container.append(decrement, increment);
+  group.append(input, decrement, increment);
+  container.append(group);
 }
 
 function appendVillainOptions(
@@ -219,12 +226,14 @@ function appendVillainOptions(
   editable: boolean,
   handlers: ScenarioOptionsHandlers,
 ): void {
-  container.append(field('light-at-end-threat', `Amenaza en "Light at the End": ${lightAtTheEndThreat(run) ?? '—'}`));
+  const lightGroup = scenarioFieldset('light-at-end-group', 'La luz al final del túnel');
+  lightGroup.append(scenarioInstruction('La Amenaza inicial de este Plan secundario es la cifra anotada en «Pesadilla viviente» al ganar el escenario 3.'));
+  lightGroup.append(field('light-at-end-threat', `Amenaza en «La luz al final del túnel»: ${lightAtTheEndThreat(run) ?? '—'}`));
+  container.append(lightGroup);
   const stored = scenarioEntry(run, 'scenario4').lastOnesStanding;
   const selected = Array.isArray(stored) ? stored : [];
-  const heading = document.createElement('h4');
-  heading.textContent = 'Últimos en pie';
-  container.append(heading);
+  const villainsGroup = scenarioFieldset('last-ones-standing-group', 'Últimos en pie');
+  villainsGroup.append(scenarioInstruction('Anota los nombres de todos los Villanos que estén en juego al ganar el escenario.'));
 
   const list = document.createElement('ul');
   list.dataset.role = 'last-ones-standing';
@@ -240,7 +249,7 @@ function appendVillainOptions(
     item.append(remove);
     list.append(item);
   }
-  container.append(list);
+  villainsGroup.append(list);
 
   const select = document.createElement('select');
   select.dataset.role = 'villain-select';
@@ -257,7 +266,8 @@ function appendVillainOptions(
     if (select.value === '') return;
     applyMutation(addLastOnesStandingVillain(run, select.value), handlers);
   });
-  container.append(select, add);
+  villainsGroup.append(select, add);
+  container.append(villainsGroup);
 }
 
 function appendFinalScoreOptions(
@@ -269,8 +279,8 @@ function appendFinalScoreOptions(
   const inherited = inheritedLastOnesStanding(run);
   container.append(field('inherited-villains', `Últimos en pie: ${inherited.length > 0 ? inherited.join(', ') : '—'}`));
 
-  const label = document.createElement('label');
-  label.textContent = 'Puntuación de reputación final';
+  const group = scenarioFieldset('final-reputation-group', 'Reputación final');
+  group.append(scenarioInstruction('Opcional: consulta la sección «Condiciones» y anota el número de casillas tachadas del medidor de reputación.'));
   const input = document.createElement('input');
   input.type = 'number';
   input.min = '0';
@@ -279,6 +289,7 @@ function appendFinalScoreOptions(
   input.dataset.role = 'final-reputation-score';
   const proposal = finalReputationScoreProposal(run);
   input.value = proposal === undefined ? '' : String(proposal);
+  input.setAttribute('aria-label', 'Puntuación de reputación final');
   input.disabled = !editable;
   input.addEventListener('change', () => {
     applyMutation(
@@ -286,15 +297,14 @@ function appendFinalScoreOptions(
       handlers,
     );
   });
-  label.append(input);
-  container.append(label);
 
   const clear = action('clear-final-score', 'Borrar puntuación');
   clear.disabled = !editable;
   clear.addEventListener('click', () => {
     applyMutation(setFinalReputationScore(run, null), handlers);
   });
-  container.append(clear);
+  group.append(input, clear);
+  container.append(group);
 }
 
 function appendFrontierActions(
@@ -380,13 +390,13 @@ export function appendCampaign004ScenarioSummary(
       const stored = scenarioEntry(run, key).wakingNightmareCount;
       summaryText(
         container,
-        `Pesadilla despierta: ${typeof stored === 'number' ? stored : 0}`,
+        `Pesadilla viviente: ${typeof stored === 'number' ? stored : 0}`,
       );
     }
     if (key === 'scenario4') {
       summaryText(
         container,
-        `Amenaza en "Light at the End": ${lightAtTheEndThreat(run) ?? '—'}`,
+        `Amenaza en «La luz al final del túnel»: ${lightAtTheEndThreat(run) ?? '—'}`,
       );
       const storedVillains = scenarioEntry(run, key).lastOnesStanding;
       const villains = Array.isArray(storedVillains) ? storedVillains : [];

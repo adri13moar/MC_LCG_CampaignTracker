@@ -102,7 +102,7 @@ Players (1 to 4), the group playing the Campaign Run, and the system that enforc
 #### Waking Nightmare (Threat Inheritance)
 
 - FR-32: WHILE scenario 3 is `CURRENT`, THEN THE SYSTEM SHALL allow recording the total number of Illusion cards in all player decks in the `wakingNightmareCount` field (≥ 0, integer). The field is locked when scenario 3 transitions to `SUCCESSFUL`.
-- FR-33: WHEN scenario 4 is in `CURRENT` status and scenario 3 is `SUCCESSFUL`, THEN THE SYSTEM SHALL display a read-only derived value: threat placed on the "Light at the End" side scheme = `wakingNightmareCount`. If scenario 3 is not `SUCCESSFUL`, the field shows `—` (no value).
+- FR-33: WHEN scenario 4 is in `CURRENT` status and scenario 3 is `SUCCESSFUL`, THEN THE SYSTEM SHALL display a read-only derived value: threat placed on the `La luz al final del túnel` side scheme = `wakingNightmareCount`. If scenario 3 is not `SUCCESSFUL`, the field shows `—` (no value). The player-facing label is `Amenaza en «La luz al final del túnel»` (D-195).
 
 #### Final Reputation Score (Optional Record)
 
@@ -134,6 +134,15 @@ Source: `.sources/data/campaigns/004-sinister-motives/rulebook_en.pdf`, Expert C
 - FR-40: Each Expert heal SHALL restore the hero's `currentHp` to its full printed HP, SHALL be allowed at most once per player per scenario setup (recorded in that scenario's `healedPlayers`), and SHALL NOT use random selection; the policy SHALL never call the injected random port. The tabletop cost — dealing 1, 2 or 3 facedown encounter cards to the player depending on the scenario — is described in the dialog copy and is not otherwise persisted (D-170).
 - FR-41: `scenarios[key].healedPlayers` SHALL be an optional additive field on every Sinister Motives scenario entry (including `scenario5`), defaulting to `[]` when missing and never rewritten on read. The field SHALL require no persisted-shape, IndexedDB schema or backup format version bump; existing runs remain readable and backup/import round-trips the field (D-170).
 
+#### Step-1 Instructions (scenario success modal)
+
+- FR-42: WHEN Scenarios 1–4 are `CURRENT`, THEN the modal SHALL render a `fieldset` (`data-role="reputation-calculator-group"`) with the legend `Reputación del escenario`, then a helper paragraph (`data-role="scenario-instruction"`) with the exact text `Anota los Puntos de Victoria de la zona de victoria y marca cada condición que se cumpla para calcular la reputación del grupo.`; the victory-points input, the five condition checkboxes and the derived reputation total SHALL live inside it.
+- FR-43: WHEN Scenarios 1–4 are `CURRENT`, THEN the modal SHALL render a `fieldset` (`data-role="community-service-group"`) with the legend `Servicios comunitarios`, then a helper paragraph with the exact text `Elige en la lista el Plan secundario del conjunto «Campaña – Servicios comunitarios» que esté en la zona de victoria. La lista solo muestra los que no se hayan elegido en otros escenarios.`; the select and `Aleatorio` button SHALL live inside it.
+- FR-44: WHEN Scenario 3 is `CURRENT`, THEN the modal SHALL render a `fieldset` (`data-role="waking-nightmare-group"`) with the legend `Pesadilla viviente`, then a helper paragraph with the exact text `Cuenta el total de cartas de Ilusión que haya en los mazos de los jugadores y anota esa cifra.`; the integer input (`aria-label` `Pesadilla viviente`) and stepper buttons SHALL live inside it.
+- FR-45: WHEN Scenario 4 is `CURRENT`, THEN the modal SHALL render a `fieldset` (`data-role="light-at-end-group"`) with the legend `La luz al final del túnel` and the helper text `La Amenaza inicial de este Plan secundario es la cifra anotada en «Pesadilla viviente» al ganar el escenario 3.`, plus a `fieldset` (`data-role="last-ones-standing-group"`) with the legend `Últimos en pie` and the helper text `Anota los nombres de todos los Villanos que estén en juego al ganar el escenario.`; the derived-threat field, villain list, villain select and add/remove buttons SHALL live inside their groups.
+- FR-46: WHEN Scenario 5 is `CURRENT`, THEN the modal SHALL render a `fieldset` (`data-role="final-reputation-group"`) with the legend `Reputación final` and the helper text `Opcional: consulta la sección «Condiciones» y anota el número de casillas tachadas del medidor de reputación.`; the optional score input (`aria-label` `Puntuación de reputación final`) and clear button SHALL live inside it, while the inherited `Últimos en pie` read-only record SHALL stay outside the group.
+- FR-47: Player-facing labels SHALL use the rulebook Spanish names: `Pesadilla viviente` for `wakingNightmareCount` (including its validation message and summary) and `Amenaza en «La luz al final del túnel»` for the derived threat. The helper paragraphs SHALL derive only from the "Scenario Rewards" table and the Conditions box, introducing no new rule (D-195). Expert ending HP uses the shared helper from feature 029 (D-193).
+
 ## 4. Rules and Constraints
 
 ### Non-Functional Requirements
@@ -150,7 +159,7 @@ Source: `.sources/data/campaigns/004-sinister-motives/rulebook_en.pdf`, Expert C
 - When a campaign is abandoned or manually completed, `osbornTechAdded` entries persist at the campaign level (they are not cleared by abandonment).
 - Osborn Tech selection is random: the "Aleatorio" button picks one attachment uniformly from `osbornTechData.json`. The player may re-roll before recording, but once recorded the attachment is set for that threshold.
 - Osborn Tech recording is mandatory per the game rules (levels 1, 13, 21) but the app permits **deferring** the random selection: while a threshold is crossed and unrecorded, the dropdown/"Aleatorio" button remain available and a persistent indicator invites the player to record it. If `osbornTechData.json` fails to load, the dropdown is empty and the "Aleatorio" button is disabled; recording can be deferred to a later session.
-- Waking Nightmare: the count is a free integer input (0+). A non-numeric value is rejected by the UI. There is no +1 attack/scheme modifier (removed: rulebook has no such mechanic).
+- Waking Nightmare: the count is a free integer input (0+) labeled `Pesadilla viviente`. A non-numeric value is rejected by the UI. There is no +1 attack/scheme modifier (removed: rulebook has no such mechanic).
 - "Last Ones Standing": all 6 villains may be in play at victory; duplicates are rejected. Scenario 5 only displays the list; no minion-resolve action is required by the system.
 - Manual campaign completion while a scenario is `CURRENT`: the CURRENT scenario automatically becomes `SUCCESSFUL` — its calculator contribution is computed and locked, and its community service card is locked. `PENDING` scenarios remain `PENDING`.
 - Expert Scenario 5 defeat: players losing the final scenario (Venom Goblin) on Expert difficulty transitions the campaign to `LOST` and sets `endDate` (FR-3b). On Normal difficulty the scenario is retryable.
@@ -168,7 +177,7 @@ Source: `.sources/data/campaigns/004-sinister-motives/rulebook_en.pdf`, Expert C
 
 ### Completion Criteria
 
-- All FRs have passing unit tests.
+- All FRs (FR-1 to FR-47) have passing unit tests.
 - Calculator editability rules verified: editable in CURRENT, locked in SUCCESSFUL.
 - Reputation track computation verified: only SUCCESSFUL scenarios contribute, capped at 25 for unlocks.
 - Milestone notification and pop-up verified on threshold crossing.

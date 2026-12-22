@@ -378,7 +378,7 @@ describe('campaign 004 results, defeat, retry and lifecycle', () => {
       element,
       '[data-role="scenario-row"][data-scenario="scenario3"] [data-role="scenario-options-summary"]',
     );
-    expect(thirdSummary.textContent).toContain('Pesadilla despierta: 0');
+    expect(thirdSummary.textContent).toContain('Pesadilla viviente: 0');
     expect(thirdSummary.querySelector('input, select, textarea, button')).toBeNull();
     const fourthSummary = required(
       element,

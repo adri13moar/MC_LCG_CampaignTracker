@@ -125,7 +125,7 @@ without them the later scenarios cannot be prepared correctly.
 **Acceptance Scenarios**:
 
 1. **Given** scenario 3 is `CURRENT`, **When** the player sets the Waking Nightmare count to 6, **Then** the value is persisted and the scenario 4 threat shows `—` while scenario 4 is not `CURRENT`.
-2. **Given** scenario 3 is `SUCCESSFUL` and scenario 4 is `CURRENT`, **When** the player views scenario 4, **Then** the read-only `Light at the End` threat equals the recorded count.
+2. **Given** scenario 3 is `SUCCESSFUL` and scenario 4 is `CURRENT`, **When** the player views scenario 4, **Then** the read-only `La luz al final del túnel` threat equals the recorded count.
 3. **Given** scenario 4 is `CURRENT`, **When** the player adds a villain, **Then** that villain disappears from the available list and duplicates are rejected.
 4. **Given** scenario 4 is `SUCCESSFUL`, **When** the player views scenario 5, **Then** the recorded villains appear as a read-only inherited list.
 5. **Given** scenario 3 or scenario 4 is reset, **When** the transition is saved, **Then** the Waking Nightmare count or the Last Ones Standing list returns to its default.
@@ -274,8 +274,8 @@ below restates a rule, the referenced artifact wins.
 
 ### Waking Nightmare and Last Ones Standing
 
-- **F011-FR-030**: WHILE scenario 3 is `CURRENT`, THE SYSTEM SHALL provide a `Pesadilla despierta` integer field with a minimum of 0 and stepper controls, SHALL reject negative or fractional values and SHALL lock the field whenever the scenario is not `CURRENT` (`004 FR-32`).
-- **F011-FR-031**: WHEN scenario 4 is `CURRENT` and scenario 3 is `SUCCESSFUL`, THE SYSTEM SHALL show the read-only `Amenaza en "Light at the End"` value equal to `wakingNightmareCount`; otherwise it SHALL show `—` (`004 FR-33`).
+- **F011-FR-030**: WHILE scenario 3 is `CURRENT`, THE SYSTEM SHALL provide a `Pesadilla viviente` integer field with a minimum of 0 and stepper controls, SHALL reject negative or fractional values and SHALL lock the field whenever the scenario is not `CURRENT` (`004 FR-32`).
+- **F011-FR-031**: WHEN scenario 4 is `CURRENT` and scenario 3 is `SUCCESSFUL`, THE SYSTEM SHALL show the read-only `Amenaza en «La luz al final del túnel»` value equal to `wakingNightmareCount`; otherwise it SHALL show `—` (`004 FR-33`).
 - **F011-FR-032**: WHILE scenario 4 is `CURRENT`, THE SYSTEM SHALL allow adding and removing villains from `sinisterAssaultData.json`, SHALL enforce at most six unique names and SHALL exclude already selected names from the options (`004 FR-17`–`004 FR-19`).
 - **F011-FR-033**: WHEN scenario 4 becomes `SUCCESSFUL`, THE SYSTEM SHALL lock the Last Ones Standing list, and WHILE scenario 5 is `CURRENT` or `SUCCESSFUL` THE SYSTEM SHALL display the inherited names as a read-only list (`004 FR-18`–`004 FR-19`).
 - **F011-FR-034**: WHEN scenario 3 is reset to `PENDING`, THE SYSTEM SHALL reset `wakingNightmareCount` to 0; WHEN scenario 4 is reset to `PENDING`, THE SYSTEM SHALL reset `lastOnesStanding` to an empty list (D-42).

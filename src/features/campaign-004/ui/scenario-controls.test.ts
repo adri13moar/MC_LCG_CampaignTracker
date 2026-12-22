@@ -399,7 +399,7 @@ describe('campaign 004 modal scenario option editors', () => {
     );
     expect(nightmareHarness.applied).toHaveLength(0);
     expect(nightmareHarness.notifications).toEqual([
-      'Pesadilla despierta debe ser un entero igual o mayor que 0.',
+      'Pesadilla viviente debe ser un entero igual o mayor que 0.',
     ]);
     expect(nightmareHarness.draft.scenarios.scenario3.wakingNightmareCount).toBe(2);
 
@@ -595,7 +595,7 @@ describe('campaign 004 modal scenario option editors', () => {
     expect(transition).not.toHaveBeenCalled();
   });
 
-  it('adds and removes unique last-ones-standing villains on the draft and shows the Light at the End threat', () => {
+  it('adds and removes unique last-ones-standing villains on the draft and shows the La luz al final del túnel threat', () => {
     const { section, apply, transition } = setup();
     const run = run004({
       scenarios: {
@@ -610,7 +610,7 @@ describe('campaign 004 modal scenario option editors', () => {
 
     expect(
       required(harness.container, '[data-role="light-at-end-threat"]').textContent,
-    ).toBe('Amenaza en "Light at the End": 3');
+    ).toBe('Amenaza en «La luz al final del túnel»: 3');
     const list = required(harness.container, '[data-role="last-ones-standing"]');
     expect(list.querySelectorAll('li')).toHaveLength(1);
     expect(
@@ -692,7 +692,7 @@ describe('campaign 004 modal scenario option editors', () => {
     const dashHarness = createOptionsHarness(section, withoutThreat, 'scenario4');
     expect(
       required(dashHarness.container, '[data-role="light-at-end-threat"]').textContent,
-    ).toBe('Amenaza en "Light at the End": —');
+    ).toBe('Amenaza en «La luz al final del túnel»: —');
     expect(
       required(dashHarness.container, '[data-role="last-ones-standing"]').textContent,
     ).not.toContain('Electro');
@@ -777,6 +777,114 @@ describe('campaign 004 modal scenario option editors', () => {
     expect(apply).not.toHaveBeenCalled();
     expect(transition).not.toHaveBeenCalled();
   });
+
+  it('renders the step-1 groups, legends and exact instructions for scenarios 1 to 5', () => {
+    const { section } = setup();
+
+    function group(
+      container: HTMLElement,
+      role: string,
+      legendText: string,
+      instructionText: string,
+    ): HTMLFieldSetElement {
+      const fieldset = required<HTMLFieldSetElement>(container, `fieldset[data-role="${role}"]`);
+      expect(fieldset.tagName).toBe('FIELDSET');
+      expect(required<HTMLLegendElement>(fieldset, 'legend').textContent).toBe(legendText);
+      const instruction = required<HTMLParagraphElement>(
+        fieldset,
+        'p[data-role="scenario-instruction"]',
+      );
+      expect(instruction.tagName).toBe('P');
+      expect(instruction.textContent).toBe(instructionText);
+      expect(instruction.previousElementSibling?.tagName).toBe('LEGEND');
+      return fieldset;
+    }
+
+    for (const key of ['scenario1', 'scenario2', 'scenario3', 'scenario4']) {
+      const run = run004({ scenarios: scenariosWith(key) });
+      const harness = createOptionsHarness(section, run, key);
+
+      const reputation = group(
+        harness.container,
+        'reputation-calculator-group',
+        'Reputación del escenario',
+        'Anota los Puntos de Victoria de la zona de victoria y marca cada condición que se cumpla para calcular la reputación del grupo.',
+      );
+      expect(reputation.querySelector('[data-role="victory-points"]')).not.toBeNull();
+      expect(reputation.querySelectorAll('[data-role="reputation-condition"]')).toHaveLength(5);
+      expect(reputation.querySelector('[data-role="scenario-reputation-total"]')).not.toBeNull();
+
+      const community = group(
+        harness.container,
+        'community-service-group',
+        'Servicios comunitarios',
+        'Elige en la lista el Plan secundario del conjunto «Campaña – Servicios comunitarios» que esté en la zona de victoria. La lista solo muestra los que no se hayan elegido en otros escenarios.',
+      );
+      expect(community.querySelector('[data-role="community-service"]')).not.toBeNull();
+      expect(community.querySelector('[data-action="community-random"]')).not.toBeNull();
+
+      if (key === 'scenario3') {
+        const nightmare = group(
+          harness.container,
+          'waking-nightmare-group',
+          'Pesadilla viviente',
+          'Cuenta el total de cartas de Ilusión que haya en los mazos de los jugadores y anota esa cifra.',
+        );
+        const input = required<HTMLInputElement>(nightmare, '[data-role="waking-nightmare"]');
+        expect(input.getAttribute('aria-label')).toBe('Pesadilla viviente');
+        expect(input.closest('label')).toBeNull();
+        expect(nightmare.querySelector('label')).toBeNull();
+        expect(nightmare.querySelector('[data-action="nightmare-decrement"]')).not.toBeNull();
+        expect(nightmare.querySelector('[data-action="nightmare-increment"]')).not.toBeNull();
+      }
+
+      if (key === 'scenario4') {
+        const lightAtEnd = group(
+          harness.container,
+          'light-at-end-group',
+          'La luz al final del túnel',
+          'La Amenaza inicial de este Plan secundario es la cifra anotada en «Pesadilla viviente» al ganar el escenario 3.',
+        );
+        expect(lightAtEnd.querySelector('[data-role="light-at-end-threat"]')).not.toBeNull();
+
+        const lastOnesStanding = group(
+          harness.container,
+          'last-ones-standing-group',
+          'Últimos en pie',
+          'Anota los nombres de todos los Villanos que estén en juego al ganar el escenario.',
+        );
+        expect(lastOnesStanding.querySelector('[data-role="last-ones-standing"]')).not.toBeNull();
+        expect(lastOnesStanding.querySelector('[data-role="villain-select"]')).not.toBeNull();
+        expect(lastOnesStanding.querySelector('[data-action="add-villain"]')).not.toBeNull();
+        expect(harness.container.querySelector('h4')).toBeNull();
+      }
+    }
+
+    const finalRun = run004({
+      scenarios: scenariosWith('scenario5', {
+        scenario4: { lastOnesStanding: ['Electro'] },
+      }),
+    });
+    const finalHarness = createOptionsHarness(section, finalRun, 'scenario5');
+    const finalGroup = group(
+      finalHarness.container,
+      'final-reputation-group',
+      'Reputación final',
+      'Opcional: consulta la sección «Condiciones» y anota el número de casillas tachadas del medidor de reputación.',
+    );
+    const finalScore = required<HTMLInputElement>(
+      finalGroup,
+      '[data-role="final-reputation-score"]',
+    );
+    expect(finalScore.getAttribute('aria-label')).toBe('Puntuación de reputación final');
+    expect(finalScore.closest('label')).toBeNull();
+    expect(finalGroup.querySelector('label')).toBeNull();
+    expect(finalGroup.querySelector('[data-action="clear-final-score"]')).not.toBeNull();
+
+    const inherited = required(finalHarness.container, '[data-role="inherited-villains"]');
+    expect(finalGroup.contains(inherited)).toBe(false);
+    expect(inherited.textContent).toBe('Últimos en pie: Electro');
+  });
 });
 
 describe('campaign 004 modal scenario summaries', () => {
@@ -838,7 +946,7 @@ describe('campaign 004 modal scenario summaries', () => {
     const summary3 = document.createElement('div');
     section.appendScenarioSummary(summary3, run, 'scenario3');
     expect(summary3.textContent).toContain('Total de reputación: 3');
-    expect(summary3.textContent).toContain('Pesadilla despierta: 2');
+    expect(summary3.textContent).toContain('Pesadilla viviente: 2');
     expect(summary3.textContent).toContain(
       'Carta de Servicio Comunitario: Secuaces atracadores',
     );
@@ -853,7 +961,7 @@ describe('campaign 004 modal scenario summaries', () => {
     expect(summary4.textContent).not.toContain('No hay Esbirros en juego');
     expect(summary4.textContent).toContain('Total de reputación: 2');
     expect(summary4.textContent).toContain('Carta de Servicio Comunitario: Descarrilamiento');
-    expect(summary4.textContent).toMatch(/Amenaza en "Light at the End": (2|—)/);
+    expect(summary4.textContent).toMatch(/Amenaza en «La luz al final del túnel»: (2|—)/);
     expect(summary4.textContent).toContain('Últimos en pie: Electro, Duende');
     expect(summary4.querySelector('input, select, textarea, button')).toBeNull();
 

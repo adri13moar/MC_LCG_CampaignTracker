@@ -374,7 +374,7 @@ describe('campaign 004 reputation track and calculator', () => {
       '[data-role="scenario-row"][data-scenario="scenario3"] [data-role="scenario-options-summary"]',
     );
     expect(third.textContent).toContain('Total de reputación: 3');
-    expect(third.textContent).toContain('Pesadilla despierta: 2');
+    expect(third.textContent).toContain('Pesadilla viviente: 2');
     expect(third.textContent).toContain('No hay Esbirros en juego');
     expect(third.querySelector('input, select, textarea, button')).toBeNull();
 
@@ -383,7 +383,7 @@ describe('campaign 004 reputation track and calculator', () => {
       '[data-role="scenario-row"][data-scenario="scenario4"] [data-role="scenario-options-summary"]',
     );
     expect(fourth.textContent).toContain('Últimos en pie: Electro, Buitre');
-    expect(fourth.textContent).toMatch(/Amenaza en "Light at the End": (2|—)/);
+    expect(fourth.textContent).toMatch(/Amenaza en «La luz al final del túnel»: (2|—)/);
     expect(fourth.querySelector('input, select, textarea, button')).toBeNull();
 
     const fifth = required(
@@ -523,12 +523,12 @@ describe('campaign 004 scenario assets and frontier controls', () => {
       required(element, '[data-role="scenario-row"][data-scenario="scenario3"]'),
       '[data-role="scenario-options-summary"]',
     );
-    expect(scenario3Summary.textContent).toContain('Pesadilla despierta: 3');
+    expect(scenario3Summary.textContent).toContain('Pesadilla viviente: 3');
 
     const scenario4Dialog = openSuccessDialog(element, 'scenario4');
     expect(
       required(scenario4Dialog, '[data-role="light-at-end-threat"]').textContent,
-    ).toBe('Amenaza en "Light at the End": 3');
+    ).toBe('Amenaza en «La luz al final del túnel»: 3');
     expect(
       required(scenario4Dialog, '[data-role="last-ones-standing"]').textContent,
     ).not.toContain('Electro');
@@ -863,7 +863,7 @@ describe('campaign 004 player assets, Osborn Tech and S.H.I.E.L.D. Tech', () => 
       element,
       '[data-role="scenario-row"][data-scenario="scenario3"] [data-role="scenario-options-summary"]',
     );
-    expect(scenario3Summary.textContent).toContain('Pesadilla despierta: 2');
+    expect(scenario3Summary.textContent).toContain('Pesadilla viviente: 2');
     expect(scenario3Summary.querySelector('input, select, textarea, button')).toBeNull();
     const scenario4Summary = required(
       element,

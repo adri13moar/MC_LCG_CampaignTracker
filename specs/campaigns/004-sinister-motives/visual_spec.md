@@ -401,6 +401,17 @@ Organic shapes of symbiote tendrils that appear as subtle decoration on the bord
 
 ---
 
+## Step-1 Scenario Instructions (D-195)
+
+The campaign 004 scenario success modal step 1 renders native `fieldset`/`legend` groups with a
+helper paragraph (`[data-role="scenario-instruction"]`) after each legend: `Reputación del escenario`
+and `Servicios comunitarios` (Scenarios 1–4), `Pesadilla viviente` (Scenario 3),
+`La luz al final del túnel` and `Últimos en pie` (Scenario 4), and `Reputación final`
+(Scenario 5). It reuses the shared `--text-secondary` / `--text-sm` instruction style and the
+`scenario-success-dialog.css` fieldset/legend rules; no new tokens or components are introduced.
+
+---
+
 ## Appendix
 
 ### CSS Custom Properties Usage

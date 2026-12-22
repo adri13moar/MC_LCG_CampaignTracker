@@ -11,7 +11,7 @@ const MESSAGES: Readonly<Record<Campaign004MutationError, string>> = {
   UNKNOWN_COMMUNITY_CARD: 'La carta de Servicio Comunitario no es válida.',
   COMMUNITY_CARD_UNAVAILABLE: 'Esa carta ya está asignada a otro escenario.',
   COMMUNITY_CATALOG_UNAVAILABLE: 'No hay cartas de Servicio Comunitario disponibles.',
-  INVALID_NIGHTMARE_COUNT: 'Pesadilla despierta debe ser un entero igual o mayor que 0.',
+  INVALID_NIGHTMARE_COUNT: 'Pesadilla viviente debe ser un entero igual o mayor que 0.',
   UNKNOWN_VILLAIN: 'El villano no pertenece al catálogo de Asalto Siniestro.',
   VILLAIN_ALREADY_SELECTED: 'Ese villano ya está en la lista.',
   VILLAIN_LIMIT_REACHED: 'No puedes registrar más de seis villanos.',
