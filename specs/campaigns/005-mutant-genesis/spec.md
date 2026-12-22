@@ -80,6 +80,15 @@ Source: `.sources/data/campaigns/005-mutant-genesis/rulebook_en.pdf`, Expert Cam
 - FR-19: Each Expert heal SHALL restore the player's `currentHp` to the hero's full printed HP, SHALL be allowed at most once per player per scenario setup (recorded in that scenario's `healedPlayers`), and SHALL NOT use random selection; the policy SHALL never call the injected random port. The heal's cost is the tabletop acceleration token described in the dialog copy (1 acceleration token on the main scheme); no other state is persisted (D-170).
 - FR-20: `scenarios[key].healedPlayers` SHALL be an optional additive field on every Mutant Genesis scenario entry (including `scenario5`), defaulting to `[]` when missing and never rewritten on read. The field SHALL require no persisted-shape, IndexedDB schema or backup format version bump; existing runs remain readable and backup/import round-trips the field (D-170).
 
+#### Step-1 Instructions (scenario success modal)
+
+- FR-21: WHEN a scenario with a side-scheme defeat record is `CURRENT`, THEN the modal SHALL render a `fieldset` (`data-role="scenario-defeat-group"`) whose legend is the side scheme's Spanish name, with a helper paragraph (`data-role="scenario-instruction"`) reading `Marca esta casilla si el Plan secundario ha sido derrotado. Si está marcada, cada jugador cogerá 1 Mejora al azar del conjunto de su función en el siguiente escenario.` for Scenarios 1–4, and `Marca esta casilla si el Plan secundario ha sido derrotado. Es un registro informativo: no habilita mejoras.` for Scenario 5; the existing `scenario-defeat` checkbox SHALL live inside it with its label unchanged.
+- FR-22: WHEN a player has a role, THEN the existing `role-upgrades` fieldset SHALL contain the helper text `Marca las Mejoras de función que hayas usado. Todas las que empezaron el escenario en juego se retiran al finalizarlo, se hayan usado o no.` after its legend.
+- FR-23: WHEN Scenario 2, 3 or 4 is `CURRENT`, THEN the `Júbilo está en juego` checkbox SHALL sit inside a `fieldset` (`data-role="jubilee-in-play-group"`) with legend `Júbilo está en juego` and helper text `Marca esta casilla si Júbilo está en juego durante este escenario.`
+- FR-24: WHEN Scenario 3 or 4 is `CURRENT`, THEN the `Júbilo retirada de la campaña` checkbox SHALL sit inside a `fieldset` (`data-role="jubilee-removed-group"`) with legend `Júbilo retirada de la campaña` and helper text `Marca esta casilla si Júbilo no está en juego: se retira de la campaña y las casillas «en juego» de este y los siguientes escenarios quedan bloqueadas.`
+- FR-25: WHEN Scenario 2 is `CURRENT`, THEN the existing `captured-allies` fieldset SHALL contain the helper text `Marca cada Aliado CAUTIVO que haya entrado en juego.` after its legend. WHEN Scenario 3 is `CURRENT`, THEN the removed-allies note SHALL sit inside a `fieldset` (`data-role="removed-allies-group"`) with legend `Aliados retirados de la campaña` and helper text `Anota los Aliados que hayan terminado la partida debajo de «Localizar a los prisioneros» o «Rescatar a los cautivos». No podrán utilizarse durante el resto de la campaña.`
+- FR-26: The helper texts SHALL derive only from the Scenario Rewards table and the role/Jubilee rules, introducing no new rule (D-197). Expert ending HP uses the shared helper from feature 029 (D-193).
+
 ## 4. Rules and Constraints
 
 ### Non-Functional Requirements
@@ -107,7 +116,7 @@ Source: `.sources/data/campaigns/005-mutant-genesis/rulebook_en.pdf`, Expert Cam
 
 ### Completion Criteria
 
-- All FRs have passing unit tests.
+- All FRs (FR-1 to FR-26) have passing unit tests.
 - Each BR in `data_spec.md` has at least one testable condition verified.
 - Role uniqueness validation rejects duplicate roles (BR-1).
 - Role immutability prevents changes after Scenario 1 completion (BR-2).

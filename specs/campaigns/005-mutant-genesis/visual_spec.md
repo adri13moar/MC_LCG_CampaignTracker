@@ -282,3 +282,14 @@ A stylised representation of the Cerebro interface (tech brain with energy waves
 | `--surface-base` | `background-color: var(--surface-base);` |
 | `--surface-card` | `background-color: var(--surface-card);` |
 | `--font-display` | `font-family: var(--font-display);` |
+
+---
+
+## Step-1 Scenario Instructions (D-197)
+
+The campaign 005 scenario success modal step 1 renders native `fieldset`/`legend` groups with a
+helper paragraph (`[data-role="scenario-instruction"]`) after each legend: the side-scheme defeat
+record, per-player role upgrades, `Júbilo está en juego`, `Júbilo retirada de la campaña`,
+`Aliados capturados` and `Aliados retirados de la campaña`. It reuses the shared
+`--text-secondary` / `--text-sm` instruction style and the `scenario-success-dialog.css`
+fieldset/legend rules; no new tokens or components are introduced.

@@ -496,8 +496,8 @@ describe('campaign 005 modal scenario option editors', () => {
       third.container,
       '[data-role="removed-allies-note"]',
     );
-    expect(note.closest('label')?.textContent).toContain(
-      'Aliados retirados de la campaña (Escenario 3)',
+    expect(note.closest('fieldset')?.querySelector('legend')?.textContent).toBe(
+      'Aliados retirados de la campaña',
     );
     expect(note.value).toBe('');
     expect(note.disabled).toBe(false);
@@ -592,6 +592,105 @@ describe('campaign 005 modal scenario option editors', () => {
         '[data-role="role-upgrade"][data-card="176"]',
       ).disabled,
     ).toBe(true);
+  });
+
+  it('renders the approved step-1 groups and instructions', () => {
+    const sameDefeatInstruction =
+      'Marca esta casilla si el Plan secundario ha sido derrotado. Si está marcada, cada jugador cogerá 1 Mejora al azar del conjunto de su función en el siguiente escenario.';
+    const defeatCopy: Readonly<Record<string, { legend: string; instruction: string }>> = {
+      scenario1: { legend: 'Policías asustados', instruction: sameDefeatInstruction },
+      scenario2: { legend: 'El enemigo de mi enemigo', instruction: sameDefeatInstruction },
+      scenario3: { legend: 'Localizar a los prisioneros', instruction: sameDefeatInstruction },
+      scenario4: { legend: 'Ataque sorpresa', instruction: sameDefeatInstruction },
+      scenario5: {
+        legend: 'La fortaleza de Magneto',
+        instruction:
+          'Marca esta casilla si el Plan secundario ha sido derrotado. Es un registro informativo: no habilita mejoras.',
+      },
+    };
+
+    function group(container: HTMLElement, role: string): HTMLFieldSetElement {
+      const fieldset = required<HTMLFieldSetElement>(
+        container,
+        `fieldset[data-role="${role}"]`,
+      );
+      const instruction = required<HTMLParagraphElement>(
+        fieldset,
+        'p[data-role="scenario-instruction"]',
+      );
+      expect(instruction.previousElementSibling?.tagName).toBe('LEGEND');
+      return fieldset;
+    }
+
+    for (const [key, copy] of Object.entries(defeatCopy)) {
+      const run = run005();
+      run.scenarios[key] = { status: 'CURRENT' };
+      const harness = createOptionsHarness(run, key);
+      const defeat = group(harness.container, 'scenario-defeat-group');
+      expect(defeat.querySelector('legend')?.textContent).toBe(copy.legend);
+      expect(
+        defeat.querySelector('p[data-role="scenario-instruction"]')?.textContent,
+      ).toBe(copy.instruction);
+      expect(defeat.querySelector('[data-role="scenario-defeat"]')).not.toBeNull();
+    }
+
+    const firstRun = run005();
+    firstRun.players[0].role = 'BRAWLER';
+    const first = createOptionsHarness(firstRun, 'scenario1');
+    const upgrades = required<HTMLFieldSetElement>(
+      first.container,
+      '[data-role="role-upgrades"][data-player="1"]',
+    );
+    expect(upgrades.querySelector('p[data-role="scenario-instruction"]')?.textContent).toBe(
+      'Marca las Mejoras de función que hayas usado. Todas las que empezaron el escenario en juego se retiran al finalizarlo, se hayan usado o no.',
+    );
+
+    for (const key of ['scenario2', 'scenario3', 'scenario4']) {
+      const run = run005();
+      run.scenarios[key] = { status: 'CURRENT' };
+      const harness = createOptionsHarness(run, key);
+      const inPlay = group(harness.container, 'jubilee-in-play-group');
+      expect(inPlay.querySelector('legend')?.textContent).toBe('Júbilo está en juego');
+      expect(inPlay.querySelector('[data-role="jubilee-in-play"]')).not.toBeNull();
+
+      const removed = harness.container.querySelector(
+        'fieldset[data-role="jubilee-removed-group"]',
+      );
+      if (key === 'scenario2') {
+        expect(removed).toBeNull();
+      } else {
+        const removedGroup = group(harness.container, 'jubilee-removed-group');
+        expect(removedGroup.querySelector('legend')?.textContent).toBe(
+          'Júbilo retirada de la campaña',
+        );
+        expect(removedGroup.querySelector('[data-role="jubilee-removed"]')).not.toBeNull();
+      }
+    }
+
+    const secondRun = run005();
+    secondRun.scenarios.scenario2 = { status: 'CURRENT' };
+    const second = createOptionsHarness(secondRun, 'scenario2');
+    const captured = required<HTMLFieldSetElement>(
+      second.container,
+      '[data-role="captured-allies"]',
+    );
+    expect(
+      captured.querySelector('p[data-role="scenario-instruction"]')?.textContent,
+    ).toBe('Marca cada Aliado CAUTIVO que haya entrado en juego.');
+
+    const thirdRun = run005();
+    thirdRun.scenarios.scenario3 = { status: 'CURRENT' };
+    const third = createOptionsHarness(thirdRun, 'scenario3');
+    const removedAllies = group(third.container, 'removed-allies-group');
+    expect(removedAllies.querySelector('legend')?.textContent).toBe(
+      'Aliados retirados de la campaña',
+    );
+    expect(
+      removedAllies.querySelector('p[data-role="scenario-instruction"]')?.textContent,
+    ).toBe(
+      'Anota los Aliados que hayan terminado la partida debajo de «Localizar a los prisioneros» o «Rescatar a los cautivos». No podrán utilizarse durante el resto de la campaña.',
+    );
+    expect(removedAllies.querySelector('[data-role="removed-allies-note"]')).not.toBeNull();
   });
 });
 

@@ -1,5 +1,6 @@
 import type { CampaignRun, PlayerData } from '../../run-lifecycle/domain/campaign-run';
 import type { ScenarioOptionsHandlers } from '../../campaign-run-detail/ui/campaign-detail-registry';
+import { scenarioFieldset, scenarioInstruction } from '../../campaign-run-detail/ui/scenario-option-groups';
 import {
   CAPTURED_ALLIES,
   capturedAllySpanishName,
@@ -109,6 +110,15 @@ function heading(level: 2 | 3, text: string): HTMLElement {
   element.textContent = text;
   return element;
 }
+
+/** Side-scheme Spanish names as printed in the rulebook (D-197, FR-21). */
+const DEFEAT_SCHEME_NAMES: Readonly<Record<string, string>> = {
+  scenario1: 'Policías asustados',
+  scenario2: 'El enemigo de mi enemigo',
+  scenario3: 'Localizar a los prisioneros',
+  scenario4: 'Ataque sorpresa',
+  scenario5: 'La fortaleza de Magneto',
+};
 
 function checkbox(
   labelText: string,
@@ -321,7 +331,18 @@ export function createCampaign005Section(deps: Campaign005SectionDeps): Campaign
   ): void {
     const definition = CAMPAIGN_005_DEFEATS.find((defeat) => defeat.scenario === key);
     if (definition === undefined) return;
-    container.append(
+    const group = scenarioFieldset(
+      'scenario-defeat-group',
+      DEFEAT_SCHEME_NAMES[key] ?? definition.label,
+    );
+    group.append(
+      scenarioInstruction(
+        key === 'scenario5'
+          ? 'Marca esta casilla si el Plan secundario ha sido derrotado. Es un registro informativo: no habilita mejoras.'
+          : 'Marca esta casilla si el Plan secundario ha sido derrotado. Si está marcada, cada jugador cogerá 1 Mejora al azar del conjunto de su función en el siguiente escenario.',
+      ),
+    );
+    group.append(
       checkbox(
         definition.label,
         readScenarioDefeats(run)[definition.field],
@@ -332,6 +353,7 @@ export function createCampaign005Section(deps: Campaign005SectionDeps): Campaign
           applyModalResult(setScenarioDefeat(run, definition.field, checked), handlers),
       ),
     );
+    container.append(group);
   }
 
   function appendUpgradeOptions(
@@ -356,6 +378,11 @@ export function createCampaign005Section(deps: Campaign005SectionDeps): Campaign
       const legend = document.createElement('legend');
       legend.textContent = `Mejoras de función (Escenario ${scenarioNumber}) — ${player.playerName}`;
       fieldset.append(legend);
+      fieldset.append(
+        scenarioInstruction(
+          'Marca las Mejoras de función que hayas usado. Todas las que empezaron el escenario en juego se retiran al finalizarlo, se hayan usado o no.',
+        ),
+      );
 
       const used = readRoleUpgradesForScenario(player, scenarioNumber);
       for (const card of role.cards) {
@@ -408,7 +435,11 @@ export function createCampaign005Section(deps: Campaign005SectionDeps): Campaign
         ? effective.scenario3InPlayLocked
         : scenarioNumber === 4 && effective.scenario4InPlayLocked;
     const inPlay = jubileeInPlay(effective, scenarioNumber);
-    container.append(
+    const inPlayGroup = scenarioFieldset('jubilee-in-play-group', 'Júbilo está en juego');
+    inPlayGroup.append(
+      scenarioInstruction('Marca esta casilla si Júbilo está en juego durante este escenario.'),
+    );
+    inPlayGroup.append(
       checkbox(
         `Júbilo está en juego (Escenario ${scenarioNumber})`,
         inPlay,
@@ -419,13 +450,23 @@ export function createCampaign005Section(deps: Campaign005SectionDeps): Campaign
           applyModalResult(setJubileeInPlay(run, scenarioNumber, checked), handlers),
       ),
     );
+    container.append(inPlayGroup);
 
     if (scenarioNumber >= 3) {
       const removedLocked =
         scenarioNumber === 4 ? effective.scenario4RemovedLocked : false;
       const removed =
         scenarioNumber === 3 ? effective.scenario3Removed : effective.scenario4Removed;
-      container.append(
+      const removedGroup = scenarioFieldset(
+        'jubilee-removed-group',
+        'Júbilo retirada de la campaña',
+      );
+      removedGroup.append(
+        scenarioInstruction(
+          'Marca esta casilla si Júbilo no está en juego: se retira de la campaña y las casillas «en juego» de este y los siguientes escenarios quedan bloqueadas.',
+        ),
+      );
+      removedGroup.append(
         checkbox(
           `Júbilo retirada de la campaña (Escenario ${scenarioNumber})`,
           removed,
@@ -439,6 +480,7 @@ export function createCampaign005Section(deps: Campaign005SectionDeps): Campaign
             ),
         ),
       );
+      container.append(removedGroup);
     }
   }
 
@@ -456,6 +498,9 @@ export function createCampaign005Section(deps: Campaign005SectionDeps): Campaign
       const legend = document.createElement('legend');
       legend.textContent = 'Aliados capturados (Escenario 2)';
       fieldset.append(legend);
+      fieldset.append(
+        scenarioInstruction('Marca cada Aliado CAUTIVO que haya entrado en juego.'),
+      );
       for (const ally of CAPTURED_ALLIES) {
         fieldset.append(
           checkbox(
@@ -475,18 +520,23 @@ export function createCampaign005Section(deps: Campaign005SectionDeps): Campaign
 
     if (key === 'scenario3') {
       const editable = isModalScenarioEditable(run, key);
-      const label = document.createElement('label');
-      label.append('Aliados retirados de la campaña (Escenario 3)');
+      const group = scenarioFieldset('removed-allies-group', 'Aliados retirados de la campaña');
+      group.append(
+        scenarioInstruction(
+          'Anota los Aliados que hayan terminado la partida debajo de «Localizar a los prisioneros» o «Rescatar a los cautivos». No podrán utilizarse durante el resto de la campaña.',
+        ),
+      );
       const textarea = document.createElement('textarea');
       textarea.dataset.role = 'removed-allies-note';
+      textarea.setAttribute('aria-label', 'Aliados retirados de la campaña');
       textarea.value = readCapturedAllies(run).scenario3RemovedAllies;
       textarea.disabled = !editable;
       textarea.addEventListener('change', () => {
         const value = textarea.value;
         applyModalResult(setRemovedAlliesNote(run, value), handlers);
       });
-      label.append(textarea);
-      container.append(label);
+      group.append(textarea);
+      container.append(group);
     }
   }
 
