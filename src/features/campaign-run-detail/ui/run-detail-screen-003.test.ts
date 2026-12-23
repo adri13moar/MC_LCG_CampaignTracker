@@ -262,7 +262,9 @@ describe('campaign 003 run detail', () => {
     const { element } = await mountRun(finalRun, repository);
 
     const dialog = openSuccessDialog(element, 'scenario5');
-    expect(dialog.querySelector('[data-role="campaign-003-flags"]')).toBeNull();
+    const fieldset5 = required(dialog, '[data-role="campaign-003-flags"]');
+    expect(fieldset5.querySelector('legend')?.textContent).toBe('Registro de campaña');
+    expect(fieldset5.querySelector('p[data-role="scenario-instruction"]')).toBeNull();
     expect(dialog.querySelector('[data-role="campaign-003-flag"]')).toBeNull();
     expect(dialog.querySelectorAll('input[type="checkbox"]')).toHaveLength(0);
     cancelSuccessDialog();

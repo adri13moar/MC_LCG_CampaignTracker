@@ -140,12 +140,16 @@ describe('campaign 003 modal scenario options', () => {
     const { section } = setup();
     const run = run003();
 
-    for (const key of ['scenario5', 'unknown']) {
-      const harness = createOptionsHarness(section, run, key);
-      expect(harness.container.childNodes).toHaveLength(0);
-      expect(harness.container.querySelector('[data-role="campaign-003-flags"]')).toBeNull();
-      expect(harness.container.querySelectorAll('[data-role="campaign-003-flag"]')).toHaveLength(0);
-    }
+    const scenario5 = createOptionsHarness(section, run, 'scenario5');
+    const fieldset5 = required(scenario5.container, '[data-role="campaign-003-flags"]');
+    expect(fieldset5.querySelector('legend')?.textContent).toBe('Registro de campaña');
+    expect(fieldset5.querySelectorAll('[data-role="campaign-003-flag"]')).toHaveLength(0);
+    expect(fieldset5.querySelector('p[data-role="scenario-instruction"]')).toBeNull();
+
+    const unknown = createOptionsHarness(section, run, 'unknown');
+    expect(unknown.container.querySelector('[data-role="campaign-003-flags"]')).toBeNull();
+    expect(unknown.container.querySelectorAll('[data-role="campaign-003-flag"]')).toHaveLength(0);
+    expect(unknown.container.querySelector('p[data-role="scenario-instruction"]')).toBeNull();
   });
 
   it('applies draft flag edits through handlers and never persists them directly', () => {
@@ -250,6 +254,105 @@ describe('campaign 003 modal scenario options', () => {
       expect(none.childNodes).toHaveLength(0);
     }
   });
+
+  it('renders the step-1 instruction immediately after the legend for every CURRENT scenario 1–4', () => {
+    const expected: Readonly<Record<string, string>> = {
+      scenario1:
+        'Marca «Cosmo añadido a la reserva» si se derrotó el plan secundario «Asegurar la plataforma de aterrizaje». Marca «Violación de seguridad añadida a la reserva» si se completó la etapa 1B de «Ataque a Sapiencial».',
+      scenario2:
+        'Marca «Shawarma añadido a la reserva» si se derrotó el plan secundario «Salvar el local de shawarmas»; «Cisne Negro añadido a la reserva», si «Cisne Negro» no está en la zona de victoria; y «Torre de los Vengadores dañada», si la Torre tiene el rasgo Dañado.',
+      scenario3:
+        'Marca «Calambrazo añadido a la reserva» si «Protocolos de defensa» no está en la zona de victoria. Marca «Las Gemas del Infinito 1B completado» si se completó la etapa 1B de «Las Gemas del Infinito».',
+      scenario4:
+        'Marca «Piedra de las nornas añadida a la reserva» si se derrotó el plan secundario «En busca de las piedras de las nornas». Marca «Odín añadido a la reserva» si «Recuperar la armadura de Odín» está en la zona de victoria.',
+    };
+    const base = run003();
+    const run = run003({
+      scenarios: {
+        ...base.scenarios,
+        scenario1: { status: 'CURRENT' },
+        scenario2: { status: 'CURRENT' },
+        scenario3: { status: 'CURRENT' },
+        scenario4: { status: 'CURRENT' },
+        scenario5: { status: 'PENDING' },
+      },
+    });
+    const { section } = setup();
+
+    for (const [key, text] of Object.entries(expected)) {
+      const harness = createOptionsHarness(section, run, key);
+      const fieldset = required(harness.container, '[data-role="campaign-003-flags"]');
+      const legend = required<HTMLLegendElement>(fieldset, 'legend');
+      expect(legend.textContent).toBe('Registro de campaña');
+      expect(fieldset.children[0]).toBe(legend);
+      const instruction = required<HTMLParagraphElement>(
+        fieldset,
+        'p[data-role="scenario-instruction"]',
+      );
+      expect(fieldset.children[1]).toBe(instruction);
+      expect(instruction.previousElementSibling).toBe(legend);
+      expect(instruction.textContent).toBe(text);
+      // Flag checkbox labels follow the instruction.
+      const labels = fieldset.querySelectorAll('label');
+      const flagInputs = fieldset.querySelectorAll('[data-role="campaign-003-flag"]');
+      expect(labels).toHaveLength(flagInputs.length);
+    }
+
+    const scenario5 = createOptionsHarness(section, run, 'scenario5');
+    expect(scenario5.container.querySelector('p[data-role="scenario-instruction"]')).toBeNull();
+  });
+
+  it('renders no step-1 instruction for scenarios that are not CURRENT', () => {
+    const { section } = setup();
+    // run003(): scenario1 SUCCESSFUL, scenario2 SUCCESSFUL, scenario3 CURRENT,
+    // scenario4 PENDING, scenario5 PENDING.
+    for (const key of ['scenario1', 'scenario2', 'scenario4', 'scenario5']) {
+      const harness = createOptionsHarness(section, run003(), key);
+      expect(harness.container.querySelector('p[data-role="scenario-instruction"]')).toBeNull();
+    }
+
+    const scenario3 = createOptionsHarness(section, run003(), 'scenario3');
+    const fieldset = required(scenario3.container, '[data-role="campaign-003-flags"]');
+    const instruction = required<HTMLParagraphElement>(
+      fieldset,
+      'p[data-role="scenario-instruction"]',
+    );
+    expect(instruction.textContent).toContain('Calambrazo');
+
+    // The copy is static: toggling a flag checkbox does not change the instruction text.
+    const zap = required<HTMLInputElement>(
+      scenario3.container,
+      '[data-role="campaign-003-flag"][data-field="hasZapBeenAdded"]',
+    );
+    changeCheckbox(zap, true);
+    const refreshed = required<HTMLParagraphElement>(
+      scenario3.container,
+      'p[data-role="scenario-instruction"]',
+    );
+    expect(refreshed.textContent).toBe(instruction.textContent);
+  });
+
+  it('renders no step-1 instruction when the run is not IN_PROGRESS', () => {
+    const base = run003();
+    const run = run003({
+      status: 'COMPLETED',
+      endDate: '2026-12-10',
+      scenarios: {
+        ...base.scenarios,
+        scenario1: { status: 'CURRENT' },
+      },
+    });
+    const { section } = setup();
+
+    const harness = createOptionsHarness(section, run, 'scenario1');
+    const fieldset = required(harness.container, '[data-role="campaign-003-flags"]');
+    expect(fieldset.querySelector('p[data-role="scenario-instruction"]')).toBeNull();
+    const cosmo = required<HTMLInputElement>(
+      harness.container,
+      '[data-role="campaign-003-flag"][data-field="hasCosmoBeenAdded"]',
+    );
+    expect(cosmo.disabled).toBe(true);
+  });
 });
 
 describe('campaign 003 scenario row controls', () => {
@@ -352,18 +455,24 @@ describe('campaign 003 scenario row controls', () => {
         'Marca «Piedra de las nornas añadida a la reserva» si se derrotó el plan secundario «En busca de las piedras de las nornas». Marca «Odín añadido a la reserva» si «Recuperar la armadura de Odín» está en la zona de victoria.',
     };
     const { section } = setup();
-    for (const [key, text] of Object.entries(expected)) {
+    // run003(): only scenario3 is CURRENT, so only scenario3 renders an instruction.
+    for (const key of ['scenario1', 'scenario2', 'scenario4', 'scenario5']) {
       const harness = createOptionsHarness(section, run003(), key);
-      const fieldset = required(harness.container, '[data-role="campaign-003-flags"]');
-      const instruction = required<HTMLParagraphElement>(
-        fieldset,
-        'p[data-role="scenario-instruction"]',
-      );
-      expect(instruction.textContent).toBe(text);
-      expect(instruction.previousElementSibling?.tagName).toBe('LEGEND');
+      expect(harness.container.querySelector('p[data-role="scenario-instruction"]')).toBeNull();
     }
 
-    const scenario5 = createOptionsHarness(section, run003(), 'scenario5');
-    expect(scenario5.container.querySelector('[data-role="scenario-instruction"]')).toBeNull();
+    const scenario3 = createOptionsHarness(section, run003(), 'scenario3');
+    const fieldset = required(scenario3.container, '[data-role="campaign-003-flags"]');
+    const legend = required<HTMLLegendElement>(fieldset, 'legend');
+    expect(legend.textContent).toBe('Registro de campaña');
+    expect(fieldset.children[0]).toBe(legend);
+    const instruction = required<HTMLParagraphElement>(
+      fieldset,
+      'p[data-role="scenario-instruction"]',
+    );
+    expect(fieldset.children[1]).toBe(instruction);
+    expect(instruction.previousElementSibling).toBe(legend);
+    // Copy fidelity: the rendered text equals the contract text for scenario3.
+    expect(instruction.textContent).toBe(expected.scenario3);
   });
 });

@@ -5,6 +5,7 @@ import {
   readCampaign003Flag,
   setCampaign003Flag,
 } from '../domain/flags';
+import { isCampaign003ScenarioKey } from '../domain/scenarios';
 import {
   isLastSuccessfulCampaign003Scenario,
   reopenCampaign003Scenario,
@@ -117,19 +118,20 @@ export function createCampaign003Section(deps: Campaign003SectionDeps): Campaign
     key: string,
     handlers: ScenarioOptionsHandlers,
   ): void {
+    if (!isCampaign003ScenarioKey(key)) return;
     const flags = campaign003FlagsForScenario(key);
-    if (flags.length === 0) return;
 
     const entry = run.scenarios[key];
+    const editable = run.status === 'IN_PROGRESS' && entry?.status === 'CURRENT';
+
     const fieldset = document.createElement('fieldset');
     fieldset.dataset.role = 'campaign-003-flags';
     const legend = document.createElement('legend');
     legend.textContent = 'Registro de campaña';
     fieldset.append(legend);
     const instruction = STEP_INSTRUCTIONS[key];
-    if (instruction !== undefined) fieldset.append(scenarioInstruction(instruction));
+    if (instruction !== undefined && editable) fieldset.append(scenarioInstruction(instruction));
 
-    const editable = run.status === 'IN_PROGRESS' && entry?.status === 'CURRENT';
     for (const flag of flags) {
       const label = document.createElement('label');
       label.append(flag.label);
