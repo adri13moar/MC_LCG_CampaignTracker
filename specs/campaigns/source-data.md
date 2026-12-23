@@ -137,3 +137,66 @@ They are versioned source inputs, not user data. The application currently
 publishes the Spanish cover (`cover_es.webp`) to
 `public/campaigns/{id}/cover.webp` for the nine active catalog campaigns
 (`001`–`008` and `010`); the remaining campaigns' covers are not shipped yet.
+
+## Rulebook instructions data
+
+Each campaign source folder also contains `rulebookInstructionsData.json`, the versioned
+transcription of the campaign-level setup (`Preparación` in Spanish) and victory
+(`Victoria` in Spanish) instructions, plus the per-scenario setup and victory
+instructions, from the rulebook PDFs. It is a **static source input**, not persisted
+user data, and the application must not write to `.sources/`.
+
+Shape:
+
+```json
+{
+  "campaignId": "003",
+  "placeholder": false,
+  "campaignSetup": [
+    { "textEnglish": "Shuffle the encounter deck.", "textSpanish": "Baraja el mazo de Encuentros.", "expertOnly": false }
+  ],
+  "campaignVictory": [],
+  "scenarios": [
+    {
+      "scenarioNumber": 1,
+      "setup": [],
+      "victory": []
+    }
+  ]
+}
+```
+
+- `campaignId`: three-digit string matching the folder prefix, the campaign manifest and
+  `campaignData.json`.
+- `placeholder`: boolean; when `true`, `campaignSetup`, `campaignVictory` and every
+  scenario's `setup` and `victory` are `[]`.
+- `campaignSetup` and `campaignVictory`: arrays of instruction objects in printed order.
+  Campaign-level setup procedures printed in the campaign rules are included (for
+  example `008` "Preparing the Evidence" and `010` "Campaign Setup"); campaign-level
+  victory is empty where the book has no campaign-level victory block.
+- `scenarios`: array of objects with exactly `scenarioNumber`, `setup` and `victory`;
+  for campaigns whose `campaignData.json` has a `scenarioData` array, the set of
+  `scenarioNumber` values must equal the `scenarioData[].scenarioNumber` set.
+  Campaigns `009` and `102` have no campaign mode in their rulebooks, so their files
+  stay placeholders; campaign `010` has no `scenarioNumber` in `campaignData.json`
+  and uses the developer-confirmed mapping `205`–`209` for its five scenarios plus
+  `210` for the Kingpin finale.
+- Instruction objects have exactly `textEnglish` (string), `textSpanish` (string) and
+  `expertOnly` (boolean). Both language texts of one step are in the same object.
+- `textSpanish` is non-empty for every stored step; `textEnglish` is non-empty for
+  campaigns `002`–`010`. Campaigns `001`, `101` and `102` have no English text layer,
+  so `textEnglish` may be `""` (empty string, never `null`), but non-empty English is
+  accepted when it has been filled in from the printed book.
+- `expertOnly` is `true` only when the available book(s) mark the step as expert-only
+  (printed marker such as `Expert Campaign Only:` or `Sólo en modo Experto:`); the
+  marker is stripped from the stored text.
+- Two tokens stand in for glyphs the PDF text layer cannot represent, inside otherwise
+  verbatim text: `{per-player}` for the printed per-player icon (a person silhouette),
+  e.g. `1{per-player} threat`, and `{set-icon}` where a card or encounter set icon was
+  printed before a card number, e.g. `({set-icon}183)`.
+- Text is verbatim from the rulebooks; only whitespace and line-wrap cleanup is
+  allowed. Campaign rules prose (market, reputation, registration, resistance) is
+  not part of this data.
+
+`npm run lint:data` validates the shape, the `campaignId`, the `scenarioNumber` set
+against `campaignData.json`, and the field types.

@@ -1,0 +1,303 @@
+{
+  "campaignId": "005",
+  "placeholder": false,
+  "campaignSetup": [],
+  "campaignVictory": [],
+  "scenarios": [
+    {
+      "scenarioNumber": 1,
+      "setup": [
+        {
+          "textEnglish": "Each player chooses one of the campaign roles. Record each player’s role in the campaign log. Each player takes one random upgrade from their role’s set of cards and puts it into play under their control. Each player may role-build to modify their deck (see page 5).",
+          "textSpanish": "Cada jugador escoge la función que desempeñará durante la campaña y anota su decisión en la hoja de campaña (todos deben desempeñar funciones diferentes). Luego cada jugador coge 1 Mejora al azar del conjunto de cartas de la función que ha elegido y la pone en juego bajo su control. Los jugadores pueden personalizar sus funciones siguiendo las instrucciones de la página 5.",
+          "expertOnly": false
+        },
+        {
+          "textEnglish": "Shuffle the cards from the Future Past modular set and set them aside. This is the Future Past deck.",
+          "textSpanish": "Baraja las cartas del conjunto modular “Futuro pasado” y apártalas a un lado. Éste es el mazo del Futuro pasado.",
+          "expertOnly": false
+        },
+        {
+          "textEnglish": "Reveal the Frightened Police ({set-icon}171A) side scheme.",
+          "textSpanish": "Muestra el Plan secundario Policías asustados ({set-icon}171A).",
+          "expertOnly": false
+        }
+      ],
+      "victory": [
+        {
+          "textEnglish": "If the Frightened Police ({set-icon}171A) side scheme was defeated, record it in the campaign log.",
+          "textSpanish": "Si el Plan secundario Policías asustados ({set-icon}171A) ha sido derrotado, marca la casilla correspondiente en la hoja de campaña.",
+          "expertOnly": false
+        },
+        {
+          "textEnglish": "Remove each Future Past card in the victory display from the campaign. Add each Future Past card found in the encounter deck, discard pile, and in play to the campaign log.",
+          "textSpanish": "Retira de la campaña todas las cartas del conjunto “Futuro pasado” que estén en la zona de victoria. Anota en la hoja de campaña los nombres de todas las cartas de “Futuro pasado” que haya en el mazo de Encuentros, en la pila de descartes y en juego.",
+          "expertOnly": false
+        },
+        {
+          "textEnglish": "Remove each role upgrade that began the game in play from the campaign.",
+          "textSpanish": "Retira de la campaña todas las Mejoras de función que empezaran la partida en juego.",
+          "expertOnly": false
+        },
+        {
+          "textEnglish": "Record each identity’s remaining hit points in the campaign log.",
+          "textSpanish": "La puntuación de Vida restante de cada Superhéroe debe anotarse en la hoja de campaña.",
+          "expertOnly": true
+        }
+      ]
+    },
+    {
+      "scenarioNumber": 2,
+      "setup": [
+        {
+          "textEnglish": "Shuffle each Future Past card recorded in the campaign log into the encounter deck. Shuffle the remaining cards from the Future Past deck and set them aside.",
+          "textSpanish": "Añade al mazo de Encuentros todas las cartas del conjunto “Futuro pasado” que estén anotadas en la hoja de campaña y barájalo. Luego baraja las restantes cartas del conjunto “Futuro pasado” y apártalas a un lado.",
+          "expertOnly": false
+        },
+        {
+          "textEnglish": "If Frightened Police Defeated is checked in the campaign log, each player takes 1 random upgrade from their role’s set of cards and puts it into play under their control. Each player may role-build to modify their deck (see page 5).",
+          "textSpanish": "Si está marcada la casilla “Policías asustados derrotado” en la hoja de campaña, cada jugador coge 1 Mejora al azar del conjunto de cartas de la función que ha elegido y la pone en juego bajo su control. Los jugadores pueden personalizar sus funciones siguiendo las instrucciones de la página 5.",
+          "expertOnly": false
+        },
+        {
+          "textEnglish": "Reveal the Enemy of My Enemy ({set-icon}172A) side scheme.",
+          "textSpanish": "Muestra el Plan secundario El enemigo de mi enemigo ({set-icon}172A).",
+          "expertOnly": false
+        },
+        {
+          "textEnglish": "Set each player’s hit points to their remaining hit point value recorded in the campaign log for the previous scenario.",
+          "textSpanish": "La Vida de cada jugador ha de fijarse en el valor que se anotó en la hoja de campaña como Vida restante al final del escenario anterior.",
+          "expertOnly": true
+        },
+        {
+          "textEnglish": "Each player may place 1 acceleration token on the main scheme to heal their identity to its full hit point value.",
+          "textSpanish": "Cada jugador puede colocar 1 ficha de Aceleración sobre el Plan principal para restablecer la Vida de su Superhéroe a su valor impreso.",
+          "expertOnly": true
+        }
+      ],
+      "victory": [
+        {
+          "textEnglish": "If the Enemy of My Enemy ({set-icon}172A) side scheme was defeated, record it in the campaign log.",
+          "textSpanish": "Si el Plan secundario El enemigo de mi enemigo ({set-icon}172A) ha sido derrotado, marca la casilla correspondiente en la hoja de campaña.",
+          "expertOnly": false
+        },
+        {
+          "textEnglish": "Remove each Future Past card in the victory display from the campaign. Add each Future Past card found in the encounter deck, discard pile, and in play to the campaign log.",
+          "textSpanish": "Retira de la campaña todas las cartas del conjunto “Futuro pasado” que estén en la zona de victoria. Anota en la hoja de campaña los nombres de todas las cartas de “Futuro pasado” que haya en el mazo de Encuentros, en la pila de descartes y en juego.",
+          "expertOnly": false
+        },
+        {
+          "textEnglish": "Remove each role upgrade that began the game in play from the campaign.",
+          "textSpanish": "Retira de la campaña todas las Mejoras de función que empezaran la partida en juego.",
+          "expertOnly": false
+        },
+        {
+          "textEnglish": "If Jubilee ({set-icon}88B) is in play, record that in the campaign log.",
+          "textSpanish": "Si Júbilo ({set-icon}88B) está en juego, marca la casilla correspondiente en la hoja de campaña.",
+          "expertOnly": false
+        },
+        {
+          "textEnglish": "Record the name of each CAPTIVE ally that entered play in the campaign log.",
+          "textSpanish": "Anota en la hoja de campaña los nombres de todos los Aliados CAUTIVO que hayan entrado en juego.",
+          "expertOnly": false
+        },
+        {
+          "textEnglish": "Record each identity’s remaining hit points in the campaign log.",
+          "textSpanish": "La puntuación de Vida restante de cada Superhéroe debe anotarse en la hoja de campaña.",
+          "expertOnly": true
+        }
+      ]
+    },
+    {
+      "scenarioNumber": 3,
+      "setup": [
+        {
+          "textEnglish": "Shuffle each Future Past card recorded in the campaign log into the encounter deck. Shuffle the remaining cards from the Future Past deck and set them aside.",
+          "textSpanish": "Añade al mazo de Encuentros todas las cartas del conjunto “Futuro pasado” que estén anotadas en la hoja de campaña y barájalo. Luego baraja las restantes cartas del conjunto “Futuro pasado” y apártalas a un lado.",
+          "expertOnly": false
+        },
+        {
+          "textEnglish": "If Jubilee ({set-icon}88B) is in the campaign log, put her into play.",
+          "textSpanish": "Si Júbilo ({set-icon}88B) está marcada en la hoja de campaña, ponla en juego.",
+          "expertOnly": false
+        },
+        {
+          "textEnglish": "Each CAPTIVE ally recorded in the campaign log may be shuffled into any player’s deck.",
+          "textSpanish": "Todo Aliado CAUTIVO cuyo nombre esté anotado en la hoja de campaña podrá añadirse al mazo de cualquier jugador (barajándolo después).",
+          "expertOnly": false
+        },
+        {
+          "textEnglish": "If Enemy of My Enemy Defeated is checked in the campaign log, each player takes 1 random upgrade from their role’s set of cards and puts it into play under their control. Each player may role-build to modify their deck (see page 5).",
+          "textSpanish": "Si está marcada la casilla “El enemigo de mi enemigo derrotado” en la hoja de campaña, cada jugador coge 1 Mejora al azar del conjunto de cartas de la función que ha elegido y la pone en juego bajo su control. Los jugadores pueden personalizar sus funciones siguiendo las instrucciones de la página 5.",
+          "expertOnly": false
+        },
+        {
+          "textEnglish": "Reveal the Find the Prisoners ({set-icon}173A) side scheme.",
+          "textSpanish": "Muestra el Plan secundario Localizar a los prisioneros ({set-icon}173A).",
+          "expertOnly": false
+        },
+        {
+          "textEnglish": "Set each player’s hit points to their remaining hit point value recorded in the campaign log for the previous scenario.",
+          "textSpanish": "La Vida de cada jugador ha de fijarse en el valor que se anotó en la hoja de campaña como Vida restante al final del escenario anterior.",
+          "expertOnly": true
+        },
+        {
+          "textEnglish": "Each player may place 1 acceleration token on the main scheme to heal their identity to its full hit point value.",
+          "textSpanish": "Cada jugador puede colocar 1 ficha de Aceleración sobre el Plan principal para restablecer la Vida de su Superhéroe a su valor impreso.",
+          "expertOnly": true
+        }
+      ],
+      "victory": [
+        {
+          "textEnglish": "If the Find the Prisoners ({set-icon}173A) side scheme was defeated, record it in the campaign log.",
+          "textSpanish": "Si el Plan secundario Localizar a los prisioneros ({set-icon}173A) ha sido derrotado, marca la casilla correspondiente en la hoja de campaña.",
+          "expertOnly": false
+        },
+        {
+          "textEnglish": "Remove each Future Past card in the victory display from the campaign. Add each Future Past card found in the encounter deck, discard pile, and in play to the campaign log.",
+          "textSpanish": "Retira de la campaña todas las cartas del conjunto “Futuro pasado” que estén en la zona de victoria. Anota en la hoja de campaña los nombres de todas las cartas de “Futuro pasado” que haya en el mazo de Encuentros, en la pila de descartes y en juego.",
+          "expertOnly": false
+        },
+        {
+          "textEnglish": "Remove each role upgrade that began the game in play from the campaign.",
+          "textSpanish": "Retira de la campaña todas las Mejoras de función que empezaran la partida en juego.",
+          "expertOnly": false
+        },
+        {
+          "textEnglish": "If Jubilee ({set-icon}88B) is in play, record that in the campaign log. Otherwise, remove her from the campaign log.",
+          "textSpanish": "Si Júbilo ({set-icon}88B) está en juego, marca la casilla correspondiente en la hoja de campaña. De no ser así, retírala de la hoja de campaña marcando la otra casilla.",
+          "expertOnly": false
+        },
+        {
+          "textEnglish": "Record the name of each ally that ended the game under Find the Prisoners or Rescue Captives. These allies cannot be used for the rest of the campaign.",
+          "textSpanish": "Anota en la hoja de campaña los nombres de todos los Aliados que hayan terminado la partida debajo de Localizar a los prisioneros o Rescatar a los cautivos. Estos Aliados no podrán utilizarse durante el resto de la campaña.",
+          "expertOnly": false
+        },
+        {
+          "textEnglish": "Record each identity’s remaining hit points in the campaign log.",
+          "textSpanish": "La puntuación de Vida restante de cada Superhéroe debe anotarse en la hoja de campaña.",
+          "expertOnly": true
+        }
+      ]
+    },
+    {
+      "scenarioNumber": 4,
+      "setup": [
+        {
+          "textEnglish": "Shuffle each Future Past card recorded in the campaign log into the encounter deck. Shuffle the remaining cards from the Future Past deck and set them aside.",
+          "textSpanish": "Añade al mazo de Encuentros todas las cartas del conjunto “Futuro pasado” que estén anotadas en la hoja de campaña y barájalo. Luego baraja las restantes cartas del conjunto “Futuro pasado” y apártalas a un lado.",
+          "expertOnly": false
+        },
+        {
+          "textEnglish": "If Jubilee ({set-icon}88B) is in the campaign log, put her into play.",
+          "textSpanish": "Si Júbilo ({set-icon}88B) está marcada en la hoja de campaña, ponla en juego.",
+          "expertOnly": false
+        },
+        {
+          "textEnglish": "Each CAPTIVE ally recorded in the campaign log may be shuffled into any player’s deck.",
+          "textSpanish": "Todo Aliado CAUTIVO cuyo nombre esté anotado en la hoja de campaña podrá añadirse al mazo de cualquier jugador (barajándolo después).",
+          "expertOnly": false
+        },
+        {
+          "textEnglish": "If Find the Prisoners Defeated is checked in the campaign log, each player takes 1 random upgrade from their role’s set of cards and puts it into play under their control. Each player may role-build to modify their deck (see page 5).",
+          "textSpanish": "Si está marcada la casilla “Localizar a los prisioneros derrotado” en la hoja de campaña, cada jugador coge 1 Mejora al azar del conjunto de cartas de la función que ha elegido y la pone en juego bajo su control. Los jugadores pueden personalizar sus funciones siguiendo las instrucciones de la página 5.",
+          "expertOnly": false
+        },
+        {
+          "textEnglish": "Reveal the Surprise Attack ({set-icon}174A) side scheme.",
+          "textSpanish": "Muestra el Plan secundario Ataque sorpresa ({set-icon}174A).",
+          "expertOnly": false
+        },
+        {
+          "textEnglish": "Set each player’s hit points to their remaining hit point value recorded in the campaign log for the previous scenario.",
+          "textSpanish": "La Vida de cada jugador ha de fijarse en el valor que se anotó en la hoja de campaña como Vida restante al final del escenario anterior.",
+          "expertOnly": true
+        },
+        {
+          "textEnglish": "Each player may place 1 acceleration token on the main scheme to heal their identity to its full hit point value.",
+          "textSpanish": "Cada jugador puede colocar 1 ficha de Aceleración sobre el Plan principal para restablecer la Vida de su Superhéroe a su valor impreso.",
+          "expertOnly": true
+        }
+      ],
+      "victory": [
+        {
+          "textEnglish": "If the Surprise Attack ({set-icon}174A) side scheme was defeated, record it in the campaign log.",
+          "textSpanish": "Si el Plan secundario Ataque sorpresa ({set-icon}174A) ha sido derrotado, marca la casilla correspondiente en la hoja de campaña.",
+          "expertOnly": false
+        },
+        {
+          "textEnglish": "Remove each Future Past card in the victory display from the campaign. Add each Future Past card found in the encounter deck, discard pile, and in play to the campaign log.",
+          "textSpanish": "Retira de la campaña todas las cartas del conjunto “Futuro pasado” que estén en la zona de victoria. Anota en la hoja de campaña los nombres de todas las cartas de “Futuro pasado” que haya en el mazo de Encuentros, en la pila de descartes y en juego.",
+          "expertOnly": false
+        },
+        {
+          "textEnglish": "Remove each role upgrade that began the game in play from the campaign.",
+          "textSpanish": "Retira de la campaña todas las Mejoras de función que empezaran la partida en juego.",
+          "expertOnly": false
+        },
+        {
+          "textEnglish": "If Jubilee ({set-icon}88B) is in play, record that in the campaign log. Otherwise, remove her from the campaign log.",
+          "textSpanish": "Si Júbilo ({set-icon}88B) está en juego, marca la casilla correspondiente en la hoja de campaña. De no ser así, retírala de la hoja de campaña marcando la otra casilla.",
+          "expertOnly": false
+        },
+        {
+          "textEnglish": "Record each identity’s remaining hit points in the campaign log.",
+          "textSpanish": "La puntuación de Vida restante de cada Superhéroe debe anotarse en la hoja de campaña.",
+          "expertOnly": true
+        }
+      ]
+    },
+    {
+      "scenarioNumber": 5,
+      "setup": [
+        {
+          "textEnglish": "Shuffle each Future Past card recorded in the campaign log into the encounter deck. Shuffle the remaining cards from the Future Past deck and set them aside.",
+          "textSpanish": "Añade al mazo de Encuentros todas las cartas del conjunto “Futuro pasado” que estén anotadas en la hoja de campaña y barájalo. Luego baraja las restantes cartas del conjunto “Futuro pasado” y apártalas a un lado.",
+          "expertOnly": false
+        },
+        {
+          "textEnglish": "If Jubilee ({set-icon}88B) is in the campaign log, put her into play.",
+          "textSpanish": "Si Júbilo ({set-icon}88B) está marcada en la hoja de campaña, ponla en juego.",
+          "expertOnly": false
+        },
+        {
+          "textEnglish": "Each CAPTIVE ally recorded in the campaign log may be shuffled into any player’s deck.",
+          "textSpanish": "Todo Aliado CAUTIVO cuyo nombre esté anotado en la hoja de campaña podrá añadirse al mazo de cualquier jugador (barajándolo después).",
+          "expertOnly": false
+        },
+        {
+          "textEnglish": "If Surprise Attack Defeated is checked in the campaign log, each player takes 1 random upgrade from their role’s set of cards and puts it into play under their control. Each player may role-build to modify their deck (see page 5).",
+          "textSpanish": "Si está marcada la casilla “Ataque sorpresa derrotado” en la hoja de campaña, cada jugador coge 1 Mejora al azar del conjunto de cartas de la función que ha elegido y la pone en juego bajo su control. Los jugadores pueden personalizar sus funciones siguiendo las instrucciones de la página 5.",
+          "expertOnly": false
+        },
+        {
+          "textEnglish": "Reveal the Magneto’s Fortress ({set-icon}175A) side scheme.",
+          "textSpanish": "Muestra el Plan secundario La fortaleza de Magneto ({set-icon}175A).",
+          "expertOnly": false
+        },
+        {
+          "textEnglish": "Set each player’s hit points to their remaining hit point value recorded in the campaign log for the previous scenario.",
+          "textSpanish": "La Vida de cada jugador ha de fijarse en el valor que se anotó en la hoja de campaña como Vida restante al final del escenario anterior.",
+          "expertOnly": true
+        },
+        {
+          "textEnglish": "Each player may place 1 acceleration token on the main scheme to heal their identity to its full hit point value.",
+          "textSpanish": "Cada jugador puede colocar 1 ficha de Aceleración sobre el Plan principal para restablecer la Vida de su Superhéroe a su valor impreso.",
+          "expertOnly": true
+        },
+        {
+          "textEnglish": "If the players lose this game, Magneto rules the world with an iron fist and the players lose the campaign.",
+          "textSpanish": "Si los jugadores pierden esta partida, Magneto gobernará el mundo con puño de hierro y habrán perdido la campaña.",
+          "expertOnly": true
+        }
+      ],
+      "victory": [
+        {
+          "textEnglish": "Magneto is defeated and the players win the campaign! Turn the page to read the conclusion.",
+          "textSpanish": "¡Magneto ha sido derrotado y los jugadores han ganado la campaña! Pasa la página para leer la conclusión de esta trepidante aventura.",
+          "expertOnly": false
+        }
+      ]
+    }
+  ]
+}

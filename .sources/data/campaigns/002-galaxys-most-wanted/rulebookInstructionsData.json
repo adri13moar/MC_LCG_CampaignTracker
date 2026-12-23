@@ -1,0 +1,408 @@
+{
+  "campaignId": "002",
+  "placeholder": false,
+  "campaignSetup": [],
+  "campaignVictory": [],
+  "scenarios": [
+    {
+      "scenarioNumber": 1,
+      "setup": [
+        {
+          "textEnglish": "Reveal the Badoon Blitz ({set-icon}178A) side scheme (use the reverse side for expert mode).",
+          "textSpanish": "Muestra el Plan secundario “Incursión badoon” ({set-icon}178A). Utiliza la otra cara para jugar en modo Experto.",
+          "expertOnly": false
+        },
+        {
+          "textEnglish": "Shuffle the Badoon Headhunter ({set-icon}183) minion into the encounter deck.",
+          "textSpanish": "Añade el Esbirro “Cazador de cabezas badoon” ({set-icon}183) al mazo de Encuentros y barájalo.",
+          "expertOnly": false
+        },
+        {
+          "textEnglish": "In player order, each player must discard cards from the top of the encounter deck until they discard a minion, then put that minion into play engaged with them.",
+          "textSpanish": "Siguiendo el orden de jugadores, cada jugador debe descartar cartas de la parte superior del mazo de Encuentros hasta que descarte un Esbirro, luego pone en juego ese Esbirro enfrentado a él.",
+          "expertOnly": true
+        }
+      ],
+      "victory": [
+        {
+          "textEnglish": "Record units in each player’s respective “Unspent Units” box:",
+          "textSpanish": "Cada jugador anota en su sección de “Créditos disponibles” los créditos que haya ganado:",
+          "expertOnly": false
+        },
+        {
+          "textEnglish": "Record 1 unit for each player.",
+          "textSpanish": "Cada jugador gana 1 crédito.",
+          "expertOnly": false
+        },
+        {
+          "textEnglish": "Record a number of units for each player (to a maximum of 3 units) equal to the victory values on encounter cards in the victory display.",
+          "textSpanish": "Cada jugador gana tantos créditos como los valores de victoria de las cartas de Encuentro que haya en la zona de victoria (máximo 3 créditos).",
+          "expertOnly": false
+        },
+        {
+          "textEnglish": "Record 1 unit for each player if there are no minions in play.",
+          "textSpanish": "Cada jugador gana 1 crédito si no hay ningún Esbirro en juego.",
+          "expertOnly": false
+        },
+        {
+          "textEnglish": "Record 1 unit for each player if the main scheme is on stage 1B (Terrestrial Invasion).",
+          "textSpanish": "Cada jugador gana 1 crédito si el Plan principal se halla en la etapa 1B (“Invasión extraterrestre”).",
+          "expertOnly": false
+        },
+        {
+          "textEnglish": "If Badoon Headhunter is in the victory display, mark the box beside “Scenario #1 - Brotherhood of Badoon” in the “Headhunter Defeated?” section.",
+          "textSpanish": "Si el “Cazador de cabezas badoon” está en la zona de victoria, se marca la casilla que hay en el recuadro “Escenario 1 – La Hermandad de los Badoon”, en la sección “¿Ha sido derrotado el Cazador de cabezas?”.",
+          "expertOnly": false
+        },
+        {
+          "textEnglish": "Record each identity’s remaining hit points.",
+          "textSpanish": "La puntuación de Vida restante de cada Superhéroe debe anotarse en la hoja de campaña.",
+          "expertOnly": true
+        }
+      ]
+    },
+    {
+      "scenarioNumber": 2,
+      "setup": [
+        {
+          "textEnglish": "Reveal the Gallery of Splendor ({set-icon}179A) side scheme (use the reverse side for expert mode).",
+          "textSpanish": "Muestra el Plan secundario “Galería del Esplendor” ({set-icon}179A). Utiliza la otra cara para jugar en modo Experto.",
+          "expertOnly": false
+        },
+        {
+          "textEnglish": "Shuffle the Badoon Headhunter ({set-icon}183) minion into the encounter deck. Then, if there is at least 1 mark in the “Headhunter Defeated?” section of the campaign log, shuffle the On the Hunt ({set-icon}184) treachery (from the Badoon Headhunter modular set) into the encounter deck.",
+          "textSpanish": "Añade el Esbirro “Cazador de cabezas badoon” ({set-icon}183) al mazo de Encuentros y barájalo. Luego, si hay al menos 1 marca en la sección “¿Ha sido derrotado el Cazador de cabezas?” de la hoja de campaña, añade la carta de Perfidia “De cacería” ({set-icon}184) al mazo de Encuentros y barájalo. Esa carta pertenece al conjunto modular del “Cazador de cabezas badoon”.",
+          "expertOnly": false
+        },
+        {
+          "textEnglish": "Set each player’s hit points to their remaining hit point value recorded in the campaign log for the previous scenario.",
+          "textSpanish": "La Vida de cada jugador ha de fijarse en el valor que se anotó en la hoja de campaña como Vida restante al final del escenario anterior.",
+          "expertOnly": true
+        },
+        {
+          "textEnglish": "Each player may subtract 1 unit from their respective “Unspent Units” box in the campaign log to heal their identity to its printed hit point value.",
+          "textSpanish": "Cada jugador puede restar 1 crédito de su sección “Créditos disponibles” en la hoja de campaña para restablecer la Vida de su Superhéroe a su valor impreso.",
+          "expertOnly": true
+        },
+        {
+          "textEnglish": "In player order, each player must choose 1 card from their hand and put it faceup into The Collection.",
+          "textSpanish": "Siguiendo el orden de jugadores, cada jugador debe elegir 1 carta de su mano y colocarla boca arriba en la Colección.",
+          "expertOnly": true
+        }
+      ],
+      "victory": [
+        {
+          "textEnglish": "Record units in each player’s respective “Unspent Units” box (add these to units you already have):",
+          "textSpanish": "Cada jugador anota en su sección de “Créditos disponibles” los créditos que haya ganado (se añaden a los que ya tenga):",
+          "expertOnly": false
+        },
+        {
+          "textEnglish": "Record 1 unit for each player.",
+          "textSpanish": "Cada jugador gana 1 crédito.",
+          "expertOnly": false
+        },
+        {
+          "textEnglish": "Record a number of units for each player (to a maximum of 3 units) equal to the victory values on encounter cards in the victory display.",
+          "textSpanish": "Cada jugador gana tantos créditos como los valores de victoria de las cartas de Encuentro que haya en la zona de victoria (máximo 3 créditos).",
+          "expertOnly": false
+        },
+        {
+          "textEnglish": "Record 1 unit for each player if there are 1{per-player} or fewer cards in The Collection.",
+          "textSpanish": "Cada jugador gana 1 crédito si hay como mucho 1{per-player} cartas en la Colección.",
+          "expertOnly": false
+        },
+        {
+          "textEnglish": "Record 1 unit for each player if there is no threat on the main scheme.",
+          "textSpanish": "Cada jugador gana 1 crédito si no hay Amenaza sobre el Plan principal.",
+          "expertOnly": false
+        },
+        {
+          "textEnglish": "In the “Cards in The Collection” section, record the title of each player card in The Collection.",
+          "textSpanish": "Los nombres de todas las cartas de Jugador que haya en la Colección deben anotarse en la sección “Cartas en la Colección” de la hoja de campaña.",
+          "expertOnly": false
+        },
+        {
+          "textEnglish": "If Badoon Headhunter is in the victory display, mark the box beside “Scenario #2 - Infiltrate the Museum” in the “Headhunter Defeated?” section.",
+          "textSpanish": "Si el “Cazador de cabezas badoon” está en la zona de victoria, se marca la casilla que hay en el recuadro “Escenario 2 – Infiltrados en el museo”, en la sección “¿Ha sido derrotado el Cazador de cabezas?”.",
+          "expertOnly": false
+        },
+        {
+          "textEnglish": "Record each identity’s remaining hit points.",
+          "textSpanish": "La puntuación de Vida restante de cada Superhéroe debe anotarse en la hoja de campaña.",
+          "expertOnly": true
+        }
+      ]
+    },
+    {
+      "scenarioNumber": 3,
+      "setup": [
+        {
+          "textEnglish": "Reveal the “There Is No Escape” ({set-icon}180A) side scheme (use the reverse side for expert mode).",
+          "textSpanish": "Muestra el Plan secundario “No hay escapatoria” ({set-icon}180A). Utiliza la otra cara para jugar en modo Experto.",
+          "expertOnly": false
+        },
+        {
+          "textEnglish": "Each player must search their deck, discard pile, and hand for each of their cards recorded in the “Cards in The Collection” section of the campaign log, then remove those cards from the game. Each player draws up to their hand size.",
+          "textSpanish": "Cada jugador debe buscar en su mazo, su mano y su pila de descartes todas las cartas que estén anotadas en la sección “Cartas en la Colección” de la hoja de campaña; esas cartas se retiran del juego. Luego cada jugador roba tantas cartas como necesite para reponer el tamaño de su mano.",
+          "expertOnly": false
+        },
+        {
+          "textEnglish": "Shuffle the Badoon Headhunter ({set-icon}183) minion into the encounter deck. Then, if the number of marks in the “Headhunter Defeated?” section of the campaign log is equal to or greater than:",
+          "textSpanish": "Añade el Esbirro “Cazador de cabezas badoon” ({set-icon}183) al mazo de Encuentros y barájalo. Luego, si el número de marcas que hay en la sección “¿Ha sido derrotado el Cazador de cabezas?” de la hoja de campaña es igual o superior a:",
+          "expertOnly": false
+        },
+        {
+          "textEnglish": "(1) Shuffle the On the Hunt ({set-icon}184) treachery into the encounter deck.",
+          "textSpanish": "(1) Añade la carta de Perfidia “De cacería” ({set-icon}184) al mazo de Encuentros y barájalo.",
+          "expertOnly": false
+        },
+        {
+          "textEnglish": "(2) Shuffle the Dead to Rights ({set-icon}185) treachery into the encounter deck.",
+          "textSpanish": "(2) Añade la carta de Perfidia “Culpable de un delito” ({set-icon}185) al mazo de Encuentros y barájalo.",
+          "expertOnly": false
+        },
+        {
+          "textEnglish": "Set each player’s hit points to their remaining hit point value recorded in the campaign log for the previous scenario.",
+          "textSpanish": "La Vida de cada jugador ha de fijarse en el valor que se anotó en la hoja de campaña como Vida restante al final del escenario anterior.",
+          "expertOnly": true
+        },
+        {
+          "textEnglish": "Each player may subtract 1 unit from their respective “Unspent Units” box in the campaign log to heal their identity to its printed hit point value.",
+          "textSpanish": "Cada jugador puede restar 1 crédito de su sección “Créditos disponibles” en la hoja de campaña para restablecer la Vida de su Superhéroe a su valor impreso.",
+          "expertOnly": true
+        },
+        {
+          "textEnglish": "In player order, each player must discard cards from the top of the encounter deck until they discard an attachment, then reveal that card.",
+          "textSpanish": "Siguiendo el orden de jugadores, cada jugador debe descartar cartas de la parte superior del mazo de Encuentros hasta que descarte un Accesorio; luego se muestra esa carta.",
+          "expertOnly": true
+        }
+      ],
+      "victory": [
+        {
+          "textEnglish": "Record units in each player’s respective “Unspent Units” box (add these to units you already have):",
+          "textSpanish": "Cada jugador anota en su sección de “Créditos disponibles” los créditos que haya ganado (se añaden a los que ya tenga):",
+          "expertOnly": false
+        },
+        {
+          "textEnglish": "Record 1 unit for each player.",
+          "textSpanish": "Cada jugador gana 1 crédito.",
+          "expertOnly": false
+        },
+        {
+          "textEnglish": "Record a number of units for each player (to a maximum of 3 units) equal to the victory values on encounter cards in the victory display.",
+          "textSpanish": "Cada jugador gana tantos créditos como los valores de victoria de las cartas de Encuentro que haya en la zona de victoria (máximo 3 créditos).",
+          "expertOnly": false
+        },
+        {
+          "textEnglish": "For every 2 Galactic Artifacts side schemes in the victory display, record 1 unit for each player.",
+          "textSpanish": "Cada jugador gana 1 crédito por cada 2 Planes secundarios del conjunto “Artefactos galácticos” que haya en la zona de victoria.",
+          "expertOnly": false
+        },
+        {
+          "textEnglish": "Record the title of each Galactic Artifacts side scheme in the victory display.",
+          "textSpanish": "Anota los nombres de todos los Planes secundarios del conjunto “Artefactos galácticos” que haya en la zona de victoria.",
+          "expertOnly": false
+        },
+        {
+          "textEnglish": "If Badoon Headhunter is in the victory display, mark the box beside “Scenario #3 - Escape the Museum” in the “Headhunter Defeated?” section.",
+          "textSpanish": "Si el “Cazador de cabezas badoon” está en la zona de victoria, se marca la casilla que hay en el recuadro “Escenario 3 – Huida del museo”, en la sección “¿Ha sido derrotado el Cazador de cabezas?”.",
+          "expertOnly": false
+        },
+        {
+          "textEnglish": "Record each identity’s remaining hit points.",
+          "textSpanish": "La puntuación de Vida restante de cada Superhéroe debe anotarse en la hoja de campaña.",
+          "expertOnly": true
+        }
+      ]
+    },
+    {
+      "scenarioNumber": 4,
+      "setup": [
+        {
+          "textEnglish": "Reveal the Guerrilla Tactics ({set-icon}181A) side scheme (use the reverse side for expert mode).",
+          "textSpanish": "Muestra el Plan secundario “Tácticas de guerrilla” ({set-icon}181A). Utiliza la otra cara para jugar en modo Experto.",
+          "expertOnly": false
+        },
+        {
+          "textEnglish": "Shuffle each Galactic Artifacts side scheme recorded in the “Galactic Artifacts Side Schemes in the Victory Display” section of the campaign log into the encounter deck. Perform the following for each specified side scheme shuffled in this way:",
+          "textSpanish": "Coge todos los Planes secundarios del conjunto “Artefactos galácticos” que estén anotados en la sección “Artefactos galácticos en la zona de victoria” de la hoja de campaña, añádelos al mazo de Encuentros y barájalo. Por cada Plan secundario concreto que se haya añadido de este modo, haz lo siguiente:",
+          "expertOnly": false
+        },
+        {
+          "textEnglish": "Hujadarian Monarch Egg: Place 1 evasion counter on Nebula’s Ship.",
+          "textSpanish": "Huevo del monarca hujahdariano: Coloca 1 contador de Evasión sobre la Nave de Nébula.",
+          "expertOnly": false
+        },
+        {
+          "textEnglish": "Magical Teapot: Deal the first player 1 facedown encounter card.",
+          "textSpanish": "Tetera mágica: Dale al jugador inicial 1 carta de Encuentro boca abajo.",
+          "expertOnly": false
+        },
+        {
+          "textEnglish": "Philosopher’s Stone: Give Nebula 1 facedown boost card.",
+          "textSpanish": "Piedra filosofal: Dale a Nébula 1 carta de aumento boca abajo.",
+          "expertOnly": false
+        },
+        {
+          "textEnglish": "Crystal Ball: Give Nebula a tough status card.",
+          "textSpanish": "Bola de cristal: Dale a Nébula una carta de Estado “Duro”.",
+          "expertOnly": false
+        },
+        {
+          "textEnglish": "Shuffle the Badoon Headhunter ({set-icon}183) minion into the encounter deck. Then, if the number of marks in the “Headhunter Defeated?” section of the campaign log is equal to or greater than:",
+          "textSpanish": "Añade el Esbirro “Cazador de cabezas badoon” ({set-icon}183) al mazo de Encuentros y barájalo. Luego, si el número de marcas que hay en la sección “¿Ha sido derrotado el Cazador de cabezas?” de la hoja de campaña es igual o superior a:",
+          "expertOnly": false
+        },
+        {
+          "textEnglish": "(1) Shuffle the On the Hunt ({set-icon}184) treachery into the encounter deck.",
+          "textSpanish": "(1) Añade la carta de Perfidia “De cacería” ({set-icon}184) al mazo de Encuentros y barájalo.",
+          "expertOnly": false
+        },
+        {
+          "textEnglish": "(2) Shuffle the Dead to Rights ({set-icon}185) treachery into the encounter deck.",
+          "textSpanish": "(2) Añade la carta de Perfidia “Culpable de un delito” ({set-icon}185) al mazo de Encuentros y barájalo.",
+          "expertOnly": false
+        },
+        {
+          "textEnglish": "(3) Shuffle the Headhunter’s Henchman ({set-icon}186) minion into the encounter deck.",
+          "textSpanish": "(3) Añade el Esbirro “Secuaz de cazador de cabezas” ({set-icon}186) al mazo de Encuentros y barájalo.",
+          "expertOnly": false
+        },
+        {
+          "textEnglish": "Set each player’s hit points to their remaining hit point value recorded in the campaign log for the previous scenario.",
+          "textSpanish": "La Vida de cada jugador ha de fijarse en el valor que se anotó en la hoja de campaña como Vida restante al final del escenario anterior.",
+          "expertOnly": true
+        },
+        {
+          "textEnglish": "Each player may subtract 1 unit from their respective “Unspent Units” box in the campaign log to heal their identity to its printed hit point value.",
+          "textSpanish": "Cada jugador puede restar 1 crédito de su sección “Créditos disponibles” en la hoja de campaña para restablecer la Vida de su Superhéroe a su valor impreso.",
+          "expertOnly": true
+        },
+        {
+          "textEnglish": "Discard cards from the top of the encounter deck until a Technique attachment is discarded this way, then attach that card to Nebula.",
+          "textSpanish": "Descarta cartas de la parte superior del mazo de Encuentros hasta que se descarte un Accesorio TÉCNICA de este modo, luego vincula esa carta a Nébula.",
+          "expertOnly": true
+        }
+      ],
+      "victory": [
+        {
+          "textEnglish": "Record units in each player’s respective “Unspent Units” box (add these to units you already have):",
+          "textSpanish": "Cada jugador anota en su sección de “Créditos disponibles” los créditos que haya ganado (se añaden a los que ya tenga):",
+          "expertOnly": false
+        },
+        {
+          "textEnglish": "Record 1 unit for each player.",
+          "textSpanish": "Cada jugador gana 1 crédito.",
+          "expertOnly": false
+        },
+        {
+          "textEnglish": "Record a number of units for each player (to a maximum of 3 units) equal to the victory values on encounter cards in the victory display.",
+          "textSpanish": "Cada jugador gana tantos créditos como los valores de victoria de las cartas de Encuentro que haya en la zona de victoria (máximo 3 créditos).",
+          "expertOnly": false
+        },
+        {
+          "textEnglish": "Record 1 unit for each player if there are 1 or fewer evasion counters on the Nebula’s Ship environment.",
+          "textSpanish": "Cada jugador gana 1 crédito si hay como mucho 1 contador de Evasión sobre la Nave de Nébula.",
+          "expertOnly": false
+        },
+        {
+          "textEnglish": "Record 1 unit for each player if the main scheme is on stage 1B (The Art of Evasion).",
+          "textSpanish": "Cada jugador gana 1 crédito si el Plan principal se encuentra en la etapa 1B (“El arte de la evasión”).",
+          "expertOnly": false
+        },
+        {
+          "textEnglish": "If Badoon Headhunter is in the victory display, mark the box beside “Scenario #4 - Nebula” in the “Headhunter Defeated?” section.",
+          "textSpanish": "Si el “Cazador de cabezas badoon” está en la zona de victoria, se marca la casilla que hay en el recuadro “Escenario 4 – Nébula”, en la sección “¿Ha sido derrotado el Cazador de cabezas?”.",
+          "expertOnly": false
+        },
+        {
+          "textEnglish": "If the Power Stone is attached to an identity, record that identity’s name in the “Power Stone Control” section.",
+          "textSpanish": "Si la Gema del Poder está vinculada a un Superhéroe, anota su nombre en la sección “Control de la Gema del Poder” de la hoja de campaña.",
+          "expertOnly": false
+        },
+        {
+          "textEnglish": "Record the number of evasion counters on Nebula’s Ship in the “Evasion Counters” section.",
+          "textSpanish": "Anota el número de contadores de Evasión que haya sobre la Nave de Nébula en la sección “Contadores de Evasión” de la hoja de campaña.",
+          "expertOnly": false
+        },
+        {
+          "textEnglish": "Record each identity’s remaining hit points.",
+          "textSpanish": "La puntuación de Vida restante de cada Superhéroe debe anotarse en la hoja de campaña.",
+          "expertOnly": true
+        }
+      ]
+    },
+    {
+      "scenarioNumber": 5,
+      "setup": [
+        {
+          "textEnglish": "(Optional) Reveal the Kree Supremacy ({set-icon}182A) side scheme (use the reverse side for expert mode).",
+          "textSpanish": "Muestra el Plan secundario “Supremacía kree” ({set-icon}182A). Utiliza la otra cara para jugar en modo Experto.",
+          "expertOnly": false
+        },
+        {
+          "textEnglish": "If a player’s identity was recorded in the “Power Stone Control” section of the campaign log, search the encounter deck and discard pile for one copy of the “You Stand Accused!” ({set-icon}116) treachery, then deal that card to that player as a facedown encounter card.",
+          "textSpanish": "Si se ha anotado el Superhéroe de algún jugador en la sección “Control de la Gema del Poder” de la hoja de campaña, busca una copia de la carta de Perfidia “¡Se os acusa!” ({set-icon}116) en el mazo y la pila de descartes de Encuentros, y luego dale esa carta a ese jugador como carta de Encuentro boca abajo.",
+          "expertOnly": false
+        },
+        {
+          "textEnglish": "Search the encounter deck and discard pile for one copy of the Pincer Maneuver ({set-icon}112) side scheme and reveal it. Place X{per-player} additional threat on Pincer Maneuver, where X is equal to 3 minus the recorded number in the Evasion Counters section of the campaign log. (For example, if 2 evasion counters were recorded in the campaign log, X will be 1, as 3 minus 2 is 1.)",
+          "textSpanish": "Busca en el mazo y la pila de descartes de Encuentros una copia del Plan secundario “Maniobra de pinza” ({set-icon}112) y muéstrala. Coloca X{per-player} de Amenaza adicional sobre esta carta, siendo X igual a 3 menos el número anotado en la sección “Contadores de Evasión” de la hoja de campaña. Por ejemplo, si se anotaron 2 contadores de Evasión en la hoja de campaña al final del escenario anterior, X será 1, ya que 3 menos 2 es 1.",
+          "expertOnly": false
+        },
+        {
+          "textEnglish": "Shuffle the Badoon Headhunter ({set-icon}183) minion into the encounter deck. Then, if the number of marks in the “Headhunter Defeated?” section in the campaign log is equal to or greater than:",
+          "textSpanish": "Añade el Esbirro “Cazador de cabezas badoon” ({set-icon}183) al mazo de Encuentros y barájalo. Luego, si el número de marcas que hay en la sección “¿Ha sido derrotado el Cazador de cabezas?” de la hoja de campaña es igual o superior a:",
+          "expertOnly": false
+        },
+        {
+          "textEnglish": "(1) Shuffle the On the Hunt ({set-icon}184) treachery into the encounter deck.",
+          "textSpanish": "(1) Añade la carta de Perfidia “De cacería” ({set-icon}184) al mazo de Encuentros y barájalo.",
+          "expertOnly": false
+        },
+        {
+          "textEnglish": "(2) Shuffle the Dead to Rights ({set-icon}185) treachery into the encounter deck.",
+          "textSpanish": "(2) Añade la carta de Perfidia “Culpable de un delito” ({set-icon}185) al mazo de Encuentros y barájalo.",
+          "expertOnly": false
+        },
+        {
+          "textEnglish": "(3) Shuffle the Headhunter’s Henchman ({set-icon}186) minion into the encounter deck.",
+          "textSpanish": "(3) Añade el Esbirro “Secuaz de cazador de cabezas” ({set-icon}186) al mazo de Encuentros y barájalo.",
+          "expertOnly": false
+        },
+        {
+          "textEnglish": "(4) Shuffle the Fugitive Recovery ({set-icon}187) side scheme into the encounter deck.",
+          "textSpanish": "(4) Añade el Plan secundario “Captura de fugitivos” ({set-icon}187) al mazo de Encuentros y barájalo.",
+          "expertOnly": false
+        },
+        {
+          "textEnglish": "Set each player’s hit points to their remaining hit point value recorded in the campaign log for the previous scenario.",
+          "textSpanish": "La Vida de cada jugador ha de fijarse en el valor que se anotó en la hoja de campaña como Vida restante al final del escenario anterior.",
+          "expertOnly": true
+        },
+        {
+          "textEnglish": "Each player may subtract 1 unit from their respective “Unspent Units” box in the campaign log to heal their identity to its printed hit point value.",
+          "textSpanish": "Cada jugador puede restar 1 crédito de su sección “Créditos disponibles” en la hoja de campaña para restablecer la Vida de su Superhéroe a su valor impreso.",
+          "expertOnly": true
+        },
+        {
+          "textEnglish": "Place an additional 1{per-player} threat on the main scheme.",
+          "textSpanish": "Coloca 1{per-player} de Amenaza adicional sobre el Plan principal.",
+          "expertOnly": true
+        },
+        {
+          "textEnglish": "If the players lose this game, Ronan the Accuser claims the Power Stone and the players lose the campaign.",
+          "textSpanish": "Si los jugadores pierden esta partida, Ronan el Acusador se quedará con la Gema del Poder y los jugadores habrán fracasado en la campaña.",
+          "expertOnly": true
+        }
+      ],
+      "victory": [
+        {
+          "textEnglish": "Ronan the Accuser is defeated and the players win the campaign! Read the conclusion on the next page!",
+          "textSpanish": "¡Ronan el Acusador ha sido derrotado y los jugadores han ganado la campaña! Pasa la página para leer la conclusión de esta trepidante aventura.",
+          "expertOnly": false
+        }
+      ]
+    }
+  ]
+}

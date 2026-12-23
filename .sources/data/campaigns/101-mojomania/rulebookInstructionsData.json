@@ -1,0 +1,129 @@
+{
+  "campaignId": "101",
+  "placeholder": false,
+  "campaignSetup": [],
+  "campaignVictory": [],
+  "scenarios": [
+    {
+      "scenarioNumber": 1,
+      "setup": [
+        {
+          "textEnglish": "Shuffle the Longshot Ally ({set-icon}71) into the encounter deck.",
+          "textSpanish": "Añade la carta de Aliado de Longshot ({set-icon}71) al mazo de Encuentros y barájalo.",
+          "expertOnly": false
+        }
+      ],
+      "victory": [
+        {
+          "textEnglish": "Record in the campaign log whether the Longshot ({set-icon}71) is in play.",
+          "textSpanish": "Si la carta de Aliado de Longshot ({set-icon}71) está en juego, anótalo en la hoja de campaña.",
+          "expertOnly": false
+        },
+        {
+          "textEnglish": "Check off the name of the modular encounter set used in this scenario in the campaign log.",
+          "textSpanish": "Marca en la hoja de campaña la casilla del conjunto de Encuentros modular que se haya utilizado en este escenario.",
+          "expertOnly": false
+        },
+        {
+          "textEnglish": "Each player may choose one support or upgrade they control with a cost of two or less (three or less if The Champion is on its BOOING CROWD side) and record it in the campaign log. (Each player will be able to start the following scenarios with their chosen card in play at the cost of additional threat on the main scheme.) Players cannot choose cards without a cost (i.e. that have a cost of '-'),",
+          "textSpanish": "Cada jugador puede elegir un Apoyo o Mejora que controle y cuyo coste sea de 2 o menos (de 3 o menos si El campeón tiene boca arriba la cara ABUCHEOS), y anotar su nombre en la hoja de campaña. Cada jugador podrá empezar los siguientes escenarios con su carta elegida en juego a cambio de colocar Amenaza adicional sobre el Plan principal. No se pueden elegir cartas que no tengan coste (por ejemplo, si su coste es “–“).",
+          "expertOnly": false
+        },
+        {
+          "textEnglish": "Record each identity's remaining hit points in the campaign log.",
+          "textSpanish": "La puntuación de Vida restante de cada Superhéroe debe anotarse en la hoja de campaña.",
+          "expertOnly": true
+        }
+      ]
+    },
+    {
+      "scenarioNumber": 2,
+      "setup": [
+        {
+          "textEnglish": "You cannot choose to use modular encounter sets that are checked off in the campaign log for this scenario.",
+          "textSpanish": "Los conjuntos de Encuentros modulares que estén marcados en la hoja de campaña no pueden elegirse para este escenario.",
+          "expertOnly": false
+        },
+        {
+          "textEnglish": "If the Longshot ally ({set-icon}71) was in play at the end of the last scenario, one player may reveal him. Otherwise, shuffle him into the encounter deck.",
+          "textSpanish": "Si la carta de Aliado de Longshot ({set-icon}71) estaba en juego al final del escenario anterior, un jugador puede mostrarlo. De no ser así, su carta se baraja junto con el mazo de Encuentros.",
+          "expertOnly": false
+        },
+        {
+          "textEnglish": "Each player may take one copy of the card they recorded in the campaign log from any player's deck and put it into play under their control. Then, add threat to the main scheme to the total cost of the cards put into play this way.",
+          "textSpanish": "Cada jugador puede coger del mazo de cualquier jugador una copia de la carta que anotó en la hoja de campaña y ponerla en juego bajo su control. Luego se añade tanta Amenaza al Plan principal como el coste total de las cartas que se hayan puesto en juego de este modo.",
+          "expertOnly": false
+        },
+        {
+          "textEnglish": "Set each player's hit points to their remaining hit point value recorded in the campaign log for the previous scenario.",
+          "textSpanish": "La Vida de cada jugador ha de fijarse en el valor que se anotó en la hoja de campaña como Vida restante al final del escenario anterior.",
+          "expertOnly": true
+        },
+        {
+          "textEnglish": "Each player may deal themself one facedown encounter card to heal their identity to its full hit point value.",
+          "textSpanish": "Cada jugador puede coger una carta de Encuentro boca abajo para restablecer la Vida de su Superhéroe hasta su valor máximo.",
+          "expertOnly": true
+        }
+      ],
+      "victory": [
+        {
+          "textEnglish": "Record in the campaign log whether the Longshot ({set-icon}71) is in play.",
+          "textSpanish": "Si la carta de Aliado de Longshot ({set-icon}71) está en juego, anótalo en la hoja de campaña.",
+          "expertOnly": false
+        },
+        {
+          "textEnglish": "Check off the name of the modular encounter set used in this scenario in the campaign log.",
+          "textSpanish": "Marca en la hoja de campaña la casilla de cada conjunto de Encuentros modular que se haya utilizado en este escenario.",
+          "expertOnly": false
+        },
+        {
+          "textEnglish": "Each player may choose one support or upgrade they control with a cost of two or less (three or less if there is less than ten threat per player on the main scheme) and record it in the campaign log. (Each player will be able to start the following scenarios with their chosen card in play at the cost of additional threat on the main scheme.) Players cannot choose cards without a cost (i.e. that have a cost of '-'),",
+          "textSpanish": "Cada jugador puede elegir un Apoyo o Mejora que controle y cuyo coste sea de 2 o menos (de 3 o menos si hay menos de 10 de Amenaza por jugador sobre el Plan principal), y anotar su nombre en la hoja de campaña. Cada jugador podrá empezar el siguiente escenario con su carta elegida en juego a cambio de colocar Amenaza adicional sobre el Plan principal. No se pueden elegir cartas que no tengan coste (por ejemplo, si su coste es “–“).",
+          "expertOnly": false
+        },
+        {
+          "textEnglish": "Record each identity's remaining hit points in the campaign log.",
+          "textSpanish": "La puntuación de Vida restante de cada Superhéroe debe anotarse en la hoja de campaña.",
+          "expertOnly": true
+        }
+      ]
+    },
+    {
+      "scenarioNumber": 3,
+      "setup": [
+        {
+          "textEnglish": "You cannot choose to use modular encounter sets that are checked off in the campaign log for this scenario. If there are not enough sets remaining, you may choose checked-off sets once all others are chosen.",
+          "textSpanish": "Los conjuntos de Encuentros modulares que estén marcados en la hoja de campaña no pueden elegirse para este escenario. Si no quedan suficientes conjuntos, podrán elegirse los que estén marcados (pero sólo después de haber elegido todos los demás).",
+          "expertOnly": false
+        },
+        {
+          "textEnglish": "If the Longshot ally ({set-icon}71) was in play at the end of the last scenario, one player may reveal him. Otherwise, shuffle him into the encounter deck.",
+          "textSpanish": "Si la carta de Aliado de Longshot ({set-icon}71) estaba en juego al final del escenario anterior, un jugador puede mostrarlo. De no ser así, su carta se baraja junto con el mazo de Encuentros.",
+          "expertOnly": false
+        },
+        {
+          "textEnglish": "Each player may take one copy of the card they recorded in the campaign log from any player's deck and put it into play under their control. Then, add threat to the main scheme to the total cost of the cards put into play this way.",
+          "textSpanish": "Cada jugador puede coger del mazo de cualquier jugador una copia de la carta que anotó en la hoja de campaña y ponerla en juego bajo su control. Luego se añade tanta Amenaza al Plan principal como el coste total de las cartas que se hayan puesto en juego de este modo.",
+          "expertOnly": false
+        },
+        {
+          "textEnglish": "Each player may choose one support or upgrade they control with a cost of two or less (three or less if there is less than ten threat per player on the main scheme) and record it in the campaign log. (Each player will be able to start the following scenarios with their chosen card in play at the cost of additional threat on the main scheme.) Players cannot choose cards without a cost (i.e. that have a cost of '-'),",
+          "textSpanish": "Cada jugador puede elegir un Apoyo o Mejora que controle y cuyo coste sea de 2 o menos (de 3 o menos si hay menos de 10 de Amenaza por jugador sobre el Plan principal), y anotar su nombre en la hoja de campaña. Cada jugador podrá empezar el siguiente escenario con su carta elegida en juego a cambio de colocar Amenaza adicional sobre el Plan principal. No se pueden elegir cartas que no tengan coste (por ejemplo, si su coste es “–“).",
+          "expertOnly": false
+        },
+        {
+          "textEnglish": "Record each identity's remaining hit points in the campaign log.",
+          "textSpanish": "La puntuación de Vida restante de cada Superhéroe debe anotarse en la hoja de campaña.",
+          "expertOnly": true
+        }
+      ],
+      "victory": [
+        {
+          "textEnglish": "The players win the campaign!",
+          "textSpanish": "¡Los jugadores han ganado la campaña!",
+          "expertOnly": false
+        }
+      ]
+    }
+  ]
+}

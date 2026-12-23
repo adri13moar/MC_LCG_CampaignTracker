@@ -1,0 +1,303 @@
+{
+  "campaignId": "004",
+  "placeholder": false,
+  "campaignSetup": [],
+  "campaignVictory": [],
+  "scenarios": [
+    {
+      "scenarioNumber": 1,
+      "setup": [
+        {
+          "textEnglish": "Put the Public Outcry ({set-icon}174) environment into play (in standard mode, use the side with the text “ Standard Mode Only ;” in expert mode, use the side with the text “ Expert Mode Only “).",
+          "textSpanish": "Pon en juego la carta de Entorno Clamor popular ({set-icon}174). Para el modo Normal se utiliza la cara marcada como “ SÓLO EN MODO NORMAL ”; para el modo Experto se utiliza la cara marcada como “ SÓLO EN MODO EXPERTO ”.",
+          "expertOnly": false
+        },
+        {
+          "textEnglish": "Shuffle the Smear Campaign ({set-icon}175) treachery into the encounter deck.",
+          "textSpanish": "Añade la carta de Perfidia Campaña de difamación ({set-icon}175) al mazo de Encuentros y barájalo.",
+          "expertOnly": false
+        },
+        {
+          "textEnglish": "Choose 1 “Campaign - Community Service” ({set-icon}176—180) side scheme at random. Shuffle that side scheme into the encounter deck.",
+          "textSpanish": "Elige al azar 1 Plan secundario del conjunto “Campaña – Servicios comunitarios” ({set-icon}176–180). Añádelo al mazo de Encuentros y barájalo.",
+          "expertOnly": false
+        },
+        {
+          "textEnglish": "Place 2 additional sand counters on the City Streets environment. Resolve its “Surging Sands” ability.",
+          "textSpanish": "Coloca 2 contadores de Arena adicionales sobre la carta de Entorno Calles de la ciudad. Resuelve su capacidad “Acumulación de arena”.",
+          "expertOnly": true
+        }
+      ],
+      "victory": [
+        {
+          "textEnglish": "Using the “Conditions” section, calculate your group’s total reputation value, then mark that number of nodes (starting at the topmost unmarked node, and marking each subsequent node going down the track).",
+          "textSpanish": "Consulta la sección “Condiciones” para calcular la puntuación total de Reputación del grupo y tacha la cantidad correspondiente de casillas (de arriba abajo, empezando por la primera casilla que esté sin tachar).",
+          "expertOnly": false
+        },
+        {
+          "textEnglish": "If a “Campaign - Community Service” ({set-icon}176—180) side scheme is in the victory display, record its title in the “Community Service” section.",
+          "textSpanish": "Si hay un Plan secundario del conjunto “Campaña – Servicios comunitarios” ({set-icon}176–180) en la zona de victoria, anota su nombre en la sección “Servicios comunitarios”.",
+          "expertOnly": false
+        },
+        {
+          "textEnglish": "Record each identity’s remaining hit points.",
+          "textSpanish": "La puntuación de Vida restante de cada Superhéroe debe anotarse en la hoja de campaña.",
+          "expertOnly": true
+        }
+      ]
+    },
+    {
+      "scenarioNumber": 2,
+      "setup": [
+        {
+          "textEnglish": "Put the Public Outcry ({set-icon}174) environment into play.",
+          "textSpanish": "Pon en juego la carta de Entorno Clamor popular ({set-icon}174).",
+          "expertOnly": false
+        },
+        {
+          "textEnglish": "Shuffle the Smear Campaign ({set-icon}175) treachery into the encounter deck.",
+          "textSpanish": "Añade la carta de Perfidia Campaña de difamación ({set-icon}175) al mazo de Encuentros y barájalo.",
+          "expertOnly": false
+        },
+        {
+          "textEnglish": "Choose 1 “Campaign - Community Service” ({set-icon}176—180) side scheme at random that does not have its title recorded in the “Community Service” section of the campaign log. Shuffle that side scheme into the encounter deck.",
+          "textSpanish": "Elige al azar 1 Plan secundario del conjunto “Campaña – Servicios comunitarios” ({set-icon}176–180) cuyo nombre no esté ya anotado en la sección “Servicios comunitarios” de la hoja de campaña. Añade ese Plan secundario al mazo de Encuentros y barájalo.",
+          "expertOnly": false
+        },
+        {
+          "textEnglish": "Follow all “Setup” instructions on the left side of the reputation track for any marked nodes, from top to bottom. Repeat this for “Setup” instructions on the right side.",
+          "textSpanish": "Completa todas las instrucciones marcadas como “Inicio” que estén a la izquierda del medidor de Reputación y conectadas con una casilla tachada, de arriba abajo. Repite este procedimiento con las instrucciones de “Inicio” correspondientes que estén a la derecha del medidor.",
+          "expertOnly": false
+        },
+        {
+          "textEnglish": "Set each player’s hit point dial to their remaining hit point value recorded in the campaign log.",
+          "textSpanish": "La Vida de cada jugador ha de fijarse en el valor que se anotó en la hoja de campaña como Vida restante al final del escenario anterior.",
+          "expertOnly": true
+        },
+        {
+          "textEnglish": "Each player may deal themself 1 facedown encounter card from the encounter deck to set their hit point dial to their identity’s printed hit point value.",
+          "textSpanish": "Cada jugador puede coger 1 carta de Encuentro y quedársela como carta boca abajo para restablecer la Vida de su Superhéroe a su valor impreso.",
+          "expertOnly": true
+        },
+        {
+          "textEnglish": "Place 1 facedown boost card on each identity.",
+          "textSpanish": "Coloca 1 carta de aumento boca abajo sobre cada carta de Superhéroe.",
+          "expertOnly": true
+        }
+      ],
+      "victory": [
+        {
+          "textEnglish": "Using the “Conditions” section, calculate your group’s total reputation value, then mark that number of nodes.",
+          "textSpanish": "Consulta la sección “Condiciones” para calcular la puntuación total de Reputación del grupo y tacha la cantidad correspondiente de casillas.",
+          "expertOnly": false
+        },
+        {
+          "textEnglish": "If a “Campaign - Community Service” ({set-icon}176—180) side scheme is in the victory display, record its title in the “Community Service” section.",
+          "textSpanish": "Si hay un Plan secundario del conjunto “Campaña – Servicios comunitarios” ({set-icon}176–180) en la zona de victoria, anota su nombre en la sección “Servicios comunitarios”.",
+          "expertOnly": false
+        },
+        {
+          "textEnglish": "Record each identity’s remaining hit points.",
+          "textSpanish": "La puntuación de Vida restante de cada Superhéroe debe anotarse en la hoja de campaña.",
+          "expertOnly": true
+        }
+      ]
+    },
+    {
+      "scenarioNumber": 3,
+      "setup": [
+        {
+          "textEnglish": "Put the Venom ({set-icon}190) ally card into play under the first player’s control.",
+          "textSpanish": "Pon en juego la carta de Aliado Veneno ({set-icon}190), controlada por el jugador inicial.",
+          "expertOnly": false
+        },
+        {
+          "textEnglish": "Put the Public Outcry ({set-icon}174) environment into play.",
+          "textSpanish": "Pon en juego la carta de Entorno Clamor popular ({set-icon}174).",
+          "expertOnly": false
+        },
+        {
+          "textEnglish": "Shuffle the Smear Campaign ({set-icon}175) treachery and the Snitches Get Stitches ({set-icon}181) attachment into the encounter deck.",
+          "textSpanish": "Añade al mazo de Encuentros la carta de Perfidia Campaña de difamación ({set-icon}175) y la carta de Accesorio No hay traición sin castigo ({set-icon}181). Baraja el mazo de Encuentros.",
+          "expertOnly": false
+        },
+        {
+          "textEnglish": "Choose 1 “Campaign - Community Service” ({set-icon}176—180) side scheme at random that does not have its title recorded in the “Community Service” section of the campaign log. Shuffle that side scheme into the encounter deck.",
+          "textSpanish": "Elige al azar 1 Plan secundario del conjunto “Campaña – Servicios comunitarios” ({set-icon}176–180) cuyo nombre no esté ya anotado en la sección “Servicios comunitarios” de la hoja de campaña. Añade ese Plan secundario al mazo de Encuentros y barájalo.",
+          "expertOnly": false
+        },
+        {
+          "textEnglish": "Follow all “Setup” instructions on the left side of the reputation track for any marked nodes, from top to bottom. Repeat this for “Setup” instructions on the right side.",
+          "textSpanish": "Completa todas las instrucciones marcadas como “Inicio” que estén a la izquierda del medidor de Reputación y conectadas con una casilla tachada, de arriba abajo. Repite este procedimiento con las instrucciones de “Inicio” correspondientes que estén a la derecha del medidor.",
+          "expertOnly": false
+        },
+        {
+          "textEnglish": "Set each player’s hit point dial to their remaining hit point value recorded in the campaign log.",
+          "textSpanish": "La Vida de cada jugador ha de fijarse en el valor que se anotó en la hoja de campaña como Vida restante al final del escenario anterior.",
+          "expertOnly": true
+        },
+        {
+          "textEnglish": "Each player may deal themself 2 facedown encounter cards from the encounter deck to set their hit point dial to their identity’s printed hit point value.",
+          "textSpanish": "Cada jugador puede coger 2 cartas de Encuentro y quedárselas como cartas boca abajo para restablecer la Vida de su Superhéroe a su valor impreso.",
+          "expertOnly": true
+        },
+        {
+          "textEnglish": "In player order, each player must shuffle the top 2 cards of the encounter deck into their deck.",
+          "textSpanish": "Siguiendo el orden de jugadores, cada jugador debe coger las 2 primeras cartas del mazo de Encuentros y añadirlas a su mazo (barajándolo después).",
+          "expertOnly": true
+        }
+      ],
+      "victory": [
+        {
+          "textEnglish": "Using the “Conditions” section, calculate your group’s total reputation value, then mark that number of nodes.",
+          "textSpanish": "Consulta la sección “Condiciones” para calcular la puntuación total de Reputación del grupo y tacha la cantidad correspondiente de casillas.",
+          "expertOnly": false
+        },
+        {
+          "textEnglish": "If a “Campaign - Community Service” ({set-icon}176—180) side scheme is in the victory display, record its title in the “Community Service” section.",
+          "textSpanish": "Si hay un Plan secundario del conjunto “Campaña – Servicios comunitarios” ({set-icon}176–180) en la zona de victoria, anota su nombre en la sección “Servicios comunitarios”.",
+          "expertOnly": false
+        },
+        {
+          "textEnglish": "Count the total number of Illusion cards in all player decks. Record that number in the “Waking Nightmare” section.",
+          "textSpanish": "Cuenta el número total de cartas de ILUSIÓN que haya en los mazos de los jugadores y anota esa cifra en la sección “Pesadilla viviente”.",
+          "expertOnly": false
+        },
+        {
+          "textEnglish": "Record each identity’s remaining hit points.",
+          "textSpanish": "La puntuación de Vida restante de cada Superhéroe debe anotarse en la hoja de campaña.",
+          "expertOnly": true
+        }
+      ]
+    },
+    {
+      "scenarioNumber": 4,
+      "setup": [
+        {
+          "textEnglish": "Put the Venom ({set-icon}190) ally card into play under the first player’s control.",
+          "textSpanish": "Pon en juego la carta de Aliado Veneno ({set-icon}190), controlada por el jugador inicial.",
+          "expertOnly": false
+        },
+        {
+          "textEnglish": "Put the Public Outcry ({set-icon}174) environment into play.",
+          "textSpanish": "Pon en juego la carta de Entorno Clamor popular ({set-icon}174).",
+          "expertOnly": false
+        },
+        {
+          "textEnglish": "Shuffle the Smear Campaign ({set-icon}175) treachery and the Snitches Get Stitches ({set-icon}181) attachment into the encounter deck.",
+          "textSpanish": "Añade al mazo de Encuentros la carta de Perfidia Campaña de difamación ({set-icon}175) y la carta de Accesorio No hay traición sin castigo ({set-icon}181). Baraja el mazo de Encuentros.",
+          "expertOnly": false
+        },
+        {
+          "textEnglish": "Choose 1 “Campaign - Community Service” ({set-icon}176—180) side scheme at random that does not have its title recorded in the “Community Service” section of the campaign log. Shuffle that side scheme into the encounter deck.",
+          "textSpanish": "Elige al azar 1 Plan secundario del conjunto “Campaña – Servicios comunitarios” ({set-icon}176–180) cuyo nombre no esté ya anotado en la sección “Servicios comunitarios” de la hoja de campaña. Añade ese Plan secundario al mazo de Encuentros y barájalo.",
+          "expertOnly": false
+        },
+        {
+          "textEnglish": "Place threat on the Light at the End side scheme equal to the number recorded in the “Waking Nightmare” section of the campaign log.",
+          "textSpanish": "Coloca tanta Amenaza sobre el Plan secundario La luz al final del túnel como el número anotado en la sección “Pesadilla viviente” de la hoja de campaña.",
+          "expertOnly": false
+        },
+        {
+          "textEnglish": "Follow all “Setup” instructions on the left side of the reputation track for any marked nodes, from top to bottom. Repeat this for “Setup” instructions on the right side.",
+          "textSpanish": "Completa todas las instrucciones marcadas como “Inicio” que estén a la izquierda del medidor de Reputación y conectadas con una casilla tachada, de arriba abajo. Repite este procedimiento con las instrucciones de “Inicio” correspondientes que estén a la derecha del medidor.",
+          "expertOnly": false
+        },
+        {
+          "textEnglish": "Set each player’s hit point dial to their remaining hit point value recorded in the campaign log.",
+          "textSpanish": "La Vida de cada jugador ha de fijarse en el valor que se anotó en la hoja de campaña como Vida restante al final del escenario anterior.",
+          "expertOnly": true
+        },
+        {
+          "textEnglish": "Each player may deal themself 2 facedown encounter cards from the encounter deck to set their hit point dial to their identity’s printed hit point value.",
+          "textSpanish": "Cada jugador puede coger 2 cartas de Encuentro y quedárselas como cartas boca abajo para restablecer la Vida de su Superhéroe a su valor impreso.",
+          "expertOnly": true
+        }
+      ],
+      "victory": [
+        {
+          "textEnglish": "Using the “Conditions” section, calculate your group’s total reputation value, then mark that number of nodes.",
+          "textSpanish": "Consulta la sección “Condiciones” para calcular la puntuación total de Reputación del grupo y tacha la cantidad correspondiente de casillas.",
+          "expertOnly": false
+        },
+        {
+          "textEnglish": "If a “Campaign - Community Service” ({set-icon}176—180) side scheme is in the victory display, record its title in the “Community Service” section.",
+          "textSpanish": "Si hay un Plan secundario del conjunto “Campaña – Servicios comunitarios” ({set-icon}176–180) en la zona de victoria, anota su nombre en la sección “Servicios comunitarios”.",
+          "expertOnly": false
+        },
+        {
+          "textEnglish": "In the “Last Ones Standing” section, record the name of each villain in play.",
+          "textSpanish": "Anota en la sección “Los únicos en pie” los nombres de todos los Villanos que estén en juego.",
+          "expertOnly": false
+        },
+        {
+          "textEnglish": "Record each identity’s remaining hit points.",
+          "textSpanish": "La puntuación de Vida restante de cada Superhéroe debe anotarse en la hoja de campaña.",
+          "expertOnly": true
+        }
+      ]
+    },
+    {
+      "scenarioNumber": 5,
+      "setup": [
+        {
+          "textEnglish": "Put the Public Outcry ({set-icon}174) environment into play.",
+          "textSpanish": "Pon en juego la carta de Entorno Clamor popular ({set-icon}174).",
+          "expertOnly": false
+        },
+        {
+          "textEnglish": "Shuffle the Smear Campaign ({set-icon}175) treachery into the encounter deck.",
+          "textSpanish": "Añade al mazo de Encuentros la carta de Perfidia Campaña de difamación ({set-icon}175) y barájalo.",
+          "expertOnly": false
+        },
+        {
+          "textEnglish": "Search the “Sinister Assault” ({set-icon}158—163) modular set for each minion with the same name as a villain’s name recorded in the “Last Ones Standing” section of the campaign log. Shuffle each of those minions into the encounter deck.",
+          "textSpanish": "Busca en el conjunto de Encuentros “Ataque siniestro” ({set-icon}158–163) todos los Esbirros cuyo nombre figure en la sección “Los únicos en pie” de la hoja de campaña. Añade esos Esbirros al mazo de Encuentros y barájalo.",
+          "expertOnly": false
+        },
+        {
+          "textEnglish": "Follow all “Setup” instructions on the left side of the reputation track for any marked nodes, from top to bottom. Repeat this for “Setup” instructions on the right side.",
+          "textSpanish": "Completa todas las instrucciones marcadas como “Inicio” que estén a la izquierda del medidor de Reputación y conectadas con una casilla tachada, de arriba abajo. Repite este procedimiento con las instrucciones de “Inicio” correspondientes que estén a la derecha del medidor.",
+          "expertOnly": false
+        },
+        {
+          "textEnglish": "Set each player’s hit point dial to their remaining hit point value recorded in the campaign log.",
+          "textSpanish": "La Vida de cada jugador ha de fijarse en el valor que se anotó en la hoja de campaña como Vida restante al final del escenario anterior.",
+          "expertOnly": true
+        },
+        {
+          "textEnglish": "Each player may deal themself 3 facedown encounter cards from the encounter deck to set their hit point dial to their identity’s printed hit point value.",
+          "textSpanish": "Cada jugador puede coger 3 cartas de Encuentro y quedárselas como cartas boca abajo para restablecer la Vida de su Superhéroe a su valor impreso.",
+          "expertOnly": true
+        },
+        {
+          "textEnglish": "Place 1{per-player} additional threat on each main scheme.",
+          "textSpanish": "Coloca 1{per-player} de Amenaza adicional sobre cada Plan principal.",
+          "expertOnly": true
+        },
+        {
+          "textEnglish": "If the players lose this game, Venom Goblin takes control of New York City and the players lose the campaign.",
+          "textSpanish": "¡Si los jugadores pierden esta partida, el Duende Veneno se apoderará de Nueva York y habrán perdido la campaña!",
+          "expertOnly": true
+        }
+      ],
+      "victory": [
+        {
+          "textEnglish": "You win the campaign!",
+          "textSpanish": "¡Habéis completado la campaña con éxito!",
+          "expertOnly": false
+        },
+        {
+          "textEnglish": "Using the “Conditions” section of the reputation track, calculate your group’s total reputation value, then mark that number of nodes.",
+          "textSpanish": "Consulta la sección “Condiciones” para calcular la puntuación total de Reputación del grupo y tacha la cantidad correspondiente de casillas.",
+          "expertOnly": false
+        },
+        {
+          "textEnglish": "In the “Final Reputation Score” section of the campaign log, record a value equal to the number of nodes marked on the reputation track. The higher this score, the better you did!",
+          "textSpanish": "Anota el número de casillas tachadas del medidor de Reputación en la sección “Reputación final” de la hoja de campaña. ¡Cuanto mayor sea esta cifra, más heroico habrá sido vuestro triunfo!",
+          "expertOnly": false
+        }
+      ]
+    }
+  ]
+}

@@ -1,0 +1,323 @@
+{
+  "campaignId": "007",
+  "placeholder": false,
+  "campaignSetup": [],
+  "campaignVictory": [],
+  "scenarios": [
+    {
+      "scenarioNumber": 1,
+      "setup": [
+        {
+          "textEnglish": "Shuffle the Age of Apocalypse modular set into the encounter deck.",
+          "textSpanish": "Añade el conjunto modular de La era de Apocalipsis al mazo de Encuentros y barájalo.",
+          "expertOnly": false
+        },
+        {
+          "textEnglish": "Randomly select one of the available MISSION side schemes and follow the Setup directions for it in the campaign log.",
+          "textSpanish": "Elige al azar uno de los Planes secundarios MISIÓN disponibles y sigue las instrucciones de Inicio estipuladas en la hoja de campaña.",
+          "expertOnly": false
+        },
+        {
+          "textEnglish": "Randomly select one of the available OVERSEER minions and add it to the mission area. Put the double-sided Mission Rules card into play next to it.",
+          "textSpanish": "Elige al azar uno de los Esbirros CAPATAZ disponibles y añádelo a la zona de misión. Pon al lado del Esbirro la carta de referencia de doble cara con las reglas de la misión.",
+          "expertOnly": false
+        },
+        {
+          "textEnglish": "The first player takes control of the Mission Team ({set-icon}171A) support card, MISSION side faceup.",
+          "textSpanish": "El jugador inicial toma el control de la carta de Apoyo “Equipo para la misión” ({set-icon}171A), con la cara de MISIÓN boca arriba.",
+          "expertOnly": false
+        },
+        {
+          "textEnglish": "Each player searches their deck for an ally and adds it to their hand. (This card counts towards your hand size.)",
+          "textSpanish": "Cada jugador busca un Aliado en su mazo y lo añade a su mano (esta carta sí cuenta de cara al tamaño de su mano).",
+          "expertOnly": false
+        }
+      ],
+      "victory": [
+        {
+          "textEnglish": "Strike the MISSION side scheme from the campaign log.",
+          "textSpanish": "Tacha el nombre del Plan secundario MISIÓN de la hoja de campaña.",
+          "expertOnly": false
+        },
+        {
+          "textEnglish": "If the MISSION side scheme was defeated, follow the “Defeated” instructions for that side scheme in the campaign log.",
+          "textSpanish": "Si el Plan secundario MISIÓN ha sido derrotado, sigue las instrucciones de la columna “Derrotada” correspondiente en la hoja de campaña.",
+          "expertOnly": false
+        },
+        {
+          "textEnglish": "If the MISSION side scheme was not defeated, follow the “Not Defeated” instructions for that side scheme in the campaign log.",
+          "textSpanish": "Si el Plan secundario MISIÓN no ha sido derrotado, sigue las instrucciones de la columna “No derrotada” correspondiente en la hoja de campaña.",
+          "expertOnly": false
+        },
+        {
+          "textEnglish": "If the OVERSEER minion was defeated, strike its name from the campaign log.",
+          "textSpanish": "Si el Esbirro CAPATAZ ha sido derrotado, tacha su nombre de la hoja de campaña.",
+          "expertOnly": false
+        },
+        {
+          "textEnglish": "Record each identity’s remaining hit points in the campaign log.",
+          "textSpanish": "La puntuación de Vida restante de cada Superhéroe debe anotarse en la hoja de campaña.",
+          "expertOnly": true
+        }
+      ]
+    },
+    {
+      "scenarioNumber": 2,
+      "setup": [
+        {
+          "textEnglish": "Shuffle the Age of Apocalypse modular set into the encounter deck.",
+          "textSpanish": "Añade el conjunto modular de La era de Apocalipsis al mazo de Encuentros y barájalo.",
+          "expertOnly": false
+        },
+        {
+          "textEnglish": "Randomly select one of the available MISSION side schemes and follow the Setup directions for it in the campaign log.",
+          "textSpanish": "Elige al azar uno de los Planes secundarios MISIÓN disponibles y sigue las instrucciones de Inicio estipuladas en la hoja de campaña.",
+          "expertOnly": false
+        },
+        {
+          "textEnglish": "Randomly select one of the available OVERSEER minions and add it to the mission area. Put the double-sided Mission Rules card into play next to it.",
+          "textSpanish": "Elige al azar uno de los Esbirros CAPATAZ disponibles y añádelo a la zona de misión. Pon al lado del Esbirro la carta de referencia de doble cara con las reglas de la misión.",
+          "expertOnly": false
+        },
+        {
+          "textEnglish": "The first player takes control of the Mission Team ({set-icon}171A) support card, MISSION side faceup.",
+          "textSpanish": "El jugador inicial toma el control de la carta de Apoyo “Equipo para la misión” ({set-icon}171A), con la cara de MISIÓN boca arriba.",
+          "expertOnly": false
+        },
+        {
+          "textEnglish": "Each player searches their deck for an ally and adds it to their hand. (This card counts towards your hand size.)",
+          "textSpanish": "Cada jugador busca un Aliado en su mazo y lo añade a su mano (esta carta sí cuenta de cara al tamaño de su mano).",
+          "expertOnly": false
+        },
+        {
+          "textEnglish": "Set each player’s hit points to their remaining hit point value recorded in the campaign log for the previous scenario.",
+          "textSpanish": "La Vida de cada jugador ha de fijarse en el valor que se anotó en la hoja de campaña como Vida restante al final del escenario anterior.",
+          "expertOnly": true
+        },
+        {
+          "textEnglish": "Each player may place 3 threat on the MISSION side scheme to heal their identity to its full hit point value.",
+          "textSpanish": "Cada jugador puede colocar 3 de Amenaza sobre el Plan secundario MISIÓN para restablecer la Vida de su Superhéroe a su valor máximo.",
+          "expertOnly": true
+        }
+      ],
+      "victory": [
+        {
+          "textEnglish": "Strike the MISSION side scheme from the campaign log.",
+          "textSpanish": "Tacha el nombre del Plan secundario MISIÓN de la hoja de campaña.",
+          "expertOnly": false
+        },
+        {
+          "textEnglish": "If the MISSION side scheme was defeated, follow the “Defeated” instructions for that side scheme in the campaign log.",
+          "textSpanish": "Si el Plan secundario MISIÓN ha sido derrotado, sigue las instrucciones de la columna “Derrotada” correspondiente en la hoja de campaña.",
+          "expertOnly": false
+        },
+        {
+          "textEnglish": "If the MISSION side scheme was not defeated, follow the “Not Defeated” instructions for that side scheme in the campaign log.",
+          "textSpanish": "Si el Plan secundario MISIÓN no ha sido derrotado, sigue las instrucciones de la columna “No derrotada” correspondiente en la hoja de campaña.",
+          "expertOnly": false
+        },
+        {
+          "textEnglish": "If the OVERSEER minion was defeated, strike its name from the campaign log.",
+          "textSpanish": "Si el Esbirro CAPATAZ ha sido derrotado, tacha su nombre de la hoja de campaña.",
+          "expertOnly": false
+        },
+        {
+          "textEnglish": "Record each identity’s remaining hit points in the campaign log.",
+          "textSpanish": "La puntuación de Vida restante de cada Superhéroe debe anotarse en la hoja de campaña.",
+          "expertOnly": true
+        }
+      ]
+    },
+    {
+      "scenarioNumber": 3,
+      "setup": [
+        {
+          "textEnglish": "Shuffle the Age of Apocalypse modular set into the encounter deck.",
+          "textSpanish": "Añade el conjunto modular de La era de Apocalipsis al mazo de Encuentros y barájalo.",
+          "expertOnly": false
+        },
+        {
+          "textEnglish": "Randomly select one of the available MISSION side schemes and follow the Setup directions for it in the campaign log.",
+          "textSpanish": "Elige al azar uno de los Planes secundarios MISIÓN disponibles y sigue las instrucciones de Inicio estipuladas en la hoja de campaña.",
+          "expertOnly": false
+        },
+        {
+          "textEnglish": "Randomly select one of the available OVERSEER minions and add it to the mission area. Put the double-sided Mission Rules card into play next to it.",
+          "textSpanish": "Elige al azar uno de los Esbirros CAPATAZ disponibles y añádelo a la zona de misión. Pon al lado del Esbirro la carta de referencia de doble cara con las reglas de la misión.",
+          "expertOnly": false
+        },
+        {
+          "textEnglish": "The first player takes control of the Mission Team ({set-icon}171A) support card, MISSION side faceup.",
+          "textSpanish": "El jugador inicial toma el control de la carta de Apoyo “Equipo para la misión” ({set-icon}171A), con la cara de MISIÓN boca arriba.",
+          "expertOnly": false
+        },
+        {
+          "textEnglish": "Each player searches their deck for an ally and adds it to their hand. (This card counts towards your hand size.)",
+          "textSpanish": "Cada jugador busca un Aliado en su mazo y lo añade a su mano (esta carta sí cuenta de cara al tamaño de su mano).",
+          "expertOnly": false
+        },
+        {
+          "textEnglish": "Set each player’s hit points to their remaining hit point value recorded in the campaign log for the previous scenario.",
+          "textSpanish": "La Vida de cada jugador ha de fijarse en el valor que se anotó en la hoja de campaña como Vida restante al final del escenario anterior.",
+          "expertOnly": true
+        },
+        {
+          "textEnglish": "Each player may place 3 threat on the MISSION side scheme to heal their identity to its full hit point value.",
+          "textSpanish": "Cada jugador puede colocar 3 de Amenaza sobre el Plan secundario MISIÓN para restablecer la Vida de su Superhéroe a su valor máximo.",
+          "expertOnly": true
+        }
+      ],
+      "victory": [
+        {
+          "textEnglish": "Strike the MISSION side scheme from the campaign log.",
+          "textSpanish": "Tacha el nombre del Plan secundario MISIÓN de la hoja de campaña.",
+          "expertOnly": false
+        },
+        {
+          "textEnglish": "If the MISSION side scheme was defeated, follow the “Defeated” instructions for that side scheme in the campaign log.",
+          "textSpanish": "Si el Plan secundario MISIÓN ha sido derrotado, sigue las instrucciones de la columna “Derrotada” correspondiente en la hoja de campaña.",
+          "expertOnly": false
+        },
+        {
+          "textEnglish": "If the MISSION side scheme was not defeated, follow the “Not Defeated” instructions for that side scheme in the campaign log.",
+          "textSpanish": "Si el Plan secundario MISIÓN no ha sido derrotado, sigue las instrucciones de la columna “No derrotada” correspondiente en la hoja de campaña.",
+          "expertOnly": false
+        },
+        {
+          "textEnglish": "If the OVERSEER minion was defeated, strike its name from the campaign log.",
+          "textSpanish": "Si el Esbirro CAPATAZ ha sido derrotado, tacha su nombre de la hoja de campaña.",
+          "expertOnly": false
+        },
+        {
+          "textEnglish": "Record each identity’s remaining hit points in the campaign log.",
+          "textSpanish": "La puntuación de Vida restante de cada Superhéroe debe anotarse en la hoja de campaña.",
+          "expertOnly": true
+        }
+      ]
+    },
+    {
+      "scenarioNumber": 4,
+      "setup": [
+        {
+          "textEnglish": "Shuffle the Age of Apocalypse modular set into the encounter deck.",
+          "textSpanish": "Añade el conjunto modular de La era de Apocalipsis al mazo de Encuentros y barájalo.",
+          "expertOnly": false
+        },
+        {
+          "textEnglish": "Randomly select one of the available MISSION side schemes and follow the Setup directions for it in the campaign log.",
+          "textSpanish": "Elige al azar uno de los Planes secundarios MISIÓN disponibles y sigue las instrucciones de Inicio estipuladas en la hoja de campaña.",
+          "expertOnly": false
+        },
+        {
+          "textEnglish": "Randomly select one of the available OVERSEER minions and add it to the mission area. Put the double-sided Mission Rules card into play next to it.",
+          "textSpanish": "Elige al azar uno de los Esbirros CAPATAZ disponibles y añádelo a la zona de misión. Pon al lado del Esbirro la carta de referencia de doble cara con las reglas de la misión.",
+          "expertOnly": false
+        },
+        {
+          "textEnglish": "The first player takes control of the Mission Team ({set-icon}171A) support card, MISSION side faceup.",
+          "textSpanish": "El jugador inicial toma el control de la carta de Apoyo “Equipo para la misión” ({set-icon}171A), con la cara de MISIÓN boca arriba.",
+          "expertOnly": false
+        },
+        {
+          "textEnglish": "Each player searches their deck for an ally and adds it to their hand. (This card counts towards your hand size.)",
+          "textSpanish": "Cada jugador busca un Aliado en su mazo y lo añade a su mano (esta carta sí cuenta de cara al tamaño de su mano).",
+          "expertOnly": false
+        },
+        {
+          "textEnglish": "Set each player’s hit points to their remaining hit point value recorded in the campaign log for the previous scenario.",
+          "textSpanish": "La Vida de cada jugador ha de fijarse en el valor que se anotó en la hoja de campaña como Vida restante al final del escenario anterior.",
+          "expertOnly": true
+        },
+        {
+          "textEnglish": "Each player may place 3 threat on the MISSION side scheme to heal their identity to its full hit point value.",
+          "textSpanish": "Cada jugador puede colocar 3 de Amenaza sobre el Plan secundario MISIÓN para restablecer la Vida de su Superhéroe a su valor máximo.",
+          "expertOnly": true
+        }
+      ],
+      "victory": [
+        {
+          "textEnglish": "Strike the MISSION side scheme from the campaign log.",
+          "textSpanish": "Tacha el nombre del Plan secundario MISIÓN de la hoja de campaña.",
+          "expertOnly": false
+        },
+        {
+          "textEnglish": "If the MISSION side scheme was defeated, follow the “Defeated” instructions for that side scheme in the campaign log.",
+          "textSpanish": "Si el Plan secundario MISIÓN ha sido derrotado, sigue las instrucciones de la columna “Derrotada” correspondiente en la hoja de campaña.",
+          "expertOnly": false
+        },
+        {
+          "textEnglish": "If the MISSION side scheme was not defeated, follow the “Not Defeated” instructions for that side scheme in the campaign log.",
+          "textSpanish": "Si el Plan secundario MISIÓN no ha sido derrotado, sigue las instrucciones de la columna “No derrotada” correspondiente en la hoja de campaña.",
+          "expertOnly": false
+        },
+        {
+          "textEnglish": "If the OVERSEER minion was defeated, strike its name from the campaign log.",
+          "textSpanish": "Si el Esbirro CAPATAZ ha sido derrotado, tacha su nombre de la hoja de campaña.",
+          "expertOnly": false
+        },
+        {
+          "textEnglish": "Record each identity’s remaining hit points in the campaign log.",
+          "textSpanish": "La puntuación de Vida restante de cada Superhéroe debe anotarse en la hoja de campaña.",
+          "expertOnly": true
+        }
+      ]
+    },
+    {
+      "scenarioNumber": 5,
+      "setup": [
+        {
+          "textEnglish": "Shuffle the Age of Apocalypse modular set into the encounter deck.",
+          "textSpanish": "Añade el conjunto modular de La era de Apocalipsis al mazo de Encuentros y barájalo.",
+          "expertOnly": false
+        },
+        {
+          "textEnglish": "Reveal the Protect the Professor MISSION side scheme and put it into play.",
+          "textSpanish": "Muestra el Plan secundario MISIÓN “Proteger al Profesor” y ponlo en juego.",
+          "expertOnly": false
+        },
+        {
+          "textEnglish": "Randomly select one of the available OVERSEER minions and add it to the mission area. Put the double-sided Mission Rules card into play next to it.",
+          "textSpanish": "Elige al azar uno de los Esbirros CAPATAZ disponibles y añádelo a la zona de misión. Pon al lado del Esbirro la carta de referencia de doble cara con las reglas de la misión.",
+          "expertOnly": false
+        },
+        {
+          "textEnglish": "The first player takes control of the Mission Team ({set-icon}171A) support card, MISSION side faceup.",
+          "textSpanish": "El jugador inicial toma el control de la carta de Apoyo “Equipo para la misión” ({set-icon}171A), con la cara de MISIÓN boca arriba.",
+          "expertOnly": false
+        },
+        {
+          "textEnglish": "Each player searches their deck for an ally and adds it to their hand. (This card counts towards your hand size.)",
+          "textSpanish": "Cada jugador busca un Aliado en su mazo y lo añade a su mano (esta carta sí cuenta de cara al tamaño de su mano).",
+          "expertOnly": false
+        },
+        {
+          "textEnglish": "Professor X cannot enter play during this game.",
+          "textSpanish": "El Profesor X no puede entrar en juego durante esta partida.",
+          "expertOnly": false
+        },
+        {
+          "textEnglish": "Set each player’s hit points to their remaining hit point value recorded in the campaign log for the previous scenario.",
+          "textSpanish": "La Vida de cada jugador ha de fijarse en el valor que se anotó en la hoja de campaña como Vida restante al final del escenario anterior.",
+          "expertOnly": true
+        },
+        {
+          "textEnglish": "Each player may place 3 threat on the MISSION side scheme to heal their identity to its full hit point value.",
+          "textSpanish": "Cada jugador puede colocar 3 de Amenaza sobre el Plan secundario MISIÓN para restablecer la Vida de su Superhéroe a su valor máximo.",
+          "expertOnly": true
+        }
+      ],
+      "victory": [
+        {
+          "textEnglish": "If the Protect the Professor MISSION side scheme was defeated, the players saved Professor X and win the campaign!",
+          "textSpanish": "¡Si el Plan secundario MISIÓN “Proteger al Profesor” ha sido derrotado, los jugadores han conseguido salvar al Profesor X y habrán ganado la campaña!",
+          "expertOnly": false
+        },
+        {
+          "textEnglish": "If the Protect the Professor MISSION side scheme was not defeated, the players failed to save Professor X and lose the campaign.",
+          "textSpanish": "Si el Plan secundario MISIÓN “Proteger al Profesor” no ha sido derrotado, los jugadores no han logrado salvar al Profesor X y habrán perdido la campaña.",
+          "expertOnly": false
+        }
+      ]
+    }
+  ]
+}

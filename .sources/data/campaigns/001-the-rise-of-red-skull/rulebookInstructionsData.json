@@ -1,0 +1,202 @@
+{
+  "campaignId": "001",
+  "placeholder": false,
+  "campaignSetup": [],
+  "campaignVictory": [],
+  "scenarios": [
+    {
+      "scenarioNumber": 1,
+      "setup": [],
+      "victory": [
+        {
+          "textEnglish": "Each player chooses one of the TECH upgrades from the Hydra Campaign set and adds it to their deck.",
+          "textSpanish": "Cada jugador elige una Mejora TECNOLOGÍA del conjunto “Campaña de Hydra” y la añade a su mazo.",
+          "expertOnly": false
+        },
+        {
+          "textEnglish": "Record the name of each EXPERIMENTAL attachment that entered the game in the campaign log.",
+          "textSpanish": "Anota en la hoja de campaña el nombre de todos los Accesorios EXPERIMENTAL que hayan entrado en juego.",
+          "expertOnly": false
+        },
+        {
+          "textEnglish": "Record each identity's remaining hit points in the campaign log, as well as any cards added to their deck.",
+          "textSpanish": "La puntuación de Vida restante de cada Superhéroe debe anotarse en la hoja de campaña, junto con las cartas que se hayan añadido a su mazo.",
+          "expertOnly": true
+        }
+      ]
+    },
+    {
+      "scenarioNumber": 2,
+      "setup": [
+        {
+          "textEnglish": "Each player searches their deck for all cards with the setup keyword and puts them into play.",
+          "textSpanish": "Cada jugador busca en su mazo todas las cartas que contengan la palabra clave Inicio y las pone en juego.",
+          "expertOnly": false
+        },
+        {
+          "textEnglish": "Shuffle each EXPERIMENTAL attachment recorded in the campaign log into the encounter deck.",
+          "textSpanish": "Todos los Accesorios EXPERIMENTAL que estén anotados en la hoja de campaña han de mezclarse con el mazo de Encuentros.",
+          "expertOnly": false
+        },
+        {
+          "textEnglish": "Set each player's hit points to their remaining hit point value recorded in the campaign log for the previous scenario.",
+          "textSpanish": "La Vida de cada jugador ha de fijarse en el valor que se anotó en la hoja de campaña como Vida restante al final del escenario anterior.",
+          "expertOnly": true
+        },
+        {
+          "textEnglish": "Each player may add 1 random obligation from their expert campaign set to their deck to heal their identity to its full hit point value.",
+          "textSpanish": "Cada jugador puede añadir a su mazo 1 Obligación aleatoria de su conjunto de Campaña en Experto para curar a su Superhéroe y restablecer su puntuación máxima de Vida.",
+          "expertOnly": true
+        }
+      ],
+      "victory": [
+        {
+          "textEnglish": "Record the number of delay counters on the main scheme in the campaign log.",
+          "textSpanish": "Anota en la hoja de campaña el número de contadores de Demora que haya sobre el Plan principal.",
+          "expertOnly": false
+        },
+        {
+          "textEnglish": "Each player may choose one of the “basic” CONDITION upgrades, and add it to their deck in the campaign log.",
+          "textSpanish": "Cada jugador puede elegir una de las Mejoras de ALTERACIÓN “básicas” del conjunto de la campaña, vincularla a su carta de Superhéroe y añadirla a su mazo en la hoja de campaña.",
+          "expertOnly": false
+        },
+        {
+          "textEnglish": "Record each identity's remaining hit points in the campaign log, as well as any cards added to their deck.",
+          "textSpanish": "La puntuación de Vida restante de cada Superhéroe debe anotarse en la hoja de campaña, junto con las cartas que se hayan añadido a su mazo.",
+          "expertOnly": true
+        }
+      ]
+    },
+    {
+      "scenarioNumber": 3,
+      "setup": [
+        {
+          "textEnglish": "Each player searches their deck for all cards with the setup keyword and puts them into play.",
+          "textSpanish": "Cada jugador busca en su mazo todas las cartas que contengan la palabra clave Inicio y las pone en juego.",
+          "expertOnly": false
+        },
+        {
+          "textEnglish": "Shuffle each EXPERIMENTAL attachment recorded in the campaign log into the encounter deck.",
+          "textSpanish": "Todos los Accesorios EXPERIMENTAL que estén anotados en la hoja de campaña han de mezclarse con el mazo de Encuentros.",
+          "expertOnly": false
+        },
+        {
+          "textEnglish": "Set each player's hit points to their remaining hit point value recorded in the campaign log for the previous scenario.",
+          "textSpanish": "La Vida de cada jugador ha de fijarse en el valor que se anotó en la hoja de campaña como Vida restante al final del escenario anterior.",
+          "expertOnly": true
+        },
+        {
+          "textEnglish": "Each player may add 1 random obligation from their expert campaign set to their deck to heal their identity to its full hit point value.",
+          "textSpanish": "Cada jugador puede añadir a su mazo 1 Obligación aleatoria de su conjunto de Campaña en Experto para curar a su Superhéroe y restablecer su puntuación máxima de Vida.",
+          "expertOnly": true
+        }
+      ],
+      "victory": [
+        {
+          "textEnglish": "Each player who rescued one or more allies from the Taskmaster encounter set adds those allies to their deck and records their names in the campaign log.",
+          "textSpanish": "Cada jugador que haya rescatado al menos un Aliado del conjunto de Encuentros del Supervisor añade esos Aliados a su mazo y anota sus nombres en la hoja de campaña.",
+          "expertOnly": false
+        },
+        {
+          "textEnglish": "Record each identity's remaining hit points in the campaign log, as well as any cards added to their deck.",
+          "textSpanish": "La puntuación de Vida restante de cada Superhéroe debe anotarse en la hoja de campaña, junto con las cartas que se hayan añadido a su mazo.",
+          "expertOnly": true
+        }
+      ]
+    },
+    {
+      "scenarioNumber": 4,
+      "setup": [
+        {
+          "textEnglish": "Each player searches their deck for all cards with the setup keyword and puts them into play.",
+          "textSpanish": "Cada jugador busca en su mazo todas las cartas que contengan la palabra clave Inicio y las pone en juego.",
+          "expertOnly": false
+        },
+        {
+          "textEnglish": "Shuffle each EXPERIMENTAL attachment recorded in the campaign log into the encounter deck.",
+          "textSpanish": "Todos los Accesorios EXPERIMENTAL que estén anotados en la hoja de campaña han de mezclarse con el mazo de Encuentros.",
+          "expertOnly": false
+        },
+        {
+          "textEnglish": "Set each player's hit points to their remaining hit point value recorded in the campaign log for the previous scenario.",
+          "textSpanish": "La Vida de cada jugador ha de fijarse en el valor que se anotó en la hoja de campaña como Vida restante al final del escenario anterior.",
+          "expertOnly": true
+        },
+        {
+          "textEnglish": "Each player may add 1 random obligation from their expert campaign set to their deck to heal their identity to its full hit point value.",
+          "textSpanish": "Cada jugador puede añadir a su mazo 1 Obligación aleatoria de su conjunto de Campaña en Experto para curar a su Superhéroe y restablecer su puntuación máxima de Vida.",
+          "expertOnly": true
+        }
+      ],
+      "victory": [
+        {
+          "textEnglish": "Each player engaged with an enemy records that they are engaged with an enemy in the campaign log.",
+          "textSpanish": "Cada jugador que esté enfrentado a un enemigo debe anotarlo en la hoja de campaña.",
+          "expertOnly": false
+        },
+        {
+          "textEnglish": "If the Hydra Prison side scheme is still in play, record the name of each ally underneath it in the campaign log. Those allies cannot be included in any deck for the remainder of the campaign.",
+          "textSpanish": "Si el Plan secundario Prisión de Hydra sigue en juego, los nombres de todos los Aliados que estén debajo de esa carta deben anotarse en la hoja de campaña. Esos Aliados no podrán incluirse en ningún mazo durante el resto de la campaña.",
+          "expertOnly": false
+        },
+        {
+          "textEnglish": "If the Hydra Prison side scheme is not in play, each player in hero form may replace their “Basic” CONDITION upgrade with its “Improved” side.",
+          "textSpanish": "Si el Plan secundario Prisión de Hydra no está en juego, todo jugador que tenga adoptada su identidad de Héroe podrá sustituir su Mejora de ALTERACIÓN “básica” por su correspondiente versión “superior”.",
+          "expertOnly": false
+        },
+        {
+          "textEnglish": "Record each identity's remaining hit points in the campaign log, as well as any cards added to their deck.",
+          "textSpanish": "La puntuación de Vida restante de cada Superhéroe debe anotarse en la hoja de campaña, junto con las cartas que se hayan añadido a su mazo.",
+          "expertOnly": true
+        }
+      ]
+    },
+    {
+      "scenarioNumber": 5,
+      "setup": [
+        {
+          "textEnglish": "Each player searches their deck for all cards with the setup keyword and puts them into play.",
+          "textSpanish": "Cada jugador busca en su mazo todas las cartas que contengan la palabra clave Inicio y las pone en juego.",
+          "expertOnly": false
+        },
+        {
+          "textEnglish": "Shuffle each EXPERIMENTAL attachment recorded in the campaign log into the encounter deck.",
+          "textSpanish": "Todos los Accesorios EXPERIMENTAL que estén anotados en la hoja de campaña han de mezclarse con el mazo de Encuentros.",
+          "expertOnly": false
+        },
+        {
+          "textEnglish": "Place X threat counters on the main scheme, where X is the number of delay counters recorded in the campaign log. (Place X{per-player} if you are playing an expert campaign.)",
+          "textSpanish": "Coloca X fichas de Amenaza sobre el Plan principal, siendo X el número de contadores de Demora que se hayan anotado en la hoja de campaña. Si se juega la campaña en modo Experto, en vez de eso se colocan X{per-player} fichas de Amenaza.",
+          "expertOnly": false
+        },
+        {
+          "textEnglish": "Set each player's hit points to their remaining hit point value recorded in the campaign log for the previous scenario.",
+          "textSpanish": "La Vida de cada jugador ha de fijarse en el valor que se anotó en la hoja de campaña como Vida restante al final del escenario anterior.",
+          "expertOnly": true
+        },
+        {
+          "textEnglish": "Each player may add 1 random obligation from their expert campaign set to their deck to heal their identity to its full hit point value.",
+          "textSpanish": "Cada jugador puede añadir a su mazo 1 Obligación aleatoria de su conjunto de Campaña en Experto para curar a su Superhéroe y restablecer su puntuación máxima de Vida.",
+          "expertOnly": true
+        },
+        {
+          "textEnglish": "Each player who was recorded as being engaged with an enemy deals themselves an encounter card.",
+          "textSpanish": "Cada jugador que figure anotado en la hoja de campaña como enfrentado a un enemigo debe darse a sí mismo una carta de Encuentro.",
+          "expertOnly": true
+        },
+        {
+          "textEnglish": "If the players lose this game, Red Skull conquers the world and the players lose the campaign.",
+          "textSpanish": "Si los jugadores pierden esta partida, Cráneo Rojo conquista el mundo y los jugadores pierden la campaña.",
+          "expertOnly": true
+        }
+      ],
+      "victory": [
+        {
+          "textEnglish": "Hydra is defeated and the players win the campaign!",
+          "textSpanish": "¡Hydra ha sido derrotada y los jugadores han ganado la campaña!",
+          "expertOnly": false
+        }
+      ]
+    }
+  ]
+}

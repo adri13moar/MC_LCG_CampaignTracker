@@ -1,0 +1,334 @@
+{
+  "campaignId": "008",
+  "placeholder": false,
+  "campaignSetup": [
+    {
+      "textEnglish": "Separate the nine evidence cards ({set-icon}185–193) by their card backs into three sets of three cards.",
+      "textSpanish": "Separa las nueve cartas de Prueba ({set-icon}185–193) en tres conjuntos de tres cartas diferenciados por sus reversos.",
+      "expertOnly": false
+    },
+    {
+      "textEnglish": "Shuffle each set of three cards separately and put one card from each set into the A.I.M. envelope without looking at them.",
+      "textSpanish": "Baraja cada conjunto de tres cartas por separado y mete una carta de cada conjunto dentro del sobre de I.M.A. sin mirarlas.",
+      "expertOnly": false
+    },
+    {
+      "textEnglish": "Insert the cards facedown with the side of the envelope with the “A.I.M.” logo faceup so that you can later remove the cards from the envelope without seeing their faces.",
+      "textSpanish": "Introduce las cartas boca abajo con el sobre colocado de forma que el logotipo de I.M.A. quede a la vista, de ese modo luego podrás extraer las cartas del sobre sin ver los anversos de las mismas.",
+      "expertOnly": false
+    },
+    {
+      "textEnglish": "Shuffle the six remaining evidence cards together and put them in the S.H.I.E.L.D. envelope without looking at them.",
+      "textSpanish": "Baraja las seis cartas de Prueba restantes y mételas dentro del sobre de S.H.I.E.L.D. sin mirarlas.",
+      "expertOnly": false
+    },
+    {
+      "textEnglish": "Insert the cards facedown with the side of the envelope with the “S.H.I.E.L.D.” logo faceup so that you can later remove the cards from the envelope without seeing their faces.",
+      "textSpanish": "Introduce las cartas boca abajo con el sobre colocado de forma que el logotipo de S.H.I.E.L.D. quede a la vista, de ese modo luego podrás extraer las cartas del sobre sin ver los anversos de las mismas.",
+      "expertOnly": false
+    }
+  ],
+  "campaignVictory": [],
+  "scenarios": [
+    {
+      "scenarioNumber": 1,
+      "setup": [
+        {
+          "textEnglish": "Prepare the evidence (see page 5).",
+          "textSpanish": "Prepara las Pruebas (ver página 5).",
+          "expertOnly": false
+        },
+        {
+          "textEnglish": "Prepare the S.H.I.E.L.D. Executive Board set:",
+          "textSpanish": "Prepara el conjunto de la Junta directiva de S.H.I.E.L.D.:",
+          "expertOnly": false
+        },
+        {
+          "textEnglish": "Put the three Board Member environments ({set-icon}181–183) into play. (They have Board Member attachments on the reverse side.)",
+          "textSpanish": "Pon en juego las tres cartas de Entorno miembro de la junta ({set-icon}181–183). (Todas tienen un miembro de la junta como Accesorio en el reverso.)",
+          "expertOnly": false
+        },
+        {
+          "textEnglish": "Place two secret counters on each Board Member environment.",
+          "textSpanish": "Coloca dos contadores de Secreto sobre cada Entorno miembro de la junta .",
+          "expertOnly": false
+        },
+        {
+          "textEnglish": "Shuffle the three copies of the A.I.M. Interference ({set-icon}184A-C) treachery into the encounter deck.",
+          "textSpanish": "Añade las tres copias de la Obligación “Interferencia de I.M.A.” ({set-icon}184A–C) al mazo de Encuentros y barájalo.",
+          "expertOnly": false
+        }
+      ],
+      "victory": [
+        {
+          "textEnglish": "Record the total number of minions and side schemes in play in the campaign log.",
+          "textSpanish": "Anota en la hoja de campaña la cantidad total de Esbirros y Planes secundarios que haya en juego.",
+          "expertOnly": false
+        },
+        {
+          "textEnglish": "Record the number of secret counters on each Board Member card in the campaign log.",
+          "textSpanish": "Anota en la hoja de campaña el número de contadores de Secreto que tenga encima cada miembro de la junta .",
+          "expertOnly": false
+        },
+        {
+          "textEnglish": "If at least one Board Member environment in play has no secret counters on it, gain one evidence card from the S.H.I.E.L.D. envelope and cross out each combination of means, motive, and opportunity in the campaign log that includes the icon on the evidence card gained.",
+          "textSpanish": "Si hay en juego como mínimo un Entorno miembro de la junta que no tiene encima ningún contador de Secreto, saca una carta de Prueba del sobre de S.H.I.E.L.D. y tacha en la hoja de campaña todas las combinaciones de medio, motivo y oportunidad que contengan el icono que aparezca en la carta de Prueba obtenida.",
+          "expertOnly": false
+        },
+        {
+          "textEnglish": "Record each identity’s remaining hit points in the campaign log.",
+          "textSpanish": "La puntuación de Vida restante de cada Superhéroe debe anotarse en la hoja de campaña.",
+          "expertOnly": true
+        }
+      ]
+    },
+    {
+      "scenarioNumber": 2,
+      "setup": [
+        {
+          "textEnglish": "Place threat on the Alert Level environment equal to the number of minions and side schemes recorded in the campaign log for scenario #1.",
+          "textSpanish": "Coloca tanta Amenaza sobre el Entorno “Nivel de alerta” como el número de Esbirros y Planes secundarios que se anotaron en la hoja de campaña al final del escenario nº 1.",
+          "expertOnly": false
+        },
+        {
+          "textEnglish": "Prepare the S.H.I.E.L.D. Executive Board set:",
+          "textSpanish": "Prepara el conjunto de la Junta directiva de S.H.I.E.L.D.:",
+          "expertOnly": false
+        },
+        {
+          "textEnglish": "Put the three Board Member environments into play.",
+          "textSpanish": "Pon en juego las tres cartas de Entorno miembro de la junta .",
+          "expertOnly": false
+        },
+        {
+          "textEnglish": "Place secret counters on each Board Member environment equal to the number of secret counters recorded for that environment in scenario #1. (This will cause the environment to flip to its attachment side if enough secrets are placed on it.)",
+          "textSpanish": "Coloca tantos contadores de Secreto sobre cada Entorno miembro de la junta como los que se le anotaron al final del escenario nº 1. (Si alguna carta acumula suficientes contadores de este modo, se le da la vuelta para convertirla en un Accesorio.)",
+          "expertOnly": false
+        },
+        {
+          "textEnglish": "Shuffle the three copies of the A.I.M. Interference treachery into the encounter deck.",
+          "textSpanish": "Añade las tres copias de la Obligación “Interferencia de I.M.A.” al mazo de Encuentros y barájalo.",
+          "expertOnly": false
+        },
+        {
+          "textEnglish": "After resolving mulligans, resolve the “Setup” ability of each evidence card the players have earned.",
+          "textSpanish": "Después de que se hayan renovado las manos, resuelve la capacidad de “Preparación” de todas las cartas de Prueba obtenidas por los jugadores.",
+          "expertOnly": false
+        },
+        {
+          "textEnglish": "Set each player’s hit points to their remaining hit point value recorded in the campaign log for the previous scenario.",
+          "textSpanish": "La Vida de cada jugador ha de fijarse en el valor que se anotó en la hoja de campaña como Vida restante al final del escenario anterior.",
+          "expertOnly": true
+        },
+        {
+          "textEnglish": "Each player may place one secret counter on a Board Member environment to heal damage from their identity equal to their REC.",
+          "textSpanish": "Cada jugador puede colocar 1 contador de Secreto sobre un Entorno miembro de la junta para curar tanto Daño a su Superhéroe como su puntuación de REC.",
+          "expertOnly": true
+        }
+      ],
+      "victory": [
+        {
+          "textEnglish": "Record the number of Rescued Captive ({set-icon}91) allies in play in the campaign log.",
+          "textSpanish": "Anota en la hoja de campaña la cantidad de Aliados “Prisionero liberado” ({set-icon}91) que haya en juego.",
+          "expertOnly": false
+        },
+        {
+          "textEnglish": "Record the number of secret counters on each Board Member card in the campaign log.",
+          "textSpanish": "Anota en la hoja de campaña el número de contadores de Secreto que tenga encima cada miembro de la junta .",
+          "expertOnly": false
+        },
+        {
+          "textEnglish": "If at least one Board Member environment in play has no secret counters on it, gain one evidence card from the S.H.I.E.L.D. envelope and cross out each combination of means, motive, and opportunity in the campaign log that includes the icon on the evidence card gained.",
+          "textSpanish": "Si hay en juego como mínimo un Entorno miembro de la junta que no tiene encima ningún contador de Secreto, saca la primera carta de Prueba del sobre de S.H.I.E.L.D. y tacha en la hoja de campaña todas las combinaciones de medio, motivo y oportunidad que contengan el icono que aparezca en la carta de Prueba obtenida.",
+          "expertOnly": false
+        },
+        {
+          "textEnglish": "Record each identity’s remaining hit points in the campaign log.",
+          "textSpanish": "La puntuación de Vida restante de cada Superhéroe debe anotarse en la hoja de campaña.",
+          "expertOnly": true
+        }
+      ]
+    },
+    {
+      "scenarioNumber": 3,
+      "setup": [
+        {
+          "textEnglish": "Place 3 additional lock counters on the top card of the Holding Cell deck, then remove X lock counters from that card, where X is the number of “Rescued Captives in Play” recorded in the campaign log.",
+          "textSpanish": "Coloca 3 contadores de Cautiverio adicionales sobre la primera carta de la parte superior del mazo de Celdas de detención, luego quita X contadores de Cautiverio de esa carta, siendo X el número de “Prisioneros rescatados” anotados en la hoja de campaña.",
+          "expertOnly": false
+        },
+        {
+          "textEnglish": "Prepare the S.H.I.E.L.D. Executive Board set:",
+          "textSpanish": "Prepara el conjunto de la Junta directiva de S.H.I.E.L.D.:",
+          "expertOnly": false
+        },
+        {
+          "textEnglish": "Put the three Board Member environments into play.",
+          "textSpanish": "Pon en juego las tres cartas de Entorno miembro de la junta .",
+          "expertOnly": false
+        },
+        {
+          "textEnglish": "Place secret counters on each Board Member environment equal to the number of secret counters recorded for that environment in scenario #2.",
+          "textSpanish": "Coloca tantos contadores de Secreto sobre cada Entorno miembro de la junta como los que se le anotaron al final del escenario nº 2.",
+          "expertOnly": false
+        },
+        {
+          "textEnglish": "Shuffle the three copies of the A.I.M. Interference treachery into the encounter deck.",
+          "textSpanish": "Añade las tres copias de la Obligación “Interferencia de I.M.A.” al mazo de Encuentros y barájalo.",
+          "expertOnly": false
+        },
+        {
+          "textEnglish": "After resolving mulligans, resolve the “Setup” ability of each evidence card the players have earned.",
+          "textSpanish": "Después de que se hayan renovado las manos, resuelve la capacidad de “Preparación” de todas las cartas de Prueba que hayan obtenido los jugadores.",
+          "expertOnly": false
+        },
+        {
+          "textEnglish": "Set each player’s hit points to their remaining hit point value recorded in the campaign log for the previous scenario.",
+          "textSpanish": "La Vida de cada jugador ha de fijarse en el valor que se anotó en la hoja de campaña como Vida restante al final del escenario anterior.",
+          "expertOnly": true
+        },
+        {
+          "textEnglish": "Each player may place one secret counter on a Board Member environment to heal damage from their identity equal to their REC.",
+          "textSpanish": "Cada jugador puede colocar 1 contador de Secreto sobre una carta de Entorno miembro de la junta para curar tanto Daño a su Superhéroe como su puntuación de REC.",
+          "expertOnly": true
+        }
+      ],
+      "victory": [
+        {
+          "textEnglish": "Mark each Adaptoid environment ({set-icon}109-112) in play in the campaign log.",
+          "textSpanish": "Marca en la hoja de campaña la casilla correspondiente a cada Entorno adaptoide ({set-icon}109–112) que haya en juego.",
+          "expertOnly": false
+        },
+        {
+          "textEnglish": "Record the number of secret counters on each Board Member card in the campaign log.",
+          "textSpanish": "Anota en la hoja de campaña el número de contadores de Secreto que tenga encima cada miembro de la junta .",
+          "expertOnly": false
+        },
+        {
+          "textEnglish": "If at least one Board Member environment in play has no secret counters on it, gain one evidence card from the S.H.I.E.L.D. envelope and cross out each combination of means, motive, and opportunity in the campaign log that includes the icon on the evidence card gained.",
+          "textSpanish": "Si hay en juego como mínimo un Entorno miembro de la junta que no tiene encima ningún contador de Secreto, saca la primera carta de Prueba del sobre de S.H.I.E.L.D. y tacha en la hoja de campaña todas las combinaciones de medio, motivo y oportunidad que contengan el icono que aparezca en la carta de Prueba obtenida.",
+          "expertOnly": false
+        },
+        {
+          "textEnglish": "Record each identity’s remaining hit points in the campaign log.",
+          "textSpanish": "La puntuación de Vida restante de cada Superhéroe debe anotarse en la hoja de campaña.",
+          "expertOnly": true
+        }
+      ]
+    },
+    {
+      "scenarioNumber": 4,
+      "setup": [
+        {
+          "textEnglish": "Prepare the S.H.I.E.L.D. Executive Board set:",
+          "textSpanish": "Prepara el conjunto de la Junta directiva de S.H.I.E.L.D.:",
+          "expertOnly": false
+        },
+        {
+          "textEnglish": "Put the three Board Member environments into play.",
+          "textSpanish": "Pon en juego las tres cartas de Entorno miembro de la junta .",
+          "expertOnly": false
+        },
+        {
+          "textEnglish": "Place secret counters on each Board Member environment equal to the number of secret counters recorded for that environment in scenario #3.",
+          "textSpanish": "Coloca tantos contadores de Secreto sobre cada Entorno miembro de la junta como los que se anotaran al final del escenario nº 3.",
+          "expertOnly": false
+        },
+        {
+          "textEnglish": "Shuffle the three copies of the A.I.M. Interference treachery into the encounter deck.",
+          "textSpanish": "Añade las tres copias de la Obligación “Interferencia de I.M.A.” al mazo de Encuentros y barájalo.",
+          "expertOnly": false
+        },
+        {
+          "textEnglish": "After resolving mulligans, resolve the “Setup” ability of each evidence card the players have earned.",
+          "textSpanish": "Después de que se hayan renovado las manos, resuelve la capacidad de “Preparación” de todas las cartas de Prueba que hayan obtenido los jugadores.",
+          "expertOnly": false
+        },
+        {
+          "textEnglish": "Set each player’s hit points to their remaining hit point value recorded in the campaign log for the previous scenario.",
+          "textSpanish": "La Vida de cada jugador ha de fijarse en el valor que se anotó en la hoja de campaña como Vida restante al final del escenario anterior.",
+          "expertOnly": true
+        },
+        {
+          "textEnglish": "Each player may place one secret counter on a Board Member environment to heal damage from their identity equal to their REC.",
+          "textSpanish": "Cada jugador puede colocar 1 contador de Secreto sobre una carta de Entorno miembro de la junta para curar tanto Daño a su Superhéroe como su puntuación de REC.",
+          "expertOnly": true
+        }
+      ],
+      "victory": [
+        {
+          "textEnglish": "If there are any Thunderbolt minions in play, record each of their names in the campaign log.",
+          "textSpanish": "Si quedan Esbirros thunderbolt en juego, anota sus nombres en la hoja de campaña.",
+          "expertOnly": false
+        },
+        {
+          "textEnglish": "Record the number of secret counters on each Board Member card in the campaign log.",
+          "textSpanish": "Anota en la hoja de campaña el número de contadores de Secreto que tenga encima cada miembro de la junta .",
+          "expertOnly": false
+        },
+        {
+          "textEnglish": "If at least one Board Member environment in play has no secret counters on it, gain one evidence card from the S.H.I.E.L.D. envelope and cross out each combination of means, motive, and opportunity in the campaign log that includes the icon on the evidence card gained.",
+          "textSpanish": "Si hay en juego como mínimo un Entorno miembro de la junta que no tiene encima ningún contador de Secreto, saca la primera carta de Prueba del sobre de S.H.I.E.L.D. y tacha en la hoja de campaña todas las combinaciones de medio, motivo y oportunidad que contengan el icono que aparezca en la carta de Prueba obtenida.",
+          "expertOnly": false
+        },
+        {
+          "textEnglish": "Record each identity’s remaining hit points in the campaign log.",
+          "textSpanish": "La puntuación de Vida restante de cada Superhéroe debe anotarse en la hoja de campaña.",
+          "expertOnly": true
+        }
+      ]
+    },
+    {
+      "scenarioNumber": 5,
+      "setup": [
+        {
+          "textEnglish": "Put into play each Adaptoid environment ({set-icon}109-112) marked as “in play” in the campaign log.",
+          "textSpanish": "Pon en juego todos los Entornos adaptoide ({set-icon}109–112) que estén marcados en la hoja de campaña.",
+          "expertOnly": false
+        },
+        {
+          "textEnglish": "Shuffle each copy of the Adaptoid minion ({set-icon}113) into the encounter deck.",
+          "textSpanish": "Añade todas las copias del Esbirro “Adaptoide” ({set-icon}113) al mazo de Encuentros y barájalo.",
+          "expertOnly": false
+        },
+        {
+          "textEnglish": "If you recorded any “Surviving Thunderbolts” in the campaign log, shuffle those minions and their encounter sets, except for Jolt’s ({set-icon}133), into the encounter deck.",
+          "textSpanish": "Si hay “Thunderbolts supervivientes” anotados en la hoja de campaña, añade al mazo de Encuentros esos Esbirros junto con sus correspondientes conjuntos de Encuentros (a excepción de Jolt [ 133]) y luego baraja el mazo.",
+          "expertOnly": false
+        },
+        {
+          "textEnglish": "Set the A.I.M. and S.H.I.E.L.D. envelopes aside so that you can access them during the scenario.",
+          "textSpanish": "Aparta a un lado los sobres de I.M.A. y S.H.I.E.L.D. para poder acceder a ellos durante el transcurso del escenario.",
+          "expertOnly": false
+        },
+        {
+          "textEnglish": "Place secret counters on each Board Member environment equal to the number of secret counters recorded for that environment in scenario #4.",
+          "textSpanish": "Coloca tantos contadores de Secreto sobre cada carta de Entorno miembro de la junta como los que se anotaran al final del escenario nº 4.",
+          "expertOnly": false
+        },
+        {
+          "textEnglish": "After resolving mulligans, resolve the “Setup” ability of each evidence card the players have earned.",
+          "textSpanish": "Después de que se hayan renovado las manos, resuelve la capacidad de “Preparación” de todas las cartas de Prueba que hayan obtenido los jugadores.",
+          "expertOnly": false
+        },
+        {
+          "textEnglish": "Set each player’s hit points to their remaining hit point value recorded in the campaign log for the previous scenario.",
+          "textSpanish": "La Vida de cada jugador ha de fijarse en el valor que se anotó en la hoja de campaña como Vida restante al final del escenario anterior.",
+          "expertOnly": true
+        },
+        {
+          "textEnglish": "Each player may place one secret counter on a Board Member environment to heal damage from their identity equal to their REC.",
+          "textSpanish": "Cada jugador puede colocar 1 contador de Secreto sobre una carta de Entorno miembro de la junta para curar tanto Daño a su Superhéroe como su puntuación de REC.",
+          "expertOnly": true
+        }
+      ],
+      "victory": [
+        {
+          "textEnglish": "Zemo is defeated, the mole is exposed, the heroes are exonerated, and the players win the campaign! Turn the page to read the conclusion.",
+          "textSpanish": "¡Zemo ha sido derrotado, el topo ha quedado expuesto, así que los héroes son exonerados y los jugadores han ganado la campaña! Pasa la página para leer la conclusión de esta trepidante aventura.",
+          "expertOnly": false
+        }
+      ]
+    }
+  ]
+}

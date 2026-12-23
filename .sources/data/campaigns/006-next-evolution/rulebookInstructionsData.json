@@ -1,0 +1,323 @@
+{
+  "campaignId": "006",
+  "placeholder": false,
+  "campaignSetup": [],
+  "campaignVictory": [],
+  "scenarios": [
+    {
+      "scenarioNumber": 1,
+      "setup": [
+        {
+          "textEnglish": "The players as a group choose 1 player side scheme listed in the campaign log and do the following:",
+          "textSpanish": "Los jugadores se ponen de acuerdo para escoger 1 de los Planes secundarios de jugador que figuran en la hoja de campaña y hacen lo siguiente:",
+          "expertOnly": false
+        },
+        {
+          "textEnglish": "Put the chosen player side scheme into play.",
+          "textSpanish": "Poner en juego el Plan secundario de jugador que han elegido.",
+          "expertOnly": false
+        },
+        {
+          "textEnglish": "Mark the player side scheme as chosen for scenario #1 in the campaign log.",
+          "textSpanish": "Señalar en la hoja de campaña que han escogido ese Plan secundario de jugador para el escenario 1.",
+          "expertOnly": false
+        },
+        {
+          "textEnglish": "Take the encounter card listed in the campaign log in the same row as the chosen player side scheme and shuffle it into the encounter deck.",
+          "textSpanish": "Coger la carta de Encuentro que se indique en la misma fila de la hoja de campaña que el Plan secundario de jugador escogido, añadirla al mazo de Encuentros y barajarlo.",
+          "expertOnly": false
+        }
+      ],
+      "victory": [
+        {
+          "textEnglish": "Record the title of each villain under Routed in the campaign log under “Marauders Defeated.”",
+          "textSpanish": "Los nombres de todos los Villanos que estén debajo de la carta “Vencidos” se anotan en la columna “Merodeadores derrotados” de la hoja de campaña.",
+          "expertOnly": false
+        },
+        {
+          "textEnglish": "Record the number of Morlock allies still in play in the campaign log under “Morlocks Saved.”",
+          "textSpanish": "El número de Aliados “Morlock” que aún sigan en juego se anota en la columna “Morlocks a salvo” de la hoja de campaña.",
+          "expertOnly": false
+        },
+        {
+          "textEnglish": "If there is a campaign environment card in play, mark it as “Earned” in the campaign log.",
+          "textSpanish": "Si hay en juego alguna carta de Entorno de la campaña, se marca como “Conseguida” en la hoja de campaña.",
+          "expertOnly": false
+        },
+        {
+          "textEnglish": "Record each identity’s remaining hit points in the campaign log.",
+          "textSpanish": "La puntuación de Vida restante de cada Superhéroe debe anotarse en la hoja de campaña.",
+          "expertOnly": true
+        }
+      ]
+    },
+    {
+      "scenarioNumber": 2,
+      "setup": [
+        {
+          "textEnglish": "Before resolving the “Setup” text on Gotta Get Away ({set-icon}103A), remove each villain card recorded in the campaign log under “Marauders Defeated” from the game. (Minion cards with the same title remain in the encounter deck.)",
+          "textSpanish": "Antes de resolver el enunciado de Preparación de la carta “Larguémonos de aquí” ({set-icon}103A), retira de la partida todas las cartas de Villano cuyos nombres estén anotados en la columna “Merodeadores derrotados” de la hoja de campaña (las cartas de Esbirro que se llamen igual sí se dejan en el mazo de Encuentros).",
+          "expertOnly": false
+        },
+        {
+          "textEnglish": "For each Morlock saved in the previous scenario, choose a player to search their deck for one card, add that card to their hand, and shuffle their deck.",
+          "textSpanish": "Por cada Morlock que salvaran en el escenario anterior, uno de los jugadores busca una carta en su mazo, la añade a su mano y luego baraja su mazo.",
+          "expertOnly": false
+        },
+        {
+          "textEnglish": "If there is a campaign environment marked as “Earned” in the campaign log, put that environment into play and give each enemy a tough status card.",
+          "textSpanish": "Si hay una carta de Entorno marcada como “Conseguida” en la hoja de campaña, se pone en juego ese Entorno y se da a cada enemigo una carta de Estado “Duro”.",
+          "expertOnly": false
+        },
+        {
+          "textEnglish": "The players as a group choose one player side scheme listed in the campaign log that has not been chosen previously and do the following:",
+          "textSpanish": "Los jugadores se ponen de acuerdo para escoger 1 de los Planes secundarios de jugador que figuran en la hoja de campaña y que no se haya elegido previamente. Luego hacen lo siguiente:",
+          "expertOnly": false
+        },
+        {
+          "textEnglish": "Put the chosen player side scheme into play.",
+          "textSpanish": "Poner en juego el Plan secundario de jugador que han elegido.",
+          "expertOnly": false
+        },
+        {
+          "textEnglish": "Mark the player side scheme as chosen for scenario #2 in the campaign log.",
+          "textSpanish": "Señalar en la hoja de campaña que han escogido ese Plan secundario de jugador para el escenario 2.",
+          "expertOnly": false
+        },
+        {
+          "textEnglish": "Take each encounter card that corresponds to a player side scheme marked as chosen in the campaign log and shuffle them into the encounter deck.",
+          "textSpanish": "Coger todas las cartas de Encuentro que se correspondan con un Plan secundario de jugador marcado como elegido en la hoja de campaña, añadirlas al mazo de Encuentros y barajarlo.",
+          "expertOnly": false
+        },
+        {
+          "textEnglish": "Set each player’s hit points to their remaining hit point value recorded in the campaign log for the previous scenario.",
+          "textSpanish": "La Vida de cada jugador ha de fijarse en el valor que se anotó en la hoja de campaña como Vida restante al final del escenario anterior.",
+          "expertOnly": true
+        },
+        {
+          "textEnglish": "Each player may place one acceleration token on the main scheme to heal their identity to its full hit point value.",
+          "textSpanish": "Cada jugador puede colocar 1 ficha de Aceleración sobre el Plan principal para restablecer la Vida de su Superhéroe a su valor impreso.",
+          "expertOnly": true
+        }
+      ],
+      "victory": [
+        {
+          "textEnglish": "Mark each campaign environment in play as “Earned” in the campaign log (if it is not already).",
+          "textSpanish": "Toda carta de Entorno de la campaña que siga en juego se marca como “Conseguida” en la hoja de campaña (si no lo está ya).",
+          "expertOnly": false
+        },
+        {
+          "textEnglish": "Record each identity’s remaining hit points in the campaign log.",
+          "textSpanish": "La puntuación de Vida restante de cada Superhéroe debe anotarse en la hoja de campaña.",
+          "expertOnly": true
+        }
+      ]
+    },
+    {
+      "scenarioNumber": 3,
+      "setup": [
+        {
+          "textEnglish": "Gather each campaign environment marked as “Earned” in the campaign log. Put those environments into play in any order.",
+          "textSpanish": "Coge todas las cartas de Entorno que estén marcadas como “Conseguida” en la hoja de campaña y ponlas en juego en cualquier orden.",
+          "expertOnly": false
+        },
+        {
+          "textEnglish": "Place 1 momentum counter on Juggernaut for each campaign environment in play.",
+          "textSpanish": "Coloca 1 contador de Inercia sobre Juggernaut por cada carta de Entorno de la campaña que haya en juego.",
+          "expertOnly": false
+        },
+        {
+          "textEnglish": "Shuffle Black Tom Cassidy and 1{per-player} Creeping Willow minion together and deal one of these cards to each player as a facedown encounter card. Shuffle the remaining card into the encounter deck.",
+          "textSpanish": "Baraja a Tom Cassidy el Negro junto con 1{per-player} cartas de Sauce animado y reparte una de estas cartas a cada jugador como carta de Encuentro boca abajo. Añade las cartas sobrantes al mazo de Encuentros y barájalo.",
+          "expertOnly": false
+        },
+        {
+          "textEnglish": "The players as a group choose 1 player side scheme listed in the campaign log that has not been chosen previously and do the following:",
+          "textSpanish": "Los jugadores se ponen de acuerdo para escoger 1 de los Planes secundarios de jugador que figuran en la hoja de campaña y que no se haya elegido previamente. Luego hacen lo siguiente:",
+          "expertOnly": false
+        },
+        {
+          "textEnglish": "Put the chosen player side scheme into play.",
+          "textSpanish": "Poner en juego el Plan secundario de jugador que han elegido.",
+          "expertOnly": false
+        },
+        {
+          "textEnglish": "Mark the player side scheme as chosen for scenario #3 in the campaign log.",
+          "textSpanish": "Señalar en la hoja de campaña que han escogido ese Plan secundario de jugador para el escenario 3.",
+          "expertOnly": false
+        },
+        {
+          "textEnglish": "Take each encounter card that corresponds to a player side scheme marked as chosen in the campaign log and shuffle them into the encounter deck.",
+          "textSpanish": "Coger todas las cartas de Encuentro que se correspondan con un Plan secundario de jugador marcado como elegido en la hoja de campaña, añadirlas al mazo de Encuentros y barajarlo.",
+          "expertOnly": false
+        },
+        {
+          "textEnglish": "Set each player’s hit points to their remaining hit point value recorded in the campaign log for the previous scenario.",
+          "textSpanish": "La Vida de cada jugador ha de fijarse en el valor que se anotó en la hoja de campaña como Vida restante al final del escenario anterior.",
+          "expertOnly": true
+        },
+        {
+          "textEnglish": "Each player may deal themself 1 facedown encounter card to heal their identity to its full hit point value.",
+          "textSpanish": "Cada jugador puede repartirse 1 carta de Encuentro boca abajo para restablecer la Vida de su Superhéroe a su valor impreso.",
+          "expertOnly": true
+        }
+      ],
+      "victory": [
+        {
+          "textEnglish": "Record the amount of damage on Hope Summers in the campaign log.",
+          "textSpanish": "Anota en la hoja de campaña la cantidad de Daño que haya sufrido Hope Summers.",
+          "expertOnly": false
+        },
+        {
+          "textEnglish": "Mark each campaign environment in play as “Earned” in the campaign log (if it is not already).",
+          "textSpanish": "Toda carta de Entorno de la campaña que siga en juego se marca como “Conseguida” en la hoja de campaña (si no lo está ya).",
+          "expertOnly": false
+        },
+        {
+          "textEnglish": "Record each identity’s remaining hit points in the campaign log.",
+          "textSpanish": "La puntuación de Vida restante de cada Superhéroe debe anotarse en la hoja de campaña.",
+          "expertOnly": true
+        }
+      ]
+    },
+    {
+      "scenarioNumber": 4,
+      "setup": [
+        {
+          "textEnglish": "Gather each campaign environment marked as “Earned” in the campaign log. Put those environments into play in any order.",
+          "textSpanish": "Coge todas las cartas de Entorno que estén marcadas como “Conseguida” en la hoja de campaña y ponlas en juego en cualquier orden.",
+          "expertOnly": false
+        },
+        {
+          "textEnglish": "Put the Teleported Away side scheme into play. Place an additional 1 threat on it for each campaign environment in play.",
+          "textSpanish": "Pon en juego el Plan secundario “Teletransportado a otro lugar”. Coloca 1 de Amenaza adicional sobre esta carta por cada Entorno de la campaña que haya en juego.",
+          "expertOnly": false
+        },
+        {
+          "textEnglish": "The players choose to either place damage on Hope Summers equal to the damage recorded for her from the previous scenario in the campaign log, or place that much threat on Teleported Away.",
+          "textSpanish": "Los jugadores eligen entre colocar tanto Daño sobre Hope Summers como el que anotasen en la hoja de campaña al final del escenario anterior, o bien colocar esa misma cantidad de Amenaza sobre “Teletransportado a otro lugar”.",
+          "expertOnly": false
+        },
+        {
+          "textEnglish": "The players as a group choose 1 player side scheme listed in the campaign log that has not been chosen previously and do the following:",
+          "textSpanish": "Los jugadores se ponen de acuerdo para escoger 1 de los Planes secundarios de jugador que figuran en la hoja de campaña y que no se haya elegido previamente. Luego hacen lo siguiente:",
+          "expertOnly": false
+        },
+        {
+          "textEnglish": "Put the chosen player side scheme into play.",
+          "textSpanish": "Poner en juego el Plan secundario de jugador que han elegido.",
+          "expertOnly": false
+        },
+        {
+          "textEnglish": "Mark the player side scheme as chosen for scenario #4 in the campaign log.",
+          "textSpanish": "Señalar en la hoja de campaña que han escogido ese Plan secundario de jugador para el escenario 4.",
+          "expertOnly": false
+        },
+        {
+          "textEnglish": "Take each encounter card that corresponds to a player side scheme marked as chosen in the campaign log and shuffle them into the encounter deck.",
+          "textSpanish": "Coger todas las cartas de Encuentro que se correspondan con un Plan secundario de jugador marcado como elegido en la hoja de campaña, añadirlas al mazo de Encuentros y barajarlo.",
+          "expertOnly": false
+        },
+        {
+          "textEnglish": "Set each player’s hit points to their remaining hit point value recorded in the campaign log for the previous scenario.",
+          "textSpanish": "La Vida de cada jugador ha de fijarse en el valor que se anotó en la hoja de campaña como Vida restante al final del escenario anterior.",
+          "expertOnly": true
+        },
+        {
+          "textEnglish": "Each player may place one acceleration token on the main scheme to heal their identity to its full hit point value.",
+          "textSpanish": "Cada jugador puede colocar 1 ficha de Aceleración sobre el Plan principal para restablecer la Vida de su Superhéroe a su valor impreso.",
+          "expertOnly": true
+        }
+      ],
+      "victory": [
+        {
+          "textEnglish": "Record the amount of damage on Hope Summers in the campaign log.",
+          "textSpanish": "Anota en la hoja de campaña la cantidad de Daño que haya sufrido Hope Summers.",
+          "expertOnly": false
+        },
+        {
+          "textEnglish": "Mark each campaign environment in play as “Earned” in the campaign log (if it is not already).",
+          "textSpanish": "Toda carta de Entorno de la campaña que siga en juego se marca como “Conseguida” en la hoja de campaña (si no lo está ya).",
+          "expertOnly": false
+        },
+        {
+          "textEnglish": "Record each identity’s remaining hit points in the campaign log.",
+          "textSpanish": "La puntuación de Vida restante de cada Superhéroe debe anotarse en la hoja de campaña.",
+          "expertOnly": true
+        }
+      ]
+    },
+    {
+      "scenarioNumber": 5,
+      "setup": [
+        {
+          "textEnglish": "Gather each campaign environment marked as “Earned” in the campaign log. Put those environments into play in any order.",
+          "textSpanish": "Coge todas las cartas de Entorno que estén marcadas como “Conseguida” en la hoja de campaña y ponlas en juego en cualquier orden.",
+          "expertOnly": false
+        },
+        {
+          "textEnglish": "Place 1{per-player} threat on Stryfe’s Grasp for each campaign environment in play.",
+          "textSpanish": "Coloca 1{per-player} de Amenaza sobre “En las garras de Dyscordia” por cada Entorno de la campaña que haya en juego.",
+          "expertOnly": false
+        },
+        {
+          "textEnglish": "The players choose to either place damage on Hope Summers equal to the damage recorded for her from the previous scenario in the campaign log, or place that much threat on Stryfe’s Grasp.",
+          "textSpanish": "Los jugadores eligen entre colocar tanto Daño sobre Hope Summers como el que anotasen en la hoja de campaña al final del escenario anterior, o bien colocar esa misma cantidad de Amenaza sobre “En las garras de Dyscordia”.",
+          "expertOnly": false
+        },
+        {
+          "textEnglish": "In player order, each player discards cards from the encounter deck until they discard a minion or a Psionic attachment and reveal that card.",
+          "textSpanish": "Siguiendo el orden de jugadores, cada jugador descarta cartas del mazo de Encuentros hasta que salgan un Accesorio psiónico o bien un Esbirro, y muestra esa carta.",
+          "expertOnly": false
+        },
+        {
+          "textEnglish": "Shuffle the encounter discard pile into the encounter deck.",
+          "textSpanish": "Vuelve a juntar el mazo y la pila de descartes de Encuentros y barájalos para crear un nuevo mazo de Encuentros.",
+          "expertOnly": false
+        },
+        {
+          "textEnglish": "The players as a group choose 1 player side scheme listed in the campaign log that has not been chosen previously and do the following:",
+          "textSpanish": "Los jugadores se ponen de acuerdo para escoger 1 de los Planes secundarios de jugador que figuran en la hoja de campaña y que no se haya elegido previamente. Luego hacen lo siguiente:",
+          "expertOnly": false
+        },
+        {
+          "textEnglish": "Put the chosen player side scheme into play.",
+          "textSpanish": "Poner en juego el Plan secundario de jugador que han elegido.",
+          "expertOnly": false
+        },
+        {
+          "textEnglish": "Mark the player side scheme as chosen for scenario #5 in the campaign log.",
+          "textSpanish": "Señalar en la hoja de campaña que han escogido ese Plan secundario de jugador para el escenario 5.",
+          "expertOnly": false
+        },
+        {
+          "textEnglish": "Take each encounter card that corresponds to a player side scheme marked as chosen in the campaign log and shuffle them into the encounter deck.",
+          "textSpanish": "Coger todas las cartas de Encuentro que se correspondan con un Plan secundario de jugador marcado como elegido en la hoja de campaña, añadirlas al mazo de Encuentros y barajarlo.",
+          "expertOnly": false
+        },
+        {
+          "textEnglish": "Set each player’s hit points to their remaining hit point value recorded in the campaign log for the previous scenario.",
+          "textSpanish": "La Vida de cada jugador ha de fijarse en el valor que se anotó en la hoja de campaña como Vida restante al final del escenario anterior.",
+          "expertOnly": true
+        },
+        {
+          "textEnglish": "Each player may deal themself 1 facedown encounter card to heal their identity to its full hit point value.",
+          "textSpanish": "Cada jugador puede repartirse 1 carta de Encuentro boca abajo para restablecer la Vida de su Superhéroe a su valor impreso.",
+          "expertOnly": true
+        },
+        {
+          "textEnglish": "If the players lose this game, Stryfe escapes into the past and the players lose the campaign.",
+          "textSpanish": "Si los jugadores pierden esta partida, Dyscordia huirá al pasado y los héroes habrán perdido la campaña.",
+          "expertOnly": true
+        }
+      ],
+      "victory": [
+        {
+          "textEnglish": "Stryfe is defeated and the players win the campaign! Read the conclusion on the next page.",
+          "textSpanish": "¡Dyscordia ha sido derrotado y los jugadores han ganado la campaña! Pasa la página para leer la conclusión de esta trepidante aventura.",
+          "expertOnly": false
+        }
+      ]
+    }
+  ]
+}
