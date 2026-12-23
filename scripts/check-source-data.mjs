@@ -37,6 +37,12 @@ const SHAPES = {
   nonLinear: ['mainSchemes', 'villains', 'kingpin'],
 }
 
+// Campaigns without `scenarioData` have no scenarioNumber in campaignData.json.
+// Campaign 010's mapping was confirmed with the developer: the five scenarios use
+// their main scheme numbers (205-209) and the Kingpin finale uses 210.
+// Campaigns 009 and 102 have no campaign instructions and keep `scenarios` empty.
+const CONFIRMED_SCENARIO_NUMBERS = new Map([['010', new Set([205, 206, 207, 208, 209, 210])]])
+
 const errors = []
 const fail = (file, message) => errors.push(`${file}: ${message}`)
 
@@ -248,6 +254,199 @@ function loadManifest() {
   return new Map(manifest.campaigns.map((entry) => [entry.campaignId, entry]))
 }
 
+const RULEBOOK_INSTRUCTIONS_TOP_KEYS = ['campaignId', 'placeholder', 'campaignSetup', 'campaignVictory', 'scenarios']
+const RULEBOOK_INSTRUCTION_KEYS = ['textEnglish', 'textSpanish', 'expertOnly']
+const RULEBOOK_SCENARIO_KEYS = ['scenarioNumber', 'setup', 'victory']
+const EXPERT_MARKER_PREFIXES = ['Expert Campaign Only:', 'Sólo en modo Experto:', 'Modo Experto:']
+const NO_EN_CAMPAIGN_IDS = new Set(['001', '101', '102'])
+
+function checkExactKeys(file, label, value, keys) {
+  const actual = Object.keys(value)
+  for (const key of keys) {
+    if (!actual.includes(key)) {
+      fail(file, `${label} is missing key "${key}"`)
+    }
+  }
+  for (const key of actual) {
+    if (!keys.includes(key)) {
+      fail(file, `${label} has unexpected key "${key}"`)
+    }
+  }
+}
+
+function isExpertMarkerPrefix(text) {
+  return EXPERT_MARKER_PREFIXES.some((prefix) => text.startsWith(prefix))
+}
+
+function checkInstructionObject(file, data, label, campaignId) {
+  if (!isRecord(data)) {
+    fail(file, `${label} must be an object`)
+    return
+  }
+  checkExactKeys(file, label, data, RULEBOOK_INSTRUCTION_KEYS)
+  for (const key of ['textEnglish', 'textSpanish']) {
+    if (typeof data[key] !== 'string') {
+      fail(file, `${label}.${key} must be a string`)
+    }
+  }
+  if (typeof data.expertOnly !== 'boolean') {
+    fail(file, `${label}.expertOnly must be a boolean`)
+  }
+  for (const key of ['textEnglish', 'textSpanish']) {
+    if (typeof data[key] !== 'string') continue
+    if (data[key] !== data[key].trim()) {
+      fail(file, `${label}.${key} must be trimmed`)
+    }
+    if (/[\n\t]/.test(data[key])) {
+      fail(file, `${label}.${key} must not contain line breaks or tabs`)
+    }
+    if (/\s{2,}/.test(data[key])) {
+      fail(file, `${label}.${key} must not contain repeated whitespace`)
+    }
+    if (isExpertMarkerPrefix(data[key])) {
+      fail(file, `${label}.${key} must not start with an expert marker`)
+    }
+  }
+  if (typeof data.textEnglish === 'string' && typeof data.textSpanish === 'string') {
+    if (data.textEnglish.trim() === '' && data.textSpanish.trim() === '') {
+      fail(file, `${label} must have at least one non-whitespace text`)
+    }
+  }
+  if (typeof data.textEnglish === 'string' && !NO_EN_CAMPAIGN_IDS.has(campaignId)) {
+    if (data.textEnglish.trim() === '') {
+      fail(file, `${label}.textEnglish must be a non-empty string for campaign ${campaignId}`)
+    }
+  }
+  if (typeof data.textSpanish === 'string' && data.textSpanish.trim() === '') {
+    fail(file, `${label}.textSpanish must be non-empty`)
+  }
+}
+
+function checkScenarioEntry(file, data, label, campaignId) {
+  if (!isRecord(data)) {
+    fail(file, `${label} must be an object`)
+    return
+  }
+  checkExactKeys(file, label, data, RULEBOOK_SCENARIO_KEYS)
+  if (!Array.isArray(data.setup)) {
+    fail(file, `${label}.setup must be an array`)
+  } else {
+    data.setup.forEach((item, index) => checkInstructionObject(file, item, `${label}.setup[${index}]`, campaignId))
+  }
+  if (!Array.isArray(data.victory)) {
+    fail(file, `${label}.victory must be an array`)
+  } else {
+    data.victory.forEach((item, index) => checkInstructionObject(file, item, `${label}.victory[${index}]`, campaignId))
+  }
+}
+
+function expectedScenarioNumbers(folder) {
+  const confirmed = CONFIRMED_SCENARIO_NUMBERS.get(folder.slice(0, 3))
+  if (confirmed) return confirmed
+  const file = join(DATA_DIR, folder, 'campaignData.json')
+  if (!existsSync(file)) return null
+  try {
+    const data = JSON.parse(readFileSync(file, 'utf8'))
+    if (Array.isArray(data.scenarioData)) {
+      return new Set(data.scenarioData.map((scenario) => scenario.scenarioNumber))
+    }
+  } catch {
+    // no expected set
+  }
+  return null
+}
+
+function checkRulebookInstructionsFile(file, folder) {
+  const relFile = rel(file)
+  if (!existsSync(file)) {
+    fail(relFile, 'missing rulebookInstructionsData.json')
+    return
+  }
+  let data
+  try {
+    data = JSON.parse(readFileSync(file, 'utf8'))
+  } catch (error) {
+    fail(relFile, `invalid JSON: ${error.message}`)
+    return
+  }
+  if (!isRecord(data)) {
+    fail(relFile, 'top level must be an object')
+    return
+  }
+  checkExactKeys(relFile, 'top level', data, RULEBOOK_INSTRUCTIONS_TOP_KEYS)
+  if (!isNonEmptyString(data.campaignId)) {
+    fail(relFile, 'campaignId must be a non-empty string')
+  } else if (data.campaignId !== folder.slice(0, 3)) {
+    fail(relFile, `campaignId "${data.campaignId}" does not match folder prefix "${folder.slice(0, 3)}"`)
+  }
+  if (typeof data.placeholder !== 'boolean') {
+    fail(relFile, 'placeholder must be a boolean')
+  }
+  for (const key of ['campaignSetup', 'campaignVictory']) {
+    if (!Array.isArray(data[key])) {
+      fail(relFile, `${key} must be an array`)
+      continue
+    }
+    data[key].forEach((item, index) => checkInstructionObject(relFile, item, `${key}[${index}]`, data.campaignId))
+  }
+  if (!Array.isArray(data.scenarios)) {
+    fail(relFile, 'scenarios must be an array')
+    return
+  }
+  const numbers = new Set()
+  let lastNumber = 0
+  let instructionCount = 0
+  for (const key of ['campaignSetup', 'campaignVictory']) {
+    if (Array.isArray(data[key])) instructionCount += data[key].length
+  }
+  data.scenarios.forEach((scenario, index) => {
+    const label = `scenarios[${index}]`
+    if (!isRecord(scenario)) {
+      fail(relFile, `${label} must be an object`)
+      return
+    }
+    checkExactKeys(relFile, label, scenario, RULEBOOK_SCENARIO_KEYS)
+    if (!Number.isInteger(scenario.scenarioNumber) || scenario.scenarioNumber < 1) {
+      fail(relFile, `${label}.scenarioNumber must be a positive integer`)
+    } else if (numbers.has(scenario.scenarioNumber)) {
+      fail(relFile, `${label}.scenarioNumber ${scenario.scenarioNumber} is duplicated`)
+    } else {
+      numbers.add(scenario.scenarioNumber)
+    }
+    if (Number.isInteger(scenario.scenarioNumber)) {
+      if (scenario.scenarioNumber <= lastNumber) {
+        fail(relFile, `${label}.scenarioNumber must be greater than the previous scenarioNumber`)
+      }
+      lastNumber = scenario.scenarioNumber
+    }
+    checkScenarioEntry(relFile, scenario, label, data.campaignId)
+    if (Array.isArray(scenario.setup)) instructionCount += scenario.setup.length
+    if (Array.isArray(scenario.victory)) instructionCount += scenario.victory.length
+  })
+  if (data.placeholder === true) {
+    if (instructionCount > 0) {
+      fail(relFile, 'placeholder files must not contain instruction objects')
+    }
+  } else if (instructionCount === 0) {
+    fail(relFile, 'non-placeholder files must contain at least one instruction object')
+  }
+  const expected = expectedScenarioNumbers(folder)
+  if (expected) {
+    for (const number of numbers) {
+      if (!expected.has(number)) {
+        fail(relFile, `scenarios scenarioNumber ${number} is not present in campaignData.json`)
+      }
+    }
+    for (const number of expected) {
+      if (!numbers.has(number)) {
+        fail(relFile, `scenarios is missing scenarioNumber ${number}`)
+      }
+    }
+  } else if (numbers.size > 0) {
+    fail(relFile, 'scenarios must be empty for campaigns without scenarioNumber in campaignData.json')
+  }
+}
+
 function main() {
   checkPlayerAspects()
   const manifest = loadManifest()
@@ -299,6 +498,10 @@ function main() {
       continue
     }
     SHAPE_CHECKS[shapes[0]](rel(file), data)
+  }
+
+  for (const folder of folders) {
+    checkRulebookInstructionsFile(join(DATA_DIR, folder, "rulebookInstructionsData.json"), folder)
   }
 
   for (const campaignId of manifest.keys()) {

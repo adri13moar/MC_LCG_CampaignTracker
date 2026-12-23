@@ -1,0 +1,311 @@
+{
+  "campaignId": "010",
+  "placeholder": false,
+  "campaignSetup": [
+    {
+      "textEnglish": "Gather the five campaign environments ({set-icon}205–209). Check the campaign log and remove each card matching a Completed or Failed scenario.",
+      "textSpanish": "Reúne los cinco Entornos de la campaña ({set-icon}205–209). Consulta la hoja de campaña y retira todas las cartas que se correspondan con un escenario completado o fracasado.",
+      "expertOnly": false
+    },
+    {
+      "textEnglish": "Shuffle the remaining campaign environments and draw two at random. If there is only one remaining, draw it.",
+      "textSpanish": "Baraja los restantes Entornos de la campaña y roba dos de ellos al azar. Si sólo queda uno, róbalo.",
+      "expertOnly": false
+    },
+    {
+      "textEnglish": "In the Campaign Log, progress each scenario matching a drawn environment by marking the first unmarked box to the right of that scenario. If there was only one environment drawn, mark two boxes instead. If a scenario has three Xs to its right, it has Failed.",
+      "textSpanish": "Cada escenario asociado a uno de los Entornos robados progresa en la hoja de campaña; esto se indica tachando la primera casilla vacía que tenga a la derecha. Si sólo se ha robado un Entorno, se tachan dos casillas en vez de una. Si ya se han tachado las tres casillas de un escenario, éste se considera fracasado.",
+      "expertOnly": false
+    },
+    {
+      "textEnglish": "The players as a group choose any scenario to play that has not been Completed or Failed. If each scenario is either Completed or Failed, the players must choose the Kingpin scenario and skip to step 6.",
+      "textSpanish": "Los jugadores se ponen de acuerdo para elegir un escenario que aún no haya sido completado ni haya fracasado. Si todos los escenarios han sido completados o han fracasado, los jugadores deben elegir el escenario de Kingpin e ir directamente al paso 6.",
+      "expertOnly": false
+    },
+    {
+      "textEnglish": "Determine the villain via the following criteria and record the name of the chosen villain next to the scenario in the campaign log:",
+      "textSpanish": "Se determina el Villano mediante los siguientes criterios y se anota su nombre en la hoja de campaña junto al escenario elegido:",
+      "expertOnly": false
+    },
+    {
+      "textEnglish": "If there is already a villain listed for the chosen scenario, that villain must be chosen.",
+      "textSpanish": "Si ya figura el nombre de un Villano junto al escenario elegido, debe escogerse ese Villano.",
+      "expertOnly": false
+    },
+    {
+      "textEnglish": "If it is the players’ first time through the campaign, they may choose the first villain in the list on page 8 that is not recorded in the campaign log.",
+      "textSpanish": "Si es la primera vez que se juega la campaña, los jugadores pueden elegir al primer Villano de la lista de la página 8 que no esté ya anotado en la hoja de campaña.",
+      "expertOnly": false
+    },
+    {
+      "textEnglish": "Otherwise, choose an underling villain at random that is not already recorded in the campaign log.",
+      "textSpanish": "De no ser así, se elige un Villano secuaz al azar que no esté ya anotado en la hoja de campaña.",
+      "expertOnly": false
+    },
+    {
+      "textEnglish": "Gather your chosen main scheme, your chosen villain, and their corresponding encounter sets.",
+      "textSpanish": "Reúne el Plan principal elegido, el Villano elegido y sus correspondientes conjuntos de Encuentros.",
+      "expertOnly": false
+    },
+    {
+      "textEnglish": "Proceed with scenario setup until player setup.",
+      "textSpanish": "Prosigue con la preparación normal del escenario hasta llegar a los preparativos de los jugadores.",
+      "expertOnly": false
+    },
+    {
+      "textEnglish": "Each player searches their deck for each card whose title is recorded in the “Allies/Supports Removed from the Campaign” section of the campaign log and removes those cards from the game. Any player whose deck is below the minimum deck size must add cards to their deck until they satisfy normal deck customization rules.",
+      "textSpanish": "Cada jugador busca en su mazo todas las cartas cuyos nombres estén anotados en la sección “Aliados y Apoyos eliminados de la campaña” de la hoja de campaña, y retira dichas cartas de la partida. Todo jugador que se quede con menos cartas en el mazo que el tamaño mínimo necesario deberá añadirle cartas hasta cumplir con los requisitos habituales de la creación de mazos personalizados.",
+      "expertOnly": false
+    },
+    {
+      "textEnglish": "Proceed with player setup.",
+      "textSpanish": "Continúa con los preparativos de los jugadores.",
+      "expertOnly": false
+    },
+    {
+      "textEnglish": "Set each player’s hit points to their remaining hit point value recorded in the campaign log for the previous scenario.",
+      "textSpanish": "La Vida de cada jugador ha de fijarse en el valor que se anotó en la hoja de campaña como Vida restante al final del escenario anterior.",
+      "expertOnly": true
+    },
+    {
+      "textEnglish": "Each player may deal themself one facedown encounter card to heal damage from their identity equal to its REC.",
+      "textSpanish": "Cada jugador puede coger una carta de Encuentro boca abajo para curar tanto Daño a su Superhéroe como su puntuación de REC.",
+      "expertOnly": true
+    },
+    {
+      "textEnglish": "Place the environment for each Completed scenario into play Completed side faceup and the environment for each Failed scenario into play Failed side faceup. Resolve the “Setup” abilities on each of these cards.",
+      "textSpanish": "El Entorno de cada escenario completado se pone en juego con la cara de completado boca arriba, y el Entorno de cada escenario fracasado se pone en juego con la cara de fracasado boca arriba. Resuelve las capacidades de “Preparación” de todas estas cartas.",
+      "expertOnly": false
+    },
+    {
+      "textEnglish": "If “Trust Established?” is checked in the campaign log and “Mary Defeated?” is not, put the Typhoid Mary campaign ally ({set-icon}210A) into play under any player’s control.",
+      "textSpanish": "Si está tachada la casilla “¿Confianza ganada?” en la hoja de campaña, pero no se ha tachado la casilla “¿María derrotada?”, se pone en juego el Aliado de campaña “María Tifoidea” ({set-icon}210A) controlado por cualquier jugador.",
+      "expertOnly": false
+    },
+    {
+      "textEnglish": "If the chosen scenario is the Kingpin scenario, turn to page 23. Otherwise, turn to the map on the next page to find the chosen scenario’s page in the rulebook and follow the additional setup instructions there.",
+      "textSpanish": "Si se ha elegido el escenario de Kingpin, pasa a la página 23. De lo contrario, consulta el mapa de la página siguiente para localizar la sección correspondiente al escenario elegido y completa sus instrucciones de preparación adicionales.",
+      "expertOnly": false
+    }
+  ],
+  "campaignVictory": [],
+  "scenarios": [
+    {
+      "scenarioNumber": 205,
+      "setup": [
+        {
+          "textEnglish": "Place 1 threat (2 threat instead in expert mode) on the main scheme for each check mark in the campaign log beside “Art Museum Heist”.",
+          "textSpanish": "Coloca 1 de Amenaza (2 de Amenaza en modo Experto) sobre el Plan principal por cada casilla tachada a la derecha de “Robo al Museo de Arte” en la hoja de campaña.",
+          "expertOnly": false
+        }
+      ],
+      "victory": [
+        {
+          "textEnglish": "If Disturbed Psyche ({set-icon}112) is in play and has at least 2 threat on it, check the “Trust Established?” box in the campaign log.",
+          "textSpanish": "Si está en juego “Mente perturbada” ({set-icon}112) y tiene encima por lo menos 2 de Amenaza, tacha la casilla “¿Confianza ganada?” en la hoja de campaña.",
+          "expertOnly": false
+        },
+        {
+          "textEnglish": "If the Typhoid Mary/Bloody Mary ally ({set-icon}210) is in the victory display, check the “Mary Defeated?” box in the campaign log.",
+          "textSpanish": "Si la carta de Aliado “María Tifoidea/Bloody Mary” ({set-icon}210) está en la zona de victoria, tacha la casilla “¿María derrotada?” en la hoja de campaña.",
+          "expertOnly": false
+        },
+        {
+          "textEnglish": "Record the title of each unique ally and support that was removed from the game in the campaign log.",
+          "textSpanish": "Anota en la hoja de campaña los nombres de todos los Aliados y Apoyos únicos que hayan sido eliminados de la partida.",
+          "expertOnly": false
+        },
+        {
+          "textEnglish": "Check the “Completed” box in the campaign log for Art Museum Heist.",
+          "textSpanish": "Tacha la casilla “Completado” que corresponde al escenario “Robo al Museo de Arte” en la hoja de campaña.",
+          "expertOnly": false
+        },
+        {
+          "textEnglish": "Go to “Campaign Setup” on page 9.",
+          "textSpanish": "Consulta la sección “Preparación de la campaña” en la página 9.",
+          "expertOnly": false
+        }
+      ]
+    },
+    {
+      "scenarioNumber": 206,
+      "setup": [
+        {
+          "textEnglish": "If there is at least one check mark beside “The Getaway” in the campaign log, find Jackknifed Tanker Truck and reveal it. If there are two check marks, place an additional 1 threat (2 threat instead in Expert mode) on Jackknifed Tanker Truck.",
+          "textSpanish": "Si hay al menos una casilla tachada a la derecha de “La huida” en la hoja de campaña, localiza el “Camión cisterna atravesado” y muéstralo. Si hay dos casillas tachadas, coloca 1 de Amenaza adicional (2 de Amenaza en modo Experto) sobre el “Camión cisterna atravesado”.",
+          "expertOnly": false
+        }
+      ],
+      "victory": [
+        {
+          "textEnglish": "If Disturbed Psyche ({set-icon}112) is in play and has at least 2 threat on it, check the “Trust Established?” box in the campaign log.",
+          "textSpanish": "Si está en juego “Mente perturbada” ({set-icon}112) y tiene encima por lo menos 2 de Amenaza, tacha la casilla “¿Confianza ganada?” en la hoja de campaña.",
+          "expertOnly": false
+        },
+        {
+          "textEnglish": "If the Typhoid Mary/Bloody Mary ally ({set-icon}210) is in the victory display, check the “Mary Defeated?” box in the campaign log.",
+          "textSpanish": "Si la carta de Aliado “María Tifoidea/Bloody Mary” ({set-icon}210) está en la zona de victoria, tacha la casilla “¿María derrotada?” en la hoja de campaña.",
+          "expertOnly": false
+        },
+        {
+          "textEnglish": "Record the title of each unique ally and support that was removed from the game in the campaign log.",
+          "textSpanish": "Anota en la hoja de campaña los nombres de todos los Aliados y Apoyos únicos que hayan sido eliminados de la partida.",
+          "expertOnly": false
+        },
+        {
+          "textEnglish": "Check the “Completed” box in the campaign log for The Getaway.",
+          "textSpanish": "Tacha la casilla “Completado” que corresponde al escenario “La huida” en la hoja de campaña.",
+          "expertOnly": false
+        },
+        {
+          "textEnglish": "Go to “Campaign Setup” on page 9.",
+          "textSpanish": "Consulta la sección “Preparación de la campaña” en la página 9.",
+          "expertOnly": false
+        }
+      ]
+    },
+    {
+      "scenarioNumber": 207,
+      "setup": [
+        {
+          "textEnglish": "Place 1 threat (2 threat in expert mode) on each main scheme for each check mark in the campaign log beside “Protection Racket.”",
+          "textSpanish": "Coloca 1 de Amenaza (2 de Amenaza en modo Experto) sobre cada Plan principal por cada casilla tachada a la derecha de “Red de extorsión” en la hoja de campaña.",
+          "expertOnly": false
+        }
+      ],
+      "victory": [
+        {
+          "textEnglish": "If Disturbed Psyche ({set-icon}112) is in play and has at least 2 threat on it, check the “Trust Established?” box in the campaign log.",
+          "textSpanish": "Si está en juego “Mente perturbada” ({set-icon}112) y tiene encima por lo menos 2 de Amenaza, tacha la casilla “¿Confianza ganada?” en la hoja de campaña.",
+          "expertOnly": false
+        },
+        {
+          "textEnglish": "If the Typhoid Mary/Bloody Mary ally ({set-icon}210) is in the victory display, check the “Mary Defeated?” box in the campaign log.",
+          "textSpanish": "Si la carta de Aliado “María Tifoidea/Bloody Mary” ({set-icon}210) está en la zona de victoria, tacha la casilla “¿María derrotada?” en la hoja de campaña.",
+          "expertOnly": false
+        },
+        {
+          "textEnglish": "Record the title of each unique ally and support that was removed from the game in the campaign log.",
+          "textSpanish": "Anota en la hoja de campaña los nombres de todos los Aliados y Apoyos únicos que hayan sido eliminados de la partida.",
+          "expertOnly": false
+        },
+        {
+          "textEnglish": "Check the “Completed” box in the campaign log for Protection Racket.",
+          "textSpanish": "Tacha la casilla “Completado” que corresponde al escenario “Red de extorsión” en la hoja de campaña.",
+          "expertOnly": false
+        },
+        {
+          "textEnglish": "Go to “Campaign Setup” on page 9.",
+          "textSpanish": "Consulta la sección “Preparación de la campaña” en la página 9.",
+          "expertOnly": false
+        }
+      ]
+    },
+    {
+      "scenarioNumber": 208,
+      "setup": [
+        {
+          "textEnglish": "If there is at least one check mark beside “The Raft Breakout” in the campaign log, give each Prisoner minion in play a tough status card. If there are two check marks, give each of those minions a facedown boost card as well.",
+          "textSpanish": "Si hay al menos una casilla tachada a la derecha de “Fuga de La Balsa” en la hoja de campaña, dale una carta de Estado “Duro” a cada Esbirro prisionero que esté en juego. Si hay dos casillas tachadas, dales también una carta de aumento boca abajo a cada uno.",
+          "expertOnly": false
+        }
+      ],
+      "victory": [
+        {
+          "textEnglish": "If Disturbed Psyche ({set-icon}112) is in play and has at least 2 threat on it, check the “Trust Established?” box in the campaign log.",
+          "textSpanish": "Si está en juego “Mente perturbada” ({set-icon}112) y tiene encima por lo menos 2 de Amenaza, tacha la casilla “¿Confianza ganada?” en la hoja de campaña.",
+          "expertOnly": false
+        },
+        {
+          "textEnglish": "If the Typhoid Mary/Bloody Mary ally ({set-icon}210) is in the victory display, check the “Mary Defeated?” box in the campaign log.",
+          "textSpanish": "Si la carta de Aliado “María Tifoidea/Bloody Mary” ({set-icon}210) está en la zona de victoria, tacha la casilla “¿María derrotada?” en la hoja de campaña.",
+          "expertOnly": false
+        },
+        {
+          "textEnglish": "Record the title of each unique ally and support that was removed from the game in the campaign log.",
+          "textSpanish": "Anota en la hoja de campaña los nombres de todos los Aliados y Apoyos únicos que hayan sido eliminados de la partida.",
+          "expertOnly": false
+        },
+        {
+          "textEnglish": "Check the “Completed” box in the campaign log for The Raft Breakout.",
+          "textSpanish": "Tacha la casilla “Completado” que corresponde al escenario “Fuga de La Balsa” en la hoja de campaña.",
+          "expertOnly": false
+        },
+        {
+          "textEnglish": "Go to “Campaign Setup” on page 9.",
+          "textSpanish": "Consulta la sección “Preparación de la campaña” en la página 9.",
+          "expertOnly": false
+        }
+      ]
+    },
+    {
+      "scenarioNumber": 209,
+      "setup": [
+        {
+          "textEnglish": "Remove 1 stamina counter from each Daily Bugle Support for each check mark in the campaign log beside “Stop the Presses!”",
+          "textSpanish": "Quita 1 contador de Aguante de cada Apoyo daily bugle por cada casilla tachada que haya a la derecha de “¡Paren rotativas!” en la hoja de campaña.",
+          "expertOnly": false
+        }
+      ],
+      "victory": [
+        {
+          "textEnglish": "If Disturbed Psyche ({set-icon}112) is in play and has at least 2 threat on it, check the “Trust Established?” box in the campaign log.",
+          "textSpanish": "Si está en juego “Mente perturbada” ({set-icon}112) y tiene encima por lo menos 2 de Amenaza, tacha la casilla “¿Confianza ganada?” en la hoja de campaña.",
+          "expertOnly": false
+        },
+        {
+          "textEnglish": "If the Typhoid Mary/Bloody Mary ally ({set-icon}210) is in the victory display, check the “Mary Defeated?” box in the campaign log.",
+          "textSpanish": "Si la carta de Aliado “María Tifoidea/Bloody Mary” ({set-icon}210) está en la zona de victoria, tacha la casilla “¿María derrotada?” en la hoja de campaña.",
+          "expertOnly": false
+        },
+        {
+          "textEnglish": "Record the title of each unique ally and support that was removed from the game in the campaign log.",
+          "textSpanish": "Anota en la hoja de campaña los nombres de todos los Aliados y Apoyos únicos que hayan sido eliminados de la partida.",
+          "expertOnly": false
+        },
+        {
+          "textEnglish": "Check the “Completed” box in the campaign log for Stop the Presses!.",
+          "textSpanish": "Tacha la casilla “Completado” que corresponde al escenario “¡Paren rotativas!” en la hoja de campaña.",
+          "expertOnly": false
+        },
+        {
+          "textEnglish": "Go to “Campaign Setup” on page 9.",
+          "textSpanish": "Consulta la sección “Preparación de la campaña” en la página 9.",
+          "expertOnly": false
+        }
+      ]
+    },
+    {
+      "scenarioNumber": 210,
+      "setup": [
+        {
+          "textEnglish": "If the number of Completed environments in play is at least:",
+          "textSpanish": "Si el número de cartas de Entorno que están en juego con la cara de completado boca arriba es como mínimo:",
+          "expertOnly": false
+        },
+        {
+          "textEnglish": "3, give each minion in play a tough status card.",
+          "textSpanish": "3, dale una carta de Estado “Duro” a cada Esbirro que esté en juego.",
+          "expertOnly": false
+        },
+        {
+          "textEnglish": "4, find and reveal the James Wesley attachment.",
+          "textSpanish": "4, localiza el Accesorio “James Wesley” y muéstralo.",
+          "expertOnly": false
+        }
+      ],
+      "victory": [
+        {
+          "textEnglish": "The players take down Kingpin and win the campaign!",
+          "textSpanish": "¡Los jugadores han derrotado a Kingpin y han ganado la campaña!",
+          "expertOnly": false
+        },
+        {
+          "textEnglish": "If there is at least one environment on its Completed side, choose and flip one to its Failed side and replay the scenario. Otherwise, the players lose the campaign.",
+          "textSpanish": "Si hay al menos una carta de Entorno con la cara de completado boca arriba, dale la vuelta a una de ellas de tu elección para poner boca arriba su cara de fracasado y luego el escenario puede volver a jugarse. De no ser así, los jugadores pierden la campaña.",
+          "expertOnly": true
+        }
+      ]
+    }
+  ]
+}
