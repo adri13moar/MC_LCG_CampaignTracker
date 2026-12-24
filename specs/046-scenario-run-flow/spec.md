@@ -19,7 +19,7 @@ This feature's requirements use the `F046-FR-xxx` namespace. It reuses the verba
 
 Feature 045 transcribed the rulebook `Preparación` and `Victoria` instructions of every populated campaign into `.sources/data/campaigns/{NNN}-{name}/rulebookInstructionsData.json`, but nothing in the application reads that data yet. Campaign 001 still renders hand-written static helper paragraphs in the scenario success modal (C001-FR-49–C001-FR-54 in `src/features/campaign-001/ui/decision-controls.ts`) and a hand-maintained reward catalogue (`src/features/campaign-001/data/scenario-rewards.ts`, rendered by `src/features/campaign-001/ui/scenario-rewards.ts` through the two-step modal hooks introduced by features 029 and 039). The instructions exist twice (source data and static copy), only cover the victory side, and cannot compute per-player totals or difficulty-specific wording.
 
-The objective is to turn the rulebook instructions into a data-driven, player-facing flow: pressing `Iniciar escenario` on a `CURRENT` scenario opens a three-step wizard — `Preparación`, `Victoria`, `Elecciones de jugadores` — with an in-memory draft, a single save on `Superado`, standardized bilingual copy authored in an app-side presentation layer, difficulty variants, rendered tokens and computed per-player totals, and automation bindings that reuse existing campaign rules. Campaign 001 is the pilot and the only campaign migrated by this feature; its static instruction copy and reward catalogue are replaced by the presentation layer without changing any campaign 001 rule. The shared runtime is built for later per-campaign migrations.
+The objective is to turn the rulebook instructions into a data-driven, player-facing flow: pressing `Iniciar escenario` on a `CURRENT` scenario opens a three-step wizard — `Preparación`, `Victoria`, `Elecciones de jugadores` — with an in-memory draft, a single save on `Superado`, standardized bilingual copy authored in an app-side presentation layer, per-difficulty instruction entries, rendered tokens and computed per-player totals, and automation bindings that reuse existing campaign rules. Campaign 001 is the pilot and the only campaign migrated by this feature; its static instruction copy and reward catalogue are replaced by the presentation layer without changing any campaign 001 rule. The shared runtime is built for later per-campaign migrations.
 
 ## Clarifications
 
@@ -35,9 +35,9 @@ The objective is to turn the rulebook instructions into a data-driven, player-fa
 ### Users / actors
 
 - Campaign Tracker player starting or recording a `CURRENT` scenario: needs the scenario setup, victory instructions and recording controls, and player elections in one guided three-step flow.
-- Campaign 001 player using `Iniciar escenario`, `Atrás`, `Cancelar` and `Superado`, and reviewing a `SUCCESSFUL` scenario card: needs recorded values and short derived consequence lines with no instructions on other rows.
+- Campaign 001 player using `Iniciar escenario`, `Atrás`, `Cancelar` and `Superado`, and reviewing a `SUCCESSFUL` scenario card: needs recorded values and authored derived consequence lines with no instructions on other rows.
 - Campaign 001 player with a run persisted before this feature: needs existing stored data and legacy upgrade drafts preserved.
-- Maintainer reviewing the presentation layer: needs 1:1 coverage against the immutable `.sources` data, wording-standard and glossary compliance, and fail-fast validation.
+- Maintainer reviewing the presentation layer: needs exact coverage against the immutable `.sources` data, wording-standard and glossary compliance, and fail-fast validation.
 - Player of campaigns 002–008 or 010: needs the current modal/grid behavior and `Fallido` handling unchanged.
 - Keyboard and screen-reader user: needs the native dialog, per-step focus, step headings and announcements preserved.
 
@@ -46,8 +46,8 @@ The objective is to turn the rulebook instructions into a data-driven, player-fa
 - **US1 (P1)**: As a player, I want `Iniciar escenario` to open a three-step wizard starting with the read-only `Preparación` step, so that I see the scenario setup, computed totals and derived values before recording the outcome.
 - **US2 (P1)**: As a player, I want the `Victoria` step to show the scenario's victory instructions and every outcome recording control, so that I record the whole scenario outcome in the same flow with one save.
 - **US3 (P1)**: As a player, I want the `Elecciones de jugadores` step to contain only player election choices, so that decisions are separated from outcome recording.
-- **US4 (P1)**: As a player, I want a `SUCCESSFUL` scenario card to show recorded step-2 and step-3 values plus short derived consequence lines, and non-success rows to show nothing, so that the run stays clean and informative.
-- **US5 (P1)**: As a player, I want standardized Spanish instructions with difficulty-correct variants, rendered icons and visible per-player totals, so that the instructions are unambiguous and never show raw tokens.
+- **US4 (P1)**: As a player, I want a `SUCCESSFUL` scenario card to show recorded step-2 and step-3 values plus authored derived consequence lines, and non-success rows to show nothing, so that the run stays clean and informative.
+- **US5 (P1)**: As a player, I want standardized Spanish instructions with difficulty-correct entries, rendered icons and visible per-player totals, so that the instructions are unambiguous and never show raw tokens.
 - **US6 (P1)**: As a campaign 001 player and maintainer, I want campaign 001 migrated to the data-driven presentation with its static copy and reward catalogue removed but behavior preserved, so that there is one source of truth.
 - **US7 (P2)**: As a maintainer, I want automated validation of the presentation layer, so that coverage, order, glossary, token, binding and difficulty-variant drift fail fast.
 - **US8 (P2)**: As a player of other campaigns or of a `Fallido` scenario, I want the current behavior preserved, so that this feature does not regress campaigns 002–008, 010 or defeat handling.
@@ -107,11 +107,11 @@ The objective is to turn the rulebook instructions into a data-driven, player-fa
 **Acceptance scenarios**:
 
 1. **Given** a `PENDING`, `CURRENT` or `FAILED` scenario row, **When** it renders, **Then** no instructions and no summaries appear.
-2. **Given** a `SUCCESSFUL` row, **Then** it shows the recorded step-2 and step-3 values and short derived consequence lines with standardized wording and glossary, for example `Escenario 5: X fichas de Amenaza por los contadores de Demora` and, in Expert, the engaged-player encounter-card consequence.
+2. **Given** a `SUCCESSFUL` row, **Then** it shows the recorded step-2 and step-3 values and authored derived consequence lines with standardized wording and glossary, for example `Escenario 5: X fichas de Amenaza por los contadores de Demora` and, in Expert, the engaged-player encounter-card consequence.
 3. **Given** a `SUCCESSFUL` scenario is reverted to `CURRENT`, **When** the wizard reopens, **Then** stored values are pre-filled; reverting to `PENDING` resets per the existing reversion rules and removes the card content.
 4. **Given** a terminal run, **Then** scenario cards are read-only with no `Iniciar escenario`, wizard or reversion control.
 
-### User Story 5 — Standardized copy, difficulty variants and tokens (Priority: P1)
+### User Story 5 — Standardized copy, difficulty entries and tokens (Priority: P1)
 
 **Why this priority**: Consistent wording and correct per-player values are required to render rulebook instructions safely and readably.
 
@@ -119,9 +119,9 @@ The objective is to turn the rulebook instructions into a data-driven, player-fa
 
 **Acceptance scenarios**:
 
-1. **Given** a source instruction that mixes Normal and Expert branches, **When** it renders in Normal or Expert difficulty, **Then** only the matching variant appears.
+1. **Given** a source instruction that mixes Normal and Expert branches, **When** it renders in Normal or Expert difficulty, **Then** only the instruction authored for the active difficulty appears.
 2. **Given** an `expertOnly: true` source instruction, **When** the campaign difficulty is Normal, **Then** the instruction is not rendered; in Expert it renders without redundant `en modo Experto` phrasing.
-3. **Given** `{per-player}` in the source, **When** rendered, **Then** the UI shows the computed per-player total from the run's player count (for example `1 por jugador · total: 4`) and never the raw token.
+3. **Given** `{per-player}` in the source, **When** rendered, **Then** the UI shows the computed per-player value and total from the persisted base value and the run's player count, plus the persisted source of that base value (for example `1 por jugador · total: 4 · contadores de Demora: 1`), and never the raw token.
 4. **Given** `{set-icon}` in the source, **When** rendered, **Then** it renders a small decorative inline icon placeholder slot before the card number with a European Spanish accessible label (for example `icono de conjunto`) and never the raw token.
 5. **Given** any rendered instruction, **Then** its wording follows the standard (imperative, condition-first, one action per instruction, final period; `cada jugador`/`su`, Arabic numerals, curly quotes “ ”, uppercase traits) and the normative glossary; `identidad` and `identidad de Héroe` never appear.
 
@@ -147,7 +147,7 @@ The objective is to turn the rulebook instructions into a data-driven, player-fa
 **Acceptance scenarios**:
 
 1. **Given** every source instruction of a migrated campaign, **Then** exactly one presentation entry maps to it by scenario number, kind and index in printed order.
-2. **Given** a missing, extra or reordered entry, a banned glossary variant, a raw token, an invalid binding or a missing required difficulty variant, **Then** validation fails naming campaign, scenario number, kind, index and field.
+2. **Given** a missing, extra or reordered entry, a banned glossary variant, a raw token, an invalid binding or an incomplete `normal`/`expert` split, **Then** validation fails naming campaign, scenario number, kind, index and field.
 3. **Given** a placeholder campaign (009 or 102) or an unmapped source, **Then** data access fails explicitly with a typed error and the affected row shows the visible European Spanish error in place of `Iniciar escenario` instead of rendering the wizard or silently falling back.
 
 ### User Story 8 — Non-regression of other campaigns (Priority: P2)
@@ -170,7 +170,7 @@ The objective is to turn the rulebook instructions into a data-driven, player-fa
 - **F046-FR-003**: WHILE `Preparación` renders, THE SYSTEM SHALL show difficulty-filtered read-only instructions and computed values, and SHALL NOT provide persisted input controls.
 - **F046-FR-004**: WHILE `Victoria` renders, THE SYSTEM SHALL show the scenario victory instructions and all existing outcome recording controls, reusing existing domain mutations and rules.
 - **F046-FR-005**: WHILE `Elecciones de jugadores` renders, THE SYSTEM SHALL show only player election choices (upgrades, card and pool selections, and equivalent election bindings).
-- **F046-FR-006**: WHEN a step would render no visible content, THE SYSTEM SHALL skip it; a step's visible content SHALL mean its difficulty-visible instructions (`Preparación`, `Victoria`) or its player election choices (`Elecciones de jugadores`), and recording controls SHALL NOT keep a step open. The primary action on the last rendered step SHALL read `Superado`; `Atrás` SHALL NOT render on the first rendered step.
+- **F046-FR-006**: WHEN a step would render no visible content, THE SYSTEM SHALL skip it; a step's visible content SHALL mean its difficulty-visible instructions (`Preparación`, `Victoria`) or its player election choices (`Elecciones de jugadores`), and recording controls SHALL NOT keep a step open. WHEN no step has visible content, THE SYSTEM SHALL still open the wizard with no step heading and `Superado` as the only gate action. The primary action on the last rendered step SHALL read `Superado`; `Atrás` SHALL NOT render on the first rendered step.
 - **F046-FR-007**: WHEN `Atrás` is activated, THE SYSTEM SHALL return to the previous rendered step preserving all draft edits; WHEN `Cancelar` or Escape is used, THE SYSTEM SHALL close the dialog and discard the draft without persistence.
 - **F046-FR-008**: WHEN `Superado` is activated on the last rendered step, THE SYSTEM SHALL validate and persist the draft values and scenario result exactly once through the existing submission path.
 - **F046-FR-009**: WHEN the wizard is closed and reopened for a scenario, THE SYSTEM SHALL restart scenario-local randomness and SHALL keep choices persisted by previous scenarios fixed.
@@ -182,11 +182,11 @@ The objective is to turn the rulebook instructions into a data-driven, player-fa
 ### Copy, wording standard and tokens
 
 - **F046-FR-014**: THE SYSTEM SHALL store app-side presentation copy in a per-campaign data module under the owning campaign feature (for campaign 001, `src/features/campaign-001/data/`), importing `.sources/data/campaigns/{NNN}-{name}/rulebookInstructionsData.json` directly through a typed registry (precedent: `src/features/run-lifecycle/domain/aspect-catalog.ts`).
-- **F046-FR-015**: EACH source instruction SHALL map 1:1 to exactly one presentation entry by scenario number, kind (`setup` or `victory`) and index, preserving printed order; the source file SHALL NOT be edited or written by the app.
+- **F046-FR-015**: EACH source instruction SHALL map by scenario number, kind (`setup` or `victory`) and index, preserving printed order, to exactly one presentation instruction — a single `both` entry, or a complete pair of `normal` and `expert` entries — and the source file SHALL NOT be edited or written by the app.
 - **F046-FR-016**: EVERY presentation instruction SHALL have standardized copy in both Spanish and English following the standard: imperative, condition-first, one action per instruction, final period; `cada jugador`/`su` (English `each player`/`their`); Arabic numerals; curly quotes “ ”; uppercase traits.
 - **F046-FR-017**: EVERY presentation instruction SHALL comply with the normative glossary below; banned variants (`identidad`, `identidad de Héroe`) SHALL NOT be authored or rendered.
-- **F046-FR-018**: WHEN a source instruction mixes Normal and Expert branches, THE SYSTEM SHALL split it into `normal` and `expert` variants and render only the active difficulty's variant; `expertOnly: true` steps SHALL render only in Expert runs, and redundant `en modo Experto` phrasing SHALL be dropped only in `expertOnly` steps.
-- **F046-FR-019**: WHEN `{per-player}` appears in a presentation instruction, THE SYSTEM SHALL render the computed per-player total based on the run's player count and SHALL always show the total, never the raw token.
+- **F046-FR-018**: WHEN a source instruction mixes Normal and Expert branches, THE SYSTEM SHALL represent it as two separate presentation instructions — one `normal` and one `expert` — and render only the one matching the active difficulty; a source instruction that does not mix branches SHALL be a single `both` instruction; `expertOnly: true` source instructions SHALL be a single `expert` instruction rendered only in Expert runs, and redundant `en modo Experto` phrasing SHALL be dropped only in `expertOnly` instructions.
+- **F046-FR-019**: WHEN `{per-player}` appears in a presentation instruction, THE SYSTEM SHALL resolve the bound `perPlayerTotal` value as the campaign binding's persisted base value (for campaign 001, `X` = Scenario 2's persisted `delayCountersOnMainScheme`, `0` when unrecorded), use that base value as the per-player value and base value × the run's player count as the total, and always show both values and the persisted source the base value came from; the player count includes every player in the run, because a defeated player (hero at 0 HP at victory) is excluded only from Victory rewards and remains in the campaign. The raw token SHALL never render.
 - **F046-FR-020**: WHEN `{set-icon}` appears in a presentation instruction, THE SYSTEM SHALL render a small decorative inline icon placeholder slot before the card number with a European Spanish accessible label (for example `icono de conjunto`), and SHALL never render the raw token.
 - **F046-FR-021**: THE SYSTEM SHALL render European Spanish only; standardized English copy SHALL be authored and validated in the data layer but SHALL NOT be rendered by this feature.
 - **F046-FR-022**: THE SYSTEM SHALL NOT introduce any rule absent from the campaign source data or the owning campaign specification.
@@ -214,15 +214,15 @@ The objective is to turn the rulebook instructions into a data-driven, player-fa
 
 - **F046-FR-023**: THE PRESENTATION SCHEMA SHALL allow only these bindings: `perPlayerTotal`, `counter`, `checkbox`, `playerPicker`, `playerChoice`, `poolAddition`, `derivedValue`, `recorded`, `prose`; `prose` SHALL be text only, and no runtime natural-language inference is permitted.
 - **F046-FR-024**: EACH binding SHALL reuse existing domain mutations and rules; no binding SHALL alter campaign rules.
-- **F046-FR-025**: COMPUTED values in `Preparación` (per-player totals and derived values from prior persisted outcomes) SHALL be read-only and derived only from persisted run data.
+- **F046-FR-025**: COMPUTED values in `Preparación` (per-player totals and derived values from prior persisted outcomes) SHALL be read-only, derived only from persisted run data, and shown with a European Spanish label naming the persisted source; an instruction entry SHALL carry at most one binding.
 - **F046-FR-026**: PLAYER election bindings SHALL reuse existing uniqueness, skip and tier rules (for example campaign 001 TECHNOLOGY and basic ALTERATION upgrades).
-- **F046-FR-027**: SUCCESSFUL cards SHALL compute short derived consequence lines from persisted fields, for example `Escenario 5: X fichas de Amenaza por los contadores de Demora` and the Expert engaged-player encounter-card consequence; these summary lines SHALL be authored as standardized player-facing copy complying with the wording standard (F046-FR-016) and the normative glossary (F046-FR-017).
+- **F046-FR-027**: SUCCESSFUL cards SHALL compute authored derived consequence lines from persisted fields (one line per consequence, authored per campaign in the presentation data), for example `Escenario 5: X fichas de Amenaza por los contadores de Demora` and the Expert engaged-player encounter-card consequence; these summary lines SHALL be authored as standardized player-facing copy complying with the wording standard (F046-FR-016) and the normative glossary (F046-FR-017).
 - **F046-FR-028**: PERSISTED fields SHALL remain the existing campaign scenario and per-player fields; no new persisted reward fields or schema changes are required.
 
 ### Cards, persistence and migration
 
 - **F046-FR-029**: WHEN a scenario row is not `SUCCESSFUL`, THE SYSTEM SHALL render no instructions and no summaries.
-- **F046-FR-030**: WHEN a scenario row is `SUCCESSFUL`, THE SYSTEM SHALL render recorded step-2 and step-3 values plus short derived consequence lines, read-only.
+- **F046-FR-030**: WHEN a scenario row is `SUCCESSFUL`, THE SYSTEM SHALL render recorded step-2 and step-3 values plus the authored derived consequence lines defined in F046-FR-027, read-only.
 - **F046-FR-031**: ONE `Superado` activation SHALL persist step-2 values, step-3 choices and the scenario result in a single save.
 - **F046-FR-032**: CAMPAIGN 001 SHALL opt into the three-step flow; its static instruction copy in `src/features/campaign-001/ui/decision-controls.ts` and its reward catalogue (`src/features/campaign-001/data/scenario-rewards.ts`, `src/features/campaign-001/ui/scenario-rewards.ts`) SHALL be removed while content and behavior are preserved through presentation data, with the summary wording standardized per F046-FR-027, F046-FR-016 and F046-FR-017.
 - **F046-FR-033**: ALL existing campaign 001 rules (experimental weapons, delay counters, rescued allies, Hydra Prison, hero mode, engaged players, removed allies, upgrades, Expert ending HP, defeated-player exclusion, superior-tier rule) SHALL be preserved.
@@ -232,7 +232,7 @@ The objective is to turn the rulebook instructions into a data-driven, player-fa
 
 ### Validation and data integrity
 
-- **F046-FR-037**: THE VALIDATOR SHALL enforce 1:1 coverage, ordering, glossary compliance, absence of banned variants and raw tokens, binding validity and the presence of both difficulty variants where required.
+- **F046-FR-037**: THE VALIDATOR SHALL enforce coverage, ordering, glossary compliance, absence of banned variants and raw tokens, binding validity and the structural difficulty mapping (one `expert` entry per `expertOnly` source instruction; otherwise one `both` entry or a complete `normal`+`expert` pair).
 - **F046-FR-038**: VALIDATION errors SHALL identify the campaign, scenario number, kind, index and failing field.
 - **F046-FR-039**: DATA ACCESS SHALL fail explicitly with a typed error for placeholder campaigns (009 and 102), missing presentation entries or unsupported scenario mappings; no silent fallback SHALL occur. The affected scenario row SHALL render a visible European Spanish error message in place of `Iniciar escenario`, SHALL NOT open the wizard or write data, and SHALL leave the rest of the screen usable.
 - **F046-FR-040**: THE REGISTRY SHALL key scenarios by `scenarioNumber` and accommodate campaign 010's mapping 205–210 without hard-coded campaign branches in shared modules.
@@ -245,7 +245,7 @@ The objective is to turn the rulebook instructions into a data-driven, player-fa
 ## 5. Key entities
 
 - **Rulebook instruction source step**: immutable entry in `rulebookInstructionsData.json` (`textEnglish`, `textSpanish`, `expertOnly`) at campaign, setup or victory level; never written by the app.
-- **Presentation instruction entry**: app-side per-campaign entry keyed by scenario number, kind (`setup` or `victory`) and index, holding standardized `spanish` and `english` copy, optional `normal` and `expert` variants, and an optional binding; validated 1:1 against source.
+- **Presentation instruction entry**: app-side per-campaign entry keyed by scenario number, kind (`setup` or `victory`), index and difficulty (`both`, `normal` or `expert`), holding standardized `copy` (`spanish`/`english`) and an optional binding; a mixed-difficulty source instruction is represented by a `normal` entry and an `expert` entry, and every entry is validated against source.
 - **Binding**: one of `perPlayerTotal`, `counter`, `checkbox`, `playerPicker`, `playerChoice`, `poolAddition`, `derivedValue`, `recorded`, `prose`; reuses existing domain mutations and returns next state.
 - **Scenario run wizard**: native `<dialog>` with ordered steps `Preparación`, `Victoria`, `Elecciones de jugadores`, skipping empty steps, holding one in-memory draft and performing one save.
 - **Scenario draft**: in-memory copy of the Campaign Run used by the wizard; discarded on cancel; persisted once on `Superado`.
@@ -256,7 +256,7 @@ The objective is to turn the rulebook instructions into a data-driven, player-fa
 - SC-001: Every acceptance scenario across US1–US8 has automated tests written before production changes.
 - SC-002: A campaign 001 scenario completed through the wizard persists exactly one run containing step-2 values, step-3 choices and `SUCCESSFUL`; `Cancelar` and Escape write nothing.
 - SC-003: No static instruction copy or reward catalogue remains for campaign 001; all prior 001 rules and content pass through presentation data.
-- SC-004: Every rendered instruction maps 1:1 to source, shows no raw tokens or banned variants, renders the correct difficulty variant, and computes per-player totals from the run's player count.
+- SC-004: Every rendered instruction maps to source, shows no raw tokens or banned variants, renders only the entry for the active difficulty, and computes per-player values from persisted campaign fields with totals as per-player value × the run's player count, showing the persisted source.
 - SC-005: Non-success scenario rows render no instructions or summaries; `SUCCESSFUL` rows show recorded step-2/3 values and derived consequence lines read-only.
 - SC-006: The validator accepts committed data and rejects every invalid fixture with precise errors; placeholder and unmapped data fail explicitly.
 - SC-007: Campaigns 002–008 and 010 and `Fallido` behavior remain green in the existing suites.
@@ -270,7 +270,7 @@ The objective is to turn the rulebook instructions into a data-driven, player-fa
 - Campaign 010's scenario number mapping 205–210 is the developer-confirmed mapping from feature 045 and is accommodated by the registry key without per-campaign branches in shared modules.
 - Existing campaign scenario and per-player fields are sufficient; no new persisted fields are needed and no export/import compatibility constraint applies in this development environment.
 - Existing dialog accessibility, offline behavior and error-message patterns from features 029, 036 and 039 are reused.
-- For per-player totals, the run's number of players is the active hero count unless a campaign rule explicitly excludes a player.
+- For per-player totals, the run's number of players is the run's player count. A defeated player (hero at 0 HP at victory) is excluded only from Victory rewards; they remain in the campaign and still count in scenario setup totals.
 - The presentation layer is the only new copy source for migrated campaigns; campaign specifications remain the rule contract.
 
 ## 8. Dependencies
@@ -299,10 +299,10 @@ The objective is to turn the rulebook instructions into a data-driven, player-fa
 |---|---|
 | D-202 | `Iniciar escenario` on `CURRENT` rows opens the three-step wizard `Preparación` → `Victoria` → `Elecciones de jugadores`; empty steps auto-skip; the last rendered step's primary action is `Superado`; `Atrás` preserves the draft; `Cancelar` and Escape discard; one save on `Superado`. |
 | D-203 | `Preparación` is read-only with computed values; reopening restarts scenario-local randomness while prior persisted choices stay fixed. |
-| D-204 | Non-success scenario cards render nothing; `SUCCESSFUL` cards show recorded step-2/3 values plus short derived consequence lines. |
+| D-204 | Non-success scenario cards render nothing; `SUCCESSFUL` cards show recorded step-2/3 values plus authored derived consequence lines. |
 | D-205 | App-side per-campaign presentation layer validated 1:1 against immutable verbatim source; standardized Spanish and English copy with glossary and banned variants; `.sources` never edited. |
-| D-206 | Mixed-difficulty instructions split into normal/expert variants; `expertOnly` steps visible only in Expert; `{per-player}` and `{set-icon}` rendered, never raw. |
+| D-206 | Mixed-difficulty instructions split into two presentation instructions (`normal` and `expert`); `expertOnly` steps visible only in Expert; `{per-player}` and `{set-icon}` rendered, never raw. |
 | D-207 | Allowed bindings: `perPlayerTotal`, `counter`, `checkbox`, `playerPicker`, `playerChoice`, `poolAddition`, `derivedValue`, `recorded`, `prose`; reuse existing mutations; no runtime natural-language inference; persisted fields remain scenario fields. |
 | D-208 | Migration scope: shared runtime plus campaign 001 pilot; remove campaign 001 static instruction copy and reward catalogue; other campaigns unchanged; campaign 008/010 campaign-start flow deferred. |
 | D-209 | `Fallido` unchanged (Expert final scenario, `LOST`); persistence failure keeps existing error behavior. |
-| D-210 | Automated validation (coverage/order, glossary, banned variants, raw tokens, bindings, difficulty variants) with explicit failure for unmapped or placeholder data; direct typed JSON import and `scenarioNumber` registry keying including campaign 010 mapping 205–210. |
+| D-210 | Automated validation (coverage/order, glossary, banned variants, raw tokens, bindings, difficulty-entry pairing) with explicit failure for unmapped or placeholder data; direct typed JSON import and `scenarioNumber` registry keying including campaign 010 mapping 205–210. |

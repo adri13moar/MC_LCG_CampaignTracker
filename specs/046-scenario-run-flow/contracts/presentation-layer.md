@@ -22,10 +22,11 @@ results. It is implemented by `src/features/scenario-run-flow/` and per-campaign
 - `ScenarioPresentation`: `{ scenarioNumbers, instructions, summaries }`.
 - `PresentationInstructionEntry`:
   - `scenarioNumber: number`, `kind: 'setup' | 'victory'`, `index: number`;
-  - `expertOnly: boolean` (mirrors source);
+  - `difficulty: 'both' | 'normal' | 'expert'` — `both` for an instruction shared by both
+    difficulties; a mixed-branch source instruction is split into two entries, `normal` and `expert`;
+    an `expertOnly: true` source instruction is a single `expert` entry;
   - `copy: { spanish: string; english: string }`;
-  - `expertCopy?: { spanish: string; english: string }` required when source mixes branches;
-  - `binding?: { kind: BindingKind; id: string }`.
+  - `binding?: { kind: BindingKind; id: string }` (per entry).
 - `BindingKind = 'perPlayerTotal' | 'counter' | 'checkbox' | 'playerPicker' | 'playerChoice' |
   'poolAddition' | 'derivedValue' | 'recorded' | 'prose'`.
 - `PresentationSummaryLine`: `{ id, copy: { spanish, english }, binding: { kind: 'recorded' |
@@ -34,9 +35,10 @@ results. It is implemented by `src/features/scenario-run-flow/` and per-campaign
   - `bindings`: handler per binding id, declaring its kind;
   - editable kinds expose value read and a mutation `(draft, input) => CampaignRun` implemented from
     existing domain mutations;
-  - read-only kinds expose a resolver from persisted run fields (player count is the run's active
-    hero count unless a campaign rule explicitly excludes a player);
-  - `hasElections(scenarioKey, difficulty)` for step 3 visibility;
+  - read-only kinds expose a resolver from persisted run fields (player count is the run's player
+    count, including a defeated player); `perPlayerTotal` returns `{ perPlayer, total, sourceLabel }`
+    and `derivedValue` returns `{ label, value }`, both labelled in European Spanish;
+  - `hasElections(scenarioKey)` for step 3 visibility;
   - `resolveSummaryLines(run, scenarioKey, difficulty)` for `SUCCESSFUL` cards.
 - Adapters never persist, never mutate their input run and never alter campaign rules
   (F046-FR-024, F046-FR-028).
@@ -52,15 +54,15 @@ Rejection rules:
 
 | Code | Rule |
 |---|---|
-| `MISSING_ENTRY`, `EXTRA_ENTRY` | Source instructions and presentation entries match exactly by scenario number, kind and index. |
-| `OUT_OF_ORDER` | Entries preserve printed source order. |
+| `MISSING_ENTRY`, `EXTRA_ENTRY` | Source instructions and presentation entries match by scenario number, kind and index: one `both` entry, or a complete `normal`+`expert` pair, for every non-`expertOnly` source; one `expert` entry for every `expertOnly` source; duplicate, stray or mixed `both`+split entries in the same group fail `EXTRA_ENTRY`. |
+| `OUT_OF_ORDER` | Entries preserve printed source order, with the `normal` entry before the `expert` entry of a split pair. |
 | `MISSING_COPY` | Spanish and English copy are non-empty on every entry and summary line. |
 | `BANNED_GLOSSARY` | Spanish copy and summary lines contain no `identidad` or `identidad de Héroe`. |
 | `INVALID_STYLE` | Spanish copy uses curly quotes `“ ”`, Arabic numerals and terminal sentence punctuation; no straight double quotes. |
 | `UNKNOWN_TOKEN` | Only `{per-player}` and `{set-icon}` tokens appear; no malformed or unknown `{...}` tokens. |
-| `INVALID_BINDING` | Binding kind is in the allowed set and its `id` exists in the adapter with a matching kind; `{per-player}` requires a `perPlayerTotal` binding. |
-| `MISSING_VARIANT` | A source instruction mixing Normal and Expert branches has both base and `expertCopy` variants. |
-| `EXPERT_PHRASE` | `expertOnly: true` entries contain no redundant expert-mode phrasing. |
+| `INVALID_BINDING` | Binding kind is in the allowed set and its `id` exists in the adapter with a matching kind; `{per-player}` requires a `perPlayerTotal` binding; an entry has at most one binding, and a `derivedValue` binding needs no token. |
+| `MISSING_VARIANT` | A split source instruction has only one of its `normal`/`expert` entries (the pair is incomplete). |
+| `EXPERT_PHRASE` | The `expert` entry of an `expertOnly: true` source instruction contains no redundant expert-mode phrasing. |
 | `PLACEHOLDER_SOURCE` | Placeholder source campaigns cannot register a renderable layer. |
 
 Validator contract is pure and deterministic; source data is passed in, never imported by the shared
@@ -87,15 +89,19 @@ and leaves the rest of the screen usable (F046-FR-039).
 
 ## 5. Token rendering contract
 
-- `resolveInstructionCopy(entry, difficulty)` returns `{ visible, variants, selectedCopy }`:
-  - `visible` is `false` for `expertOnly` entries in Normal difficulty;
-  - `selectedCopy` is `expertCopy` in Expert when present, otherwise `copy`;
+- `resolveInstructionCopy(entry, difficulty)` returns `{ visible, selectedCopy }`:
+  - `visible` is `false` when `entry.difficulty` is `normal` in Expert or `expert` in Normal;
+  - `selectedCopy` is `entry.copy`;
   - no raw token survives rendering.
 - `tokenizeInstructionText(text)` returns ordered segments of kind `text`, `perPlayerTotal` or
   `setIcon`.
-- `perPlayerTotal` segment renders the computed per-player value and total from the bound resolver,
-  formatted as current European Spanish copy (for example `1 por jugador · total: 4`), never the raw
-  token (F046-FR-019).
+- `perPlayerTotal` segment renders the bound resolver's values as
+  `{perPlayer} por jugador · total: {total} · {sourceLabel}: {perPlayer}` (for example
+  `1 por jugador · total: 4 · contadores de Demora: 1`), where `perPlayer` is the campaign's persisted
+  base value (campaign 001: `delayCountersOnMainScheme`, default `0`), `total` is
+  `perPlayer × run.playerCount` (counting every player in the run, including a defeated player), and
+  `sourceLabel` is the campaign-owned European Spanish label naming the persisted source; the raw
+  token never renders (F046-FR-019).
 - `setIcon` segment renders a small inline placeholder element `data-role="set-icon"` with `role="img"`
   and a European Spanish accessible label (for example `icono de conjunto`) before the card number,
   never the raw token (F046-FR-020).

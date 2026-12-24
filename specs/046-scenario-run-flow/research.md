@@ -30,19 +30,23 @@ the 2026-12-24 developer decisions (D-202–D-210) and the repository patterns i
   numbering cleanly); parsing the JSON at runtime through `fetch` (breaks offline simplicity and test
   determinism); branching on `campaignId` in shared modules (prohibited by principle VI).
 
-## R-03 — Presentation copy schema and difficulty variants
+## R-03 — Presentation copy schema and difficulty entries
 
-- **Decision**: One entry per source instruction holds `scenarioNumber`, `kind`, `index`,
-  `expertOnly`, a base localized copy (`spanish`, `english`) and an optional `expertCopy` for
-  instructions whose source mixes Normal and Expert branches; both languages are mandatory.
-  `expertOnly: true` prevents rendering in Normal runs and authoring keeps redundant expert wording
-  out of those entries.
-- **Rationale**: The source arrays carry one object per printed step with `expertOnly`; campaign 001
-  has one mixed-branch step (scenario 5 setup index 2) and no campaign-level entries. A base plus
-  optional expert variant keeps the 1:1 mapping simple and lets validation require both variants only
-  where the source mixes branches (F046-FR-015–018).
-- **Alternatives considered**: Storing arrays of difficulty-tagged copies (more indirection for a
-  single optional variant); translating source files at build time (prohibited: `.sources` is
+- **Decision**: One entry per `(scenarioNumber, kind, index, difficulty)` holds `difficulty`
+  (`both`, `normal` or `expert`) and a localized copy (`spanish`, `english`); both languages are
+  mandatory. A mixed-branch source instruction is split into two separate presentation instructions
+  (`normal` and `expert`), a single-branch instruction uses `both`, and an `expertOnly: true` source
+  instruction is a single `expert` entry that never renders in Normal runs and drops redundant expert
+  wording.
+- **Rationale**: The source arrays carry one object per printed step with only `expertOnly` and the
+  two texts; nothing marks which steps mix Normal and Expert branches. Declaring the split
+  structurally in the presentation data lets the validator enforce complete `normal`+`expert` pairs
+  without guessing branches from free prose, and each split entry carries its own tokens and binding
+  (F046-FR-015–018). Campaign 001 has one mixed-branch step (scenario 5 setup index 2) and no
+  campaign-level entries.
+- **Alternatives considered**: A single entry with an optional `expertCopy` (rejected: requiring it
+  forced prose inference, and keyword matching false-positives on `expertOnly` entries mentioning
+  "expert campaign set"); translating source files at build time (prohibited: `.sources` is
   immutable).
 
 ## R-04 — Tokens `{per-player}` and `{set-icon}`

@@ -59,6 +59,10 @@ UI and DOM contract for the three-step scenario run flow, its row entry and the 
 - Read-only: renders difficulty-filtered `setup` instruction copy and computed values.
 - Computed values come from `perPlayerTotal`/`derivedValue` bindings resolved from persisted run
   data; no persisted input controls are rendered.
+- `perPlayerTotal` renders inline at the `{per-player}` token; `derivedValue` renders as a read-only
+  `data-role="scenario-computed-value"` element after the instruction copy showing
+  `{label}: {value}` from the campaign resolver (campaign 001: `contadores de Demora: 1`). An
+  instruction entry carries at most one binding.
 
 ### `Victoria`
 

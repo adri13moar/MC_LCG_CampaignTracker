@@ -38,10 +38,9 @@ setup, 1 victory), non-empty English and Spanish text in all 32 entries, 0 campa
 |---|---|---|
 | `scenarioNumber` | positive integer | Must match a source scenario number present in the owning campaign's instruction source. |
 | `kind` | `'setup' \| 'victory'` | Must match the source array. |
-| `index` | non-negative integer | Must match a source index; entries cover every source instruction exactly once in printed order (1:1). |
-| `expertOnly` | boolean | Mirrors the source marker; rendered only in Expert runs and authoring drops redundant expert wording. |
-| `copy` | `LocalizedCopy` | Base/Normal copy; required. |
-| `expertCopy` | `LocalizedCopy` (optional) | Required when the source instruction mixes Normal and Expert branches; selected only in Expert runs. |
+| `index` | non-negative integer | Must match a source index; entries cover every source instruction in printed order. |
+| `difficulty` | `'both' \| 'normal' \| 'expert'` | `both` for a single entry used in Normal and Expert runs; `normal` and `expert` as a complete pair when the source instruction mixes Normal and Expert branches; `expert` as a single entry when the source instruction is `expertOnly: true`. |
+| `copy` | `LocalizedCopy` | Standardized copy for this entry; required. |
 | `binding` | `PresentationBinding` (optional) | Absent for pure prose; `prose` may also be explicit for clarity. |
 
 Notes:
@@ -51,7 +50,13 @@ Notes:
 - Banned glossary variants: `identidad`, `identidad de Héroe` (standard: `Superhéroe`, hero form as
   `Héroe`/`forma de Héroe`). Standardized copy uses the normative glossary terms, Arabic numerals,
   curly quotes `“ ”` and uppercase trait names.
-- `expertOnly: true` entries exclude redundant `en modo Experto` phrasing in authored copy.
+- Entries covering `expertOnly: true` source instructions use `difficulty: 'expert'` and exclude
+  redundant `en modo Experto` phrasing in authored copy.
+- A split source instruction has both a `normal` entry and an `expert` entry for the same
+  `(scenarioNumber, kind, index)`; each entry carries its own copy, token occurrences and optional
+  binding.
+- Each entry carries at most one binding; `{per-player}` requires a `perPlayerTotal` binding, while
+  a `derivedValue` binding has no inline token and renders the computed readout.
 
 ### PresentationBinding
 
@@ -59,13 +64,13 @@ Closed union of nine kinds (F046-FR-023):
 
 | `kind` | Purpose | Handler requirement |
 |---|---|---|
-| `perPlayerTotal` | Computed per-player value and total shown read-only in `Preparación`. | Resolver using persisted run fields and player count. |
+| `perPlayerTotal` | Computed per-player value and total shown read-only in `Preparación`. | Resolver returns the persisted base value (campaign 001: Scenario 2 `delayCountersOnMainScheme`, default `0`) as the per-player value, base value × the run's player count (every player in the run, including a defeated player) as the total, and the campaign-owned Spanish label naming the persisted source. |
 | `counter` | Numeric recording control in `Victoria`. | `getValue` and mutation wrapper over existing domain mutation. |
 | `checkbox` | Boolean or per-player membership recording control in `Victoria`. | `getValue` and mutation wrapper. |
 | `playerPicker` | Per-player selection recording control in `Victoria`. | Selection/uniqueness over existing domain rules. |
 | `playerChoice` | Per-player election control in `Elecciones de jugadores`. | Uniqueness, skip and no-selection over existing rules. |
 | `poolAddition` | Per-player pool election control in `Elecciones de jugadores`. | Pool membership over existing rules. |
-| `derivedValue` | Computed read-only value from persisted outcomes (`Preparación` or summary line). | Resolver over persisted run fields. |
+| `derivedValue` | Computed read-only value from persisted outcomes (`Preparación` or summary line). | Resolver over persisted run fields returning `{ label, value }` with a campaign-owned European Spanish label; on a `Preparación` instruction it renders as a read-only `data-role="scenario-computed-value"` readout (`{label}: {value}`) after the instruction copy and needs no inline token. |
 | `recorded` | Read-only recorded value shown on a `SUCCESSFUL` card. | Resolver over persisted run fields. |
 | `prose` | Text only, no control or computed value. | None; no inference is permitted. |
 
@@ -104,8 +109,8 @@ with the matching kind.
 
 | Member | Contract |
 |---|---|
-| `bindings` | `Readonly<Record<string, CampaignBindingHandler>>`; each handler declares its `kind`, resolves values from a run, and for editable kinds applies mutations returning a `CampaignRun` draft. |
-| `hasElections(scenarioKey, difficulty)` | Returns whether election choices exist for the scenario (used for step 3 visibility). |
+| `bindings` | `Readonly<Record<string, CampaignBindingHandler>>`; each handler declares its `kind`, resolves values from a run, and for editable kinds applies mutations returning a `CampaignRun` draft. A `perPlayerTotal` resolver returns `{ perPlayer, total, sourceLabel }` where `perPlayer` is the persisted base value, `total` is `perPlayer × run.playerCount` and `sourceLabel` names the persisted source in European Spanish. |
+| `hasElections(scenarioKey)` | Returns whether election choices exist for the scenario (used for step 3 visibility). |
 | `resolveSummaryLines(run, scenarioKey, difficulty)` | Returns resolved `recorded`/`derivedValue` values for authored summary lines. |
 
 Handlers reuse existing domain rules and mutations; they never persist, never mutate their input
@@ -119,7 +124,7 @@ run and never invent rules.
 | `scenarioNumber` | positive integer (when applicable) |
 | `kind` | `'setup' \| 'victory'` (when applicable) |
 | `index` | non-negative integer (when applicable) |
-| `field` | string naming the failing field, e.g. `spanish`, `english`, `binding`, `expertCopy`, `scenarioNumber`, `order` |
+| `field` | string naming the failing field, e.g. `spanish`, `english`, `binding`, `difficulty`, `scenarioNumber`, `order` |
 | `code` | stable rejection code (e.g. `MISSING_ENTRY`, `EXTRA_ENTRY`, `OUT_OF_ORDER`, `BANNED_GLOSSARY`, `UNKNOWN_TOKEN`, `INVALID_BINDING`, `MISSING_VARIANT`, `EXPERT_PHRASE`) |
 | `message` | English diagnostic text |
 
@@ -161,8 +166,8 @@ derived consequence lines. Absent on `PENDING`, `CURRENT` and `FAILED` rows.
 
 - A campaign has at most one `PresentationLayer`; a layer maps one or more `scenarioNumbers` to
   `ScenarioPresentation` entries and one source file.
-- Each `PresentationInstructionEntry` maps to exactly one `RulebookInstructionSource` step by
-  `(campaignId, scenarioNumber, kind, index)`.
+- Each `PresentationInstructionEntry` maps to one `RulebookInstructionSource` step by
+  `(campaignId, scenarioNumber, kind, index)`; a split step maps to a `normal` and an `expert` entry.
 - Each `PresentationBinding` resolves through exactly one campaign-owned handler, which delegates to
   existing domain mutations or read-only resolvers over persisted fields.
 - The wizard owns one `ScenarioDraft`; bindings return updated drafts and never repository writes.
@@ -171,15 +176,22 @@ derived consequence lines. Absent on `PENDING`, `CURRENT` and `FAILED` rows.
 
 ## 3. Validation rules (mapped to requirements)
 
-1. 1:1 coverage in printed order per scenario number, kind and index (F046-FR-015).
+1. Coverage in printed order per scenario number, kind and index: each source instruction has one
+   `both` entry, or a complete `normal`+`expert` pair, and each `expertOnly` source instruction has
+   one `expert` entry (F046-FR-015).
 2. Every entry has non-empty standardized Spanish and English copy; `english` is validated but never
    rendered (F046-FR-016, F046-FR-021).
 3. Banned glossary variants (`identidad`, `identidad de Héroe`) are rejected in Spanish copy and
    summary lines; straight quotes and unknown tokens are rejected (F046-FR-017, F046-FR-037).
-4. Mixed-difficulty source instructions require both base and `expertCopy` variants; `expertOnly`
-   entries mirror source and exclude redundant expert wording (F046-FR-018).
+4. Difficulty mapping is structural: an `expertOnly: true` source instruction has exactly one
+   `difficulty: 'expert'` entry, and any other source instruction has either one `difficulty: 'both'`
+   entry or a complete `normal` + `expert` pair; a half pair fails `MISSING_VARIANT`, duplicates or
+   stray difficulty entries fail `EXTRA_ENTRY`, entries for `expertOnly` sources exclude redundant
+   expert wording, and neither copy nor validator guesses a branch from source prose (F046-FR-018).
 5. `{per-player}` requires a `perPlayerTotal` binding; `{set-icon}` renders an accessible inline
-   slot; only these tokens are allowed (F046-FR-019, F046-FR-020).
+   slot; only these tokens are allowed; an entry has at most one binding, and a `derivedValue`
+   binding needs no token and renders a read-only computed readout (F046-FR-019, F046-FR-020,
+   F046-FR-025).
 6. Binding kinds are limited to the nine allowed kinds and every `id` resolves in the campaign
    adapter with a matching kind (F046-FR-023, F046-FR-024).
 7. Summary lines use `recorded`/`derivedValue` bindings and the same copy rules (F046-FR-027).
@@ -210,10 +222,14 @@ instructions for steps 1–2, election choices for step 3); recording controls n
 
 ## 5. Campaign 001 pilot mapping summary
 
-- 32 instruction entries: 19 `setup` (scenario 1 none; scenarios 2–4 four each; scenario 5 seven) and
-  13 `victory` (scenario 1 three; scenario 2 three; scenario 3 two; scenario 4 four; scenario 5 one).
-- Mixed-difficulty instruction: scenario 5 setup index 2; base copy is the Normal variant, `expertCopy`
-  is the Expert variant using `{per-player}` with a `perPlayerTotal` binding.
+- 32 source instructions covered by 33 presentation entries: 19 `setup` (scenario 1 none; scenarios
+  2–4 four each; scenario 5 seven) and 13 `victory` (scenario 1 three; scenario 2 three; scenario 3
+  two; scenario 4 four; scenario 5 one). Every entry is `difficulty: 'both'` except the split pair and
+  the `expertOnly` sources, which are single `difficulty: 'expert'` entries.
+- Mixed-difficulty instruction: scenario 5 setup index 2 becomes two entries — `normal` (the Normal
+  threat sentence without `{per-player}`, carrying a `derivedValue` binding for the Scenario 2 delay
+  counters rendered as the read-only computed readout `contadores de Demora: X`) and `expert` (the
+  Expert instruction using `{per-player}` with a `perPlayerTotal` binding).
 - Token inventory: one `{per-player}` (scenario 5 setup index 2); zero `{set-icon}` tokens in
   campaign 001 (covered by a fixture test).
 - Summary lines authored for campaign 001: scenario 2 delay-counter consequence targeting scenario 5
