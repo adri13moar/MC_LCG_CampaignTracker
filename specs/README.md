@@ -50,6 +50,8 @@ This directory contains two specification trees with different purposes. Some nu
 | `038-data-loss-prevention/` | Local-only data-loss prevention: automatic one-time persistent browser-storage request after run persistence, and a `Copia de seguridad` status block with storage-protection state and last successful backup date; amends specs 004 and 025. |
 | `039-scenario-rewards/` | Two-step scenario success modal (inputs then rewards) for campaigns that supply reward content, campaign 001 TECHNOLOGY/basic-ALTERATION upgrade choices in the reward step, and read-only reward summaries on `SUCCESSFUL` rows; amends specs 029, 005, 006 and the campaign 001 contracts. |
 | `040-campaign-003-step-instructions/` | Campaign 003 step-1 instructions: renders the step-1 helper paragraph inside the campaign-log fieldset for scenarios 1–4 when `CURRENT`, keeps the fieldset (legend, no checkboxes, no instruction) for the flagless Scenario 5, and leaves the copy verbatim from the campaign 003 contract. |
+| `045-rulebook-instructions-source-data/` | Bilingual source data for campaign and per-scenario rulebook setup and victory instructions. |
+| `046-scenario-run-flow/` | Three-step scenario run flow from rulebook instructions: read-only `Preparación`, `Victoria` recording, player-election step, standardized copy layer, tokens/totals, bindings and campaign 001 pilot; amends specs 029 and 039 for campaign 001. |
 
 **Typical artifacts:** `spec.md` (WHAT/WHY, acceptance criteria), `clarification.md` (QA review; historical/non-normative unless promoted by a decision or spec update), and, when planned, `plan.md`, `tasks.md`, and evidence/analysis artifacts.
 
@@ -120,3 +122,4 @@ This directory contains two specification trees with different purposes. Some nu
 - [`decisions-2026-12-22-campaign-002-step-instructions.md`](./decisions-2026-12-22-campaign-002-step-instructions.md) — decision D-196 for campaign 002, step-1 grouped instructions for units, Headhunter, evasion and eliminated players.
 - [`decisions-2026-12-22-campaign-005-step-instructions.md`](./decisions-2026-12-22-campaign-005-step-instructions.md) — decision D-197 for campaign 005, step-1 grouped instructions for defeat records, role upgrades, Jubilee and ally records.
 - [`decisions-2026-12-22-campaign-008-step-instructions.md`](./decisions-2026-12-22-campaign-008-step-instructions.md) — decision D-198 for campaign 008, step-1 grouped instructions for threat, captives, Adaptoids, Thunderbolts and the final accusation.
+- [`decisions-2026-12-24-scenario-run-flow.md`](./decisions-2026-12-24-scenario-run-flow.md) — decisions D-202…D-210 for feature 046, the three-step scenario run flow, standardized presentation layer, bindings and campaign 001 pilot.
